@@ -33,7 +33,22 @@ export default function App() {
   const next = chapters[activeIndex + 1]
 
   useEffect(() => {
-    if (active) markVisited(active.id)
+    contentRef.current?.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
+  }, [active])
+
+  useEffect(() => {
+    if (!active) return
+    const el = contentRef.current
+    if (!el) return
+
+    const onScroll = () => {
+      if (el.scrollHeight <= el.clientHeight) return
+      if (el.scrollHeight - el.scrollTop - el.clientHeight < 8) {
+        markVisited(active.id)
+      }
+    }
+    el.addEventListener('scroll', onScroll, { passive: true })
+    return () => el.removeEventListener('scroll', onScroll)
   }, [active, markVisited])
 
   const groups = useMemo(() => {
