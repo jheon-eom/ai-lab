@@ -86,15 +86,153 @@ export function MemoryChapter() {
       </section>
 
       <section className="section">
-        <h3>연산/메모리 비율</h3>
+        <h3>연산/메모리 비율 — Roofline</h3>
         <p>
           H100 기준 <b>fp16 Tensor 코어 ~989 TFLOPS(dense)</b>, HBM3 <b>3.35 TB/s</b>.
           비율은 대략 <b>~300 FLOP/byte</b>. 이 지점을 <b>roofline</b>이라 부르고,
           이보다 낮은 연산 밀도의 커널은 무조건 <b>메모리 바운드</b>입니다.
           Attention의 softmax, LayerNorm, 그리고 batch=1 decode의 대부분이 여기 걸립니다.
         </p>
+        <RooflinePlot />
       </section>
     </>
+  )
+}
+
+function RooflinePlot() {
+  const W = 640
+  const H = 340
+  const padL = 60
+  const padB = 44
+  const padT = 20
+  const padR = 20
+
+  // log10 x: 0.01 ~ 10000 FLOP/byte
+  const xMin = -2
+  const xMax = 4
+  // log10 y: 1 ~ 2000 TFLOPS
+  const yMin = 0
+  const yMax = 3.4
+
+  const peak = 989 // TFLOPS
+  const bw = 3.35 // TB/s
+  const knee = peak / bw // ~295 FLOP/byte
+
+  const toX = (log10AI: number) => padL + ((log10AI - xMin) / (xMax - xMin)) * (W - padL - padR)
+  const toY = (log10TFlops: number) => H - padB - ((log10TFlops - yMin) / (yMax - yMin)) * (H - padT - padB)
+
+  // roofline shape: min(peak, AI * BW)
+  const roofPoints: [number, number][] = []
+  for (let lx = xMin; lx <= xMax; lx += 0.05) {
+    const ai = Math.pow(10, lx)
+    const perf = Math.min(peak, ai * bw)
+    roofPoints.push([lx, Math.log10(perf)])
+  }
+  const roofPath = roofPoints.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${toX(x).toFixed(1)} ${toY(y).toFixed(1)}`).join(' ')
+
+  type Kernel = { name: string; ai: number; achieved: number; color: string; note: string }
+  const kernels: Kernel[] = [
+    { name: 'LayerNorm', ai: 0.5, achieved: 0.5 * bw * 0.7, color: '#ff5c7c', note: '메모리 바운드' },
+    { name: 'Softmax', ai: 1, achieved: 1 * bw * 0.7, color: '#ffb84d', note: '메모리 바운드' },
+    { name: 'Decode MatMul (batch=1)', ai: 2, achieved: 2 * bw * 0.75, color: '#ff8c5a', note: 'HBM 병목' },
+    { name: 'Attention (Q·Kᵀ, 짧은 seq)', ai: 10, achieved: 10 * bw * 0.7, color: '#7c5cff', note: '메모리 바운드' },
+    { name: 'Prefill MatMul (긴 seq)', ai: 800, achieved: peak * 0.7, color: '#00ffb0', note: '연산 바운드' },
+    { name: 'GEMM (batch 32, 큰 d)', ai: 1500, achieved: peak * 0.75, color: '#5bffc9', note: '연산 바운드' },
+  ]
+
+  const format = (n: number) => (n < 1 ? n.toFixed(2) : n < 100 ? n.toFixed(0) : n >= 1000 ? `${(n / 1000).toFixed(1)}k` : n.toFixed(0))
+
+  return (
+    <div className="card padded">
+      <div className="mono dim" style={{ fontSize: 11, marginBottom: 10 }}>
+        H100 SXM · fp16 · dense · Roofline (log-log)
+      </div>
+      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', maxWidth: 800 }}>
+        {/* grid */}
+        {[-2, -1, 0, 1, 2, 3, 4].map((lx) => (
+          <g key={`gx${lx}`}>
+            <line x1={toX(lx)} y1={padT} x2={toX(lx)} y2={H - padB} stroke="#141419" />
+            <text x={toX(lx)} y={H - padB + 14} textAnchor="middle" fill="#62626d" fontSize="10" fontFamily="ui-monospace">
+              {lx < 0 ? `${Math.pow(10, lx).toFixed(2)}` : `${Math.pow(10, lx)}`}
+            </text>
+          </g>
+        ))}
+        {[0, 1, 2, 3].map((ly) => (
+          <g key={`gy${ly}`}>
+            <line x1={padL} y1={toY(ly)} x2={W - padR} y2={toY(ly)} stroke="#141419" />
+            <text x={padL - 8} y={toY(ly) + 3} textAnchor="end" fill="#62626d" fontSize="10" fontFamily="ui-monospace">
+              {Math.pow(10, ly).toLocaleString()}
+            </text>
+          </g>
+        ))}
+
+        {/* axes */}
+        <line x1={padL} y1={H - padB} x2={W - padR} y2={H - padB} stroke="#2a2a33" />
+        <line x1={padL} y1={padT} x2={padL} y2={H - padB} stroke="#2a2a33" />
+
+        {/* memory-bound shaded */}
+        <path
+          d={`M${toX(xMin)} ${toY(yMin)} L${toX(Math.log10(knee))} ${toY(Math.log10(peak))} L${toX(xMin)} ${toY(Math.log10(peak))} Z`}
+          fill="#ffb84d10"
+        />
+
+        {/* roofline */}
+        <path d={roofPath} fill="none" stroke="#00ffb0" strokeWidth="2.5" />
+
+        {/* knee */}
+        <circle cx={toX(Math.log10(knee))} cy={toY(Math.log10(peak))} r="4" fill="#00ffb0" />
+        <text x={toX(Math.log10(knee)) + 8} y={toY(Math.log10(peak)) - 6} fill="#00ffb0" fontSize="11" fontFamily="ui-monospace">
+          knee ≈ {knee.toFixed(0)} FLOP/byte
+        </text>
+
+        {/* labels: bandwidth region */}
+        <text x={toX(-1.6)} y={toY(1.4)} fill="#ffb84d" fontSize="11" fontFamily="ui-monospace">
+          MEMORY BOUND
+        </text>
+        <text x={toX(2.6)} y={toY(3.0)} fill="#00ffb0" fontSize="11" fontFamily="ui-monospace">
+          COMPUTE BOUND
+        </text>
+
+        {/* kernels */}
+        {kernels.map((k) => (
+          <g key={k.name}>
+            <circle cx={toX(Math.log10(k.ai))} cy={toY(Math.log10(k.achieved))} r="5" fill={k.color} stroke="#000" strokeWidth="1" />
+            <text x={toX(Math.log10(k.ai)) + 8} y={toY(Math.log10(k.achieved)) - 6} fill={k.color} fontSize="11">
+              {k.name}
+            </text>
+          </g>
+        ))}
+
+        {/* axis labels */}
+        <text x={(W + padL) / 2} y={H - 8} textAnchor="middle" fill="#9a9aa8" fontSize="12">
+          Arithmetic Intensity (FLOP / byte)
+        </text>
+        <text
+          x={-H / 2}
+          y={16}
+          transform={`rotate(-90)`}
+          textAnchor="middle"
+          fill="#9a9aa8"
+          fontSize="12"
+        >
+          Attained TFLOPS
+        </text>
+      </svg>
+
+      <div className="hstack" style={{ marginTop: 10 }}>
+        {kernels.map((k) => (
+          <span key={k.name} className="chip" style={{ color: k.color, borderColor: k.color + '55' }}>
+            {k.name} · {format(k.ai)} F/B
+          </span>
+        ))}
+      </div>
+
+      <div className="dim" style={{ fontSize: 12, marginTop: 10 }}>
+        경사면(왼쪽)은 <b>대역폭 상한</b>, 평평한 지붕(오른쪽)은 <b>연산 상한</b>. 커널의 arithmetic intensity가
+        knee(~{knee.toFixed(0)} FLOP/byte)보다 작으면 아무리 최적화해도 <b>HBM 대역폭이 천장</b>이에요.
+        Decode·softmax·LayerNorm은 여기 몰려 있고, 대형 배치 prefill GEMM만 오른쪽 지붕에 닿습니다.
+      </div>
+    </div>
   )
 }
 

@@ -190,6 +190,11 @@ export function FullPipelineChapter() {
       </section>
 
       <section className="section">
+        <h3>Prefill vs Decode — 시간·자원 비교</h3>
+        <PrefillDecodeCompare />
+      </section>
+
+      <section className="section">
         <h3>실제 병목은 어디에 있는가</h3>
         <div className="callout warn">
           <b>흔한 오해</b>: "CPU→GPU로 토큰 id를 PCIe로 보내는 데서 느려진다."
@@ -220,6 +225,151 @@ export function FullPipelineChapter() {
       </section>
     </>
   )
+}
+
+function PrefillDecodeCompare() {
+  const [promptLen, setPromptLen] = useState(2000)
+  const [genLen, setGenLen] = useState(200)
+
+  // very rough model: Llama 3 70B on H100, batch=1
+  // prefill: compute-bound, throughput ~1000 tokens/sec/GPU as a rough number
+  const prefillTPS = 1000
+  const decodeTPS = 22 // ~45 ms/token
+  const prefillMs = (promptLen / prefillTPS) * 1000
+  const decodeMs = (genLen / decodeTPS) * 1000
+  const totalMs = prefillMs + decodeMs
+  const ttft = prefillMs
+  const tpot = 1000 / decodeTPS
+
+  const totalWidth = Math.max(prefillMs, decodeMs, 1)
+
+  const rows: [string, string, string][] = [
+    ['입력 크기', `프롬프트 ${promptLen} tokens`, `이전 KV + Q 1 token`],
+    ['연산 특성', 'compute-bound', 'memory-bound'],
+    ['Attention 복잡도', 'O(N²)', 'O(N) per step'],
+    ['주 병목', 'Tensor Core FLOPs', 'HBM 대역폭'],
+    ['GPU 활용률', '높음 (~50~80%)', '낮음 (~10~30%)'],
+    ['배치 이득', '작음', '큼 (여러 시퀀스 공유)'],
+    ['KV 캐시', '이 단계에서 생성', '매 스텝 재사용 + 커짐'],
+  ]
+
+  return (
+    <div className="card padded">
+      <div className="hstack" style={{ justifyContent: 'space-between', marginBottom: 14 }}>
+        <div>
+          <div style={{ fontSize: 15, fontWeight: 600 }}>같은 요청, 다른 두 단계</div>
+          <div className="dim" style={{ fontSize: 13 }}>
+            70B 모델, H100 SXM, batch=1 기준의 <b>감각용 근사</b>. 실제 값은 서빙 스택과 세부 세팅에 크게 좌우됩니다.
+          </div>
+        </div>
+      </div>
+
+      <div className="grid-2" style={{ gap: 20 }}>
+        <div>
+          <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>프롬프트 길이: {promptLen} tokens</div>
+          <input
+            type="range" min="100" max="16000" step="100" value={promptLen}
+            onChange={(e) => setPromptLen(Number(e.target.value))}
+            style={{ width: '100%' }}
+          />
+        </div>
+        <div>
+          <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>생성 길이: {genLen} tokens</div>
+          <input
+            type="range" min="20" max="2000" step="10" value={genLen}
+            onChange={(e) => setGenLen(Number(e.target.value))}
+            style={{ width: '100%' }}
+          />
+        </div>
+      </div>
+
+      <div className="mono dim" style={{ fontSize: 11, marginTop: 22, marginBottom: 6 }}>시간 (ms) — bar 길이가 실제 시간에 비례</div>
+      <div style={{ display: 'grid', gridTemplateColumns: '120px 1fr 90px', gap: 10, rowGap: 6, alignItems: 'center' }}>
+        <div className="mono" style={{ fontSize: 12, color: '#ff5c7c' }}>Prefill</div>
+        <div style={{ height: 22, background: '#0a0a0a', borderRadius: 4, overflow: 'hidden' }}>
+          <div
+            style={{
+              width: `${(prefillMs / totalWidth) * 100}%`,
+              height: '100%',
+              background: 'linear-gradient(90deg, #ff5c7caa, #ff5c7c55)',
+            }}
+          />
+        </div>
+        <div className="mono" style={{ fontSize: 12, textAlign: 'right', color: '#ff5c7c' }}>
+          {prefillMs.toFixed(0)} ms
+        </div>
+
+        <div className="mono" style={{ fontSize: 12, color: '#00ffb0' }}>Decode</div>
+        <div style={{ height: 22, background: '#0a0a0a', borderRadius: 4, overflow: 'hidden' }}>
+          <div
+            style={{
+              width: `${(decodeMs / totalWidth) * 100}%`,
+              height: '100%',
+              background: 'linear-gradient(90deg, #00ffb0aa, #00ffb055)',
+            }}
+          />
+        </div>
+        <div className="mono" style={{ fontSize: 12, textAlign: 'right', color: '#00ffb0' }}>
+          {decodeMs.toFixed(0)} ms
+        </div>
+      </div>
+
+      <div className="hstack" style={{ marginTop: 14 }}>
+        <span className="chip" style={{ color: '#ff5c7c', borderColor: '#ff5c7c55' }}>
+          TTFT = {ttft.toFixed(0)} ms
+        </span>
+        <span className="chip" style={{ color: '#00ffb0', borderColor: '#00ffb055' }}>
+          TPOT = {tpot.toFixed(0)} ms / token
+        </span>
+        <span className="chip">total ≈ {(totalMs / 1000).toFixed(2)} s</span>
+      </div>
+
+      <div className="mono dim" style={{ fontSize: 11, marginTop: 20, marginBottom: 8 }}>단계별 특성 비교</div>
+      <div style={{ overflowX: 'auto' }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, minWidth: 560 }}>
+          <thead>
+            <tr style={{ color: 'var(--text-mute)' }}>
+              <th style={cellTh}></th>
+              <th style={{ ...cellTh, color: '#ff5c7c' }}>Prefill</th>
+              <th style={{ ...cellTh, color: '#00ffb0' }}>Decode</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(([label, prefill, decode]) => (
+              <tr key={label}>
+                <td style={{ ...cellTd, color: 'var(--text-dim)', fontFamily: 'inherit' }}>{label}</td>
+                <td style={cellTd}>{prefill}</td>
+                <td style={cellTd}>{decode}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="dim" style={{ fontSize: 12, marginTop: 12 }}>
+        · 프롬프트가 길어지면 <b>TTFT</b>가 선형~제곱으로 커짐 (attention O(N²) 때문에).<br />
+        · 생성이 길어지면 <b>총 시간</b>이 TPOT × 생성 토큰 수로 커지고, KV 캐시가 커져 TPOT도 서서히 증가.<br />
+        · 배치가 커지면 decode 처리량이 거의 배수로 증가 — 그래서 서빙에서는 continuous batching이 핵심.
+      </div>
+    </div>
+  )
+}
+
+const cellTh: React.CSSProperties = {
+  textAlign: 'left',
+  padding: '8px 10px',
+  borderBottom: '1px solid var(--border)',
+  fontWeight: 500,
+  fontFamily: 'var(--mono)',
+  fontSize: 11,
+  letterSpacing: '0.08em',
+  textTransform: 'uppercase',
+}
+const cellTd: React.CSSProperties = {
+  padding: '8px 10px',
+  borderBottom: '1px solid var(--border)',
+  fontFamily: 'var(--mono)',
+  fontSize: 12,
 }
 
 function Q({ q, a }: { q: string; a: string }) {

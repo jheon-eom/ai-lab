@@ -58,8 +58,132 @@ attn  = softmax(Q_rot @ K_rotᵀ / √d) @ V
           Llama, Qwen 등 대부분의 최신 오픈 LLM이 RoPE를 쓰고, ALiBi는 attention score에 거리 편향을 더하는
           또 다른 계열입니다.
         </div>
+        <RopeDemo />
       </section>
     </>
+  )
+}
+
+function RopeDemo() {
+  const [pos, setPos] = useState(3)
+  const maxPos = 12
+
+  // simplified: 3 (freq, base_vec) pairs shown side-by-side
+  const pairs = [
+    { freq: 1.0, base: [1, 0], color: '#00ffb0', label: 'pair 0 (θ_0 = 1.0)' },
+    { freq: 0.3, base: [0.7, 0.7], color: '#7c5cff', label: 'pair 1 (θ_1 = 0.3)' },
+    { freq: 0.09, base: [0, 1], color: '#ffb84d', label: 'pair 2 (θ_2 = 0.09)' },
+  ]
+
+  return (
+    <div className="card padded">
+      <div className="hstack" style={{ justifyContent: 'space-between', marginBottom: 12 }}>
+        <div>
+          <div style={{ fontSize: 15, fontWeight: 600 }}>RoPE: 위치가 곧 회전각</div>
+          <div className="dim" style={{ fontSize: 13 }}>
+            벡터 차원을 <b>(x, y) 쌍</b>으로 묶고, 각 쌍을 <b>position × θ<sub>i</sub></b>만큼 회전시킵니다.
+            θ가 작은 쌍은 천천히, 큰 쌍은 빠르게 돌아요.
+          </div>
+        </div>
+      </div>
+
+      <div className="hstack" style={{ marginBottom: 16 }}>
+        <span className="dim">token position</span>
+        <input
+          type="range"
+          min="0"
+          max={maxPos}
+          value={pos}
+          onChange={(e) => setPos(Number(e.target.value))}
+          style={{ width: 220 }}
+        />
+        <span className="chip accent mono">pos = {pos}</span>
+      </div>
+
+      <div className="grid-2" style={{ gap: 20 }}>
+        {pairs.map((p) => {
+          const angle = pos * p.freq
+          const rotated = [
+            p.base[0] * Math.cos(angle) - p.base[1] * Math.sin(angle),
+            p.base[0] * Math.sin(angle) + p.base[1] * Math.cos(angle),
+          ]
+          const S = 180
+          const cx = S / 2
+          const cy = S / 2
+          const scale = 60
+          const bx = cx + p.base[0] * scale
+          const by = cy - p.base[1] * scale
+          const rx = cx + rotated[0] * scale
+          const ry = cy - rotated[1] * scale
+
+          // arc
+          const startAngle = 0
+          const endAngle = angle
+          const largeArc = Math.abs(endAngle - startAngle) > Math.PI ? 1 : 0
+          const arcR = 32
+          const arcStart = { x: cx + arcR * Math.cos(startAngle), y: cy - arcR * Math.sin(startAngle) }
+          const arcEnd = { x: cx + arcR * Math.cos(endAngle), y: cy - arcR * Math.sin(endAngle) }
+
+          return (
+            <div key={p.label}>
+              <div className="mono dim" style={{ fontSize: 11, marginBottom: 4 }}>{p.label}</div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <svg viewBox={`0 0 ${S} ${S}`} style={{ width: S, height: S, background: '#050505', border: '1px solid var(--border)', borderRadius: 10 }}>
+                  {/* axes */}
+                  <line x1={0} y1={cy} x2={S} y2={cy} stroke="#1c1c22" />
+                  <line x1={cx} y1={0} x2={cx} y2={S} stroke="#1c1c22" />
+                  {/* unit circle */}
+                  <circle cx={cx} cy={cy} r={scale} fill="none" stroke="#141419" strokeDasharray="3 4" />
+
+                  {/* arc */}
+                  <path
+                    d={`M ${arcStart.x} ${arcStart.y} A ${arcR} ${arcR} 0 ${largeArc} 0 ${arcEnd.x} ${arcEnd.y}`}
+                    fill="none" stroke={p.color} strokeWidth="1.5" opacity="0.6"
+                  />
+
+                  {/* base vector (faded) */}
+                  <line x1={cx} y1={cy} x2={bx} y2={by} stroke={p.color} strokeWidth="1.5" strokeDasharray="3 3" opacity="0.4" />
+                  <circle cx={bx} cy={by} r={3} fill={p.color} opacity="0.4" />
+
+                  {/* rotated vector */}
+                  <line x1={cx} y1={cy} x2={rx} y2={ry} stroke={p.color} strokeWidth="2.5" />
+                  <circle cx={rx} cy={ry} r={5} fill={p.color} />
+
+                  <text x={cx + 4} y={cy - 4} fill="#62626d" fontSize="10" fontFamily="ui-monospace">0</text>
+                </svg>
+
+                <div className="mono" style={{ fontSize: 12, color: 'var(--text-dim)' }}>
+                  <div>angle = pos·θ</div>
+                  <div>= {pos} · {p.freq}</div>
+                  <div className="accent">= {angle.toFixed(2)} rad</div>
+                  <div className="mute" style={{ marginTop: 6, fontSize: 11 }}>
+                    ({rotated[0].toFixed(2)}, {rotated[1].toFixed(2)})
+                  </div>
+                </div>
+              </div>
+            </div>
+          )
+        })}
+      </div>
+
+      <pre style={{ marginTop: 20 }}>{`# Q, K의 (2i, 2i+1) 차원 쌍을 각 위치 p마다
+# θ_i = base^(-2i/d) 만큼 회전 (base ≈ 10000)
+def rope(x, p):
+    for i in range(0, d, 2):
+        θ = p * base ** (-i/d)
+        c, s = cos(θ), sin(θ)
+        x[i], x[i+1] = x[i]*c - x[i+1]*s, x[i]*s + x[i+1]*c
+    return x
+
+Q_rot = rope(Q, position)
+K_rot = rope(K, position)
+attn  = softmax(Q_rot @ K_rot.T / √d) @ V`}</pre>
+
+      <div className="dim" style={{ fontSize: 12, marginTop: 10 }}>
+        핵심: 두 토큰의 <b>Q·K 내적이 상대 위치 (p_q − p_k)에만 의존</b>하도록 회전이 상쇄됩니다.
+        그래서 학습 때 본 길이보다 긴 컨텍스트에서도 <b>상대 거리 감각</b>이 살아 있어요.
+      </div>
+    </div>
   )
 }
 

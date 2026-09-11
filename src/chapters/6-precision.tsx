@@ -60,9 +60,140 @@ export function PrecisionChapter() {
           <span className="mono">x' = s · (q − z)</span>. x'는 x와 살짝 다릅니다. 이 오차를 감내 가능한 만큼만
           허용하는 게 양자화의 기술입니다.
         </p>
+        <QuantGridDemo />
         <QuantDemo />
       </section>
     </>
+  )
+}
+
+function QuantGridDemo() {
+  const [bits, setBits] = useState(4)
+  const levels = 2 ** bits
+  const range = 4 // ±4
+  const scale = range / (levels / 2 - 0.5)
+  const gridValues = Array.from({ length: levels }, (_, i) => (i - levels / 2 + 0.5) * scale)
+
+  // sample continuous points
+  const samples = 60
+  const points = Array.from({ length: samples }, (_, i) => {
+    const x = -range + (i / (samples - 1)) * 2 * range
+    // find nearest grid value
+    let best = gridValues[0]
+    let bestDist = Math.abs(x - best)
+    for (const g of gridValues) {
+      const d = Math.abs(x - g)
+      if (d < bestDist) { best = g; bestDist = d }
+    }
+    return { x, q: best, err: x - best }
+  })
+
+  const W = 640
+  const H = 260
+  const padL = 40
+  const padR = 20
+  const padT = 20
+  const padB = 40
+  const toX = (v: number) => padL + ((v + range) / (2 * range)) * (W - padL - padR)
+  const toY = (v: number) => H - padB - ((v + range) / (2 * range)) * (H - padT - padB)
+
+  const maxErr = Math.max(...points.map((p) => Math.abs(p.err)))
+
+  return (
+    <div className="card padded">
+      <div className="hstack" style={{ justifyContent: 'space-between', marginBottom: 12 }}>
+        <div>
+          <div style={{ fontSize: 15, fontWeight: 600 }}>양자화 격자 (Quantization Grid)</div>
+          <div className="dim" style={{ fontSize: 13 }}>
+            연속 값(대각선)이 이산 격자(가로선)로 <b>스냅</b>되면서 계단이 됩니다. 비트가 적을수록 계단 폭이 넓어져요.
+          </div>
+        </div>
+        <div className="hstack">
+          {[8, 4, 3, 2].map((b) => (
+            <button key={b} className={bits === b ? 'primary' : ''} onClick={() => setBits(b)}>
+              {b} bit
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', maxWidth: 780 }}>
+        {/* grid lines for quant levels */}
+        {gridValues.map((g) => (
+          <line
+            key={`gh${g}`}
+            x1={padL} y1={toY(g)}
+            x2={W - padR} y2={toY(g)}
+            stroke="#7c5cff33"
+            strokeDasharray="2 3"
+          />
+        ))}
+
+        {/* axes */}
+        <line x1={padL} y1={toY(0)} x2={W - padR} y2={toY(0)} stroke="#2a2a33" />
+        <line x1={toX(0)} y1={padT} x2={toX(0)} y2={H - padB} stroke="#2a2a33" />
+
+        {/* identity line (original x) */}
+        <line
+          x1={toX(-range)} y1={toY(-range)}
+          x2={toX(range)} y2={toY(range)}
+          stroke="#00ffb055" strokeWidth="1.5"
+        />
+
+        {/* quantized step function */}
+        {gridValues.map((g, i) => {
+          const half = scale / 2
+          const x0 = Math.max(-range, g - half)
+          const x1 = Math.min(range, g + half)
+          return (
+            <line
+              key={`step${i}`}
+              x1={toX(x0)} y1={toY(g)}
+              x2={toX(x1)} y2={toY(g)}
+              stroke="#00ffb0"
+              strokeWidth="2.5"
+            />
+          )
+        })}
+
+        {/* error segments */}
+        {points.filter((_, i) => i % 3 === 0).map((p, i) => (
+          <line
+            key={`err${i}`}
+            x1={toX(p.x)} y1={toY(p.x)}
+            x2={toX(p.x)} y2={toY(p.q)}
+            stroke="#ff5c7c" strokeWidth="1" opacity="0.7"
+          />
+        ))}
+
+        {/* axis labels */}
+        <text x={W - padR - 6} y={toY(0) - 6} fill="#62626d" fontSize="10" textAnchor="end" fontFamily="ui-monospace">x</text>
+        <text x={toX(0) + 6} y={padT + 12} fill="#62626d" fontSize="10" fontFamily="ui-monospace">quant(x)</text>
+
+        <text x={toX(range)} y={H - padB + 14} fill="#62626d" fontSize="10" textAnchor="middle" fontFamily="ui-monospace">
+          +{range}
+        </text>
+        <text x={toX(-range)} y={H - padB + 14} fill="#62626d" fontSize="10" textAnchor="middle" fontFamily="ui-monospace">
+          −{range}
+        </text>
+      </svg>
+
+      <div className="hstack" style={{ marginTop: 10 }}>
+        <span className="chip">레벨 수: {levels}</span>
+        <span className="chip">스텝 크기: {scale.toFixed(3)}</span>
+        <span className="chip" style={{ color: maxErr > 0.3 ? 'var(--danger)' : maxErr > 0.1 ? 'var(--warn)' : 'var(--accent)' }}>
+          최대 오차: ±{maxErr.toFixed(3)}
+        </span>
+      </div>
+
+      <div className="hstack" style={{ marginTop: 8 }}>
+        <span className="mono mute" style={{ fontSize: 11 }}>
+          <span style={{ color: '#00ffb0' }}>■</span> 양자값
+          <span style={{ marginLeft: 12, color: '#7c5cff' }}>┈</span> 격자선
+          <span style={{ marginLeft: 12, color: '#ff5c7c' }}>│</span> 반올림 오차
+        </span>
+      </div>
+    </div>
   )
 }
 

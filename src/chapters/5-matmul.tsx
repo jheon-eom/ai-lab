@@ -54,7 +54,129 @@ C[i,j] = acc`}</pre>
           이 대량 MAC 회로에 배정되어 있어요.
         </div>
       </section>
+
+      <section className="section">
+        <h3>실제 LLM 행렬은 이렇게 크다 — 그리고 타일링</h3>
+        <p>
+          Llama 3 8B의 FFN 확대 행렬 하나만 해도 <b>4096 × 14336</b>입니다. GPU는 이걸 통째로 처리하지 않고,
+          <b>작은 타일</b>로 쪼개서 각 SM(streaming multiprocessor)이 하나씩 맡습니다. 각 SM 안에서 텐서 코어가
+          그 타일을 다시 잘라서 MMA 명령으로 처리해요.
+        </p>
+        <TilingDemo />
+      </section>
     </>
+  )
+}
+
+function TilingDemo() {
+  const [tileM, setTileM] = useState(128)
+  const [tileN, setTileN] = useState(128)
+  const M = 4096
+  const N = 14336
+  const K = 4096
+
+  const tilesRow = Math.ceil(M / tileM)
+  const tilesCol = Math.ceil(N / tileN)
+  const totalTiles = tilesRow * tilesCol
+  const flopsPerTile = 2 * tileM * tileN * K // multiply-accumulate
+
+  // preview grid dimensions (we draw a scaled-down view of the tile grid)
+  const previewCols = Math.min(tilesCol, 56)
+  const previewRows = Math.min(tilesRow, 32)
+
+  return (
+    <div className="card padded">
+      <div className="hstack" style={{ justifyContent: 'space-between', marginBottom: 14 }}>
+        <div>
+          <div style={{ fontSize: 15, fontWeight: 600 }}>Tile 크기를 바꿔 보세요</div>
+          <div className="dim" style={{ fontSize: 13 }}>
+            출력 C[{M} × {N}]을 tile[{tileM} × {tileN}]로 나누면 각 SM이 한 타일씩 병렬 처리합니다.
+          </div>
+        </div>
+        <div className="hstack">
+          {[64, 128, 256].map((s) => (
+            <button
+              key={s}
+              className={tileM === s ? 'primary' : ''}
+              onClick={() => { setTileM(s); setTileN(s) }}
+            >
+              {s}×{s}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="grid-2">
+        <div>
+          <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>Output C · tile grid</div>
+          <div style={{ position: 'relative', width: '100%', aspectRatio: `${N / M}`, background: '#050505', border: '1px solid var(--border)', borderRadius: 8, overflow: 'hidden' }}>
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: `repeat(${previewCols}, 1fr)`,
+              gridTemplateRows: `repeat(${previewRows}, 1fr)`,
+              width: '100%', height: '100%',
+              gap: 1,
+              padding: 1,
+            }}>
+              {Array.from({ length: previewRows * previewCols }, (_, i) => {
+                const r = Math.floor(i / previewCols)
+                const c = i % previewCols
+                const hue = ((r * 7 + c * 11) % 360)
+                return (
+                  <div
+                    key={i}
+                    style={{
+                      background: `hsla(${hue}, 60%, 45%, 0.55)`,
+                      border: '1px solid rgba(255,255,255,0.06)',
+                    }}
+                  />
+                )
+              })}
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>계산 예산 (개략)</div>
+          <div className="kv">
+            <div>행렬 M × N</div><b className="mono">{M.toLocaleString()} × {N.toLocaleString()}</b>
+            <div>Tile M × N</div><b className="mono">{tileM} × {tileN}</b>
+            <div>Tile 수</div><b className="mono">{totalTiles.toLocaleString()}</b>
+            <div>Tile 하나의 FLOPs</div><b className="mono">{(flopsPerTile / 1e9).toFixed(2)} G</b>
+            <div>H100 SM 수</div><b className="mono">132</b>
+            <div>SM당 처리 회차</div><b className="mono">~{Math.ceil(totalTiles / 132)}회</b>
+          </div>
+          <div className="dim" style={{ fontSize: 12, marginTop: 12 }}>
+            타일이 <b>너무 작으면</b> 스케줄링 오버헤드가 커지고 텐서 코어가 놀아요.
+            <b>너무 크면</b> SM 레지스터/공유메모리를 넘어 스필이 나거나 병렬성이 부족해집니다.
+            그래서 커널마다 최적 타일 shape가 다르고 CUTLASS/Triton이 이걸 탐색합니다.
+          </div>
+        </div>
+      </div>
+
+      <div className="mono dim" style={{ fontSize: 11, marginTop: 22, marginBottom: 6 }}>SM 스케줄 (132 SM 병렬)</div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(44, 1fr)', gap: 2 }}>
+        {Array.from({ length: 132 }, (_, i) => {
+          const load = Math.min(1, totalTiles / (132 * Math.ceil(totalTiles / 132)))
+          const isBusy = i < Math.min(132, totalTiles)
+          return (
+            <div
+              key={i}
+              title={`SM ${i}`}
+              style={{
+                aspectRatio: '1 / 1',
+                background: isBusy ? `rgba(0,255,176,${0.3 + load * 0.7})` : '#0a0a0a',
+                border: '1px solid var(--border)',
+                borderRadius: 2,
+              }}
+            />
+          )
+        })}
+      </div>
+      <div className="dim" style={{ fontSize: 12, marginTop: 8 }}>
+        각 정사각형이 SM 하나. 타일 수가 SM 수보다 많으면 라운드 로빈으로 여러 회차 실행합니다.
+      </div>
+    </div>
   )
 }
 

@@ -30,6 +30,7 @@ y    = h @ W_down    # [k·d] → [d]`}</pre>
           같은 파라미터 예산을 유지하려고 <b>intermediate size를 살짝 줄여</b> 잡는 경우가 많고(예: 4d 대신 ~2.7d~3.5d 정도),
           그래서 파라미터 배분 표에서 FFN 항목이 <span className="mono">3 · k · d²</span> 형태로 계산됩니다.
         </div>
+        <SwiGluDiagram />
       </section>
 
       <section className="section">
@@ -56,6 +57,146 @@ y    = h @ W_down    # [k·d] → [d]`}</pre>
         </p>
       </section>
     </>
+  )
+}
+
+function SwiGluDiagram() {
+  const W = 720
+  const H = 340
+
+  const boxW = 110
+  const boxH = 44
+
+  // positions
+  const xIn = 40
+  const xW = 210
+  const xMid = 380
+  const xDown = 540
+  const xOut = 680
+
+  const yGate = 80
+  const yUp = 220
+  const yMid = 150
+  const yMul = 150
+
+  return (
+    <div className="card padded" style={{ marginTop: 16 }}>
+      <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 6 }}>SwiGLU 데이터플로우</div>
+      <div className="dim" style={{ fontSize: 13, marginBottom: 12 }}>
+        입력 x가 <b>두 갈래로 사영</b>되고 (gate, up), 한쪽은 SiLU를 통과합니다. 이 둘을 <b>원소곱</b>(gate)해서 하나로 합친 뒤,
+        마지막 W_down으로 다시 원래 차원으로 <b>축소</b>합니다.
+      </div>
+
+      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', maxWidth: 800 }}>
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#9a9aa8" />
+          </marker>
+        </defs>
+
+        {/* input x */}
+        <rect x={xIn} y={yMid - boxH / 2} width={boxW} height={boxH} rx={6} fill="#0d0d12" stroke="#7c5cff" />
+        <text x={xIn + boxW / 2} y={yMid + 4} textAnchor="middle" fill="#a08bff" fontSize="13" fontWeight="600">
+          x
+        </text>
+        <text x={xIn + boxW / 2} y={yMid + 20} textAnchor="middle" fill="#62626d" fontSize="10" fontFamily="ui-monospace">
+          [d = 4096]
+        </text>
+
+        {/* split lines */}
+        <line x1={xIn + boxW} y1={yMid} x2={xW - 5} y2={yGate} stroke="#9a9aa8" markerEnd="url(#arr)" />
+        <line x1={xIn + boxW} y1={yMid} x2={xW - 5} y2={yUp} stroke="#9a9aa8" markerEnd="url(#arr)" />
+
+        {/* W_gate */}
+        <rect x={xW} y={yGate - boxH / 2} width={boxW} height={boxH} rx={6} fill="#0d1512" stroke="#00ffb0" />
+        <text x={xW + boxW / 2} y={yGate + 4} textAnchor="middle" fill="#00ffb0" fontSize="13" fontWeight="600">
+          W_gate
+        </text>
+        <text x={xW + boxW / 2} y={yGate + 20} textAnchor="middle" fill="#62626d" fontSize="10" fontFamily="ui-monospace">
+          [d → 14336]
+        </text>
+
+        {/* W_up */}
+        <rect x={xW} y={yUp - boxH / 2} width={boxW} height={boxH} rx={6} fill="#0d1512" stroke="#00ffb0" />
+        <text x={xW + boxW / 2} y={yUp + 4} textAnchor="middle" fill="#00ffb0" fontSize="13" fontWeight="600">
+          W_up
+        </text>
+        <text x={xW + boxW / 2} y={yUp + 20} textAnchor="middle" fill="#62626d" fontSize="10" fontFamily="ui-monospace">
+          [d → 14336]
+        </text>
+
+        {/* SiLU */}
+        <line x1={xW + boxW} y1={yGate} x2={xMid - 60 - 5} y2={yGate} stroke="#9a9aa8" markerEnd="url(#arr)" />
+        <rect x={xMid - 60} y={yGate - 18} width={60} height={36} rx={6} fill="#101018" stroke="#ffb84d" />
+        <text x={xMid - 30} y={yGate + 5} textAnchor="middle" fill="#ffb84d" fontSize="12" fontWeight="600">
+          SiLU
+        </text>
+
+        {/* into multiplication */}
+        <line x1={xMid} y1={yGate} x2={xMid + 30} y2={yMul - 10} stroke="#9a9aa8" markerEnd="url(#arr)" />
+        <line x1={xW + boxW} y1={yUp} x2={xMid + 30} y2={yMul + 10} stroke="#9a9aa8" markerEnd="url(#arr)" />
+
+        {/* multiplication ⊙ */}
+        <circle cx={xMid + 50} cy={yMul} r={18} fill="#0d0d12" stroke="#ff5c7c" strokeWidth="2" />
+        <text x={xMid + 50} y={yMul + 6} textAnchor="middle" fill="#ff5c7c" fontSize="18" fontWeight="700">⊙</text>
+        <text x={xMid + 50} y={yMul + 40} textAnchor="middle" fill="#ff5c7c" fontSize="10" fontFamily="ui-monospace">
+          elementwise
+        </text>
+
+        {/* h */}
+        <line x1={xMid + 68} y1={yMul} x2={xDown - 5} y2={yMul} stroke="#9a9aa8" markerEnd="url(#arr)" />
+
+        {/* W_down */}
+        <rect x={xDown} y={yMid - boxH / 2} width={boxW} height={boxH} rx={6} fill="#0d1512" stroke="#00ffb0" />
+        <text x={xDown + boxW / 2} y={yMid + 4} textAnchor="middle" fill="#00ffb0" fontSize="13" fontWeight="600">
+          W_down
+        </text>
+        <text x={xDown + boxW / 2} y={yMid + 20} textAnchor="middle" fill="#62626d" fontSize="10" fontFamily="ui-monospace">
+          [14336 → d]
+        </text>
+
+        {/* output y */}
+        <line x1={xDown + boxW} y1={yMid} x2={xOut - 5} y2={yMid} stroke="#9a9aa8" markerEnd="url(#arr)" />
+        <rect x={xOut} y={yMid - boxH / 2} width={38} height={boxH} rx={6} fill="#0d0d12" stroke="#7c5cff" />
+        <text x={xOut + 19} y={yMid + 5} textAnchor="middle" fill="#a08bff" fontSize="13" fontWeight="600">
+          y
+        </text>
+
+        {/* Bottom summary sizes */}
+        <text x={xMid + 50} y={H - 100} textAnchor="middle" fill="#62626d" fontSize="10" fontFamily="ui-monospace">
+          중간 폭 [14336]
+        </text>
+
+        {/* Activation curve inset */}
+        <g transform={`translate(${xMid - 90}, ${H - 90})`}>
+          <text x={0} y={-4} fill="#62626d" fontSize="10" fontFamily="ui-monospace">SiLU: x · sigmoid(x)</text>
+          <rect x={0} y={0} width={180} height={70} fill="#050505" stroke="#141419" rx={6} />
+          <line x1={0} y1={50} x2={180} y2={50} stroke="#1c1c22" />
+          <line x1={90} y1={0} x2={90} y2={70} stroke="#1c1c22" />
+          <path
+            d={Array.from({ length: 60 }, (_, i) => {
+              const x = -4 + (i / 59) * 8
+              const y = x / (1 + Math.exp(-x))
+              const px = 90 + x * 20
+              const py = 50 - y * 20
+              return `${i === 0 ? 'M' : 'L'}${px.toFixed(1)} ${py.toFixed(1)}`
+            }).join(' ')}
+            fill="none" stroke="#ffb84d" strokeWidth="1.5"
+          />
+        </g>
+      </svg>
+
+      <pre style={{ marginTop: 12 }}>{`gate = x @ W_gate         # [d] → [14336]
+up   = x @ W_up            # [d] → [14336]
+h    = SiLU(gate) * up     # elementwise gating
+y    = h @ W_down          # [14336] → [d]`}</pre>
+
+      <div className="dim" style={{ fontSize: 12 }}>
+        · <b>SiLU(gate)</b>이 "얼마나 통과시킬지" 문 역할, <b>up</b>이 "실제 값". 곱해서 <b>정보에 게이팅</b>을 겁니다.<br />
+        · 원조 ReLU MLP는 행렬 2개(W1, W2)였는데, SwiGLU는 3개(W_gate, W_up, W_down)입니다. 그래서 파라미터 계산이 <b>3 · d · 4d</b>가 아니라 <b>3 · d · (~2.7d)</b> 같은 형태예요.<br />
+        · Llama 3 8B: d=4096, intermediate=14336 → SwiGLU 한 층 파라미터 ≈ <b>176M</b>. 이게 32번 쌓입니다.
+      </div>
+    </div>
   )
 }
 

@@ -67,6 +67,8 @@ export function CpuGpuChapter() {
               LLM 커널이 텐서 레이아웃과 stride에 예민한 이유가 여기 있어요.</li>
           </ul>
         </div>
+        <WarpDivergenceDemo />
+        <CoalescingDemo />
       </section>
     </>
   )
@@ -127,6 +129,177 @@ function ParallelismDemo() {
 
       <div className="dim" style={{ fontSize: 13, marginTop: 12 }}>
         CPU는 한 틱에 1픽셀씩 순차, GPU는 첫 틱에 16픽셀을 한꺼번에. 실제 GPU는 이것을 <b>수만 개 코어</b>로 확장한 것입니다.
+      </div>
+    </div>
+  )
+}
+
+function WarpDivergenceDemo() {
+  const [mode, setMode] = useState<'convergent' | 'divergent'>('convergent')
+  // 32 threads in a warp
+  // convergent: all take same branch (e.g. all if)
+  // divergent: alternating threads take different branches
+  const threads = Array.from({ length: 32 }, (_, i) => {
+    const takesIf = mode === 'convergent' ? true : i % 2 === 0
+    return { i, takesIf }
+  })
+  const ifCount = threads.filter((t) => t.takesIf).length
+  const elseCount = 32 - ifCount
+
+  const cycles = mode === 'convergent' ? 4 : 8
+  const efficiency = mode === 'convergent' ? 100 : 50
+
+  return (
+    <div className="card padded" style={{ marginTop: 16 }}>
+      <div className="hstack" style={{ justifyContent: 'space-between', marginBottom: 12 }}>
+        <div>
+          <div style={{ fontSize: 15, fontWeight: 600 }}>Warp Divergence 시각화</div>
+          <div className="dim" style={{ fontSize: 13 }}>
+            32개 스레드가 하나의 warp. 같은 분기를 타면 병렬 실행, 다른 분기를 타면 순차 실행.
+          </div>
+        </div>
+        <div className="hstack">
+          <button className={mode === 'convergent' ? 'primary' : ''} onClick={() => setMode('convergent')}>수렴</button>
+          <button className={mode === 'divergent' ? 'primary' : ''} onClick={() => setMode('divergent')}>발산</button>
+        </div>
+      </div>
+
+      <pre style={{ margin: '0 0 14px' }}>{`if (data[tid] > threshold) {   // Path A — ${mode === 'convergent' ? '전 스레드가 true' : '짝수 스레드만 true'}
+  heavy_work_A();
+} else {                        // Path B
+  heavy_work_B();
+}`}</pre>
+
+      <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>WARP · 32 threads</div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(32, 1fr)', gap: 2 }}>
+        {threads.map((t) => (
+          <div
+            key={t.i}
+            title={`thread ${t.i}`}
+            style={{
+              aspectRatio: '1 / 1',
+              background: t.takesIf ? '#00ffb055' : '#7c5cff55',
+              border: `1px solid ${t.takesIf ? '#00ffb0' : '#7c5cff'}`,
+              borderRadius: 3,
+            }}
+          />
+        ))}
+      </div>
+      <div className="hstack" style={{ marginTop: 8, fontSize: 12 }}>
+        <span className="chip" style={{ color: '#00ffb0', borderColor: '#00ffb055' }}>Path A · {ifCount}</span>
+        <span className="chip" style={{ color: '#7c5cff', borderColor: '#7c5cff55' }}>Path B · {elseCount}</span>
+      </div>
+
+      <div className="mono dim" style={{ fontSize: 11, marginTop: 20, marginBottom: 6 }}>실행 타임라인 (시간 →)</div>
+      <div style={{ display: 'grid', gridTemplateColumns: '80px 1fr', gap: 8, alignItems: 'center' }}>
+        <div className="mono mute" style={{ fontSize: 11 }}>Path A</div>
+        <div style={{ display: 'flex', gap: 3 }}>
+          {Array.from({ length: cycles / (mode === 'divergent' ? 2 : 1) }, (_, i) => (
+            <div key={i} style={{
+              flex: 1, height: 22,
+              background: '#00ffb033',
+              border: '1px solid #00ffb055',
+              borderRadius: 4,
+            }} />
+          ))}
+          {mode === 'divergent' && Array.from({ length: 4 }, (_, i) => (
+            <div key={`idle-a${i}`} style={{
+              flex: 1, height: 22,
+              background: '#080808', border: '1px dashed #222', borderRadius: 4,
+            }} />
+          ))}
+        </div>
+        <div className="mono mute" style={{ fontSize: 11 }}>Path B</div>
+        <div style={{ display: 'flex', gap: 3 }}>
+          {mode === 'divergent' && Array.from({ length: 4 }, (_, i) => (
+            <div key={`idle-b${i}`} style={{
+              flex: 1, height: 22,
+              background: '#080808', border: '1px dashed #222', borderRadius: 4,
+            }} />
+          ))}
+          {mode === 'divergent' && Array.from({ length: 4 }, (_, i) => (
+            <div key={i} style={{
+              flex: 1, height: 22,
+              background: '#7c5cff33', border: '1px solid #7c5cff55', borderRadius: 4,
+            }} />
+          ))}
+          {mode === 'convergent' && (
+            <div className="mono mute" style={{ fontSize: 11, alignSelf: 'center' }}>(taken by no threads · skipped)</div>
+          )}
+        </div>
+      </div>
+
+      <div className="hstack" style={{ marginTop: 14 }}>
+        <span className="chip">clock cycles: {cycles}</span>
+        <span className="chip" style={{ color: efficiency > 75 ? 'var(--accent)' : 'var(--warn)' }}>
+          병렬 효율: {efficiency}%
+        </span>
+      </div>
+    </div>
+  )
+}
+
+function CoalescingDemo() {
+  const [mode, setMode] = useState<'coalesced' | 'strided'>('coalesced')
+  const stride = mode === 'coalesced' ? 1 : 8
+  const threads = 16
+  const memCells = 128
+  const accessedIdx = Array.from({ length: threads }, (_, i) => i * stride)
+  const accessed = new Set(accessedIdx)
+  // group by 32-byte transaction (4 cells per transaction here for visibility)
+  const perTx = 4
+  const txIds = new Set<number>()
+  accessedIdx.forEach((i) => txIds.add(Math.floor(i / perTx)))
+  const txCount = txIds.size
+
+  return (
+    <div className="card padded" style={{ marginTop: 16 }}>
+      <div className="hstack" style={{ justifyContent: 'space-between', marginBottom: 12 }}>
+        <div>
+          <div style={{ fontSize: 15, fontWeight: 600 }}>Memory Coalescing 시각화</div>
+          <div className="dim" style={{ fontSize: 13 }}>
+            16개 스레드가 HBM을 읽습니다. 연속 주소를 읽으면 트랜잭션 하나로, 흩어지면 여러 번으로.
+          </div>
+        </div>
+        <div className="hstack">
+          <button className={mode === 'coalesced' ? 'primary' : ''} onClick={() => setMode('coalesced')}>연속</button>
+          <button className={mode === 'strided' ? 'primary' : ''} onClick={() => setMode('strided')}>스트라이드</button>
+        </div>
+      </div>
+
+      <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>HBM · 128 addresses (4 addr/transaction)</div>
+      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${memCells}, 1fr)`, gap: 1 }}>
+        {Array.from({ length: memCells }, (_, i) => {
+          const isAccessed = accessed.has(i)
+          const txId = Math.floor(i / perTx)
+          const isInAccessedTx = txIds.has(txId)
+          return (
+            <div
+              key={i}
+              style={{
+                aspectRatio: '1 / 2',
+                background: isAccessed ? '#00ffb0' : isInAccessedTx ? '#00ffb022' : '#0a0a0a',
+                border: (i + 1) % perTx === 0 ? '1px solid #1c1c22' : 'none',
+                borderRight: (i + 1) % perTx === 0 ? '2px solid #2a2a33' : 'none',
+              }}
+            />
+          )
+        })}
+      </div>
+
+      <div className="hstack" style={{ marginTop: 14 }}>
+        <span className="chip">읽은 스레드: {threads}</span>
+        <span className="chip" style={{ color: txCount <= 4 ? 'var(--accent)' : 'var(--danger)' }}>
+          HBM 트랜잭션: {txCount}
+        </span>
+        <span className="chip" style={{ color: txCount <= 4 ? 'var(--accent)' : 'var(--danger)' }}>
+          실효 대역폭: {Math.round((threads / (txCount * perTx)) * 100)}%
+        </span>
+      </div>
+
+      <div className="dim" style={{ fontSize: 12, marginTop: 10 }}>
+        연속 접근이면 16 스레드 요청이 <b>4개 트랜잭션</b>에 다 담기지만,
+        스트라이드로 흩어지면 <b>{mode === 'strided' ? txCount : 16}개 트랜잭션</b>이 필요해 대역폭이 뚝 떨어집니다.
       </div>
     </div>
   )

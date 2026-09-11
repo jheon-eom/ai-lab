@@ -60,6 +60,7 @@ export function SamplingChapter() {
             <li><b>min-p</b>, <b>typical-p</b> 같은 변형도 로컬 서빙 스택에서 자주 보입니다.</li>
           </ul>
         </div>
+        <TopKPDemo />
       </section>
 
       <section className="section">
@@ -86,6 +87,140 @@ input_ids = input_ids + [next_id]          # 다시 첫 줄로`}</pre>
 
 const vocab = ['맛있다', '먹었다', '갔다', '봤다', '샀다', '만들었다', '고쳤다', '읽었다']
 const baseLogits = [4.2, 3.8, 2.1, 2.9, 1.4, 3.1, 0.9, 2.5]
+
+function TopKPDemo() {
+  const [mode, setMode] = useState<'topk' | 'topp'>('topp')
+  const [k, setK] = useState(3)
+  const [p, setP] = useState(0.9)
+
+  const probs = useMemo(() => {
+    const max = Math.max(...baseLogits)
+    const exp = baseLogits.map((v) => Math.exp(v - max))
+    const sum = exp.reduce((a, b) => a + b, 0)
+    return exp.map((v) => v / sum)
+  }, [])
+
+  // sort by probability descending, remember original index
+  const sorted = useMemo(
+    () => probs.map((pr, i) => ({ i, w: vocab[i], p: pr })).sort((a, b) => b.p - a.p),
+    [probs],
+  )
+
+  // compute which are kept
+  const kept = useMemo(() => {
+    const set = new Set<number>()
+    if (mode === 'topk') {
+      for (let idx = 0; idx < Math.min(k, sorted.length); idx++) set.add(sorted[idx].i)
+    } else {
+      let cum = 0
+      for (const s of sorted) {
+        set.add(s.i)
+        cum += s.p
+        if (cum >= p) break
+      }
+    }
+    return set
+  }, [mode, k, p, sorted])
+
+  // renormalize kept probs
+  const keptSum = sorted.filter((s) => kept.has(s.i)).reduce((a, b) => a + b.p, 0)
+  const finalProbs = sorted.map((s) => ({ ...s, finalP: kept.has(s.i) ? s.p / keptSum : 0 }))
+
+  const maxP = Math.max(...probs)
+
+  return (
+    <div className="card padded" style={{ marginTop: 16 }}>
+      <div className="hstack" style={{ justifyContent: 'space-between', marginBottom: 12 }}>
+        <div>
+          <div style={{ fontSize: 15, fontWeight: 600 }}>top-k / top-p 필터링 시각화</div>
+          <div className="dim" style={{ fontSize: 13 }}>
+            확률을 큰 순서로 나열하고, 컷오프 이상의 토큰만 남긴 뒤 다시 정규화합니다.
+          </div>
+        </div>
+        <div className="hstack">
+          <button className={mode === 'topk' ? 'primary' : ''} onClick={() => setMode('topk')}>top-k</button>
+          <button className={mode === 'topp' ? 'primary' : ''} onClick={() => setMode('topp')}>top-p</button>
+        </div>
+      </div>
+
+      <div className="hstack" style={{ marginBottom: 12 }}>
+        {mode === 'topk' ? (
+          <>
+            <span className="dim">k =</span>
+            <input type="range" min="1" max="8" value={k} onChange={(e) => setK(Number(e.target.value))} style={{ width: 180 }} />
+            <span className="chip accent">k = {k}</span>
+          </>
+        ) : (
+          <>
+            <span className="dim">p =</span>
+            <input type="range" min="0.1" max="1" step="0.05" value={p} onChange={(e) => setP(Number(e.target.value))} style={{ width: 180 }} />
+            <span className="chip accent">p = {p.toFixed(2)}</span>
+          </>
+        )}
+        <span className="chip">살아남은 토큰: {kept.size} / {vocab.length}</span>
+      </div>
+
+      <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>정렬된 확률 (큰 → 작음) · 컷오프 이하는 회색</div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+        {finalProbs.map((s) => {
+          const isKept = kept.has(s.i)
+          const width = (s.p / maxP) * 100
+          return (
+            <div key={s.i} style={{ display: 'grid', gridTemplateColumns: '80px 1fr 60px 60px', gap: 10, alignItems: 'center' }}>
+              <span className="mono" style={{ fontSize: 13, color: isKept ? 'var(--text)' : 'var(--text-mute)' }}>
+                {s.w}
+              </span>
+              <div style={{ position: 'relative', height: 18, background: '#0a0a0a', borderRadius: 4, overflow: 'hidden' }}>
+                <div
+                  style={{
+                    width: `${width}%`,
+                    height: '100%',
+                    background: isKept
+                      ? 'linear-gradient(90deg, #00ffb0aa, #00ffb055)'
+                      : 'linear-gradient(90deg, #33333355, #33333322)',
+                    transition: 'width 200ms ease',
+                  }}
+                />
+                {isKept && s.finalP !== s.p && (
+                  <div
+                    style={{
+                      position: 'absolute',
+                      left: `${width}%`,
+                      top: 0,
+                      bottom: 0,
+                      width: `${((s.finalP - s.p) / maxP) * 100}%`,
+                      background: 'linear-gradient(90deg, #7c5cff88, #7c5cff44)',
+                      borderLeft: '1px dashed #7c5cff',
+                    }}
+                  />
+                )}
+              </div>
+              <span className="mono mute" style={{ fontSize: 11, textAlign: 'right' }}>
+                {(s.p * 100).toFixed(1)}%
+              </span>
+              <span className="mono" style={{ fontSize: 11, textAlign: 'right', color: isKept ? 'var(--accent)' : 'var(--text-mute)' }}>
+                → {(s.finalP * 100).toFixed(1)}%
+              </span>
+            </div>
+          )
+        })}
+      </div>
+
+      <div className="dim" style={{ fontSize: 12, marginTop: 14 }}>
+        {mode === 'topk' ? (
+          <>상위 <b>{k}</b>개만 남기고 나머지는 확률 0. 남은 것들의 합이 1이 되도록 재정규화.</>
+        ) : (
+          <>누적 확률 <b>{(p * 100).toFixed(0)}%</b>가 될 때까지의 토큰만 유지. 뾰족한 분포에서는 <b>훨씬 적은 토큰</b>이 살아남아 안전해집니다.</>
+        )}
+      </div>
+
+      <div className="callout" style={{ marginTop: 14 }}>
+        <b>top-k vs top-p</b>: top-k는 항상 k개 고정. top-p는 분포에 따라 <b>남는 개수가 달라짐</b> — 확신이 높으면 1~2개,
+        모호하면 수십 개까지. 최근 서빙에서는 top-p가 더 많이 쓰이고, 둘을 함께 적용하기도 합니다 (min-p, typical-p 같은 변형도).
+      </div>
+    </div>
+  )
+}
 
 function SamplingDemo() {
   const [T, setT] = useState(1)

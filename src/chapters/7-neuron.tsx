@@ -31,6 +31,7 @@ export function NeuronChapter() {
           뉴런을 여러 개 쌓으면 층이 됩니다. 층은 결국 <b>행렬 곱</b>입니다. 그래서 5장에서 배운 MAC이
           바로 여기에 쓰입니다.
         </p>
+        <NetworkDiagram />
         <pre>{`# 일반적인 fully-connected layer (교과서 형태)
 h = σ(W @ x + b)     # W: [out, in],  x: [in],  h: [out]
 
@@ -140,6 +141,103 @@ function applyAct(a: string, z: number): number {
   if (a === 'tanh') return Math.tanh(z)
   // GELU approx
   return 0.5 * z * (1 + Math.tanh(Math.sqrt(2 / Math.PI) * (z + 0.044715 * z ** 3)))
+}
+
+function NetworkDiagram() {
+  const [highlight, setHighlight] = useState<{ layer: number; node: number } | null>(null)
+  const layers = [4, 6, 6, 3] // input, hidden, hidden, output
+  const W = 640
+  const H = 260
+  const colX = (li: number) => 60 + li * ((W - 120) / (layers.length - 1))
+  const nodeY = (li: number, i: number) => {
+    const n = layers[li]
+    const spacing = (H - 40) / (n + 1)
+    return 20 + spacing * (i + 1)
+  }
+
+  const layerLabels = ['input\n[in=4]', 'W1·x+b1\n→σ\n[k·in=6]', 'W2·h1+b2\n→σ\n[6]', 'W3·h2+b3\n[out=3]']
+
+  return (
+    <div className="card padded">
+      <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 6 }}>여러 층 = 여러 행렬 곱</div>
+      <div className="dim" style={{ fontSize: 13, marginBottom: 12 }}>
+        각 층은 <b>완전 연결(fully-connected)</b>. 한 층의 모든 뉴런이 다음 층 모든 뉴런과 연결되고,
+        그 가중치의 집합이 하나의 행렬 W가 됩니다. 노드에 마우스를 올려 연결을 확인해 보세요.
+      </div>
+
+      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', maxWidth: 780 }}>
+        {/* connections */}
+        {layers.slice(0, -1).map((n, li) =>
+          Array.from({ length: n }, (_, i) =>
+            Array.from({ length: layers[li + 1] }, (_, j) => {
+              const hot =
+                highlight &&
+                ((highlight.layer === li && highlight.node === i) ||
+                  (highlight.layer === li + 1 && highlight.node === j))
+              return (
+                <line
+                  key={`${li}-${i}-${j}`}
+                  x1={colX(li)} y1={nodeY(li, i)}
+                  x2={colX(li + 1)} y2={nodeY(li + 1, j)}
+                  stroke={hot ? '#00ffb0' : '#1c1c22'}
+                  strokeWidth={hot ? 1.4 : 0.7}
+                  opacity={hot ? 0.9 : 0.6}
+                />
+              )
+            }),
+          ),
+        )}
+
+        {/* nodes */}
+        {layers.map((n, li) =>
+          Array.from({ length: n }, (_, i) => {
+            const isHot = highlight?.layer === li && highlight?.node === i
+            const isInput = li === 0
+            const isOutput = li === layers.length - 1
+            const color = isInput ? '#7c5cff' : isOutput ? '#ffb84d' : '#00ffb0'
+            return (
+              <g key={`n-${li}-${i}`}>
+                <circle
+                  cx={colX(li)} cy={nodeY(li, i)}
+                  r={isHot ? 9 : 7}
+                  fill={isHot ? color : '#0a0a0a'}
+                  stroke={color}
+                  strokeWidth={2}
+                  style={{ cursor: 'pointer' }}
+                  onMouseEnter={() => setHighlight({ layer: li, node: i })}
+                  onMouseLeave={() => setHighlight(null)}
+                />
+              </g>
+            )
+          }),
+        )}
+
+        {/* labels */}
+        {layers.map((_, li) => (
+          <text key={`lb-${li}`} x={colX(li)} y={H - 6} fill="#62626d" fontSize="10" textAnchor="middle" fontFamily="ui-monospace">
+            {layerLabels[li].split('\n').map((line, k) => (
+              <tspan key={k} x={colX(li)} dy={k === 0 ? 0 : 11}>{line}</tspan>
+            ))}
+          </text>
+        ))}
+      </svg>
+
+      <div className="hstack" style={{ marginTop: 8 }}>
+        <span className="chip" style={{ color: '#7c5cff', borderColor: '#7c5cff55' }}>input x</span>
+        <span className="chip" style={{ color: '#00ffb0', borderColor: '#00ffb055' }}>hidden h</span>
+        <span className="chip" style={{ color: '#ffb84d', borderColor: '#ffb84d55' }}>output y</span>
+      </div>
+
+      <div className="mono dim" style={{ fontSize: 12, marginTop: 14 }}>
+        <div>h1 = σ(<span style={{ color: '#00ffb0' }}>W1</span> · x + b1)  · W1 shape [6 × 4]</div>
+        <div>h2 = σ(<span style={{ color: '#00ffb0' }}>W2</span> · h1 + b2) · W2 shape [6 × 6]</div>
+        <div>y  =   <span style={{ color: '#00ffb0' }}>W3</span> · h2 + b3   · W3 shape [3 × 6]</div>
+        <div style={{ marginTop: 6, color: 'var(--text-mute)' }}>
+          → 총 <b className="accent">4·6 + 6·6 + 6·3 = 78</b>개 가중치. LLM은 이 숫자가 층당 <b>수천만~수억</b>이 되는 거예요.
+        </div>
+      </div>
+    </div>
+  )
 }
 
 function ActivationCurves() {

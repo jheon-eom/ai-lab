@@ -18,6 +18,7 @@ export function TokenizerChapter() {
           Llama 3는 <b>128K</b>, 예전 GPT-2/3는 <b>~5만</b> 수준이었습니다.
         </p>
         <BpeDemo />
+        <BpePairFrequency />
       </section>
 
       <section className="section">
@@ -96,6 +97,133 @@ function BpeDemo() {
       <div className="dim" style={{ marginTop: 12, fontSize: 12 }}>
         토큰 수: <b className="accent">{stages[step].length}</b>
       </div>
+    </div>
+  )
+}
+
+function BpePairFrequency() {
+  const [step, setStep] = useState(0)
+
+  // simulate corpus tokens through iterative merges
+  const corpus = 'the cat sat the mat the bat the cat'
+
+  const stages = useMemo(() => {
+    const runs: { tokens: string[]; pairCounts: [string, number][]; chosen?: [string, string] }[] = []
+    let toks = corpus.split('').map((c) => (c === ' ' ? '␣' : c))
+    for (let k = 0; k < 4; k++) {
+      // count pairs
+      const counts = new Map<string, number>()
+      for (let i = 0; i < toks.length - 1; i++) {
+        if (toks[i] === '␣' || toks[i + 1] === '␣') continue
+        const key = `${toks[i]}|${toks[i + 1]}`
+        counts.set(key, (counts.get(key) ?? 0) + 1)
+      }
+      const sorted = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]).slice(0, 6)
+      const topKey = sorted[0]?.[0]
+      const chosen = topKey ? (topKey.split('|') as [string, string]) : undefined
+      runs.push({
+        tokens: toks.slice(),
+        pairCounts: sorted.map(([k, v]) => [k.replace('|', ''), v]),
+        chosen,
+      })
+      if (chosen) toks = mergePair(toks, chosen[0], chosen[1])
+    }
+    // final state
+    runs.push({ tokens: toks, pairCounts: [] })
+    return runs
+  }, [])
+
+  const cur = stages[step]
+  const maxCount = Math.max(1, ...cur.pairCounts.map(([, c]) => c))
+
+  return (
+    <div className="card padded" style={{ marginTop: 16 }}>
+      <div className="hstack" style={{ justifyContent: 'space-between', marginBottom: 12 }}>
+        <div>
+          <div style={{ fontSize: 15, fontWeight: 600 }}>BPE 알고리즘 — 가장 빈번한 쌍 선택</div>
+          <div className="dim" style={{ fontSize: 13 }}>
+            매 반복마다 <b>모든 인접 쌍의 빈도</b>를 세고, <b>가장 많이 나타난 쌍</b>을 하나의 토큰으로 합칩니다.
+          </div>
+        </div>
+        <div className="hstack">
+          {stages.map((_, i) => (
+            <button key={i} className={step === i ? 'primary' : ''} onClick={() => setStep(i)}>
+              iter {i}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>corpus: "{corpus}"</div>
+      <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>현재 토큰 시퀀스 ({cur.tokens.length}개)</div>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 3, padding: 10, background: '#050505', border: '1px solid var(--border)', borderRadius: 8 }}>
+        {cur.tokens.map((t, i) => {
+          const isPairStart =
+            cur.chosen && t === cur.chosen[0] && cur.tokens[i + 1] === cur.chosen[1]
+          const isPairEnd =
+            cur.chosen && i > 0 && t === cur.chosen[1] && cur.tokens[i - 1] === cur.chosen[0]
+          const highlighted = isPairStart || isPairEnd
+          return (
+            <span
+              key={i}
+              className="mono"
+              style={{
+                padding: '3px 7px',
+                fontSize: 12,
+                background: highlighted ? '#0d3a2c' : t === '␣' ? 'transparent' : '#101014',
+                border: highlighted ? '1px solid var(--accent)' : t === '␣' ? '1px dashed #333' : '1px solid var(--border)',
+                color: highlighted ? 'var(--accent)' : t === '␣' ? 'var(--text-mute)' : 'var(--text)',
+                borderRadius: 4,
+              }}
+            >
+              {t}
+            </span>
+          )
+        })}
+      </div>
+
+      {cur.pairCounts.length > 0 && (
+        <>
+          <div className="mono dim" style={{ fontSize: 11, marginTop: 16, marginBottom: 6 }}>인접 쌍 빈도</div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            {cur.pairCounts.map(([pair, cnt], idx) => {
+              const isTop = idx === 0
+              return (
+                <div key={pair} style={{ display: 'grid', gridTemplateColumns: '80px 1fr 40px', gap: 10, alignItems: 'center' }}>
+                  <span className="mono" style={{ fontSize: 13, color: isTop ? 'var(--accent)' : 'var(--text)' }}>
+                    {pair}
+                  </span>
+                  <div style={{ height: 14, background: '#0a0a0a', borderRadius: 4, overflow: 'hidden' }}>
+                    <div
+                      style={{
+                        width: `${(cnt / maxCount) * 100}%`,
+                        height: '100%',
+                        background: isTop ? 'var(--accent)' : '#7c5cff77',
+                        transition: 'width 200ms ease',
+                      }}
+                    />
+                  </div>
+                  <span className="mono dim" style={{ fontSize: 12, textAlign: 'right' }}>{cnt}</span>
+                </div>
+              )
+            })}
+          </div>
+          <div className="dim" style={{ fontSize: 12, marginTop: 12 }}>
+            {cur.chosen ? (
+              <>다음 스텝에서 <b className="accent">'{cur.chosen.join('')}'</b>가 새 토큰으로 vocab에 추가됩니다.</>
+            ) : (
+              <>더 이상 병합할 쌍이 없습니다.</>
+            )}
+          </div>
+        </>
+      )}
+
+      {cur.pairCounts.length === 0 && (
+        <div className="callout" style={{ marginTop: 14 }}>
+          이 과정을 <b>수만~수십만 번</b> 반복해 학습이 끝나면, vocab에 자주 등장하는 어근·접미사·단어가 하나의 토큰으로 자리 잡습니다.
+          실제 BPE는 여기에 pre-tokenization, byte-level fallback 같은 세부 규칙이 붙어요.
+        </div>
+      )}
     </div>
   )
 }

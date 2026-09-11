@@ -146,9 +146,11 @@ export function LogicGateChapter() {
           그것을 <b>32개 겹치면</b> 32-bit 정수 덧셈기. 곱셈은 이것을 여러 번 반복하는 회로입니다.
           <b> AI 칩의 곱셈기 유닛(MAC)</b>은 이 조합의 아주 정교한 버전입니다.
         </p>
+        <HalfAdderDemo />
         <pre>{`half_adder(A, B):
   Sum   = A XOR B
   Carry = A AND B`}</pre>
+        <RippleAdderDemo />
       </section>
 
       <section className="section">
@@ -169,3 +171,193 @@ OR(A,B)    = NAND( NAND(A,A), NAND(B,B) )`}</pre>
 
 const th: React.CSSProperties = { padding: '8px 12px', borderBottom: '1px solid var(--border)', fontWeight: 500 }
 const td: React.CSSProperties = { padding: '8px 12px', borderBottom: '1px solid var(--border)', fontFamily: 'var(--mono)' }
+
+function HalfAdderDemo() {
+  const [a, setA] = useState(1)
+  const [b, setB] = useState(1)
+  const sum = a ^ b
+  const carry = a & b
+
+  const wireColor = (v: number) => (v ? '#00ffb0' : '#333')
+
+  return (
+    <div className="card padded">
+      <div className="hstack" style={{ justifyContent: 'space-between' }}>
+        <div>
+          <div style={{ fontSize: 15, fontWeight: 600 }}>Half Adder</div>
+          <div className="dim" style={{ fontSize: 13 }}>
+            XOR로 Sum, AND로 Carry. 이 두 게이트 조합이 1비트 덧셈기입니다.
+          </div>
+        </div>
+        <div className="hstack">
+          <button className={a ? 'primary' : ''} onClick={() => setA((v) => (v ? 0 : 1))}>
+            A = {a}
+          </button>
+          <button className={b ? 'primary' : ''} onClick={() => setB((v) => (v ? 0 : 1))}>
+            B = {b}
+          </button>
+        </div>
+      </div>
+
+      <svg viewBox="0 0 560 240" style={{ width: '100%', height: 240, marginTop: 16 }}>
+        {/* input A */}
+        <text x="20" y="55" fill="#9a9aa8" fontSize="12">A = {a}</text>
+        <line x1="40" y1="70" x2="180" y2="70" stroke={wireColor(a)} strokeWidth="2" />
+        <line x1="120" y1="70" x2="120" y2="180" stroke={wireColor(a)} strokeWidth="2" />
+        <line x1="120" y1="180" x2="180" y2="180" stroke={wireColor(a)} strokeWidth="2" />
+
+        {/* input B */}
+        <text x="20" y="115" fill="#9a9aa8" fontSize="12">B = {b}</text>
+        <line x1="40" y1="130" x2="180" y2="130" stroke={wireColor(b)} strokeWidth="2" />
+        <line x1="150" y1="130" x2="150" y2="200" stroke={wireColor(b)} strokeWidth="2" />
+        <line x1="150" y1="200" x2="180" y2="200" stroke={wireColor(b)} strokeWidth="2" />
+
+        {/* XOR gate */}
+        <rect x="180" y="65" width="120" height="60" rx="8" fill="#0d0d12" stroke="#7c5cff" />
+        <text x="240" y="102" textAnchor="middle" fill="#a08bff" fontSize="16" fontWeight="700">
+          XOR
+        </text>
+
+        {/* AND gate */}
+        <rect x="180" y="170" width="120" height="50" rx="8" fill="#0d0d12" stroke="#00ffb0" />
+        <text x="240" y="202" textAnchor="middle" fill="#00ffb0" fontSize="16" fontWeight="700">
+          AND
+        </text>
+
+        {/* output Sum */}
+        <line x1="300" y1="95" x2="500" y2="95" stroke={wireColor(sum)} strokeWidth="2" />
+        <text x="510" y="99" fill={sum ? '#00ffb0' : '#9a9aa8'} fontSize="13" fontWeight="600">
+          Sum = {sum}
+        </text>
+
+        {/* output Carry */}
+        <line x1="300" y1="195" x2="500" y2="195" stroke={wireColor(carry)} strokeWidth="2" />
+        <text x="510" y="199" fill={carry ? '#00ffb0' : '#9a9aa8'} fontSize="13" fontWeight="600">
+          Carry = {carry}
+        </text>
+      </svg>
+
+      <div className="hstack" style={{ marginTop: 8 }}>
+        <span className="chip">{a} + {b} = {(carry << 1) | sum} (2진수 {carry}{sum})</span>
+      </div>
+    </div>
+  )
+}
+
+function RippleAdderDemo() {
+  const [a, setA] = useState(0b1011) // 11
+  const [b, setB] = useState(0b0110) // 6
+  const bits = 4
+  const sum = (a + b) & ((1 << (bits + 1)) - 1)
+
+  const bitAt = (n: number, i: number) => (n >> i) & 1
+  const cells: { ai: number; bi: number; cin: number; s: number; cout: number }[] = []
+  let c = 0
+  for (let i = 0; i < bits; i++) {
+    const ai = bitAt(a, i)
+    const bi = bitAt(b, i)
+    const s = ai ^ bi ^ c
+    const cout = (ai & bi) | (c & (ai ^ bi))
+    cells.push({ ai, bi, cin: c, s, cout })
+    c = cout
+  }
+
+  const cell = (v: number, hot: boolean) => ({
+    width: 36,
+    height: 36,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 6,
+    fontFamily: 'var(--mono)',
+    fontSize: 13,
+    background: hot && v ? '#0d3a2c' : hot ? '#14140a' : '#101014',
+    color: hot && v ? 'var(--accent)' : hot ? 'var(--warn)' : v ? 'var(--text)' : 'var(--text-mute)',
+    border: `1px solid ${hot ? (v ? 'var(--accent-dim)' : '#54430a') : 'var(--border)'}`,
+    fontWeight: 600,
+  })
+
+  return (
+    <div className="card padded" style={{ marginTop: 16 }}>
+      <div className="hstack" style={{ justifyContent: 'space-between', marginBottom: 12 }}>
+        <div>
+          <div style={{ fontSize: 15, fontWeight: 600 }}>4-bit Ripple-Carry Adder</div>
+          <div className="dim" style={{ fontSize: 13 }}>
+            Full Adder 4개를 이어붙이면 4-bit 정수 덧셈기가 됩니다. Carry가 오른쪽에서 왼쪽으로 흘러갑니다.
+          </div>
+        </div>
+        <div className="hstack">
+          <button onClick={() => { setA(Math.floor(Math.random() * 16)); setB(Math.floor(Math.random() * 16)) }}>
+            random
+          </button>
+        </div>
+      </div>
+
+      <div className="hstack" style={{ gap: 20, alignItems: 'flex-start' }}>
+        <div>
+          <div className="dim mono" style={{ fontSize: 11, marginBottom: 6 }}>A = {a}</div>
+          <input
+            type="range" min="0" max="15" value={a}
+            onChange={(e) => setA(Number(e.target.value))}
+            style={{ width: 140 }}
+          />
+        </div>
+        <div>
+          <div className="dim mono" style={{ fontSize: 11, marginBottom: 6 }}>B = {b}</div>
+          <input
+            type="range" min="0" max="15" value={b}
+            onChange={(e) => setB(Number(e.target.value))}
+            style={{ width: 140 }}
+          />
+        </div>
+      </div>
+
+      <div style={{ overflowX: 'auto', marginTop: 20 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '80px repeat(4, 1fr)', gap: 8, minWidth: 480 }}>
+          <div className="mono dim" style={{ fontSize: 11, alignSelf: 'center' }}>bit position</div>
+          {[3, 2, 1, 0].map((i) => (
+            <div key={i} className="mono mute" style={{ fontSize: 11, textAlign: 'center' }}>2^{i}</div>
+          ))}
+
+          <div className="mono dim" style={{ fontSize: 12, alignSelf: 'center' }}>A</div>
+          {[3, 2, 1, 0].map((i) => (
+            <div key={i} style={{ display: 'flex', justifyContent: 'center' }}>
+              <div style={cell(cells[i].ai, false)}>{cells[i].ai}</div>
+            </div>
+          ))}
+
+          <div className="mono dim" style={{ fontSize: 12, alignSelf: 'center' }}>B</div>
+          {[3, 2, 1, 0].map((i) => (
+            <div key={i} style={{ display: 'flex', justifyContent: 'center' }}>
+              <div style={cell(cells[i].bi, false)}>{cells[i].bi}</div>
+            </div>
+          ))}
+
+          <div className="mono dim" style={{ fontSize: 12, alignSelf: 'center' }}>Cin (from →)</div>
+          {[3, 2, 1, 0].map((i) => (
+            <div key={i} style={{ display: 'flex', justifyContent: 'center' }}>
+              <div style={cell(cells[i].cin, true)}>{cells[i].cin}</div>
+            </div>
+          ))}
+
+          <div className="mono accent" style={{ fontSize: 12, alignSelf: 'center' }}>Sum</div>
+          {[3, 2, 1, 0].map((i) => (
+            <div key={i} style={{ display: 'flex', justifyContent: 'center' }}>
+              <div style={cell(cells[i].s, false)}>{cells[i].s}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="mono" style={{ marginTop: 16, fontSize: 14 }}>
+        {a.toString(2).padStart(4, '0')} + {b.toString(2).padStart(4, '0')} ={' '}
+        <span className="accent">{sum.toString(2).padStart(5, '0')}</span>
+        <span className="dim"> ({a} + {b} = {sum})</span>
+      </div>
+      <div className="dim" style={{ fontSize: 12, marginTop: 8 }}>
+        최상위 자리에 carry가 있으면 오버플로우. 32-bit 정수 덧셈기는 이것을 32번 이어붙인 것,
+        곱셈기는 이 덧셈기를 시프트+반복하는 회로예요.
+      </div>
+    </div>
+  )
+}

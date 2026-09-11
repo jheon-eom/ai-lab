@@ -49,6 +49,7 @@ attention(Q,K,V) = softmax(Q @ Kᵀ / √d) @ V`}</pre>
           Llama 3 70B의 attention head 수는 <b>64</b>이고, 최근 모델들은 K/V를 여러 Q가 공유하는
           <b> GQA(Grouped-Query Attention)</b>로 KV 캐시 크기를 줄입니다.
         </p>
+        <MultiHeadDiagram />
         <div className="callout">
           <b>"이 헤드는 문법, 저 헤드는 대명사 매칭"</b> 같은 설명은 <b>직관용 비유</b>입니다.
           실제로는 각 헤드가 무엇을 학습했는지 명확하게 라벨링되지 않고, 여러 역할이 섞이거나 겹치는 경우가 많으며,
@@ -76,8 +77,171 @@ attention(Q,K,V) = softmax(Q @ Kᵀ / √d) @ V`}</pre>
             <li>그래서 첫 토큰(TTFT)은 프롬프트 길이에 크게 좌우되고, 이후 토큰간 지연(TPOT)은 KV 캐시가 커질수록 서서히 느려집니다.</li>
           </ul>
         </div>
+        <ComplexityChart />
       </section>
     </>
+  )
+}
+
+function MultiHeadDiagram() {
+  const [mode, setMode] = useState<'mha' | 'gqa'>('gqa')
+  const numHeads = 8
+  const kvHeads = mode === 'mha' ? 8 : 2
+
+  const headColors = ['#00ffb0', '#7c5cff', '#ffb84d', '#ff5c7c', '#00d4ff', '#a08bff', '#5bffc9', '#ff8c5a']
+
+  return (
+    <div className="card padded">
+      <div className="hstack" style={{ justifyContent: 'space-between', marginBottom: 12 }}>
+        <div>
+          <div style={{ fontSize: 15, fontWeight: 600 }}>Multi-Head Attention</div>
+          <div className="dim" style={{ fontSize: 13 }}>
+            같은 x를 서로 다른 W_Q/W_K/W_V로 여러 번 사영해 <b>병렬 헤드</b>를 만들고, 결과를 이어붙여(W_O로 다시 사영) 출력합니다.
+          </div>
+        </div>
+        <div className="hstack">
+          <button className={mode === 'mha' ? 'primary' : ''} onClick={() => setMode('mha')}>MHA</button>
+          <button className={mode === 'gqa' ? 'primary' : ''} onClick={() => setMode('gqa')}>GQA (2 KV)</button>
+        </div>
+      </div>
+
+      <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>input x [seq, d]</div>
+      <div style={{ height: 18, background: 'linear-gradient(90deg, #7c5cff, #a08bff)', borderRadius: 4 }} />
+
+      <div className="mono dim" style={{ fontSize: 11, marginTop: 14, marginBottom: 6 }}>
+        {numHeads}개 Q 헤드 · {kvHeads}개 K/V 헤드
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${numHeads}, 1fr)`, gap: 6 }}>
+        {Array.from({ length: numHeads }, (_, i) => {
+          const kvGroup = Math.floor(i / (numHeads / kvHeads))
+          const color = headColors[i]
+          const kvColor = headColors[kvGroup * (numHeads / kvHeads)]
+          return (
+            <div key={i} style={{ background: '#050505', border: '1px solid var(--border)', borderRadius: 8, padding: 8 }}>
+              <div className="mono mute" style={{ fontSize: 10, textAlign: 'center', marginBottom: 4 }}>head {i}</div>
+              <div style={{ height: 12, background: color, borderRadius: 3, marginBottom: 3 }} />
+              <div className="mono mute" style={{ fontSize: 9, textAlign: 'center' }}>Q</div>
+              <div style={{ height: 12, background: kvColor, borderRadius: 3, marginTop: 6, opacity: mode === 'gqa' ? 0.6 : 1 }} />
+              <div className="mono mute" style={{ fontSize: 9, textAlign: 'center' }}>K/V{mode === 'gqa' ? ` (grp ${kvGroup})` : ''}</div>
+            </div>
+          )
+        })}
+      </div>
+
+      <div className="mono dim" style={{ fontSize: 11, marginTop: 14, marginBottom: 6 }}>각 헤드의 attention 결과 → concat → W_O</div>
+      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${numHeads}, 1fr)`, gap: 2 }}>
+        {Array.from({ length: numHeads }, (_, i) => (
+          <div key={i} style={{ height: 16, background: headColors[i], opacity: 0.6, borderRadius: 2 }} />
+        ))}
+      </div>
+      <div style={{ height: 4 }} />
+      <div style={{ height: 18, background: 'linear-gradient(90deg, #00ffb055, #00ffb0)', borderRadius: 4 }} />
+      <div className="mono dim" style={{ fontSize: 11, marginTop: 6 }}>output [seq, d]</div>
+
+      <div className="hstack" style={{ marginTop: 14 }}>
+        <span className="chip">Q 헤드: {numHeads}</span>
+        <span className="chip">KV 헤드: {kvHeads}</span>
+        <span className="chip" style={{ color: mode === 'gqa' ? 'var(--accent)' : 'var(--text-mute)' }}>
+          KV 캐시 크기: {mode === 'gqa' ? `${Math.round((kvHeads / numHeads) * 100)}%` : '100%'}
+        </span>
+      </div>
+      <div className="dim" style={{ fontSize: 12, marginTop: 10 }}>
+        {mode === 'mha'
+          ? 'MHA: 헤드마다 자기 K, V. 표현력은 좋지만 KV 캐시가 큼.'
+          : 'GQA: 여러 Q 헤드가 K/V를 공유. Llama 3 70B는 Q=64, KV=8로 KV 캐시를 1/8로 줄임.'}
+      </div>
+    </div>
+  )
+}
+
+function ComplexityChart() {
+  const W = 640
+  const H = 260
+  const padL = 60
+  const padR = 40
+  const padT = 20
+  const padB = 44
+
+  const maxN = 16
+  const prefill = (n: number) => n * n
+  const decode = (n: number) => n
+
+  const maxY = prefill(maxN)
+  const toX = (n: number) => padL + (n / maxN) * (W - padL - padR)
+  const toY = (v: number) => H - padB - (v / maxY) * (H - padT - padB)
+
+  const prefillPath = Array.from({ length: maxN + 1 }, (_, i) => `${i === 0 ? 'M' : 'L'}${toX(i)} ${toY(prefill(i))}`).join(' ')
+  const decodePath = Array.from({ length: maxN + 1 }, (_, i) => `${i === 0 ? 'M' : 'L'}${toX(i)} ${toY(decode(i))}`).join(' ')
+
+  return (
+    <div className="card padded" style={{ marginTop: 16 }}>
+      <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 6 }}>왜 컨텍스트가 길수록 급격히 느려지나</div>
+      <div className="dim" style={{ fontSize: 13, marginBottom: 12 }}>
+        Prefill은 시퀀스 길이 N에 대해 <b>O(N²)</b>, Decode는 한 스텝당 <b>O(N)</b>. 컨텍스트 4배 → prefill 16배, decode 4배.
+      </div>
+
+      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', maxWidth: 780 }}>
+        {/* grid */}
+        {[0, 4, 8, 12, 16].map((n) => (
+          <g key={n}>
+            <line x1={toX(n)} y1={padT} x2={toX(n)} y2={H - padB} stroke="#141419" />
+            <text x={toX(n)} y={H - padB + 14} textAnchor="middle" fill="#62626d" fontSize="10" fontFamily="ui-monospace">{n}k</text>
+          </g>
+        ))}
+
+        <line x1={padL} y1={H - padB} x2={W - padR} y2={H - padB} stroke="#2a2a33" />
+        <line x1={padL} y1={padT} x2={padL} y2={H - padB} stroke="#2a2a33" />
+
+        {/* decode line */}
+        <path d={decodePath} fill="none" stroke="#00ffb0" strokeWidth="2.5" />
+        <text x={toX(maxN) - 10} y={toY(decode(maxN)) - 10} fill="#00ffb0" fontSize="12" textAnchor="end">
+          Decode · O(N)
+        </text>
+
+        {/* prefill curve */}
+        <path d={prefillPath} fill="none" stroke="#ff5c7c" strokeWidth="2.5" />
+        <text x={toX(maxN) - 10} y={toY(prefill(maxN)) + 16} fill="#ff5c7c" fontSize="12" textAnchor="end">
+          Prefill · O(N²)
+        </text>
+
+        {/* markers */}
+        {[4, 8, 16].map((n) => (
+          <g key={`m${n}`}>
+            <circle cx={toX(n)} cy={toY(prefill(n))} r="4" fill="#ff5c7c" />
+            <circle cx={toX(n)} cy={toY(decode(n))} r="4" fill="#00ffb0" />
+          </g>
+        ))}
+
+        {/* axis labels */}
+        <text x={(W + padL) / 2} y={H - 8} textAnchor="middle" fill="#9a9aa8" fontSize="12">
+          context length N (tokens, in 1000s)
+        </text>
+        <text
+          x={-H / 2}
+          y={16}
+          transform="rotate(-90)"
+          textAnchor="middle"
+          fill="#9a9aa8"
+          fontSize="12"
+        >
+          relative work
+        </text>
+      </svg>
+
+      <div className="hstack" style={{ marginTop: 10 }}>
+        <span className="chip" style={{ color: '#ff5c7c', borderColor: '#ff5c7c55' }}>
+          Prefill 4k → 16k: <b>16×</b> 연산
+        </span>
+        <span className="chip" style={{ color: '#00ffb0', borderColor: '#00ffb055' }}>
+          Decode 4k → 16k: <b>4×</b> KV 로드
+        </span>
+      </div>
+
+      <div className="dim" style={{ fontSize: 12, marginTop: 10 }}>
+        FlashAttention은 <b>메모리 사용을 O(N)</b>으로 낮추지만 연산량 자체는 여전히 O(N²)입니다.
+        128k 컨텍스트에서 첫 토큰이 유독 오래 걸리는 이유가 여기 있어요.
+      </div>
+    </div>
   )
 }
 

@@ -30,6 +30,15 @@ export function TransistorChapter() {
       </section>
 
       <section className="section">
+        <h3>얼마나 작은가</h3>
+        <p>
+          "3 nm"가 얼마나 작은지 감이 잘 안 옵니다. 익숙한 크기와 로그 스케일로 비교해 보세요 —
+          트랜지스터 하나는 <b>바이러스보다 작고 원자 몇 개 두께</b> 수준입니다.
+        </p>
+        <ScaleComparison />
+      </section>
+
+      <section className="section">
         <h3>스케일 감각</h3>
         <div className="grid-2">
           <div className="card">
@@ -156,6 +165,115 @@ function TransistorDemo() {
         <span className="mono" style={{ color: on ? 'var(--accent)' : 'var(--text-mute)' }}>
           {on ? 'CONDUCTING · logical 1' : 'INSULATING · logical 0'}
         </span>
+      </div>
+    </div>
+  )
+}
+
+type ScaleItem = { name: string; nm: number; color: string; note: string }
+
+const scaleItems: ScaleItem[] = [
+  { name: '트랜지스터 게이트 (3nm 노드 실제 채널)', nm: 15, color: '#00ffb0', note: '최신 공정' },
+  { name: '실리콘 원자 지름', nm: 0.22, color: '#7c5cff', note: '원자 하나' },
+  { name: 'DNA 두께', nm: 2, color: '#a08bff', note: '유전자' },
+  { name: '리보솜', nm: 25, color: '#5bffc9', note: '단백질 합성' },
+  { name: '코로나 바이러스', nm: 100, color: '#ffb84d', note: '~120 nm' },
+  { name: '박테리아 (E. coli)', nm: 2_000, color: '#ff8c5a', note: '2 μm' },
+  { name: '적혈구', nm: 7_000, color: '#ff5c7c', note: '7 μm' },
+  { name: '머리카락 지름', nm: 70_000, color: '#ffffff', note: '70 μm' },
+]
+
+function ScaleComparison() {
+  const min = Math.log10(0.15)
+  const max = Math.log10(100_000)
+  const toPct = (nm: number) => ((Math.log10(nm) - min) / (max - min)) * 100
+
+  const format = (nm: number) => {
+    if (nm < 1) return `${nm} nm`
+    if (nm < 1000) return `${nm} nm`
+    return `${(nm / 1000).toLocaleString()} μm`
+  }
+
+  return (
+    <div className="card padded">
+      <div className="mono dim" style={{ fontSize: 11, marginBottom: 12 }}>
+        LOG SCALE · 0.1 nm ~ 100 μm
+      </div>
+
+      <div style={{ position: 'relative', height: 22, marginBottom: 22 }}>
+        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, #0f1a17, #14141a)', borderRadius: 6, border: '1px solid var(--border)' }} />
+        {[0.1, 1, 10, 100, 1000, 10_000, 100_000].map((tick) => (
+          <div
+            key={tick}
+            style={{
+              position: 'absolute',
+              left: `${toPct(tick)}%`,
+              top: 0,
+              bottom: 0,
+              width: 1,
+              background: '#1c1c22',
+            }}
+          >
+            <div
+              className="mono mute"
+              style={{
+                position: 'absolute',
+                top: 26,
+                transform: 'translateX(-50%)',
+                fontSize: 10,
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {format(tick)}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 24 }}>
+        {scaleItems.map((it) => {
+          const pct = toPct(it.nm)
+          return (
+            <div key={it.name} style={{ display: 'grid', gridTemplateColumns: '210px 1fr 90px', gap: 12, alignItems: 'center' }}>
+              <div style={{ fontSize: 13 }}>{it.name}</div>
+              <div style={{ position: 'relative', height: 12 }}>
+                <div style={{ position: 'absolute', inset: 0, background: '#080808', border: '1px solid var(--border)', borderRadius: 4 }} />
+                <div
+                  style={{
+                    position: 'absolute',
+                    left: 0,
+                    top: 0,
+                    bottom: 0,
+                    width: `${pct}%`,
+                    background: `linear-gradient(90deg, ${it.color}22, ${it.color}88)`,
+                    borderRadius: 4,
+                    borderRight: `2px solid ${it.color}`,
+                  }}
+                />
+                <div
+                  style={{
+                    position: 'absolute',
+                    left: `${pct}%`,
+                    top: -3,
+                    bottom: -3,
+                    width: 2,
+                    background: it.color,
+                    boxShadow: `0 0 6px ${it.color}`,
+                    borderRadius: 2,
+                  }}
+                />
+              </div>
+              <div className="mono" style={{ fontSize: 12, color: it.color, textAlign: 'right' }}>
+                {format(it.nm)}
+              </div>
+            </div>
+          )
+        })}
+      </div>
+
+      <div className="callout" style={{ marginTop: 20 }}>
+        머리카락 두께 하나에 트랜지스터 게이트를 <b>~4,600개</b> 나란히 놓을 수 있고,
+        H100 다이 한 장(약 814 mm²)에 <b>~800억 개</b>가 새겨져 있습니다. 이 밀도가 곧 병렬 곱셈 처리량입니다.
       </div>
     </div>
   )

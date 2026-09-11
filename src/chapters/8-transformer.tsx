@@ -61,8 +61,114 @@ export function TransformerChapter() {
           블록을 수십 번 쌓으면 <b>기울기가 사라지거나 폭발</b>합니다. 그래서 각 서브층 결과를 <b>원 입력에 더하고</b>(residual),
           <b> LayerNorm</b>으로 스케일을 안정화합니다. 이 두 장치가 없으면 100층짜리 트랜스포머는 학습이 안 됩니다.
         </p>
+        <ResidualDiagram />
       </section>
     </>
+  )
+}
+
+function ResidualDiagram() {
+  const W = 700
+  const H = 340
+
+  return (
+    <div className="card padded">
+      <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 6 }}>Pre-Norm Transformer Block (Llama 계열)</div>
+      <div className="dim" style={{ fontSize: 13, marginBottom: 12 }}>
+        입력이 서브층을 <b>건너뛰는 지름길(residual)</b>과 서브층을 통과하는 길로 나뉘고, 마지막에 <b>더해집니다</b>.
+        기울기가 서브층을 우회해서 흐를 수 있어 깊은 스택도 학습이 가능해져요.
+      </div>
+
+      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', maxWidth: 800 }}>
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#9a9aa8" />
+          </marker>
+          <marker id="arrowAccent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#00ffb0" />
+          </marker>
+        </defs>
+
+        {/* input */}
+        <rect x={W / 2 - 60} y={16} width={120} height={30} rx={6} fill="#0d0d12" stroke="#7c5cff" />
+        <text x={W / 2} y={36} textAnchor="middle" fill="#a08bff" fontSize="12">x</text>
+
+        {/* main vertical */}
+        <line x1={W / 2} y1={46} x2={W / 2} y2={80} stroke="#9a9aa8" strokeWidth="1.5" markerEnd="url(#arrow)" />
+
+        {/* fork point */}
+        <circle cx={W / 2} cy={82} r="4" fill="#9a9aa8" />
+
+        {/* skip connection (right side, curved) */}
+        <path
+          d={`M ${W / 2} 82 C ${W - 60} 82, ${W - 60} 180, ${W / 2 + 66} 190`}
+          fill="none" stroke="#00ffb0" strokeWidth="2" strokeDasharray="6 4"
+          markerEnd="url(#arrowAccent)"
+        />
+        <text x={W - 100} y={130} fill="#00ffb0" fontSize="11" fontFamily="ui-monospace">
+          skip (identity)
+        </text>
+        <text x={W - 100} y={144} fill="#00ffb0" fontSize="11" fontFamily="ui-monospace">
+          → x 그대로
+        </text>
+
+        {/* left path: LayerNorm → Attention */}
+        <line x1={W / 2} y1={82} x2={W / 2} y2={100} stroke="#9a9aa8" strokeWidth="1.5" />
+        <rect x={W / 2 - 90} y={100} width={180} height={30} rx={6} fill="#0d0d12" stroke="#2a2a33" />
+        <text x={W / 2} y={120} textAnchor="middle" fill="#e8e8ee" fontSize="12">
+          LayerNorm / RMSNorm
+        </text>
+
+        <line x1={W / 2} y1={130} x2={W / 2} y2={150} stroke="#9a9aa8" strokeWidth="1.5" markerEnd="url(#arrow)" />
+
+        <rect x={W / 2 - 90} y={150} width={180} height={34} rx={6} fill="#0d1512" stroke="#00ffb0" />
+        <text x={W / 2} y={172} textAnchor="middle" fill="#00ffb0" fontSize="13" fontWeight="700">
+          Attention
+        </text>
+
+        {/* add */}
+        <line x1={W / 2} y1={184} x2={W / 2} y2={200} stroke="#9a9aa8" strokeWidth="1.5" />
+        <circle cx={W / 2} cy={210} r="14" fill="#0d0d12" stroke="#00ffb0" strokeWidth="2" />
+        <text x={W / 2} y={215} textAnchor="middle" fill="#00ffb0" fontSize="18" fontWeight="700">+</text>
+
+        {/* -> second block */}
+        <line x1={W / 2} y1={224} x2={W / 2} y2={240} stroke="#9a9aa8" strokeWidth="1.5" markerEnd="url(#arrow)" />
+
+        {/* fork 2 */}
+        <circle cx={W / 2} cy={242} r="4" fill="#9a9aa8" />
+        <path
+          d={`M ${W / 2} 242 C 60 242, 60 320, ${W / 2 - 66} 320`}
+          fill="none" stroke="#00ffb0" strokeWidth="2" strokeDasharray="6 4"
+          markerEnd="url(#arrowAccent)"
+        />
+        <text x={40} y={286} fill="#00ffb0" fontSize="11" fontFamily="ui-monospace">
+          skip
+        </text>
+
+        {/* second sub-layer: FFN */}
+        <line x1={W / 2} y1={242} x2={W / 2} y2={260} stroke="#9a9aa8" strokeWidth="1.5" />
+        <rect x={W / 2 - 90} y={260} width={180} height={30} rx={6} fill="#0d0d12" stroke="#2a2a33" />
+        <text x={W / 2} y={280} textAnchor="middle" fill="#e8e8ee" fontSize="12">
+          LayerNorm / RMSNorm
+        </text>
+        <line x1={W / 2} y1={290} x2={W / 2} y2={306} stroke="#9a9aa8" strokeWidth="1.5" markerEnd="url(#arrow)" />
+        <rect x={W / 2 - 90} y={306} width={180} height={30} rx={6} fill="#101018" stroke="#7c5cff" />
+        <text x={W / 2} y={326} textAnchor="middle" fill="#a08bff" fontSize="13" fontWeight="700">
+          FFN (MLP)
+        </text>
+      </svg>
+
+      <div className="hstack" style={{ marginTop: 12 }}>
+        <span className="chip">y = x + Attention(Norm(x))</span>
+        <span className="chip">z = y + FFN(Norm(y))</span>
+      </div>
+
+      <div className="dim" style={{ fontSize: 12, marginTop: 10 }}>
+        · <b>Residual</b>이 없으면 100층에서 기울기가 층마다 곱해지며 소실/폭발. 있으면 기울기가 skip을 통해 그대로 전달됩니다.<br />
+        · <b>Norm</b>이 없으면 층마다 활성화 크기가 요동쳐 학습이 불안정. LayerNorm(예전) 또는 RMSNorm(Llama 등)이 이걸 잡아줍니다.<br />
+        · Pre-Norm(위 그림)은 서브층 <b>안</b>에서 norm하고 밖에서 add. 초창기 GPT는 Post-Norm이었지만 요즘은 대부분 Pre-Norm이에요.
+      </div>
+    </div>
   )
 }
 
