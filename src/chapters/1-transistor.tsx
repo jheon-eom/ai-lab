@@ -1,0 +1,156 @@
+import { useState } from 'react'
+import { ChapterHeader } from '../components/ChapterHeader'
+
+export function TransistorChapter() {
+  return (
+    <>
+      <ChapterHeader
+        eyebrow="01 · 하드웨어"
+        title="트랜지스터: 세상에서 가장 작은 스위치"
+        lead="AI의 모든 연산은 결국 이 스위치가 열고 닫힘의 결과입니다. 게이트 전압으로 소스↔드레인 사이에 전자가 흐르거나 막힙니다."
+      />
+
+      <section className="section">
+        <h3>MOSFET 한 개</h3>
+        <p>
+          현대 칩은 <b>MOSFET</b>(금속-산화막-반도체 전계효과 트랜지스터)이라는 스위치를
+          수백억 개 붙여놓은 것입니다. Gate에 전압을 걸면 채널이 형성되고 Drain→Source로 전류가 흐릅니다.
+          걸지 않으면 절연되어 흐르지 않습니다. 켜짐=1, 꺼짐=0.
+        </p>
+        <TransistorDemo />
+        <div className="callout">
+          하나의 트랜지스터가 켜지고 꺼지는 데 걸리는 시간은 대략 <b>10 피코초</b> 수준입니다.
+          H100 GPU에는 약 <b>800억 개</b>의 트랜지스터가 있습니다.
+        </div>
+      </section>
+
+      <section className="section">
+        <h3>스케일 감각</h3>
+        <div className="grid-2">
+          <div className="card">
+            <div className="mono dim" style={{ fontSize: 11, letterSpacing: '0.14em' }}>SIZE</div>
+            <div style={{ fontSize: 22, fontWeight: 600, margin: '6px 0' }}>3 nm</div>
+            <div className="dim" style={{ fontSize: 13 }}>
+              한 트랜지스터의 게이트 길이. 사람 머리카락 굵기의 약 3만분의 1.
+            </div>
+          </div>
+          <div className="card">
+            <div className="mono dim" style={{ fontSize: 11, letterSpacing: '0.14em' }}>SWITCHING</div>
+            <div style={{ fontSize: 22, fontWeight: 600, margin: '6px 0' }}>~10<sup>11</sup> Hz</div>
+            <div className="dim" style={{ fontSize: 13 }}>
+              이론적 스위칭 속도. 실제 클럭은 발열·전력 제약으로 GHz 수준.
+            </div>
+          </div>
+          <div className="card">
+            <div className="mono dim" style={{ fontSize: 11, letterSpacing: '0.14em' }}>ENERGY / SWITCH</div>
+            <div style={{ fontSize: 22, fontWeight: 600, margin: '6px 0' }}>~10<sup>-18</sup> J</div>
+            <div className="dim" style={{ fontSize: 13 }}>
+              스위칭 한 번당 에너지. 이 곱하기 수백조 = GPU 한 번 추론.
+            </div>
+          </div>
+          <div className="card">
+            <div className="mono dim" style={{ fontSize: 11, letterSpacing: '0.14em' }}>PER CHIP</div>
+            <div style={{ fontSize: 22, fontWeight: 600, margin: '6px 0' }}>80,000,000,000</div>
+            <div className="dim" style={{ fontSize: 13 }}>
+              H100 한 개당 트랜지스터 수. 이걸로 병렬 곱셈기를 만든다.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="section">
+        <h3>왜 이게 AI와 관계 있는가</h3>
+        <p>
+          AI에서 실제로 소모되는 하드웨어 연산은 <b>가중치×입력의 덧셈(MAC)</b>입니다.
+          이 연산은 결국 여러 개의 트랜지스터로 만든 가산기·곱셈기 회로가 수행합니다.
+          <b> 트랜지스터가 빠르고 작을수록 같은 시간에 더 많은 곱셈을 할 수 있고</b>,
+          그것이 곧 "더 큰 모델을 더 빨리 추론"과 동의어입니다.
+        </p>
+      </section>
+    </>
+  )
+}
+
+function TransistorDemo() {
+  const [gate, setGate] = useState(false)
+  const on = gate
+  return (
+    <div className="card padded">
+      <div className="hstack" style={{ justifyContent: 'space-between' }}>
+        <div>
+          <div style={{ fontSize: 15, fontWeight: 600 }}>MOSFET 스위치</div>
+          <div className="dim" style={{ fontSize: 13 }}>
+            Gate 전압을 켜면 Drain→Source 채널이 열립니다.
+          </div>
+        </div>
+        <button className={on ? 'primary' : ''} onClick={() => setGate((g) => !g)}>
+          Gate {on ? 'HIGH (1)' : 'LOW (0)'}
+        </button>
+      </div>
+
+      <svg viewBox="0 0 520 220" style={{ width: '100%', height: 220, marginTop: 20 }}>
+        <defs>
+          <linearGradient id="wire" x1="0" x2="1">
+            <stop offset="0" stopColor={on ? '#00ffb0' : '#333'} />
+            <stop offset="1" stopColor={on ? '#00ffb0' : '#333'} />
+          </linearGradient>
+        </defs>
+        {/* silicon */}
+        <rect x="60" y="140" width="400" height="40" fill="#0f0f14" stroke="#25252d" />
+        <text x="260" y="200" textAnchor="middle" fill="#62626d" fontSize="11" fontFamily="ui-monospace">
+          p-type substrate
+        </text>
+
+        {/* source */}
+        <rect x="90" y="120" width="80" height="30" fill="#1a2a26" stroke="#2e5c4a" />
+        <text x="130" y="112" textAnchor="middle" fill="#9a9aa8" fontSize="12">Source</text>
+
+        {/* drain */}
+        <rect x="350" y="120" width="80" height="30" fill="#1a2a26" stroke="#2e5c4a" />
+        <text x="390" y="112" textAnchor="middle" fill="#9a9aa8" fontSize="12">Drain</text>
+
+        {/* oxide + gate */}
+        <rect x="180" y="115" width="160" height="8" fill="#332" />
+        <rect x="200" y="80" width="120" height="30" fill={on ? '#0d3a2c' : '#1c1c22'} stroke={on ? '#00ffb0' : '#2a2a33'} />
+        <text x="260" y="70" textAnchor="middle" fill="#9a9aa8" fontSize="12">Gate</text>
+
+        {/* channel */}
+        <rect
+          x="180"
+          y="128"
+          width="160"
+          height="4"
+          fill={on ? '#00ffb0' : '#222'}
+          opacity={on ? 1 : 0.3}
+        />
+
+        {/* electrons */}
+        {on &&
+          [0, 1, 2, 3, 4, 5].map((i) => (
+            <circle key={i} r="3" fill="#00ffb0">
+              <animate
+                attributeName="cx"
+                from="170"
+                to="360"
+                dur={`${1.2 + i * 0.1}s`}
+                begin={`${i * 0.15}s`}
+                repeatCount="indefinite"
+              />
+              <animate attributeName="cy" values="130;131;129;130" dur="0.4s" repeatCount="indefinite" />
+            </circle>
+          ))}
+
+        {/* labels */}
+        <text x="20" y="135" fill="#62626d" fontSize="11">V+</text>
+        <text x="480" y="135" fill="#62626d" fontSize="11">GND</text>
+      </svg>
+
+      <div className="hstack" style={{ marginTop: 6 }}>
+        <span className="chip">state</span>
+        <span className="mono" style={{ color: on ? 'var(--accent)' : 'var(--text-mute)' }}>
+          {on ? 'CONDUCTING · logical 1' : 'INSULATING · logical 0'}
+        </span>
+      </div>
+    </div>
+  )
+}
