@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react'
 import { ChapterHeader } from '../components/ChapterHeader'
+import { LearningObjectives } from '../components/LearningObjectives'
+import { Quiz } from '../components/Quiz'
 
 export function SamplingChapter() {
   return (
@@ -9,6 +11,13 @@ export function SamplingChapter() {
         title="로짓과 샘플링: 어떻게 '다음 단어'가 튀어나오나"
         lead="마지막 층은 모든 어휘(수만~수십만 개)에 대해 점수(logits)를 뱉습니다. 이걸 softmax로 확률화하고, 그 분포에서 하나를 뽑습니다. 이 '뽑는 방식'이 답의 성격을 정합니다."
       />
+
+      <LearningObjectives items={[
+        'Logits · softmax · temperature 관계를 이해하고, T=0(greedy)이 왜 softmax와 다른지 안다.',
+        'top-k / top-p 필터가 어떤 컷오프를 쓰는지 구분하고, 필터 후 재정규화가 왜 필요한지 설명한다.',
+        'repetition penalty가 logits 단계에서 걸리는 순서적 이유를 안다.',
+        '결정성(재현성)이 forward가 아니라 sampling에서 오는 것과 같은 결과를 얻기 위한 조건을 나열한다.',
+      ]} />
 
       <section className="section">
         <h3>softmax + temperature</h3>
@@ -70,17 +79,61 @@ export function SamplingChapter() {
           다양성은 <b>샘플링 단계에서</b> 발생해요. greedy(T=0) + seed 고정 조건에서는 재현이 잘 되지만,
           서빙에서 배치 크기·커널 선택이 바뀌면 미세한 수치 차이로 답이 갈릴 수도 있습니다.
         </p>
-        <pre>{`# 한 번의 토큰 생성 (개념 코드)
-logits    = model(input_ids)               # [vocab]
+        <pre>{`# 한 번의 토큰 생성 (개념 코드) — 순서 주의
+logits = model(input_ids)                            # [vocab]
+
+# 1) 반복 페널티는 확률화 전 logits 단계에서 걸어야 이후 필터/샘플과 곱해도 왜곡이 없음
+logits = apply_repetition_penalty(logits, history)   # 이전에 나온 토큰의 logit을 깎음
+
 if temperature == 0:
-    next_id = argmax(logits)               # greedy — softmax 안 씀
+    next_id = argmax(logits)                         # greedy — softmax 안 씀
 else:
-    probs     = softmax(logits / temperature)
-    probs     = top_p_filter(probs, p=0.9) # 상위 90% 질량만 남김
-    probs     = apply_repetition_penalty(probs, history)
-    next_id   = sample(probs, seed=seed)   # 이 중 하나 랜덤
-input_ids = input_ids + [next_id]          # 다시 첫 줄로`}</pre>
+    probs = softmax(logits / temperature)            # 확률화
+    probs = top_p_filter(probs, p=0.9)               # 상위 누적 90% 남기고 나머지 0
+    probs = probs / probs.sum()                      # ★ 필터 후 재정규화 (합=1)
+    next_id = sample(probs, seed=seed)               # 남은 후보 중 하나
+
+input_ids = input_ids + [next_id]                    # 다음 스텝: 새 토큰의 Q/K/V만 계산, KV 캐시에 append`}</pre>
       </section>
+
+      <Quiz
+        chapterId="sampling"
+        questions={[
+          {
+            q: 'API의 temperature=0 옵션은 실제 구현에서 대개 어떻게 처리되는가?',
+            options: [
+              'logits / 0 을 계산해 NaN을 만든다',
+              'softmax를 건너뛰고 argmax로 대체',
+              '아주 큰 값으로 나눠 균등 분포로',
+              '항상 두 번째 확률 후보를 뽑음',
+            ],
+            answer: 1,
+            explain: '0 나눗셈을 피하려고 서빙 라이브러리는 T=0을 greedy(argmax)로 특수 처리한다.',
+          },
+          {
+            q: 'top-p 필터 이후 재정규화(probs/probs.sum())를 안 하면?',
+            options: [
+              '결과가 달라지지 않음',
+              '남은 후보들의 확률 합이 1 미만이라 sample 함수가 잘못 동작',
+              '항상 첫 후보만 뽑힘',
+              'softmax와 동치',
+            ],
+            answer: 1,
+            explain: '누적확률 p까지만 남기고 자르면 합이 <=1. 재정규화해서 합=1로 맞춰야 표준 sampling이 성립.',
+          },
+          {
+            q: 'repetition penalty를 top-p 이후에 걸면 생기는 문제는?',
+            options: [
+              '동일한 결과',
+              '이미 필터된 후보에는 영향이 없어서 반복 억제가 반쪽만 작동',
+              '샘플링 결과가 항상 EOS',
+              'softmax가 폭발',
+            ],
+            answer: 1,
+            explain: 'penalty는 logits 단계에서 걸어야 후보 컷오프까지 함께 반영된다. 순서가 뒤바뀌면 이미 잘린 반복 후보에 대한 벌이 무의미해짐.',
+          },
+        ]}
+      />
     </>
   )
 }

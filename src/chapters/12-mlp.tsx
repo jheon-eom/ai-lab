@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { ChapterHeader } from '../components/ChapterHeader'
 
 export function MlpChapter() {
@@ -35,15 +36,10 @@ y    = h @ W_down    # [k·d] → [d]`}</pre>
 
       <section className="section">
         <h3>파라미터 대부분이 여기 있는 이유</h3>
-        <div className="card padded">
-          <div className="dim" style={{ fontSize: 13 }}>Llama 3 8B 한 블록 파라미터 분포 (개략)</div>
-          <ParamBar label="Attention (Q,K,V,O)" pct={30} color="#7c5cff" tokens="4 · d²" />
-          <ParamBar label="FFN / MLP" pct={65} color="#00ffb0" tokens="3 · 4d² (SwiGLU)" />
-          <ParamBar label="LayerNorm 등" pct={5} color="#ffb84d" tokens="2 · d" />
-        </div>
+        <BlockParamBreakdown />
         <div className="callout">
-          한 블록만 봐도 FFN이 <b>~2배 더 무거워요</b>. 그리고 이 블록이 32~80번 쌓입니다.
-          그래서 "LLM 무게는 대부분 FFN"이라고 흔히 말합니다.
+          <b>FFN이 attention의 ~4배</b> 크기입니다. GQA로 KV 사영이 줄었고 SwiGLU로 FFN 행렬이 세 개(gate/up/down)로 늘어난 결과예요.
+          이 블록이 32~80~126번 쌓이니 "LLM 무게는 대부분 FFN"이 됩니다.
         </div>
       </section>
 
@@ -200,19 +196,85 @@ y    = h @ W_down          # [14336] → [d]`}</pre>
   )
 }
 
-function ParamBar({ label, pct, color, tokens }: { label: string; pct: number; color: string; tokens: string }) {
+function ParamBar({ label, pct, color, formula, count }: { label: string; pct: number; color: string; formula: string; count: number }) {
   return (
     <div style={{ marginTop: 12 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
         <span style={{ fontSize: 13 }}>
-          {label} <span className="mute mono" style={{ fontSize: 11 }}>({tokens})</span>
+          {label} <span className="mute mono" style={{ fontSize: 11 }}>({formula})</span>
         </span>
         <span className="mono" style={{ fontSize: 12, color }}>
-          ~{pct}%
+          {count.toLocaleString()} · {pct.toFixed(2)}%
         </span>
       </div>
       <div style={{ height: 10, background: '#0a0a0a', borderRadius: 6, overflow: 'hidden' }}>
-        <div style={{ width: `${pct}%`, height: '100%', background: color, opacity: 0.6 }} />
+        <div style={{ width: `${pct}%`, height: '100%', background: color, opacity: 0.7 }} />
+      </div>
+    </div>
+  )
+}
+
+// Ref: Meta Llama 3 config.json — d, n_heads, n_kv_heads, head_dim, intermediate_size.
+const MLP_MODELS = {
+  'Llama 3 8B':   { d: 4096,  qHeads: 32,  kvHeads: 8, headDim: 128, intermediate: 14336 },
+  'Llama 3 70B':  { d: 8192,  qHeads: 64,  kvHeads: 8, headDim: 128, intermediate: 28672 },
+  'Llama 3 405B': { d: 16384, qHeads: 128, kvHeads: 8, headDim: 128, intermediate: 53248 },
+} as const
+
+function BlockParamBreakdown() {
+  const [name, setName] = useState<keyof typeof MLP_MODELS>('Llama 3 8B')
+  const cfg = MLP_MODELS[name]
+
+  // GQA attention: Q_proj [d,d] + K_proj [d, kv_heads*head_dim] + V_proj [d, kv_heads*head_dim] + O_proj [d,d]
+  const attnParams =
+    cfg.d * cfg.d +
+    cfg.d * (cfg.kvHeads * cfg.headDim) +
+    cfg.d * (cfg.kvHeads * cfg.headDim) +
+    cfg.d * cfg.d
+  // SwiGLU MLP: 3 matrices d × intermediate
+  const mlpParams = 3 * cfg.d * cfg.intermediate
+  // RMSNorm: 2 vectors of size d (attention pre-norm + ffn pre-norm)
+  const normParams = 2 * cfg.d
+  const total = attnParams + mlpParams + normParams
+
+  return (
+    <div className="card padded">
+      <div className="hstack" style={{ justifyContent: 'space-between', marginBottom: 8 }}>
+        <div className="dim" style={{ fontSize: 13 }}>한 블록의 파라미터 분포 (GQA + SwiGLU + RMSNorm 공식으로 자동 계산)</div>
+        <div className="hstack">
+          {(Object.keys(MLP_MODELS) as (keyof typeof MLP_MODELS)[]).map((m) => (
+            <button key={m} className={name === m ? 'primary' : ''} onClick={() => setName(m)}>{m}</button>
+          ))}
+        </div>
+      </div>
+      <div className="mono mute" style={{ fontSize: 11 }}>
+        d={cfg.d}, Q_heads={cfg.qHeads}, KV_heads={cfg.kvHeads}, head_dim={cfg.headDim}, intermediate={cfg.intermediate}
+      </div>
+      <ParamBar
+        label="Attention (Q,K,V,O · GQA)"
+        pct={(attnParams / total) * 100}
+        color="#7c5cff"
+        formula={`2d² + 2·d·(kv·h_d) = 2·${cfg.d}² + 2·${cfg.d}·${cfg.kvHeads * cfg.headDim}`}
+        count={attnParams}
+      />
+      <ParamBar
+        label="FFN / MLP (SwiGLU)"
+        pct={(mlpParams / total) * 100}
+        color="#00ffb0"
+        formula={`3·d·intermediate = 3·${cfg.d}·${cfg.intermediate}`}
+        count={mlpParams}
+      />
+      <ParamBar
+        label="RMSNorm × 2"
+        pct={(normParams / total) * 100}
+        color="#ffb84d"
+        formula={`2·d = 2·${cfg.d}`}
+        count={normParams}
+      />
+      <div className="mono" style={{ marginTop: 12, fontSize: 12 }}>
+        <span className="dim">block total: </span>
+        <b className="accent">{total.toLocaleString()}</b>
+        <span className="dim"> params</span>
       </div>
     </div>
   )

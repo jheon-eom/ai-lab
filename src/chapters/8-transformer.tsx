@@ -1,3 +1,4 @@
+import { useMemo, useState } from 'react'
 import { ChapterHeader } from '../components/ChapterHeader'
 
 export function TransformerChapter() {
@@ -62,6 +63,16 @@ export function TransformerChapter() {
           <b> LayerNorm</b>으로 스케일을 안정화합니다. 이 두 장치가 없으면 100층짜리 트랜스포머는 학습이 안 됩니다.
         </p>
         <ResidualDiagram />
+        <NormDemo />
+      </section>
+
+      <section className="section">
+        <h3>텐서 차원 추적 — 한 층을 관통하는 shape</h3>
+        <p>
+          트랜스포머 코드를 읽을 때 헷갈리는 대부분은 <b>텐서 shape</b>입니다. B(배치), T(시퀀스), d_model(은닉),
+          H(헤드 수), d_head(헤드 차원)이 언제 어떻게 나뉘고 합쳐지는지 한 예제에서 추적해 봅니다.
+        </p>
+        <TensorShapeTracker />
       </section>
     </>
   )
@@ -224,6 +235,218 @@ function TransformerDiagram() {
       <div style={{ ...boxStyle }}>Linear → vocab logits</div>
       {arrow}
       <div style={{ ...boxStyle, borderColor: 'var(--accent)', color: 'var(--accent)' }}>softmax → sample next token</div>
+    </div>
+  )
+}
+
+function NormDemo() {
+  const [rawText, setRawText] = useState('1, 2, 3, 4, 5, 6, 7, 8')
+  const parsed = useMemo(() => rawText.split(',').map((s) => Number(s.trim())).filter((n) => Number.isFinite(n)), [rawText])
+  const d = parsed.length
+
+  const layerNormed = useMemo(() => {
+    if (d === 0) return { mean: 0, std: 0, out: [] as number[] }
+    const mean = parsed.reduce((a, b) => a + b, 0) / d
+    const variance = parsed.reduce((a, b) => a + (b - mean) ** 2, 0) / d
+    const std = Math.sqrt(variance + 1e-6)
+    return { mean, std, out: parsed.map((x) => (x - mean) / std) }
+  }, [parsed, d])
+
+  const rmsNormed = useMemo(() => {
+    if (d === 0) return { rms: 0, out: [] as number[] }
+    const sq = parsed.reduce((a, b) => a + b * b, 0) / d
+    const rms = Math.sqrt(sq + 1e-6)
+    return { rms, out: parsed.map((x) => x / rms) }
+  }, [parsed, d])
+
+  const maxAbs = Math.max(1, ...parsed.map(Math.abs), ...layerNormed.out.map(Math.abs), ...rmsNormed.out.map(Math.abs))
+
+  const bar = (val: number, color: string) => {
+    const pct = Math.min(50, (Math.abs(val) / maxAbs) * 50)
+    return (
+      <div style={{ position: 'relative', height: 14, background: '#0a0a0a', borderRadius: 3 }}>
+        <div style={{
+          position: 'absolute',
+          left: val >= 0 ? '50%' : `${50 - pct}%`,
+          width: `${pct}%`,
+          top: 0, bottom: 0,
+          background: color, borderRadius: 3, opacity: 0.7,
+        }} />
+        <div style={{ position: 'absolute', left: '50%', top: 0, bottom: 0, width: 1, background: '#2a2a33' }} />
+      </div>
+    )
+  }
+
+  const residualIn = parsed
+  const residualDelta = layerNormed.out.map((v) => v * 0.5) // 데모용: subnet 출력이 정규화된 값의 절반이라 가정
+  const residualOut = residualIn.map((v, i) => v + residualDelta[i])
+
+  return (
+    <div className="card padded" style={{ marginTop: 16 }}>
+      <div className="hstack" style={{ justifyContent: 'space-between', marginBottom: 8 }}>
+        <div>
+          <div style={{ fontSize: 15, fontWeight: 600 }}>LayerNorm vs RMSNorm · residual 전후</div>
+          <div className="dim" style={{ fontSize: 13 }}>
+            벡터 하나를 넣어 <b>정규화된 값</b>과 <b>residual 후 값</b>이 어떻게 달라지는지 봅니다.
+          </div>
+        </div>
+      </div>
+
+      <div className="hstack" style={{ marginBottom: 10 }}>
+        <span className="dim mono" style={{ fontSize: 12 }}>vector (comma):</span>
+        <input type="text" value={rawText} onChange={(e) => setRawText(e.target.value)} style={{ flex: 1, minWidth: 260 }} />
+      </div>
+
+      <div className="grid-2" style={{ gap: 20 }}>
+        <div>
+          <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>
+            LayerNorm: (x − mean) / √(var + ε) · scale·shift 생략
+          </div>
+          <div className="mono" style={{ fontSize: 12, marginBottom: 6 }}>
+            mean = <b className="accent">{layerNormed.mean.toFixed(3)}</b> · std = <b className="accent">{layerNormed.std.toFixed(3)}</b>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '30px 1fr 60px', gap: 4, marginBottom: 8 }}>
+            {parsed.map((_, i) => (
+              <div key={`ln-${i}`} style={{ display: 'contents' }}>
+                <div className="mono mute" style={{ fontSize: 10 }}>x{i}</div>
+                {bar(layerNormed.out[i] ?? 0, '#00ffb0')}
+                <div className="mono" style={{ fontSize: 11, textAlign: 'right', color: 'var(--accent)' }}>
+                  {(layerNormed.out[i] ?? 0).toFixed(2)}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div>
+          <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>
+            RMSNorm: x / √(mean(x²) + ε) · scale 생략 (평균 안 뺌)
+          </div>
+          <div className="mono" style={{ fontSize: 12, marginBottom: 6 }}>
+            rms = <b className="accent">{rmsNormed.rms.toFixed(3)}</b>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '30px 1fr 60px', gap: 4, marginBottom: 8 }}>
+            {parsed.map((_, i) => (
+              <div key={`rms-${i}`} style={{ display: 'contents' }}>
+                <div className="mono mute" style={{ fontSize: 10 }}>x{i}</div>
+                {bar(rmsNormed.out[i] ?? 0, '#7c5cff')}
+                <div className="mono" style={{ fontSize: 11, textAlign: 'right', color: '#a08bff' }}>
+                  {(rmsNormed.out[i] ?? 0).toFixed(2)}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="mono dim" style={{ fontSize: 11, marginTop: 20, marginBottom: 6 }}>
+        Residual: out = x + subnet(Norm(x))  (여기서는 subnet(Norm(x)) = 0.5·LayerNorm(x) 데모용)
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: '30px 1fr 1fr 1fr', gap: 4 }}>
+        <div />
+        <div className="mono mute" style={{ fontSize: 10, textAlign: 'center' }}>x (원 입력)</div>
+        <div className="mono mute" style={{ fontSize: 10, textAlign: 'center' }}>subnet 출력</div>
+        <div className="mono mute" style={{ fontSize: 10, textAlign: 'center' }}>residual 후</div>
+        {parsed.map((_, i) => (
+          <div key={`res-${i}`} style={{ display: 'contents' }}>
+            <div className="mono mute" style={{ fontSize: 10 }}>x{i}</div>
+            {bar(residualIn[i] ?? 0, '#ffb84d')}
+            {bar(residualDelta[i] ?? 0, '#7c5cff')}
+            {bar(residualOut[i] ?? 0, '#00ffb0')}
+          </div>
+        ))}
+      </div>
+
+      <div className="dim" style={{ fontSize: 12, marginTop: 10 }}>
+        · <b>LayerNorm</b>은 평균 0·분산 1로 정렬. GPT-2, T5 등 초기 트랜스포머의 표준.<br />
+        · <b>RMSNorm</b>은 평균은 안 뺴고 크기만 맞춰 파라미터·연산이 적음. Llama, Qwen 등 최근 오픈 LLM의 표준.<br />
+        · <b>Residual</b>은 원 입력을 항상 살려두므로, subnet이 "덧붙일 미세한 조정"만 학습하면 됨 (기울기가 skip으로 그대로 흐름).
+      </div>
+    </div>
+  )
+}
+
+function TensorShapeTracker() {
+  const [B, setB] = useState(1)
+  const [T, setT] = useState(4)
+  const [dModel, setDModel] = useState(64)
+  const [H, setH] = useState(8)
+  const [vocab] = useState(1024)
+  const dHead = Math.floor(dModel / H)
+  const intermediate = dModel * 4
+
+  const steps = [
+    { label: 'token ids', shape: `[${B}, ${T}]`, dtype: 'int32', note: 'Tokenizer가 낸 정수 시퀀스.' },
+    { label: 'embedding lookup: E[ids]', shape: `[${B}, ${T}, ${dModel}]`, dtype: 'fp16', note: '단순 indexing. 각 id → d_model 벡터.' },
+    { label: 'attention · Q,K,V 사영', shape: `[${B}, ${T}, ${dModel}]  → view as [${B}, ${H}, ${T}, ${dHead}]`, dtype: 'fp16', note: 'view(reshape+transpose)로 head 축 분리. MHA면 K,V도 [B,H,T,d_head]; GQA면 K,V는 kv_heads만큼.' },
+    { label: 'scores = QKᵀ / √d_head', shape: `[${B}, ${H}, ${T}, ${T}]`, dtype: 'fp16', note: '쿼리 위치 T_q × 키 위치 T_k. Prefill이면 T_q=T_k=T, decode면 T_q=1.' },
+    { label: 'softmax + causal mask', shape: `[${B}, ${H}, ${T}, ${T}]`, dtype: 'fp16', note: '각 row의 합=1, 미래 위치=0.' },
+    { label: 'attn @ V', shape: `[${B}, ${H}, ${T}, ${dHead}]`, dtype: 'fp16', note: 'row(=쿼리) 별로 value의 가중합.' },
+    { label: 'transpose + reshape (concat heads)', shape: `[${B}, ${T}, ${dModel}]`, dtype: 'fp16', note: '헤드를 다시 하나로 합쳐 d_model 폭.' },
+    { label: '@ W_O + residual', shape: `[${B}, ${T}, ${dModel}]`, dtype: 'fp16', note: 'output projection 후 원 x에 더함.' },
+    { label: 'FFN · SwiGLU (gate/up 사영)', shape: `[${B}, ${T}, ${intermediate}]  ×2`, dtype: 'fp16', note: '두 갈래로 확장. 그 사이 SiLU + elementwise.' },
+    { label: 'FFN · W_down', shape: `[${B}, ${T}, ${dModel}]`, dtype: 'fp16', note: '다시 d_model로 축소, residual.' },
+    { label: '최종 LayerNorm + lm_head', shape: `[${B}, ${T}, ${vocab}]`, dtype: 'fp16', note: '모든 위치의 다음 토큰 logits.' },
+    { label: 'sampling (마지막 위치)', shape: `[${B}]`, dtype: 'int32', note: '학습 땐 모든 위치의 loss 평균, 추론 땐 마지막 위치만 뽑음.' },
+  ]
+
+  return (
+    <div className="card padded">
+      <div className="hstack" style={{ justifyContent: 'space-between', marginBottom: 12 }}>
+        <div>
+          <div style={{ fontSize: 15, fontWeight: 600 }}>한 배치를 관통하는 shape</div>
+          <div className="dim" style={{ fontSize: 13 }}>
+            숫자를 바꿔가며 각 단계의 텐서 shape 변화를 확인하세요.
+          </div>
+        </div>
+      </div>
+
+      <div className="grid-2" style={{ gap: 20 }}>
+        <div>
+          <SliderRow label="B (batch)" val={B} min={1} max={8} step={1} onChange={setB} />
+          <SliderRow label="T (seq)" val={T} min={1} max={64} step={1} onChange={setT} />
+        </div>
+        <div>
+          <SliderRow label="d_model" val={dModel} min={16} max={256} step={16} onChange={setDModel} />
+          <SliderRow label="H (heads)" val={H} min={1} max={16} step={1} onChange={setH} />
+          <div className="mono mute" style={{ fontSize: 11, marginTop: 8 }}>
+            d_head = d_model / H = {dHead} · FFN intermediate = 4·d = {intermediate} · vocab = {vocab}
+          </div>
+        </div>
+      </div>
+
+      <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: 18, fontSize: 13 }}>
+        <thead>
+          <tr style={{ color: 'var(--text-mute)', textAlign: 'left' }}>
+            <th style={cellHead}>단계</th>
+            <th style={cellHead}>shape</th>
+            <th style={cellHead}>dtype</th>
+            <th style={cellHead}>비고</th>
+          </tr>
+        </thead>
+        <tbody>
+          {steps.map((s, i) => (
+            <tr key={i}>
+              <td style={cell}>{s.label}</td>
+              <td style={{ ...cell, fontFamily: 'var(--mono)', color: 'var(--accent)' }}>{s.shape}</td>
+              <td style={{ ...cell, fontFamily: 'var(--mono)', fontSize: 11, color: 'var(--text-mute)' }}>{s.dtype}</td>
+              <td style={{ ...cell, color: 'var(--text-dim)' }}>{s.note}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+const cellHead: React.CSSProperties = { padding: '8px 10px', borderBottom: '1px solid var(--border)', fontWeight: 500, fontSize: 11, fontFamily: 'var(--mono)', letterSpacing: '0.08em', textTransform: 'uppercase' }
+const cell: React.CSSProperties = { padding: '8px 10px', borderBottom: '1px solid var(--border)', verticalAlign: 'top' }
+
+function SliderRow({ label, val, onChange, min, max, step }: { label: string; val: number; onChange: (v: number) => void; min: number; max: number; step: number }) {
+  return (
+    <div className="hstack" style={{ marginBottom: 6 }}>
+      <span className="mono dim" style={{ width: 80, fontSize: 12 }}>{label}</span>
+      <input type="range" min={min} max={max} step={step} value={val} onChange={(e) => onChange(Number(e.target.value))} style={{ width: 180 }} />
+      <span className="mono" style={{ width: 40, fontSize: 12 }}>{val}</span>
     </div>
   )
 }

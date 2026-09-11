@@ -2,7 +2,7 @@
 
 전자 스위칭에서 시작해서, LLM이 프롬프트에 답하기까지의 여정을 층별로 쌓아 올려 이해하는 학습 사이트.
 
-트랜지스터 → 논리 게이트 → GPU 병렬성 → 메모리 대역폭 → 행렬 곱 → 정밀도 → 뉴런 → 트랜스포머 → 토크나이저 → 임베딩 → 어텐션 → MLP → 샘플링 → 통합 흐름, 총 15개 챕터로 구성. 각 챕터에 직접 조작 가능한 인터랙티브 데모가 있습니다.
+트랜지스터 → 논리 게이트 → GPU 병렬성 → 메모리 대역폭 → 행렬 곱 → 정밀도 → 뉴런 → 학습(역전파) → 트랜스포머 → 토크나이저 → 임베딩 → 어텐션 → MLP → 샘플링 → 통합 흐름, 총 16개 챕터로 구성. 각 챕터에 직접 조작 가능한 인터랙티브 데모가 있고, 핵심 챕터에는 <b>학습 목표</b>와 <b>이해도 확인 퀴즈</b>가 있습니다.
 
 ## 시작하기
 
@@ -40,6 +40,7 @@ npm run dev
 - 챕터는 `React.lazy`로 코드 분할, `Suspense`로 로딩
 - 진행 상황은 `localStorage`에 저장
 - 백엔드 없음 — 정적 호스팅으로 배포 가능
+- 진행 상태 두 축: **방문(✓, 스크롤 완료)** vs **이해(★, 퀴즈 통과)** 를 별도로 저장
 
 ## 배포
 
@@ -62,14 +63,21 @@ src/
   chapters/
     index.ts               # 챕터 레지스트리 (lazy)
     0-intro.tsx ~ 14-full-pipeline.tsx
+    7b-training.tsx        # 신규: 학습·역전파·손실
   components/
     ChapterHeader.tsx
     CommandPalette.tsx     # ⌘K 검색 팔레트
     ErrorBoundary.tsx      # 챕터 렌더 오류 격리
+    LearningObjectives.tsx # 각 챕터 상단 목표 카드
+    Quiz.tsx               # 짧은 예측 문제 · 이해도 저장
   hooks/
-    useProgress.ts         # 방문 챕터 localStorage 저장
+    useProgress.ts         # visited + understood 두 축 localStorage 저장
   styles/
     global.css             # 다크 테마 · 반응형 · 인쇄
+tests/
+  smoke.mjs                # Playwright 렌더/콘솔 에러/인터랙션
+  verify-scroll-progress.mjs
+  properties.mjs           # 신규: 순수 함수/불변식 검증
 ```
 
 ## 접근성

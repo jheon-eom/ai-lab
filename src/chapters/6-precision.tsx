@@ -279,11 +279,16 @@ function QuantDemo() {
   const [values] = useState(() => Array.from({ length: 12 }, () => (Math.random() * 4 - 2).toFixed(3)).map(Number))
   const [bits, setBits] = useState(4)
   const levels = 2 ** bits
-  const max = Math.max(...values.map(Math.abs))
-  const scale = max / (levels / 2 - 1)
+  const max = Math.max(...values.map(Math.abs)) || 1
+  // 1-bit(부호 이진) 특수 처리: 레벨 두 개(±max)만, scale=max
+  const denom = levels >= 4 ? levels / 2 - 1 : 1
+  const scale = max / denom
 
-  const q = values.map((v) => Math.round(v / scale))
-  const deq = q.map((qi) => qi * scale)
+  const q = values.map((v) => {
+    if (bits === 1) return v >= 0 ? 1 : -1
+    return Math.round(v / scale)
+  })
+  const deq = q.map((qi) => (bits === 1 ? qi * max : qi * scale))
 
   return (
     <div className="card padded">
@@ -295,7 +300,8 @@ function QuantDemo() {
           </button>
         ))}
         <span className="chip">levels: {levels}</span>
-        <span className="chip">scale: {scale.toFixed(3)}</span>
+        <span className="chip">scale: {(bits === 1 ? max : scale).toFixed(3)}</span>
+        {bits === 1 && <span className="chip" style={{ color: 'var(--warn)' }}>binary · sign(x)</span>}
       </div>
 
       <table style={{ width: '100%', marginTop: 16, fontSize: 13 }}>

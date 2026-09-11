@@ -32,6 +32,29 @@ export function TokenizerChapter() {
       </section>
 
       <section className="section">
+        <h3>학습 vs 적용 — merge rank는 한 번 얻고 계속 씀</h3>
+        <p>
+          앞의 데모는 "코퍼스에서 병합 규칙을 <b>학습</b>하는 과정"을 보여줬습니다. 실제 배포 후에는 이 <b>merge rank(순서표)</b>가 <b>고정</b>됩니다.
+          새 입력이 들어오면 학습된 규칙을 우선순위대로 적용해 <b>인코딩</b>만 합니다. 학습은 없어요.
+        </p>
+        <BpeLearnVsApply />
+      </section>
+
+      <section className="section">
+        <h3>encode / decode · 특수 토큰 · chat template</h3>
+        <p>
+          실제 서빙에서 토크나이저는 <b>양방향</b>으로 씁니다: 사용자 문자열 → 토큰 id 시퀀스 (encode) → 모델 forward → 토큰 id → 문자열 (decode).
+          그리고 대화형 모델은 역할(user/assistant/system)을 구분하기 위해 <b>특수 토큰</b>을 문장 사이에 끼워 넣습니다.
+        </p>
+        <SpecialTokensDemo />
+        <div className="callout">
+          <b>Chat template</b>은 <b>토크나이저 설정에 포함된 문자열 템플릿</b>입니다 (예: Llama 3의 <span className="mono">&lt;|start_header_id|&gt;user&lt;|end_header_id|&gt;</span>).
+          같은 모델 가중치라도 template를 잘못 쓰면 응답 품질이 크게 떨어집니다. 서빙 라이브러리(vLLM/TGI/transformers)의
+          <span className="mono"> apply_chat_template()</span>이 이걸 알아서 붙여줘요.
+        </div>
+      </section>
+
+      <section className="section">
         <h3>왜 이게 중요한가</h3>
         <div className="card">
           <ul className="dim" style={{ margin: 0, paddingLeft: 20, lineHeight: 1.9 }}>
@@ -42,6 +65,7 @@ export function TokenizerChapter() {
               단정하지 말고 실제 모델의 tokenizer로 재보는 습관이 안전합니다.</li>
             <li>모델의 <b>컨텍스트 길이</b>도 토큰 단위(예: 128k, 200k tokens). 문자 수 환산은 언어·토크나이저에 따라 달라집니다.</li>
             <li>같은 문장이라도 공백·대소문자·유니코드 정규화 차이로 다른 토큰 id가 됩니다.</li>
+            <li><b>BOS/EOS</b>가 필요한 모델은 encode 결과 앞뒤에 자동 삽입 (예: Llama 3의 <span className="mono">&lt;|begin_of_text|&gt;</span>, <span className="mono">&lt;|end_of_text|&gt;</span>). EOS는 생성 종료 신호로도 씀.</li>
           </ul>
         </div>
       </section>
@@ -54,9 +78,9 @@ function BpeDemo() {
   const [step, setStep] = useState(0)
 
   const stages = useMemo(() => {
-    // simulate merges for demo
     const s0 = text.split('').map((c) => (c === ' ' ? '␣' : c))
-    const s1 = s0.join('').replaceAll('lo', 'lo·').split('·').flatMap((chunk) => (chunk.startsWith('lo') ? ['lo', ...chunk.slice(2).split('')] : chunk.split('')))
+    // 모든 병합을 동일 mergePair로 전역 적용 (전 등장을 왼→오 스캔으로 병합)
+    const s1 = mergePair(s0, 'l', 'o')
     const s2 = mergePair(s1, 'e', 'r')
     const s3 = mergePair(s2, 'e', 's')
     const s4 = mergePair(s3, 'es', 't')
@@ -326,4 +350,210 @@ function hash(s: string): number {
   let h = 0
   for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) & 0x7fffffff
   return h % 100000
+}
+
+// —— BPE 학습(rank 뽑기) vs 인코딩(rank 적용) ——
+function bpeLearn(corpus: string, numMerges: number) {
+  let toks = corpus.split('').map((c) => (c === ' ' ? '␣' : c))
+  const merges: [string, string][] = []
+  for (let k = 0; k < numMerges; k++) {
+    const counts = new Map<string, number>()
+    for (let i = 0; i < toks.length - 1; i++) {
+      if (toks[i] === '␣' || toks[i + 1] === '␣') continue
+      const key = `${toks[i]} ${toks[i + 1]}`
+      counts.set(key, (counts.get(key) ?? 0) + 1)
+    }
+    const top = Array.from(counts.entries()).sort((a, b) => b[1] - a[1])[0]
+    if (!top) break
+    const [a, b] = top[0].split(' ')
+    merges.push([a, b])
+    toks = mergePair(toks, a, b)
+  }
+  return merges
+}
+function bpeApply(text: string, merges: [string, string][]) {
+  let toks = text.split('').map((c) => (c === ' ' ? '␣' : c))
+  for (const [a, b] of merges) toks = mergePair(toks, a, b)
+  return toks
+}
+
+function BpeLearnVsApply() {
+  const [corpus, setCorpus] = useState('the cat sat the mat the bat the cat')
+  const [numMerges, setNumMerges] = useState(4)
+  const [inputText, setInputText] = useState('the fat cat')
+
+  const merges = useMemo(() => bpeLearn(corpus, numMerges), [corpus, numMerges])
+  const encoded = useMemo(() => bpeApply(inputText, merges), [inputText, merges])
+
+  return (
+    <div className="card padded">
+      <div className="grid-2" style={{ gap: 20 }}>
+        <div>
+          <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>학습 코퍼스</div>
+          <textarea
+            rows={2}
+            value={corpus}
+            onChange={(e) => setCorpus(e.target.value)}
+            style={{ width: '100%', resize: 'vertical' }}
+          />
+          <div className="hstack" style={{ marginTop: 8 }}>
+            <span className="dim">merges 수</span>
+            <input type="range" min={0} max={10} value={numMerges} onChange={(e) => setNumMerges(Number(e.target.value))} style={{ width: 140 }} />
+            <span className="chip accent mono">{numMerges}</span>
+          </div>
+          <div className="mono dim" style={{ fontSize: 11, marginTop: 10, marginBottom: 6 }}>학습된 merge rank (우선순위)</div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+            {merges.map(([a, b], i) => (
+              <div key={i} className="mono" style={{ fontSize: 12 }}>
+                <span className="mute">{i + 1}.</span>{' '}
+                <span style={{ color: '#00ffb0' }}>{a}</span>
+                <span className="mute"> + </span>
+                <span style={{ color: '#7c5cff' }}>{b}</span>
+                <span className="mute"> → </span>
+                <span className="accent">{a + b}</span>
+              </div>
+            ))}
+            {merges.length === 0 && <span className="dim mono" style={{ fontSize: 12 }}>(아직 없음)</span>}
+          </div>
+        </div>
+
+        <div>
+          <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>새 입력 문자열</div>
+          <input type="text" value={inputText} onChange={(e) => setInputText(e.target.value)} style={{ width: '100%' }} />
+          <div className="mono dim" style={{ fontSize: 11, marginTop: 10, marginBottom: 6 }}>
+            학습된 규칙을 <b>순서대로 적용</b>한 결과 · 학습은 안 일어남 (rank는 고정)
+          </div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
+            {encoded.map((t, i) => (
+              <span
+                key={i}
+                className="mono"
+                style={{
+                  padding: '3px 7px',
+                  fontSize: 12,
+                  background: t === '␣' ? 'transparent' : '#101014',
+                  border: t === '␣' ? '1px dashed #333' : '1px solid var(--border)',
+                  borderRadius: 4,
+                  color: t === '␣' ? 'var(--text-mute)' : 'var(--text)',
+                }}
+              >
+                {t}
+              </span>
+            ))}
+          </div>
+          <div className="dim" style={{ fontSize: 12, marginTop: 10 }}>
+            같은 rank로 다른 입력을 인코딩할 때 <b>규칙이 새로 만들어지지 않음</b>에 유의. 학습 코퍼스에 없던 rare 조합은
+            더 짧은 조각이나 개별 문자로 남습니다.
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// —— 특수 토큰 · chat template ——
+type Msg = { role: 'system' | 'user' | 'assistant'; content: string }
+function llama3Template(msgs: Msg[]): string {
+  const parts = ['<|begin_of_text|>']
+  for (const m of msgs) {
+    parts.push(
+      `<|start_header_id|>${m.role}<|end_header_id|>\n\n${m.content}<|eot_id|>`,
+    )
+  }
+  parts.push('<|start_header_id|>assistant<|end_header_id|>\n\n')
+  return parts.join('')
+}
+function chatMLTemplate(msgs: Msg[]): string {
+  const parts: string[] = []
+  for (const m of msgs) {
+    parts.push(`<|im_start|>${m.role}\n${m.content}<|im_end|>`)
+  }
+  parts.push('<|im_start|>assistant\n')
+  return parts.join('\n')
+}
+function highlightSpecial(s: string) {
+  const re = /(<\|[^|]+\|>)/g
+  return s.split(re).map((part, i) => {
+    if (/^<\|.+\|>$/.test(part)) {
+      return (
+        <span key={i} className="mono" style={{ background: '#0d3a2c', color: '#00ffb0', padding: '1px 4px', borderRadius: 3 }}>
+          {part}
+        </span>
+      )
+    }
+    return <span key={i}>{part}</span>
+  })
+}
+
+function SpecialTokensDemo() {
+  const [tmpl, setTmpl] = useState<'llama3' | 'chatml'>('llama3')
+  const [msgs, setMsgs] = useState<Msg[]>([
+    { role: 'system', content: '너는 친절한 한국어 조교야.' },
+    { role: 'user', content: '트랜스포머 한 문장으로 설명해줘.' },
+  ])
+
+  const output = tmpl === 'llama3' ? llama3Template(msgs) : chatMLTemplate(msgs)
+
+  const updateMsg = (i: number, key: 'role' | 'content', v: string) => {
+    const next = msgs.map((m) => ({ ...m }))
+    if (key === 'role') next[i].role = v as Msg['role']
+    else next[i].content = v
+    setMsgs(next)
+  }
+
+  return (
+    <div className="card padded">
+      <div className="hstack" style={{ justifyContent: 'space-between', marginBottom: 12 }}>
+        <div>
+          <div style={{ fontSize: 15, fontWeight: 600 }}>chat template · encode 전 문자열 조립</div>
+          <div className="dim" style={{ fontSize: 13 }}>
+            역할별 특수 토큰이 문장 사이에 끼어 들어갑니다. 이 결과 문자열을 그대로 tokenizer.encode()에 넣으면 정수 시퀀스가 나와요.
+          </div>
+        </div>
+        <div className="hstack">
+          <button className={tmpl === 'llama3' ? 'primary' : ''} onClick={() => setTmpl('llama3')}>Llama 3</button>
+          <button className={tmpl === 'chatml' ? 'primary' : ''} onClick={() => setTmpl('chatml')}>ChatML</button>
+        </div>
+      </div>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+        {msgs.map((m, i) => (
+          <div key={i} className="hstack" style={{ alignItems: 'flex-start' }}>
+            <select value={m.role} onChange={(e) => updateMsg(i, 'role', e.target.value)} style={{ width: 120 }}>
+              <option value="system">system</option>
+              <option value="user">user</option>
+              <option value="assistant">assistant</option>
+            </select>
+            <input type="text" value={m.content} onChange={(e) => updateMsg(i, 'content', e.target.value)} style={{ flex: 1 }} />
+            <button onClick={() => setMsgs(msgs.filter((_, k) => k !== i))} title="삭제">×</button>
+          </div>
+        ))}
+        <button onClick={() => setMsgs([...msgs, { role: 'user', content: '' }])} style={{ alignSelf: 'flex-start' }}>+ 메시지</button>
+      </div>
+
+      <div className="mono dim" style={{ fontSize: 11, marginTop: 14, marginBottom: 6 }}>
+        template 적용 결과 (특수 토큰 강조)
+      </div>
+      <pre style={{ whiteSpace: 'pre-wrap', fontSize: 12 }}>{highlightSpecial(output)}</pre>
+
+      <div className="mono dim" style={{ fontSize: 11, marginTop: 14, marginBottom: 6 }}>
+        Llama 3의 대표 특수 토큰 (참고 · Meta 공식 tokenizer.json)
+      </div>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+        {[
+          ['<|begin_of_text|>', '문장 전체 시작'],
+          ['<|end_of_text|>', 'EOS (기본 종료)'],
+          ['<|start_header_id|>', '역할 헤더 시작'],
+          ['<|end_header_id|>', '역할 헤더 끝'],
+          ['<|eot_id|>', '한 턴 끝'],
+          ['<|python_tag|>', '도구 호출 시작'],
+        ].map(([tok, note]) => (
+          <span key={tok} className="chip" style={{ fontSize: 11 }}>
+            <span className="mono" style={{ color: '#00ffb0' }}>{tok}</span>
+            <span className="mute"> · {note}</span>
+          </span>
+        ))}
+      </div>
+    </div>
+  )
 }

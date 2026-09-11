@@ -27,16 +27,17 @@ export function CpuGpuChapter() {
             rows={[
               ['코어 수', '10~14 (performance/efficiency)'],
               ['클럭', '~4.5 GHz'],
-              ['FP32 GFLOPS', '~1,000'],
-              ['특화', '복잡한 분기·낮은 레이턴시'],
+              ['SIMD/AMX FP32 GFLOPS', '~1,000 (per-core SIMD/AMX 지원 시 그 이상 가능)'],
+              ['특화', '복잡한 분기·낮은 레이턴시·단발 처리'],
             ]}
           />
           <Chip
-            title="NVIDIA H100 (GPU)"
+            title="NVIDIA H100 SXM (GPU)"
             rows={[
               ['SM 수', '132'],
               ['CUDA 코어', '16,896'],
-              ['FP16 TFLOPS (Tensor)', '~1,979'],
+              ['FP16 Tensor TFLOPS (dense)', '~989.5'],
+              ['FP16 Tensor TFLOPS (2:4 sparse)', '~1,979'],
               ['특화', '동일 연산의 초대량 병렬'],
             ]}
           />

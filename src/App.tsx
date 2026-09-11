@@ -15,7 +15,7 @@ export default function App() {
   const [paletteOpen, setPaletteOpen] = useState(false)
   const contentRef = useRef<HTMLElement | null>(null)
   const sidebarScrollRef = useRef<HTMLElement | null>(null)
-  const { visited, markVisited, reset: resetProgress } = useProgress()
+  const { visited, understood, markVisited, reset: resetProgress } = useProgress()
 
   useEffect(() => {
     const onNav = () => setActiveId(readHash())
@@ -116,6 +116,7 @@ export default function App() {
   }, [])
 
   const progressPct = Math.round((visited.size / chapters.length) * 100)
+  const understoodPct = Math.round((understood.size / chapters.length) * 100)
 
   if (!active) return null
 
@@ -176,13 +177,14 @@ export default function App() {
             <span className="mono mute" style={{ fontSize: 11 }}>⌘K</span>
           </button>
 
-          <div className="progress" aria-label={`진행률 ${progressPct}%`}>
+          <div className="progress" aria-label={`방문 ${progressPct}% · 이해 ${understoodPct}%`}>
             <div className="progress-bar">
               <div className="progress-fill" style={{ width: `${progressPct}%` }} />
+              <div className="progress-fill-understood" style={{ width: `${understoodPct}%` }} />
             </div>
             <div className="progress-meta">
               <span className="mono">
-                {visited.size} / {chapters.length}
+                방문 {visited.size} · ★ {understood.size} / {chapters.length}
               </span>
               <button
                 type="button"
@@ -205,6 +207,9 @@ export default function App() {
                 const idx = chapters.indexOf(c)
                 const isActive = activeId === c.id
                 const isVisited = visited.has(c.id)
+                const isUnderstood = understood.has(c.id)
+                const mark = isUnderstood ? '★' : isVisited ? '✓' : ''
+                const markLabel = isUnderstood ? '이해 완료' : isVisited ? '방문함' : ''
                 return (
                   <button
                     key={c.id}
@@ -219,11 +224,11 @@ export default function App() {
                       <span className="mute nav-sub">{c.subtitle}</span>
                     </span>
                     <span
-                      className={`nav-check ${isVisited ? 'on' : ''}`}
-                      aria-label={isVisited ? '방문함' : ''}
-                      aria-hidden={!isVisited}
+                      className={`nav-check ${mark ? 'on' : ''} ${isUnderstood ? 'understood' : ''}`}
+                      aria-label={markLabel}
+                      aria-hidden={!mark}
                     >
-                      {isVisited ? '✓' : ''}
+                      {mark}
                     </span>
                   </button>
                 )

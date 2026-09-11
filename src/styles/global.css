@@ -262,12 +262,22 @@ pre {
   padding: 4px 4px 4px;
 }
 .progress-bar {
+  position: relative;
   height: 4px;
   background: #101014;
   border-radius: 999px;
   overflow: hidden;
 }
 .progress-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  height: 100%;
+  background: linear-gradient(90deg, #1a3a2c, #2a1f4d);
+  transition: width 200ms ease;
+}
+.progress-fill-understood {
+  position: absolute;
+  inset: 0 auto 0 0;
   height: 100%;
   background: linear-gradient(90deg, var(--accent), var(--accent-2));
   transition: width 200ms ease;
@@ -360,6 +370,9 @@ pre {
 }
 .sidebar .nav-item .nav-check.on {
   opacity: 1;
+}
+.sidebar .nav-item .nav-check.understood {
+  color: var(--accent);
 }
 .sidebar .nav-item.active .nav-check.on {
   color: var(--accent);

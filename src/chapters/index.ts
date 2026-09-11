@@ -23,6 +23,7 @@ export const chapters: Chapter[] = [
   { id: 'precision',   title: '수 표현과 양자화',        subtitle: 'FP32/FP16/INT8',    group: '하드웨어',    Component: l(() => import('./6-precision'),       'PrecisionChapter') },
 
   { id: 'neuron',      title: '뉴런과 신경망',           subtitle: '가중합과 활성화',   group: '신경망',      Component: l(() => import('./7-neuron'),          'NeuronChapter') },
+  { id: 'training',    title: '학습과 역전파',            subtitle: '손실·기울기·SGD',   group: '신경망',      Component: l(() => import('./7b-training'),       'TrainingChapter') },
   { id: 'transformer', title: '트랜스포머 전체 지도',    subtitle: '블록 다이어그램',   group: '신경망',      Component: l(() => import('./8-transformer'),     'TransformerChapter') },
 
   { id: 'tokenizer',   title: '① 토크나이저',            subtitle: '문자→정수',         group: 'LLM 파이프라인', Component: l(() => import('./9-tokenizer'),   'TokenizerChapter') },

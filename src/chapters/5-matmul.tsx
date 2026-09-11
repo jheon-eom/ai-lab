@@ -39,14 +39,20 @@ C[i,j] = acc`}</pre>
         </p>
         <div className="grid-2">
           <div className="card">
-            <div className="mono dim" style={{ fontSize: 11 }}>SIMD scalar</div>
+            <div className="mono dim" style={{ fontSize: 11 }}>CPU FMA (scalar)</div>
             <div style={{ fontSize: 18, fontWeight: 600 }}>2 FLOP/cycle</div>
-            <div className="dim" style={{ fontSize: 13 }}>일반 CPU 코어 한 개</div>
+            <div className="dim" style={{ fontSize: 13 }}>
+              한 번의 곱셈+덧셈. 실제 x86 AVX-512나 Apple AMX는 SIMD로 <b>16~64 FLOP/cycle</b>까지 뽑고,
+              CPU MatMul은 이 SIMD/AMX 유닛으로 상당한 처리량을 냅니다.
+            </div>
           </div>
           <div className="card">
-            <div className="mono dim" style={{ fontSize: 11 }}>Tensor Core</div>
-            <div style={{ fontSize: 18, fontWeight: 600, color: 'var(--accent)' }}>~2,048 FLOP/cycle</div>
-            <div className="dim" style={{ fontSize: 13 }}>H100 SM 하나. × 132 SM.</div>
+            <div className="mono dim" style={{ fontSize: 11 }}>Tensor Core (SM 1개)</div>
+            <div style={{ fontSize: 18, fontWeight: 600, color: 'var(--accent)' }}>~1,024 FMA/cycle</div>
+            <div className="dim" style={{ fontSize: 13 }}>
+              H100 SM 하나가 fp16 dense에서 대략 이 수준. FMA는 곱셈+덧셈이라 FLOP으로는 그 두 배.
+              132 SM × 1.83 GHz로 <b>≈989.5 TFLOPS(dense)</b>, 2:4 sparse에서 ≈1,979 TFLOPS.
+            </div>
           </div>
         </div>
         <div className="callout">

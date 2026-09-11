@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react'
 import { ChapterHeader } from '../components/ChapterHeader'
+import { LearningObjectives } from '../components/LearningObjectives'
+import { Quiz } from '../components/Quiz'
 
 export function AttentionChapter() {
   return (
@@ -9,6 +11,13 @@ export function AttentionChapter() {
         title="Self-Attention: '어느 단어를 볼까'"
         lead="트랜스포머의 심장입니다. 각 토큰이 자신을 이해하기 위해 '이전 어떤 토큰들에 얼마나 주의를 기울일지'를 계산합니다."
       />
+
+      <LearningObjectives items={[
+        'Q, K, V가 학습 파라미터가 아니라 입력마다 새로 계산되는 텐서라는 점을 이해한다.',
+        'QKᵀ / √d_head → causal mask → softmax → V 가중합 → W_O 의 순서와 각 shape를 손으로 따라간다.',
+        'MHA vs GQA에서 KV 캐시 크기가 어떻게 달라지는지 계산한다.',
+        'Prefill이 O(N²), decode가 새 토큰당 O(N)인 이유와 실제 서빙 지표(TTFT, TPOT)로의 연결을 설명한다.',
+      ]} />
 
       <section className="section">
         <h3>세 가지 벡터: Q, K, V</h3>
@@ -21,11 +30,17 @@ export function AttentionChapter() {
         <pre>{`# 학습 파라미터 (고정): W_Q, W_K, W_V, W_O
 # 입력마다 동적으로 계산되는 것: Q, K, V, 그리고 attention 점수
 
-Q = x @ W_Q      # 이 토큰이 '무엇을 찾고 있는가'
-K = x @ W_K      # 다른 토큰이 '무엇을 제공하는가'
+Q = x @ W_Q      # 이 토큰이 '무엇을 찾고 있는가'  · shape [B, T, d_model]
+K = x @ W_K      # 다른 토큰이 '무엇을 제공하는가'· head마다 d_head (GQA면 kv_heads 만큼만)
 V = x @ W_V      # 실제로 전달할 정보
 
-attention(Q,K,V) = softmax(Q @ Kᵀ / √d) @ V`}</pre>
+# 스케일된 내적 → causal mask 적용(미래를 -inf로) → softmax → V 가중합
+scores = Q @ K.transpose(-1, -2) / sqrt(d_head)   # [B, H, T_q, T_k]
+scores = scores.masked_fill(causal_mask == 0, -inf)
+attn   = softmax(scores, dim=-1)                    # 각 행의 합=1, 미래 위치=0
+out    = attn @ V                                    # [B, H, T_q, d_head]
+out    = out.transpose(1, 2).reshape(B, T_q, d_model) @ W_O`}</pre>
+        <ExactAttentionDemo />
       </section>
 
       <section className="section">
@@ -79,6 +94,40 @@ attention(Q,K,V) = softmax(Q @ Kᵀ / √d) @ V`}</pre>
         </div>
         <ComplexityChart />
       </section>
+
+      <Quiz
+        chapterId="attention"
+        questions={[
+          {
+            q: '학습된 W_Q, W_K와 다른 층의 Q, K 텐서의 관계로 옳은 것은?',
+            options: [
+              'W_Q, W_K는 매 입력마다 학습되고 Q, K는 고정',
+              'W_Q, W_K는 학습 파라미터로 고정, Q·K는 입력 x에서 매번 계산',
+              'Q=W_Q, K=W_K (동일한 값)',
+              '둘 다 고정 상수',
+            ],
+            answer: 1,
+            explain: 'W_Q, W_K, W_V는 학습으로 고정. 그 W들과 입력 x의 행렬곱으로 Q, K, V가 매 forward마다 새로 만들어진다.',
+          },
+          {
+            q: 'Llama 3 70B는 Q_heads=64, KV_heads=8, head_dim=128. 같은 컨텍스트에서 MHA(64,64) 대비 KV 캐시 크기 비율은?',
+            options: ['같음', '1/2', '1/4', '1/8'],
+            answer: 3,
+            explain: 'KV 캐시 크기는 kv_heads에 비례. 64 → 8이면 정확히 1/8.',
+          },
+          {
+            q: 'Causal masking은 softmax의 어느 시점에 적용하는가?',
+            options: [
+              'softmax 이전 raw score에서 미래 위치를 −inf로',
+              'softmax 이후 확률에서 미래 위치를 0으로 곱하기',
+              'V 가중합 이후 결과에 mask',
+              '어느 시점이든 결과 동일',
+            ],
+            answer: 0,
+            explain: 'softmax 이전에 −inf로 채워야 exp(-inf)=0이 되어 결과가 정확히 0이 된다. 사후 곱하기는 나머지 확률 합이 1이 아니게 됨.',
+          },
+        ]}
+      />
     </>
   )
 }
@@ -149,6 +198,185 @@ function MultiHeadDiagram() {
         {mode === 'mha'
           ? 'MHA: 헤드마다 자기 K, V. 표현력은 좋지만 KV 캐시가 큼.'
           : 'GQA: 여러 Q 헤드가 K/V를 공유. Llama 3 70B는 Q=64, KV=8로 KV 캐시를 1/8로 줄임.'}
+      </div>
+    </div>
+  )
+}
+
+// —— 작은 크기의 정확한 attention 계산 데모 ——
+// T=3, d_head=2, single head. 사용자가 Q,K,V의 값을 조정하며 QK^T→/sqrt(d)→mask→softmax→attn@V→W_O 를 확인.
+function ExactAttentionDemo() {
+  const T = 3
+  const dHead = 2
+  const [q, setQ] = useState<number[][]>([
+    [1, 0],
+    [0.6, 0.5],
+    [0.1, 0.9],
+  ])
+  const [k, setK] = useState<number[][]>([
+    [1, 0.2],
+    [0.4, 0.9],
+    [0.7, 0.8],
+  ])
+  const [v, setV] = useState<number[][]>([
+    [1, 0],
+    [0, 1],
+    [0.5, 0.5],
+  ])
+  const [applyMask, setApplyMask] = useState(true)
+
+  // scores = Q @ K^T / sqrt(d_head)
+  const raw = useMemo(() => {
+    const s: number[][] = Array.from({ length: T }, () => Array(T).fill(0))
+    for (let i = 0; i < T; i++)
+      for (let j = 0; j < T; j++) {
+        let sum = 0
+        for (let m = 0; m < dHead; m++) sum += q[i][m] * k[j][m]
+        s[i][j] = sum / Math.sqrt(dHead)
+      }
+    return s
+  }, [q, k])
+
+  const masked = useMemo(() => {
+    if (!applyMask) return raw
+    return raw.map((row, i) => row.map((v, j) => (j > i ? -Infinity : v)))
+  }, [raw, applyMask])
+
+  const attn = useMemo(() => {
+    return masked.map((row) => {
+      const finiteMax = Math.max(...row.filter((x) => Number.isFinite(x)))
+      const exps = row.map((x) => (Number.isFinite(x) ? Math.exp(x - finiteMax) : 0))
+      const sum = exps.reduce((a, b) => a + b, 0)
+      return exps.map((e) => e / sum)
+    })
+  }, [masked])
+
+  // out = attn @ V   shape [T, d_head]
+  const out = useMemo(() => {
+    return attn.map((row) =>
+      Array.from({ length: dHead }, (_, m) => row.reduce((s, w, j) => s + w * v[j][m], 0)),
+    )
+  }, [attn, v])
+
+  // W_O identity in this demo (d_head→d_model with d_model = d_head)
+  const rowSum = (row: number[]) => row.reduce((s, x) => s + x, 0)
+
+  const renderMatrix = (
+    name: string,
+    m: number[][],
+    color: string,
+    editable?: (i: number, j: number, val: number) => void,
+    highlight?: (i: number, j: number) => boolean,
+  ) => (
+    <div>
+      <div className="mono dim" style={{ fontSize: 11, marginBottom: 4 }}>{name}</div>
+      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${m[0].length}, 44px)`, gap: 3 }}>
+        {m.flatMap((row, i) =>
+          row.map((val, j) => {
+            const hot = highlight?.(i, j)
+            const display = Number.isFinite(val) ? val.toFixed(2) : '−∞'
+            if (editable) {
+              return (
+                <input
+                  key={`${i}-${j}`}
+                  type="number"
+                  step="0.1"
+                  value={val}
+                  onChange={(e) => editable(i, j, Number(e.target.value))}
+                  style={{
+                    width: 44, height: 30,
+                    textAlign: 'center', padding: 0,
+                    fontSize: 12, fontFamily: 'var(--mono)',
+                    background: hot ? '#0d1512' : 'var(--bg-elev)',
+                    borderColor: hot ? color : 'var(--border)',
+                  }}
+                />
+              )
+            }
+            return (
+              <div
+                key={`${i}-${j}`}
+                title={String(val)}
+                style={{
+                  width: 44, height: 30,
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  fontSize: 12, fontFamily: 'var(--mono)',
+                  background: hot ? '#0d1512' : '#101014',
+                  color: hot ? color : Number.isFinite(val) ? 'var(--text)' : 'var(--text-mute)',
+                  border: `1px solid ${hot ? color : 'var(--border)'}`,
+                  borderRadius: 4,
+                }}
+              >
+                {display}
+              </div>
+            )
+          }),
+        )}
+      </div>
+    </div>
+  )
+
+  return (
+    <div className="card padded">
+      <div className="hstack" style={{ justifyContent: 'space-between', marginBottom: 12 }}>
+        <div>
+          <div style={{ fontSize: 15, fontWeight: 600 }}>정확한 Q · K · V 계산 (T=3, d_head=2, 1 head)</div>
+          <div className="dim" style={{ fontSize: 13 }}>
+            셀 값을 바꾸면 QKᵀ / √d_head → mask → softmax → V 가중합 결과가 즉시 갱신됩니다. 표면형 유사도가 아니라 <b>진짜 수식</b>.
+          </div>
+        </div>
+        <label className="hstack" style={{ cursor: 'pointer' }}>
+          <input type="checkbox" checked={applyMask} onChange={(e) => setApplyMask(e.target.checked)} />
+          <span className="mono" style={{ fontSize: 12 }}>causal mask</span>
+        </label>
+      </div>
+
+      <div className="hstack" style={{ gap: 24, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+        {renderMatrix('Q [T,d_head]', q, '#00ffb0', (i, j, val) => {
+          const next = q.map((r) => r.slice())
+          next[i][j] = val
+          setQ(next)
+        })}
+        {renderMatrix('K [T,d_head]', k, '#7c5cff', (i, j, val) => {
+          const next = k.map((r) => r.slice())
+          next[i][j] = val
+          setK(next)
+        })}
+        {renderMatrix('V [T,d_head]', v, '#ffb84d', (i, j, val) => {
+          const next = v.map((r) => r.slice())
+          next[i][j] = val
+          setV(next)
+        })}
+      </div>
+
+      <div className="hstack" style={{ gap: 24, marginTop: 20, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+        {renderMatrix('raw scores = QKᵀ / √d_head', raw, '#5bffc9')}
+        {renderMatrix(applyMask ? 'after causal mask' : 'no mask', masked, '#a08bff')}
+        {renderMatrix('attn = softmax(row)', attn, '#00ffb0', undefined, (_i, _j) => false)}
+      </div>
+
+      <div className="hstack" style={{ gap: 24, marginTop: 20, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+        {renderMatrix('out = attn @ V  [T,d_head]', out, '#ffb84d')}
+        <div className="mono" style={{ fontSize: 12, lineHeight: 1.9, alignSelf: 'center' }}>
+          <div className="dim" style={{ marginBottom: 6 }}>불변식(sanity checks)</div>
+          {attn.map((row, i) => (
+            <div key={i}>
+              row {i} sum ={' '}
+              <span className="accent">{rowSum(row).toFixed(4)}</span>{' '}
+              (기대 = 1.0000)
+            </div>
+          ))}
+          {applyMask && (
+            <div style={{ marginTop: 6, color: 'var(--warn)' }}>
+              causal 확인: attn[0][1..], attn[1][2] 등 미래 위치가 <b>정확히 0</b>이어야 합니다.
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="dim" style={{ fontSize: 12, marginTop: 10 }}>
+        · <b>W_O</b>는 데모에서 identity (d_head = d_model). 실제 모델은 d_head × d_model로 사영해 다른 head들과 concat한 뒤 섞습니다.<br />
+        · Q, K, V의 부호와 크기를 바꿔 보세요 — attention 행이 어떻게 특정 위치에 몰리거나 퍼지는지 바로 보입니다.
       </div>
     </div>
   )
