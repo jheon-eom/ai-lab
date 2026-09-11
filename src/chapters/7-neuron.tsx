@@ -31,12 +31,18 @@ export function NeuronChapter() {
           뉴런을 여러 개 쌓으면 층이 됩니다. 층은 결국 <b>행렬 곱</b>입니다. 그래서 5장에서 배운 MAC이
           바로 여기에 쓰입니다.
         </p>
-        <pre>{`# fully-connected layer
+        <pre>{`# 일반적인 fully-connected layer (교과서 형태)
 h = σ(W @ x + b)     # W: [out, in],  x: [in],  h: [out]
 
-# LLM 한 블록의 MLP는 두 개의 층
-h1 = σ(W1 @ x + b1)  # 확장 (in → 4·in)
-h2 = W2 @ h1 + b2    # 축소 (4·in → in)`}</pre>
+# 교과서에 자주 나오는 MLP: 확장 → 활성화 → 축소
+h1 = σ(W1 @ x + b1)  # 확장 (in → k·in,  k는 모델별. 예전엔 4)
+h2 = W2 @ h1 + b2    # 축소 (k·in → in)`}</pre>
+        <div className="callout">
+          <b>실제 LLM MLP는 조금 다릅니다.</b> Llama, Mistral, Qwen 같은 최근 오픈 LLM은 대체로 <b>bias 없는 SwiGLU</b>를 씁니다.
+          두 개의 확장 행렬(<span className="mono">W_gate</span>, <span className="mono">W_up</span>)을 곱해 하나는 SiLU를 통과시키고 다른 하나와 곱한 뒤,
+          <span className="mono"> W_down</span>으로 다시 축소하는 세 행렬 구조예요.
+          <b> bias 파라미터는 아예 없습니다</b>(성능·안정성상 크게 중요하지 않아서 뺀 경우가 많습니다). 자세한 구조는 12장에서.
+        </div>
       </section>
     </>
   )

@@ -102,6 +102,9 @@ export function LogicGateChapter() {
             </button>
             <span className="chip accent">Y = {y}</span>
           </div>
+          <div className="dim" style={{ fontSize: 12, marginTop: 8 }}>
+            <b>NOT</b>은 단항 게이트라 <b>입력 A만</b> 사용합니다. B 입력은 비활성화되어 있어요.
+          </div>
         </div>
       </section>
 
@@ -146,6 +149,19 @@ export function LogicGateChapter() {
         <pre>{`half_adder(A, B):
   Sum   = A XOR B
   Carry = A AND B`}</pre>
+      </section>
+
+      <section className="section">
+        <h3>NAND / NOR: universal gate</h3>
+        <p>
+          더 놀라운 사실: <b>NAND만 있어도</b>(또는 NOR만 있어도) 세상의 <b>모든 논리 회로</b>를 만들 수 있습니다.
+          이 성질을 <b>universal gate</b>라고 부릅니다. NOT은 두 입력을 묶은 NAND, AND는 NAND 두 개, OR는 NAND 셋 …
+          이런 식으로 조립됩니다. 그래서 실리콘 파운드리는 이 한두 종류를 극도로 최적화해서 찍고,
+          디자이너는 그 위에서 원하는 로직을 조립합니다.
+        </p>
+        <pre>{`NOT(A)     = NAND(A, A)
+AND(A,B)   = NAND( NAND(A,B), NAND(A,B) )
+OR(A,B)    = NAND( NAND(A,A), NAND(B,B) )`}</pre>
       </section>
     </>
   )

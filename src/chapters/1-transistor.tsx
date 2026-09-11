@@ -14,10 +14,15 @@ export function TransistorChapter() {
         <h3>MOSFET 한 개</h3>
         <p>
           현대 칩은 <b>MOSFET</b>(금속-산화막-반도체 전계효과 트랜지스터)이라는 스위치를
-          수백억 개 붙여놓은 것입니다. Gate에 전압을 걸면 채널이 형성되고 Drain→Source로 전류가 흐릅니다.
+          수백억 개 붙여놓은 것입니다. Gate에 전압을 걸면 채널이 형성되고 Drain↔Source 사이가 통합니다.
           걸지 않으면 절연되어 흐르지 않습니다. 켜짐=1, 꺼짐=0.
         </p>
         <TransistorDemo />
+        <div className="callout">
+          <b>관습</b>: 다이어그램에서 "Drain→Source 방향"은 관습적 <b>전류(양전하)</b> 흐름 기준입니다.
+          실제 <b>전자</b>는 반대 방향(Source→Drain)으로 움직입니다. 데모의 초록 점은 이해를 돕기 위한 것으로,
+          실제 캐리어 흐름 방향은 nMOS/pMOS나 도핑 타입에 따라 달라져요.
+        </div>
         <div className="callout">
           하나의 트랜지스터가 켜지고 꺼지는 데 걸리는 시간은 대략 <b>10 피코초</b> 수준입니다.
           H100 GPU에는 약 <b>800억 개</b>의 트랜지스터가 있습니다.
@@ -28,10 +33,11 @@ export function TransistorChapter() {
         <h3>스케일 감각</h3>
         <div className="grid-2">
           <div className="card">
-            <div className="mono dim" style={{ fontSize: 11, letterSpacing: '0.14em' }}>SIZE</div>
-            <div style={{ fontSize: 22, fontWeight: 600, margin: '6px 0' }}>3 nm</div>
+            <div className="mono dim" style={{ fontSize: 11, letterSpacing: '0.14em' }}>NODE</div>
+            <div style={{ fontSize: 22, fontWeight: 600, margin: '6px 0' }}>"3 nm"</div>
             <div className="dim" style={{ fontSize: 13 }}>
-              한 트랜지스터의 게이트 길이. 사람 머리카락 굵기의 약 3만분의 1.
+              "3nm"는 <b>공정 노드/세대 이름</b>일 뿐, 실제 게이트 물리 길이는 아닙니다.
+              최신 노드의 실제 채널 길이는 대체로 10~20 nm대이고, 마케팅 명칭과 물리적 치수는 오래전 분리됐어요.
             </div>
           </div>
           <div className="card">

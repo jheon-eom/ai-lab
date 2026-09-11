@@ -23,8 +23,9 @@ export function TransformerChapter() {
             <div className="chip accent" style={{ marginBottom: 8 }}>Attention</div>
             <div style={{ fontWeight: 600, marginBottom: 6 }}>토큰끼리 정보 섞기</div>
             <div className="dim" style={{ fontSize: 13 }}>
-              "이 단어를 이해하려면 앞의 어떤 단어들이 중요한가?"를 <b>학습된 가중치로</b> 계산합니다.
-              이 부분이 <b>문맥 window</b>를 만듭니다.
+              W_Q, W_K, W_V는 <b>학습으로 고정</b>되지만, 여기서 얻은 Q·K 내적으로 만든
+              <b> attention 점수는 입력 문장마다 매번 새로 계산</b>됩니다. 그래서 같은 모델도 문장이 바뀌면
+              보는 곳이 통째로 바뀌어요.
             </div>
           </div>
           <div className="card">
@@ -32,9 +33,15 @@ export function TransformerChapter() {
             <div style={{ fontWeight: 600, marginBottom: 6 }}>토큰별로 생각하기</div>
             <div className="dim" style={{ fontSize: 13 }}>
               각 토큰의 벡터를 독립적으로 확대/비선형/축소합니다.
-              사실상 LLM 파라미터의 <b>대부분(2/3)</b>이 여기에 있어요.
+              사실상 LLM 파라미터의 <b>대부분(2/3 안팎)</b>이 여기에 있어요.
             </div>
           </div>
+        </div>
+        <div className="callout">
+          <b>"Context window"와 "attention"은 같은 말이 아닙니다.</b>
+          <b> 컨텍스트 윈도우</b>는 모델이 <b>한 번에 볼 수 있는 최대 토큰 수</b>(예: 8k, 128k)로,
+          위치 인코딩과 학습 데이터가 정한 <b>상한</b>입니다. <b>Attention</b>은 그 윈도우 안의 토큰들을 <b>매 스텝
+          동적으로 섞는 연산</b>이에요. attention이 윈도우를 만드는 게 아니라, 윈도우 안에서 attention이 돌아갑니다.
         </div>
       </section>
 

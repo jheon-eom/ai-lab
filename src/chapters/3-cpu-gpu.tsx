@@ -41,9 +41,11 @@ export function CpuGpuChapter() {
             ]}
           />
         </div>
-        <div className="callout">
-          같은 fp16 곱셈 처리량으로 비교하면 <b>대략 1,000배 이상</b> 차이가 납니다.
-          "GPU가 AI에 유리"라는 말은 정확히는 <b>"AI 워크로드가 GPU 회로 구조에 잘 맞다"</b>는 말입니다.
+        <div className="callout warn">
+          <b>표의 숫자는 제조사 스펙 시트 기준의 peak 값입니다.</b>
+          같은 "TFLOPS"라도 <b>dense vs sparse</b>, <b>fp16 vs fp8/fp4</b>, <b>tensor core vs 일반 CUDA core</b>에 따라
+          크게 달라지고, 실제 커널이 이 값에 도달하는 경우는 잘 조율된 대형 MatMul 정도예요. Attention·norm·small-batch decode에서는
+          이보다 훨씬 낮게 나옵니다. "대략 1,000배 이상 차이"는 <b>이상적 조건의 상한 비교</b> 정도로 받아들여 주세요.
         </div>
       </section>
 
@@ -51,9 +53,20 @@ export function CpuGpuChapter() {
         <h3>SIMT: 한 명령을 여러 스레드가</h3>
         <p>
           GPU의 실행 모델은 <b>SIMT</b>(Single Instruction, Multiple Threads)입니다. 하나의 명령(예: <span className="mono">a = b + c</span>)이 발행되면,
-          <b> 32개 스레드가 각자 다른 데이터로</b> 동시에 실행합니다. 이것이 행렬 곱과 완벽하게 맞물립니다.
-          행렬 곱은 <b>같은 명령을 다른 데이터에</b> 적용하는 대표 예시니까요.
+          <b> 32개 스레드(NVIDIA warp)</b>가 각자 다른 데이터로 동시에 실행합니다.
+          이것이 행렬 곱과 잘 맞물립니다. 행렬 곱은 <b>같은 명령을 다른 데이터에</b> 적용하는 대표 예시니까요.
         </p>
+        <div className="callout warn">
+          <b>SIMT가 못 견디는 두 가지</b>
+          <ul style={{ margin: '8px 0 0', paddingLeft: 18, lineHeight: 1.8 }}>
+            <li><b>Branch divergence</b>: 같은 warp 안의 스레드들이 서로 다른 <span className="mono">if</span> 분기를 타면,
+              GPU는 분기를 <b>순차 실행</b>합니다. 32 스레드가 다 다른 길을 타면 사실상 병렬성이 사라져요.
+              그래서 GPU 커널은 데이터 종속 분기를 최대한 피하도록 짭니다.</li>
+            <li><b>Memory coalescing</b>: 같은 warp의 스레드들이 <b>연속된 메모리 주소</b>를 읽으면 HBM 트랜잭션 하나로 묶여 최대 대역폭이 나옵니다.
+              반대로 스레드들이 흩어진 주소를 읽으면 트랜잭션이 여러 번 쪼개져 실효 대역폭이 급락합니다.
+              LLM 커널이 텐서 레이아웃과 stride에 예민한 이유가 여기 있어요.</li>
+          </ul>
+        </div>
       </section>
     </>
   )

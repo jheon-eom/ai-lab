@@ -13,15 +13,20 @@ export function TokenizerChapter() {
       <section className="section">
         <h3>Byte-Pair Encoding(BPE) 감 잡기</h3>
         <p>
-          시작은 문자 단위입니다. 코퍼스에서 <b>가장 자주 붙어 다니는 두 조각</b>을 하나로 합치는 과정을 반복합니다.
-          이 <b>병합 규칙</b>이 어휘(vocab)를 만들어요. 실제 GPT-4의 vocab 크기는 <b>~10만</b>.
+          시작은 문자(정확히는 바이트) 단위입니다. 코퍼스에서 <b>가장 자주 붙어 다니는 두 조각</b>을 하나로 합치는 과정을 반복합니다.
+          이 <b>병합 규칙</b>이 어휘(vocab)를 만들어요. vocab 크기는 모델마다 다릅니다 — GPT-4(o200k)는 <b>약 20만</b>,
+          Llama 3는 <b>128K</b>, 예전 GPT-2/3는 <b>~5만</b> 수준이었습니다.
         </p>
         <BpeDemo />
       </section>
 
       <section className="section">
         <h3>토큰화 시뮬레이션</h3>
-        <p>실제 GPT 토크나이저에 가까운 방식으로 시뮬레이션합니다(휴리스틱, 완전 정확하지 않음).</p>
+        <div className="callout warn">
+          <b>주의</b>: 아래 데모의 <span className="mono">pseudoTokenize</span>는 실제 BPE 토크나이저가 아니라
+          <b> 데모용 휴리스틱</b>입니다. 결과 토큰 수·경계·id는 tiktoken/SentencePiece 같은 실제 토크나이저와 다릅니다.
+          토큰 개수는 <b>정확한 값이 아니라 감각용 근사</b>로 봐주세요.
+        </div>
         <TokenizeDemo />
       </section>
 
@@ -30,9 +35,12 @@ export function TokenizerChapter() {
         <div className="card">
           <ul className="dim" style={{ margin: 0, paddingLeft: 20, lineHeight: 1.9 }}>
             <li>비용/속도는 <b>토큰 수</b>에 정비례합니다. 문자 수가 아닙니다.</li>
-            <li>한국어·이모지·코드는 영어보다 토큰이 훨씬 많이 나옵니다. (문자당 ~2~3 토큰)</li>
-            <li>모델의 <b>컨텍스트 길이</b>도 토큰 단위(예: 200k tokens). 문자로는 약 60~80만.</li>
-            <li>같은 문장이라도 공백·대소문자 차이로 다른 토큰 id가 됩니다.</li>
+            <li>영어가 아닌 언어·이모지·소스 코드는 대체로 <b>문자당 토큰이 더 많이</b> 나옵니다.
+              다만 배수는 <b>토크나이저마다 크게 다릅니다</b> — 예전 GPT-2/3에서는 한글이 문자당 2~3 토큰까지 갔지만,
+              Llama 3(128K vocab)나 o200k처럼 다국어 코퍼스로 학습된 최신 토크나이저는 그 격차가 훨씬 줄었습니다.
+              단정하지 말고 실제 모델의 tokenizer로 재보는 습관이 안전합니다.</li>
+            <li>모델의 <b>컨텍스트 길이</b>도 토큰 단위(예: 128k, 200k tokens). 문자 수 환산은 언어·토크나이저에 따라 달라집니다.</li>
+            <li>같은 문장이라도 공백·대소문자·유니코드 정규화 차이로 다른 토큰 id가 됩니다.</li>
           </ul>
         </div>
       </section>
@@ -122,6 +130,10 @@ function TokenizeDemo() {
         <span className="chip">chars: {[...text].length}</span>
         <span className="chip accent">tokens: {tokens.length}</span>
         <span className="chip">bytes: {new TextEncoder().encode(text).length}</span>
+      </div>
+
+      <div className="mute mono" style={{ fontSize: 11, marginTop: 8 }}>
+        heuristic · 실제 토크나이저 아님
       </div>
 
       <div style={{ marginTop: 16, display: 'flex', flexWrap: 'wrap', gap: 4 }}>

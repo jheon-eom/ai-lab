@@ -12,16 +12,24 @@ export function MlpChapter() {
       <section className="section">
         <h3>구조: expand → activate → project</h3>
         <p>
-          두 개의 선형층과 그 사이의 활성화 함수. 은닉 차원은 보통 <b>d의 4배</b>로 확대됩니다.
-          Llama 계열은 <b>SwiGLU</b>라는 변형을 씁니다.
+          두 개의 선형층과 그 사이의 활성화 함수. 원 트랜스포머 논문 기준으로는 은닉 차원을 <b>d의 4배</b>로 늘리는 것이
+          기본형이었지만, 최근 Llama 계열은 <b>SwiGLU</b>라는 변형을 쓰고 <b>intermediate size가 항상 4d인 것도 아닙니다</b>.
+          모델마다 파라미터 수/성능 균형을 맞추려고 다르게 잡습니다 (예: Llama 3 8B는 d=4096, intermediate=14336 → 약 3.5d).
         </p>
-        <pre>{`# 일반 FFN
-h = σ(x @ W1)     # [d]  → [4d]  (확장)
-y = h @ W2        # [4d] → [d]   (축소)
+        <pre>{`# 원조 트랜스포머 FFN (bias 있는 경우)
+h = σ(x @ W1 + b1)   # [d]  → [k·d]   (확장, k는 모델별. 예전엔 4)
+y = h @ W2 + b2      # [k·d] → [d]    (축소)
 
-# SwiGLU (Llama)
-h = SiLU(x @ W_gate) * (x @ W_up)
-y = h @ W_down`}</pre>
+# Llama 계열의 SwiGLU (bias 없음, 세 개의 행렬)
+gate = x @ W_gate    # [d] → [k·d]
+up   = x @ W_up      # [d] → [k·d]
+h    = SiLU(gate) * up            # element-wise (Gated Linear Unit)
+y    = h @ W_down    # [k·d] → [d]`}</pre>
+        <div className="callout">
+          SwiGLU는 <b>세 개의 큰 행렬</b>(<span className="mono">W_gate, W_up, W_down</span>)로 구성됩니다.
+          같은 파라미터 예산을 유지하려고 <b>intermediate size를 살짝 줄여</b> 잡는 경우가 많고(예: 4d 대신 ~2.7d~3.5d 정도),
+          그래서 파라미터 배분 표에서 FFN 항목이 <span className="mono">3 · k · d²</span> 형태로 계산됩니다.
+        </div>
       </section>
 
       <section className="section">
@@ -41,8 +49,9 @@ y = h @ W_down`}</pre>
       <section className="section">
         <h3>추론 시 물리적으로 무슨 일이?</h3>
         <p>
-          d=4096, 배치 1이면 FFN 한 번은 <b>4096 × 16384 행렬 곱 두 번</b>입니다.
-          이 가중치를 HBM에서 텐서 코어로 스트리밍하면서 곱합니다.
+          d=4096, intermediate=14336(Llama 3 8B 기준), 배치 1이면 <b>SwiGLU MLP 한 번은 세 개의 큰 MatMul</b>입니다
+          — <span className="mono">x @ W_gate</span>, <span className="mono">x @ W_up</span>,
+          그리고 <span className="mono">h @ W_down</span>. 이 가중치를 HBM에서 텐서 코어로 스트리밍하면서 곱합니다.
           이 부분이 앞서 배운 <b>HBM 대역폭 병목</b>과 <b>텐서 코어의 존재 이유</b>가 만나는 지점이에요.
         </p>
       </section>

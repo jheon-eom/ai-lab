@@ -23,10 +23,10 @@ export function SamplingChapter() {
         <h3>탐욕 vs 샘플링</h3>
         <div className="grid-2">
           <div className="card">
-            <div className="chip" style={{ marginBottom: 8 }}>Greedy · T→0</div>
+            <div className="chip" style={{ marginBottom: 8 }}>Greedy · T=0</div>
             <div className="dim" style={{ fontSize: 13 }}>
               항상 최고 확률만 고름. 재현 가능, 무난하지만 지루하고 반복하기 쉬움.
-              벤치마크·요약에 유리.
+              벤치마크·요약·구조화된 추출에 유리.
             </div>
           </div>
           <div className="card">
@@ -37,20 +37,48 @@ export function SamplingChapter() {
             </div>
           </div>
         </div>
+        <div className="callout">
+          <b>구현 노트</b>: <span className="mono">T=0</span>은 수식상 softmax의 분모를 0으로 나누는 값이라, 실제 서빙 라이브러리들은
+          <b> softmax를 건너뛰고 argmax</b>로 처리합니다. 즉 T=0은 "온도 0인 softmax"라기보다 "<b>greedy 모드</b>로 전환"에 가까워요.
+          그래서 슬라이더로 T→0 근처를 다뤄도 실제 API의 <span className="mono">temperature: 0</span>과는 미묘하게 다릅니다.
+        </div>
+      </section>
+
+      <section className="section">
+        <h3>Top-p, Top-k, 그리고 실전 파라미터</h3>
+        <p>
+          랜덤성을 다루는 도구는 temperature 하나가 아닙니다. 서빙 API가 보통 함께 제공하는 파라미터들:
+        </p>
+        <div className="card padded">
+          <ul className="dim" style={{ margin: 0, paddingLeft: 20, lineHeight: 1.9 }}>
+            <li><b>top-k</b> — 확률 상위 k개 토큰만 남기고 나머지는 버림. 단순하지만 분포 모양에 무감각.</li>
+            <li><b>top-p (nucleus)</b> — 확률을 큰 순서로 더해 <b>상위 누적 확률 질량이 p가 될 때까지</b>의 토큰만 남김.
+              분포가 뾰족하면 몇 개만, 평탄하면 많이 살아남아 문맥에 따라 적응합니다.</li>
+            <li><b>repetition penalty</b> / <b>frequency penalty</b> — 최근에 나온 토큰의 logits를 깎아 같은 말을 반복하는 걸 줄임.</li>
+            <li><b>seed</b> — 같은 시드·같은 서빙 스택에서 랜덤성을 재현하는 스위치.
+              배치 구성이나 커널 스케줄이 달라지면 미세한 부동소수점 차이로 완전한 재현이 어려울 수도 있습니다.</li>
+            <li><b>min-p</b>, <b>typical-p</b> 같은 변형도 로컬 서빙 스택에서 자주 보입니다.</li>
+          </ul>
+        </div>
       </section>
 
       <section className="section">
         <h3>왜 같은 프롬프트인데 답이 매번 다른가</h3>
         <p>
-          모델 자체는 결정적입니다. 같은 입력에 항상 같은 logits를 냅니다.
-          다양성은 <b>샘플링 단계에서</b> 발생해요. T=0 + top-k=1 로 두면 재현 가능해집니다.
+          모델 forward는 (같은 하드웨어·같은 배치 구성이면) 대체로 결정적입니다. 같은 입력에 거의 같은 logits를 냅니다.
+          다양성은 <b>샘플링 단계에서</b> 발생해요. greedy(T=0) + seed 고정 조건에서는 재현이 잘 되지만,
+          서빙에서 배치 크기·커널 선택이 바뀌면 미세한 수치 차이로 답이 갈릴 수도 있습니다.
         </p>
-        <pre>{`# 한 번의 토큰 생성
-logits    = model(input_ids)              # [vocab]
-probs     = softmax(logits / temperature) # 조정된 확률
-top_probs = top_p_filter(probs, p=0.9)    # 상위 90% 질량만 남김
-next_id   = sample(top_probs)             # 이 중 하나 랜덤
-input_ids = input_ids + [next_id]         # 다시 첫 줄로!`}</pre>
+        <pre>{`# 한 번의 토큰 생성 (개념 코드)
+logits    = model(input_ids)               # [vocab]
+if temperature == 0:
+    next_id = argmax(logits)               # greedy — softmax 안 씀
+else:
+    probs     = softmax(logits / temperature)
+    probs     = top_p_filter(probs, p=0.9) # 상위 90% 질량만 남김
+    probs     = apply_repetition_penalty(probs, history)
+    next_id   = sample(probs, seed=seed)   # 이 중 하나 랜덤
+input_ids = input_ids + [next_id]          # 다시 첫 줄로`}</pre>
       </section>
     </>
   )

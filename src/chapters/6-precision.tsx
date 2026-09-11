@@ -7,7 +7,7 @@ export function PrecisionChapter() {
       <ChapterHeader
         eyebrow="06 · 하드웨어"
         title="정밀도: FP32에서 INT4까지"
-        lead="더 작은 숫자 표현을 쓰면 같은 메모리·같은 연산기로 더 많은 파라미터를 다룰 수 있습니다. 대신 오차가 생기죠. 이 균형을 이해하면 왜 요즘 4-bit 양자화가 표준이 되는지 보입니다."
+        lead="더 작은 숫자 표현을 쓰면 같은 메모리·같은 대역폭으로 더 많은 파라미터를 다룰 수 있습니다. 대신 오차가 생기죠. 이 균형을 이해하면 왜 로컬·서빙 환경에서 4-bit 양자화가 그렇게 인기가 있는지 보입니다."
       />
 
       <section className="section">
@@ -36,6 +36,20 @@ export function PrecisionChapter() {
       <section className="section">
         <h3>FP32 이진 뜯어보기</h3>
         <Fp32Demo />
+      </section>
+
+      <section className="section">
+        <div className="callout warn">
+          <b>"INT4 70B ≈ 35 GB" 는 순수 weight의 이론 하한입니다.</b> 실제 서빙에는 여기에
+          <b> 스케일/zero-point 같은 양자화 메타데이터, KV 캐시, activation, 임시 버퍼, CUDA 컨텍스트</b> 등이 추가로 필요합니다.
+          컨텍스트가 긴 상황에서는 KV 캐시가 weight보다 큰 경우도 흔합니다.
+          그래서 "24GB VRAM에 70B가 딱 들어간다" 같은 계산은 대체로 낙관적이에요.
+        </div>
+        <div className="callout">
+          <b>4-bit가 어디에나 쓰이는 것은 아닙니다.</b> 학습은 여전히 fp16/bf16(그리고 FP8 혼합)이 표준이고,
+          클라우드 대형 모델 서빙은 fp16/bf16 또는 FP8이 많습니다. INT4/Q4는 특히 <b>로컬 실행(llama.cpp 등)과
+          단일-GPU 서빙 최적화</b>에서 널리 쓰이며, 여기서도 KV 캐시나 일부 층은 다른 정밀도로 남겨두는 하이브리드가 흔합니다.
+        </div>
       </section>
 
       <section className="section">
@@ -80,10 +94,10 @@ const formats = [
   {
     name: 'INT4 (Q4)',
     bits: 4,
-    desc: '로컬 LLM의 사실상 표준. 16값만 표현 가능.',
+    desc: '로컬/서빙 최적화에서 널리 쓰임. 16개 정수값만 표현.',
     range: '−8 ~ 7',
     precision: '정수 16단계',
-    model70b: '35 GB (일반 GPU에서 실행 가능!)',
+    model70b: '~35 GB (weight만·이론값)',
   },
 ]
 

@@ -28,7 +28,7 @@ const stages: Stage[] = [
     id: 'copy',
     title: 'PCIe 전송',
     where: 'CPU → GPU',
-    detail: '토큰 id 텐서를 GPU HBM으로 복사. 여기서 병목이 자주 생김.',
+    detail: '토큰 id 몇 개(수십~수천 바이트)를 GPU HBM으로 복사. 데이터가 작아 이 전송 자체는 보통 병목이 아니고, 실제 병목은 GPU 안에서 시작된다.',
     color: '#ff8c5a',
   },
   {
@@ -180,12 +180,35 @@ export function FullPipelineChapter() {
       <section className="section">
         <h3>정리: 왜 이런 구조인가</h3>
         <div className="grid-2">
-          <Q q="왜 첫 토큰이 오래 걸리나?" a="처음엔 KV 캐시가 비어 있어 모든 토큰의 K, V를 계산해야 함(prefill). 이후는 마지막 토큰 하나만 계산." />
-          <Q q="왜 배치가 저렴한가?" a="가중치를 한 번 로드해 여러 시퀀스에 재사용. 메모리 바운드 커널에서 처리량이 배수로 증가." />
-          <Q q="왜 GPU가 없으면 느린가?" a="Tensor Core만큼 대량 MAC을 병렬로 실행할 회로가 CPU엔 없음. 곱셈 자체보다 병렬성이 부족." />
-          <Q q="왜 컨텍스트 늘리면 급격히 느려지나?" a="Attention의 Q·Kᵀ가 O(N²). 128k 토큰이면 활성 메모리와 연산이 폭증." />
-          <Q q="왜 양자화가 도움 되나?" a="HBM 대역폭 병목이라 가중치 크기가 작아지면 그만큼 빠르게 스트리밍됨. 4-bit면 fp16 대비 4배." />
-          <Q q="왜 답이 매번 다를 수 있나?" a="모델 forward는 결정적. 다양성은 마지막 sampling 단계의 randomness에서 온다." />
+          <Q q="왜 첫 토큰이 오래 걸리나?" a="Prefill 단계에서 프롬프트 전체 토큰의 K, V를 처음부터 계산해야 함. 여기서는 attention이 O(N²)에 가까워 프롬프트 길이에 민감함." />
+          <Q q="왜 배치가 저렴한가?" a="가중치를 한 번 HBM에서 읽어 여러 시퀀스에 재사용. Decode처럼 memory-bound인 상황에서 처리량이 거의 배수로 증가." />
+          <Q q="왜 GPU가 없으면 느린가?" a="Tensor Core만큼 대량 MAC을 병렬로 실행할 회로가 CPU엔 없음. 곱셈 자체보다 병렬성과 HBM 대역폭이 부족." />
+          <Q q="왜 컨텍스트 늘리면 급격히 느려지나?" a="Prefill의 Q·Kᵀ 연산이 O(N²)로 늘고, decode에서는 스텝마다 커진 KV 캐시를 HBM에서 다시 읽어야 해 memory-bound가 더 심해진다." />
+          <Q q="왜 양자화가 도움 되나?" a="Decode가 HBM 대역폭 병목이라 가중치 바이트 수가 줄면 그만큼 빨리 스트리밍됨. INT4면 fp16 대비 대역폭 부담이 대략 1/4." />
+          <Q q="왜 답이 매번 다를 수 있나?" a="모델 forward 자체는 (같은 하드웨어·같은 순서로 돌리면) 결정적이지만, 실제 답의 다양성은 마지막 sampling 단계의 randomness에서 온다. 서빙에서는 배치 구성이나 커널 스케줄에 따라 미세한 부동소수점 차이가 생겨 완벽한 재현이 어려울 수도 있다." />
+        </div>
+      </section>
+
+      <section className="section">
+        <h3>실제 병목은 어디에 있는가</h3>
+        <div className="callout warn">
+          <b>흔한 오해</b>: "CPU→GPU로 토큰 id를 PCIe로 보내는 데서 느려진다."
+          실제로는 토큰 id 텐서는 <b>KB 단위</b>라 PCIe 전송 자체는 대부분의 서빙에서 유의미한 병목이 아닙니다.
+          이 챕터의 다이어그램은 <b>흐름을 눈에 보이게 하려는 목적</b>이지, 각 화살표의 시간 비중을 그대로 반영하지 않습니다.
+        </div>
+        <div className="card padded">
+          <div style={{ fontWeight: 600, marginBottom: 8 }}>진짜로 시간을 잡아먹는 곳</div>
+          <ul className="dim" style={{ margin: 0, paddingLeft: 20, lineHeight: 1.9 }}>
+            <li><b>Decode 단계의 HBM 대역폭</b> — 매 토큰마다 모델 가중치(수십~수백 GB)와 KV 캐시를 HBM에서 다시 읽음.
+              70B fp16 · batch 1 · H100(HBM3, 3.35 TB/s)에서 이론 하한이 이미 <b>수십 ms/token</b> 수준.</li>
+            <li><b>KV 캐시 크기와 대역폭</b> — 컨텍스트가 길어질수록 KV 캐시가 커져 매 스텝 읽어야 할 바이트가 늘어남.
+              긴 컨텍스트에서 후반부로 갈수록 초당 토큰 수가 서서히 줄어드는 주된 원인.</li>
+            <li><b>Prefill의 대량 MatMul</b> — 프롬프트가 길면 이 부분은 compute-bound에 가까워지고, Tensor Core FLOPs가 병목.</li>
+            <li><b>멀티 GPU 통신</b> — 모델이 한 GPU에 못 들어가면 tensor/pipeline parallel로 나눔. 이때 NVLink/NVSwitch·InfiniBand
+              위의 all-reduce/all-gather가 스텝마다 추가됨. 여기가 병목이면 GPU가 놀아도 답이 안 나옴.</li>
+            <li><b>배치 구성·스케줄링</b> — 요청마다 프롬프트 길이/생성 길이가 다르면 GPU 활용률이 떨어짐.
+              vLLM 등이 <b>continuous batching + PagedAttention</b>으로 이 낭비를 줄이는 이유.</li>
+          </ul>
         </div>
       </section>
 

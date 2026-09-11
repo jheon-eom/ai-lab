@@ -22,22 +22,42 @@ export function EmbeddingChapter() {
       <section className="section">
         <h3>의미가 방향에 담긴다</h3>
         <p>
-          잘 학습된 임베딩에서는 비슷한 의미의 단어가 <b>가까운 방향</b>에 놓입니다.
-          "왕 - 남자 + 여자 ≈ 여왕" 같은 산수도 됩니다. 실제 LLM에서 d는 4096~12288 정도.
-          우리는 2차원으로 시각화해서 감만 잡아요.
+          잘 학습된 임베딩에서는 비슷한 의미의 토큰이 <b>가까운 방향</b>에 놓이는 경향이 있습니다.
+          <b> "왕 − 남자 + 여자 ≈ 여왕"</b> 같은 벡터 산수는 word2vec/GloVe 시대의 <b>정적(static) 임베딩</b>에서 유명해진
+          직관용 예시입니다. 실제 LLM에서 d는 4096~12288 정도이며, 우리는 2차원으로 축소해 감만 잡습니다.
         </p>
         <SemanticMap />
+        <div className="callout">
+          <b>단, 현대 LLM의 표현은 "문맥에 따라 계속 바뀝니다"</b>. 최초 입력 임베딩은 그냥 lookup 결과지만,
+          Transformer 층을 통과할 때마다 <b>self-attention이 주변 토큰의 정보를 섞어</b> 같은 토큰이라도
+          문장마다 다른 벡터로 바뀝니다(<span className="mono">contextual representation</span>).
+          "bank"가 강둑이냐 은행이냐는 <b>주변 토큰과 상호작용해서</b> 결정되는 거죠.
+        </div>
       </section>
 
       <section className="section">
         <h3>+ 위치 정보</h3>
         <p>
           같은 단어라도 <b>문장에서의 위치</b>에 따라 의미가 다릅니다. "그가 그녀를 좋아한다"와 "그녀가 그를 좋아한다"는
-          토큰이 같아도 위치가 달라요. 그래서 임베딩에는 <b>위치 인코딩</b>(RoPE, ALiBi, sinusoidal 등)이 추가됩니다.
+          토큰이 같아도 위치가 달라요. 그래서 위치 정보를 어딘가에 주입해야 합니다.
+          방식은 크게 두 계열입니다.
         </p>
-        <pre>{`# 최종 입력 벡터
+        <pre>{`# ① 예전 방식: 입력 임베딩에 더하기 (sinusoidal / learned absolute)
 x = TokenEmbedding[token_id] + PositionEncoding[position]
-# shape: [d]  (예: [4096])`}</pre>
+# shape: [d]  (예: [4096])
+
+# ② 요즘 방식(Llama 등): RoPE 를 Attention 내부의 Q, K 에 회전으로 적용
+Q_rot = rotate(Q, position)   # 각 head 의 (짝수,홀수) 쌍을 각도 θ_p 만큼 회전
+K_rot = rotate(K, position)
+attn  = softmax(Q_rot @ K_rotᵀ / √d) @ V
+# → 위치 정보가 "더해지는" 게 아니라 Q·K 내적이 상대 위치에 의존하도록 만든다`}</pre>
+        <div className="callout">
+          RoPE(Rotary Position Embedding)는 위치를 <b>입력 벡터에 더하지 않고</b>, 각 attention head 안에서
+          Q와 K를 <b>토큰 위치별 각도만큼 회전</b>시켜 적용합니다. 그 결과 Q·K 내적이 자연스럽게
+          <b> 상대 위치</b>에 의존하게 되고, 학습 때 본 것보다 긴 컨텍스트로 확장할 때 유리합니다.
+          Llama, Qwen 등 대부분의 최신 오픈 LLM이 RoPE를 쓰고, ALiBi는 attention score에 거리 편향을 더하는
+          또 다른 계열입니다.
+        </div>
       </section>
     </>
   )

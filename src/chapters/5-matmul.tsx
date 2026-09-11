@@ -7,7 +7,7 @@ export function MatMulChapter() {
       <ChapterHeader
         eyebrow="05 · 하드웨어"
         title="행렬 곱 = MAC = 텐서 코어의 존재 이유"
-        lead="딥러닝의 99% 연산은 행렬 곱입니다. 그리고 행렬 곱의 핵심 원자 연산은 '곱하고 더해서 누적한다'(MAC)입니다. Tensor Core는 이 MAC을 한 명령에 대량으로 실행하는 회로입니다."
+        lead="LLM 추론에서 소모되는 FLOPs의 대부분은 행렬 곱(과 batched matmul 형태로 표현되는 attention)입니다. 그 핵심 원자 연산은 '곱하고 더해서 누적한다'(MAC)이고, Tensor Core는 이 MAC을 작은 행렬 타일 단위로 한 번에 처리하는 회로입니다."
       />
 
       <section className="section">
@@ -31,8 +31,11 @@ C[i,j] = acc`}</pre>
       <section className="section">
         <h3>Tensor Core: MAC의 산업화</h3>
         <p>
-          Ampere/Hopper의 Tensor Core는 <b>4×4×4 fp16 MAC (64회 곱셈)</b>을 한 명령으로 실행합니다.
-          Hopper의 WGMMA는 이걸 <b>더 크게(64×256×16)</b> 확장한 버전이에요.
+          Tensor Core는 스칼라 하나가 아니라 <b>작은 행렬 타일끼리의 MMA(Matrix-Multiply-Accumulate)</b>를
+          한 명령으로 처리하는 회로입니다. 예를 들어 Ampere의 <span className="mono">mma.m16n8k16</span>은 fp16 16×8×16 타일을,
+          Hopper의 <b>WGMMA</b>는 warp-group 단위로 그보다 훨씬 큰 타일(예: 64×N×16, N은 최대 256)까지 처리합니다.
+          지원되는 정확한 타일 shape는 세대(Volta/Ampere/Hopper/Blackwell)와 정밀도(fp16, bf16, fp8, int8, fp4 …)마다 다르니
+          숫자보다는 <b>"작은 행렬 타일 곱셈을 한 명령에 몰아 처리한다"</b>는 아이디어를 기억하면 됩니다.
         </p>
         <div className="grid-2">
           <div className="card">
