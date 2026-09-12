@@ -17,6 +17,9 @@ tests/screenshots/
 test-results/
 playwright-report/
 
+# Ad-hoc review artifacts (Codex review outputs, local audits, etc.)
+tmp/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

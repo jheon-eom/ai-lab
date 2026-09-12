@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChapterHeader } from '../components/ChapterHeader'
+import { LabShortcut } from '../components/LabShortcut'
 import { LearningObjectives } from '../components/LearningObjectives'
 import { Quiz } from '../components/Quiz'
+import { SentenceTrace } from '../viz/SentenceTrace'
 
 type Stage = {
   id: string
@@ -120,6 +122,8 @@ export function FullPipelineChapter() {
         '진짜 병목이 PCIe 전송이 아니라 HBM 대역폭·KV 캐시 로드·통신에 있다는 것을 위치별로 지목한다.',
       ]} />
 
+      <LabShortcut anchor="tiny-transformer" label="초소형 트랜스포머 실습으로 바로가기" />
+
       <section className="section">
         <div className="hstack">
           <button className={running ? '' : 'primary'} onClick={() => setRunning((r) => !r)}>
@@ -186,7 +190,17 @@ export function FullPipelineChapter() {
         </div>
       </section>
 
-      <section className="section">
+      <section id="sentence-trace" className="section">
+        <h3>한 문장을 끝까지 추적 · 같은 데이터·색으로 연결</h3>
+        <p>
+          지금까지 본 개별 실습(가중치·어텐션·초소형 트랜스포머)은 <b>같은 그림의 서로 다른 확대</b>입니다.
+          이 섹션은 한 입력을 골라 <b>토큰 → 임베딩 → 어텐션 → MLP → 로짓 → 확률</b>까지의 모든 값을 하나의
+          흐름으로 잇습니다. 입력을 바꾸면 각 단계의 숫자와 마지막 확률 분포가 어떻게 함께 움직이는지 눈으로 확인해 보세요.
+        </p>
+        <SentenceTrace />
+      </section>
+
+      <section id="tiny-transformer" className="section">
         <h3>실제로 돌려보는 초소형 트랜스포머</h3>
         <p>
           앞의 다이어그램만으로는 감이 안 오죠. 아주 작은 <b>결정적 가중치</b>로 embedding → 1개 attention 블록 → SwiGLU → logits → sample →

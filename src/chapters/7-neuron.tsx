@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ChapterHeader } from '../components/ChapterHeader'
 import { ChapterTerms } from '../components/ChapterTerms'
+import { LabShortcut } from '../components/LabShortcut'
 import { LearningObjectives } from '../components/LearningObjectives'
 import { Quiz } from '../components/Quiz'
 import { Term } from '../components/Term'
@@ -24,6 +25,8 @@ export function NeuronChapter() {
       ]} />
 
       <ChapterTerms ids={['neuron', 'weight', 'bias', 'activation-fn', 'activation', 'training', 'inference', 'vector']} />
+
+      <LabShortcut anchor="weight-lab" label="가중치 실습으로 바로가기" />
 
       <section id="weight-flow" className="section">
         <h3>문장에서 확률까지 · 가중치는 어디에 있나</h3>

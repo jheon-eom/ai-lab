@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { ChapterHeader } from '../components/ChapterHeader'
 import { ChapterTerms } from '../components/ChapterTerms'
+import { LabShortcut } from '../components/LabShortcut'
 import { LearningObjectives } from '../components/LearningObjectives'
 import { Quiz } from '../components/Quiz'
 import { Term } from '../components/Term'
@@ -23,7 +24,9 @@ export function AttentionChapter() {
 
       <ChapterTerms ids={['attention', 'qkv', 'softmax', 'kv-cache', 'dot-product', 'transpose']} />
 
-      <section className="section">
+      <LabShortcut anchor="attn-exact" label="한 셀 계산 실습으로 바로가기" />
+
+      <section id="attn-exact" className="section">
         <h3>세 가지 벡터: Q, K, V</h3>
         <p>
           각 토큰의 임베딩 <span className="mono">x</span>에 세 개의 <b>학습된 행렬</b>
@@ -233,6 +236,7 @@ function ExactAttentionDemo() {
     [0.5, 0.5],
   ])
   const [applyMask, setApplyMask] = useState(true)
+  const [inspect, setInspect] = useState<{ i: number; j: number }>({ i: 1, j: 0 })
 
   // scores = Q @ K^T / sqrt(d_head)
   const raw = useMemo(() => {
@@ -383,6 +387,20 @@ function ExactAttentionDemo() {
         </div>
       </div>
 
+      <OneCellCalculator
+        q={q}
+        k={k}
+        v={v}
+        masked={masked}
+        attn={attn}
+        out={out}
+        applyMask={applyMask}
+        dHead={dHead}
+        T={T}
+        inspect={inspect}
+        onInspect={setInspect}
+      />
+
       <div className="dim" style={{ fontSize: 12, marginTop: 10 }}>
         · <b>W_O</b>는 데모에서 identity (d_head = d_model). 실제 모델은 d_head × d_model로 사영해 다른 head들과 concat한 뒤 섞습니다.<br />
         · Q, K, V의 부호와 크기를 바꿔 보세요 — attention 행이 어떻게 특정 위치에 몰리거나 퍼지는지 바로 보입니다.
@@ -391,6 +409,151 @@ function ExactAttentionDemo() {
   )
 }
 
+/**
+ * "이 셀은 어떻게 나왔나요?" — attention 행렬의 셀 하나를 골라 dot product → scale → mask → softmax → V 가중합 순서로
+ * 계산 과정을 단계별로 풀어 보여준다. 상위 데모와 같은 Q, K, V 값을 그대로 사용해 수치가 항상 일치한다.
+ */
+function OneCellCalculator({
+  q,
+  k,
+  v,
+  masked,
+  attn,
+  out,
+  applyMask,
+  dHead,
+  T,
+  inspect,
+  onInspect,
+}: {
+  q: number[][]
+  k: number[][]
+  v: number[][]
+  masked: number[][]
+  attn: number[][]
+  out: number[][]
+  applyMask: boolean
+  dHead: number
+  T: number
+  inspect: { i: number; j: number }
+  onInspect: (v: { i: number; j: number }) => void
+}) {
+  const { i, j } = inspect
+  const isMasked = applyMask && j > i
+  const dot = q[i].reduce((s, qi, m) => s + qi * k[j][m], 0)
+  const scaled = dot / Math.sqrt(dHead)
+  const finalScore = isMasked ? -Infinity : scaled
+  const attnRow = attn[i]
+  const outRow = out[i]
+
+  const rowLabel = `attn[${i}][${j}]`
+  const scoreFmt = (v: number) => (Number.isFinite(v) ? v.toFixed(3) : '−∞')
+
+  return (
+    <div className="one-cell">
+      <div className="one-cell-head">
+        <div>
+          <div style={{ fontSize: 15, fontWeight: 600 }}>이 셀은 어떻게 나왔나요? · 단계별 계산</div>
+          <div className="dim" style={{ fontSize: 13 }}>
+            {rowLabel} 셀 하나를 골라 <b>dot product → √d로 나눔 → causal mask → softmax → V 가중합</b>까지의
+            중간 값을 한 화면에서 확인합니다. 위 Q/K/V를 편집하면 아래 값도 즉시 갱신됩니다.
+          </div>
+        </div>
+      </div>
+
+      <div className="mono mute one-cell-eyebrow">셀 선택 (i = query row, j = key col)</div>
+      <div className="one-cell-grid" role="grid" aria-label="attention 행렬 셀 선택">
+        {Array.from({ length: T }, (_, ri) =>
+          Array.from({ length: T }, (_, cj) => {
+            const active = ri === i && cj === j
+            const cellMasked = applyMask && cj > ri
+            const val = attn[ri][cj]
+            return (
+              <button
+                key={`${ri}-${cj}`}
+                type="button"
+                role="gridcell"
+                aria-selected={active}
+                aria-label={`row ${ri}, col ${cj}, value ${val.toFixed(2)}`}
+                className={`one-cell-cell${active ? ' active' : ''}${cellMasked ? ' masked' : ''}`}
+                onClick={() => onInspect({ i: ri, j: cj })}
+              >
+                <span className="mono one-cell-cell-idx">
+                  [{ri}][{cj}]
+                </span>
+                <span className="one-cell-cell-val">{cellMasked ? '—' : `${(val * 100).toFixed(0)}%`}</span>
+              </button>
+            )
+          }),
+        )}
+      </div>
+
+      <ol className="one-cell-steps">
+        <li>
+          <div className="mono one-cell-step-idx">01</div>
+          <div>
+            <div className="one-cell-step-title">Q[{i}] · K[{j}] (element-wise 곱의 합)</div>
+            <div className="mono one-cell-step-body">
+              {q[i]
+                .map((qi, m) => `${qi.toFixed(2)}·${k[j][m].toFixed(2)}`)
+                .join(' + ')}
+              {' = '}
+              <b className="accent">{dot.toFixed(3)}</b>
+            </div>
+          </div>
+        </li>
+        <li>
+          <div className="mono one-cell-step-idx">02</div>
+          <div>
+            <div className="one-cell-step-title">÷ √d_head (수치 안정용 스케일)</div>
+            <div className="mono one-cell-step-body">
+              {dot.toFixed(3)} ÷ √{dHead} ≈ <b className="accent">{scaled.toFixed(3)}</b>
+            </div>
+          </div>
+        </li>
+        <li className={isMasked ? 'one-cell-step-warn' : ''}>
+          <div className="mono one-cell-step-idx">03</div>
+          <div>
+            <div className="one-cell-step-title">
+              causal mask · j &gt; i 이면 −∞로 대체
+            </div>
+            <div className="mono one-cell-step-body">
+              j={j}, i={i} → {isMasked ? '미래 위치 → −∞ (softmax 후 0)' : '통과'} ·{' '}
+              raw score = <b className="accent">{scoreFmt(finalScore)}</b>
+            </div>
+          </div>
+        </li>
+        <li>
+          <div className="mono one-cell-step-idx">04</div>
+          <div>
+            <div className="one-cell-step-title">
+              softmax across row (행 전체를 확률로)
+            </div>
+            <div className="mono one-cell-step-body">
+              raw row = [{masked[i].map(scoreFmt).join(', ')}]<br />
+              softmax = [{attnRow.map((a) => a.toFixed(3)).join(', ')}] · 합 ={' '}
+              <b className="accent">{attnRow.reduce((a, b) => a + b, 0).toFixed(3)}</b>
+              <br />
+              <b>{rowLabel}</b> = <b className="accent">{attnRow[j].toFixed(3)}</b>
+            </div>
+          </div>
+        </li>
+        <li>
+          <div className="mono one-cell-step-idx">05</div>
+          <div>
+            <div className="one-cell-step-title">V 가중합 → out[{i}]</div>
+            <div className="mono one-cell-step-body">
+              out[{i}] = Σⱼ attn[{i}][j] · V[j] = [{outRow.map((o) => o.toFixed(3)).join(', ')}]
+              <br />
+              위 attn[{i}][{j}] = {attnRow[j].toFixed(3)}가 V[{j}] = [{v[j].map((x) => x.toFixed(2)).join(', ')}]에
+              곱해져 이 행의 일부를 이룹니다.
+            </div>
+          </div>
+        </li>
+      </ol>
+    </div>
+  )
+}
 
 function ComplexityChart() {
   const W = 640

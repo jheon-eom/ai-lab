@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react'
 import { ChapterHeader } from '../components/ChapterHeader'
 import { ChapterTerms } from '../components/ChapterTerms'
+import { LabShortcut } from '../components/LabShortcut'
 import { LearningObjectives } from '../components/LearningObjectives'
 import { Quiz } from '../components/Quiz'
 import { Term } from '../components/Term'
+import { TrainingVsInferenceLab } from '../viz/TrainingVsInferenceLab'
 
 export function TrainingChapter() {
   return (
@@ -23,9 +25,18 @@ export function TrainingChapter() {
 
       <ChapterTerms ids={['loss', 'gradient', 'lr', 'backprop', 'training', 'inference']} />
 
-      <section className="section">
+      <LabShortcut anchor="training-vs-inference" label="학습 vs 추론 실습으로 바로가기" />
+
+      <section id="training-vs-inference" className="section">
         <h3>학습 vs 추론 — 무엇이 다른가</h3>
-        <div className="grid-2">
+        <p>
+          같은 모형·같은 입력으로 <b>추론</b>과 <b>학습</b>이 각각 무엇을 바꾸는지 나란히 확인해 보세요.
+          왼쪽 패널은 입력만 바꿉니다(가중치는 그대로). 오른쪽 패널은 정답 토큰을 지정해 1 스텝을 밀면
+          가중치가 옮겨지고, 결과적으로 정답 확률이 오르며 다른 확률이 내려갑니다.
+        </p>
+        <TrainingVsInferenceLab />
+
+        <div className="grid-2" style={{ marginTop: 24 }}>
           <div className="card">
             <div className="chip" style={{ marginBottom: 8 }}>학습 (train)</div>
             <ul className="dim" style={{ margin: 0, paddingLeft: 18, lineHeight: 1.9, fontSize: 13 }}>
