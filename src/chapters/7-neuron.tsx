@@ -4,6 +4,8 @@ import { ChapterTerms } from '../components/ChapterTerms'
 import { LearningObjectives } from '../components/LearningObjectives'
 import { Quiz } from '../components/Quiz'
 import { Term } from '../components/Term'
+import { FlowDiagram } from '../viz/FlowDiagram'
+import { WeightLab } from '../viz/WeightLab'
 
 export function NeuronChapter() {
   return (
@@ -21,10 +23,31 @@ export function NeuronChapter() {
         '4장의 "가중치"와 이 챕터의 W가 같은 대상임을 인식한다.',
       ]} />
 
-      <ChapterTerms ids={['neuron', 'weight', 'bias', 'activation-fn', 'activation', 'vector']} />
+      <ChapterTerms ids={['neuron', 'weight', 'bias', 'activation-fn', 'activation', 'training', 'inference', 'vector']} />
+
+      <section id="weight-flow" className="section">
+        <h3>문장에서 확률까지 · 가중치는 어디에 있나</h3>
+        <p>
+          LLM은 다음과 같은 여섯 단계를 거쳐 답을 만듭니다. <Term id="weight">가중치</Term>는 사람이 보이지 않는 04단계
+          "여러 층의 계산" 안에 자리 잡고, 그 조합이 다음 토큰 후보의 점수와 확률에 영향을 줍니다.
+          한 곡을 연주하는 음향 믹서를 떠올려 보면 편합니다 — 입력은 신호, 가중치는 손잡이 배치, 확률은 마지막에 흘러나오는 소리에 해당합니다.
+          단, 실제 가중치에는 사람이 이해할 수 있는 기능명("보컬", "저음")이 하나씩 붙어 있지 않고, 음수도 얼마든지 가능합니다.
+        </p>
+        <FlowDiagram />
+      </section>
+
+      <section id="weight-lab" className="section">
+        <h3>바꾸면 무엇이 달라지는가 · 입력 vs 가중치 실습</h3>
+        <p>
+          <b>같은 가중치</b>에서 입력만 바꾸면 <Term id="activation">활성값</Term>과 확률이 매번 새로 만들어집니다 —
+          이것이 <Term id="inference">추론</Term>의 축소판이에요. <b>같은 입력</b>에서 가중치를 옮기면 확률 분포 자체가
+          달라집니다 — <Term id="training">학습</Term>은 이 조작을 자동으로 반복하는 과정입니다. 두 가지를 번갈아 확인해 보세요.
+        </p>
+        <WeightLab />
+      </section>
 
       <section id="neuron-demo" className="section">
-        <h3>인터랙티브 뉴런</h3>
+        <h3>인터랙티브 뉴런 (한 개의 계산 자세히)</h3>
         <NeuronDemo />
       </section>
 
@@ -99,6 +122,45 @@ h2 = W2 @ h1 + b2    # 축소 (k·in → in)`}</pre>
             answer: 1,
             explain: '한 층의 모든 뉴런은 같은 입력을 다른 W_row로 곱해 나온 결과입니다. 그래서 GPU의 행렬 곱 회로가 이걸 그대로 처리합니다.',
             review: { label: '층 하나', href: 'neuron-layer' },
+          },
+          {
+            q: '사용자가 챗봇에 새 질문을 입력했습니다. 일반적인 추론 중에 무엇이 바뀔까요?',
+            options: [
+              '가중치가 조금씩 바뀐다',
+              '가중치는 그대로이고, 그 질문에 대한 활성값이 새로 계산된다',
+              '가중치와 활성값이 함께 바뀐다',
+              '아무것도 바뀌지 않는다',
+            ],
+            answer: 1,
+            explain:
+              '가중치는 학습이 끝난 뒤 파일에 저장되어 고정입니다. 새 질문이 들어오면 그 질문을 층에 흘려보내면서 활성값(중간 숫자들)이 새로 만들어질 뿐이에요. 대화 맥락이 바뀌는 것과 가중치가 바뀌는 것은 서로 다른 층위입니다.',
+            review: { label: '입력 vs 가중치 실습', href: 'weight-lab' },
+          },
+          {
+            q: '같은 입력이더라도 가중치가 다르면 결과 확률이 달라질 수 있을까요?',
+            options: [
+              '없다 · 확률은 입력만으로 정해진다',
+              '있다 · 층에서 입력을 조합하는 방식이 바뀌면 활성값과 확률도 함께 달라진다',
+              '있다 · 그러나 랜덤 샘플링이 바뀔 때만 그렇다',
+              '없다 · 가중치는 형식적인 이름일 뿐이다',
+            ],
+            answer: 1,
+            explain:
+              '가중치는 층에서 신호를 어떻게 섞고 전달할지를 정합니다. 조합 방식이 바뀌면 활성값이 달라지고, 그것이 다음 층·후보 점수·확률까지 이어져 결과가 달라져요. 학습이 하는 일이 바로 이 조작을 자동으로 반복하는 것입니다.',
+            review: { label: '입력 vs 가중치 실습', href: 'weight-lab' },
+          },
+          {
+            q: '"가중치 하나가 특정 지식 하나(예: 한국어 능력)를 전담한다"는 설명은 맞을까요?',
+            options: [
+              '맞다 · 각 가중치에 이름이 붙어 있다',
+              '틀리다 · 개별 가중치는 여러 층의 다른 숫자들과 함께 모여야 하나의 능력·성향이 된다',
+              '맞다 · 학습이 끝난 뒤에는 하나의 가중치가 하나의 단어를 담당한다',
+              '틀리다 · 가중치는 실제로는 하나도 쓰이지 않는다',
+            ],
+            answer: 1,
+            explain:
+              '실제 가중치에는 사람이 이해하는 기능명이 하나씩 붙어 있지 않습니다. 특정 능력은 수많은 가중치의 조합에서 나오며, 값 하나만 바꿔서는 능력을 켜거나 끄기 어렵습니다. 음향 믹서의 손잡이 하나가 곡 전체의 성격을 결정하지 않는 것과 비슷해요.',
+            review: { label: '문장에서 확률까지 흐름', href: 'weight-flow' },
           },
         ]}
       />

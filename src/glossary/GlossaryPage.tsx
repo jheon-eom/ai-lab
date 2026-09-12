@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { chapters } from '../chapters'
 import { ChapterHeader } from '../components/ChapterHeader'
+import { FlowDiagram } from '../viz/FlowDiagram'
 import {
   CATEGORY_LABEL,
   glossary,
@@ -10,6 +11,9 @@ import {
   type GlossaryTerm,
 } from './data'
 import { matchGlossaryTerm, normalize } from './search'
+
+// 흐름 그림을 상세 페이지 상단에 노출할 용어 id.
+const TERMS_WITH_FLOW = new Set(['weight', 'activation', 'training', 'inference'])
 
 type Props = {
   /** '#glossary/<id>' 라우트일 때 상세 표시할 용어 id. */
@@ -139,7 +143,7 @@ function TermDetail({ term }: { term: GlossaryTerm }) {
       <ChapterHeader
         eyebrow={`사전 · ${CATEGORY_LABEL[term.category]}`}
         title={term.ko}
-        lead={term.short}
+        lead={term.role ?? term.short}
       />
 
       <div className="hstack" style={{ marginBottom: 20 }}>
@@ -150,17 +154,82 @@ function TermDetail({ term }: { term: GlossaryTerm }) {
         ))}
       </div>
 
-      {term.example && (
+      {term.role && (
         <section className="section">
-          <h3>예시</h3>
-          <pre className="glossary-example">{term.example}</pre>
+          <h3>왜 필요한가 · 무엇을 하는가</h3>
+          <p>{term.role}</p>
+          {term.usedInLLM && (
+            <p className="dim" style={{ marginTop: 4 }}>
+              <b>LLM에서의 위치.</b> {term.usedInLLM}
+            </p>
+          )}
         </section>
       )}
 
-      {term.long && (
+      {TERMS_WITH_FLOW.has(term.id) && (
         <section className="section">
-          <h3>자세히</h3>
-          <div className="glossary-long" dangerouslySetInnerHTML={{ __html: paragraphs(term.long) }} />
+          <h3>문장에서 확률까지 · 전체 흐름</h3>
+          <FlowDiagram />
+        </section>
+      )}
+
+      {term.analogy && (
+        <section className="section">
+          <h3>비유와 한계</h3>
+          <div className="card padded">
+            <div className="mono mute term-eyebrow">비유</div>
+            <p style={{ marginTop: 6 }}>{term.analogy.text}</p>
+            <div className="mono mute term-eyebrow" style={{ marginTop: 12 }}>비유의 한계</div>
+            <p style={{ marginTop: 6, color: 'var(--warn)' }}>{term.analogy.limits}</p>
+          </div>
+        </section>
+      )}
+
+      {term.learnIn && term.learnIn.length > 0 && (
+        <section className="section">
+          <h3>바꾸면 무엇이 달라지는가 · 실습</h3>
+          <ul className="glossary-learnin">
+            {term.learnIn.map((ref) => {
+              const r = resolveLearnRef(ref)
+              const c = chapters.find((c) => c.id === r.chapterId)
+              if (!c) return null
+              const href = `#${r.chapterId}${r.anchor ? '::' + r.anchor : ''}`
+              return (
+                <li key={`${r.chapterId}-${r.anchor ?? ''}`}>
+                  <a href={href}>
+                    {c.title}
+                    {r.anchor && <span className="mono mute" style={{ marginLeft: 6 }}>· {r.label ?? r.anchor}</span>}
+                  </a>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      )}
+
+      <section className="section">
+        <h3>정확한 정의</h3>
+        <p style={{ maxWidth: 780, color: 'var(--text)' }}>{term.short}</p>
+        {term.example && (
+          <pre className="glossary-example" style={{ marginTop: 12 }}>{term.example}</pre>
+        )}
+        {term.long && (
+          <div
+            className="glossary-long"
+            style={{ marginTop: 12 }}
+            dangerouslySetInnerHTML={{ __html: paragraphs(term.long) }}
+          />
+        )}
+      </section>
+
+      {term.misconceptions && term.misconceptions.length > 0 && (
+        <section className="section">
+          <h3>자주 하는 오해</h3>
+          <ul className="glossary-misconceptions">
+            {term.misconceptions.map((m, i) => (
+              <li key={i}>{m}</li>
+            ))}
+          </ul>
         </section>
       )}
 
@@ -196,28 +265,6 @@ function TermDetail({ term }: { term: GlossaryTerm }) {
               )
             })}
           </div>
-        </section>
-      )}
-
-      {term.learnIn && term.learnIn.length > 0 && (
-        <section className="section">
-          <h3>이 개념을 배우는 챕터</h3>
-          <ul className="glossary-learnin">
-            {term.learnIn.map((ref) => {
-              const r = resolveLearnRef(ref)
-              const c = chapters.find((c) => c.id === r.chapterId)
-              if (!c) return null
-              const href = `#${r.chapterId}${r.anchor ? '::' + r.anchor : ''}`
-              return (
-                <li key={`${r.chapterId}-${r.anchor ?? ''}`}>
-                  <a href={href}>
-                    {c.title}
-                    {r.anchor && <span className="mono mute" style={{ marginLeft: 6 }}>· {r.label ?? r.anchor}</span>}
-                  </a>
-                </li>
-              )
-            })}
-          </ul>
         </section>
       )}
     </>

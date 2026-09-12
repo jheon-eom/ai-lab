@@ -2,6 +2,10 @@ import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 
 import { CATEGORY_LABEL, glossaryById, getChapterContext, resolveLearnRef, type GlossaryTerm } from '../glossary/data'
 import { chapters } from '../chapters'
 import { useChapterId } from '../glossary/ChapterContext'
+import { TermMiniDiagram } from '../viz/TermMiniDiagram'
+
+// 팝오버에 미니 흐름 그림을 노출할 용어 id 집합. 나머지 용어는 그림 없이 텍스트만 노출한다.
+const TERMS_WITH_MINI_DIAGRAM = new Set(['weight', 'activation', 'training', 'inference'])
 
 type Props = {
   id: string
@@ -182,12 +186,24 @@ function TermPopover({ term, chapterId, labelId, onClose, onOpenTerm }: PopoverP
           </button>
         </div>
 
-        <div className="term-short">{term.short}</div>
+        {term.role ? (
+          <>
+            <div className="term-role">
+              <span className="mono mute term-eyebrow">역할</span>
+              <div>{term.role}</div>
+            </div>
+            <div className="term-short term-short-secondary">
+              <span className="mono mute term-eyebrow">한 줄 정의</span>
+              <div>{term.short}</div>
+            </div>
+          </>
+        ) : (
+          <div className="term-short">{term.short}</div>
+        )}
 
-        {term.example && (
-          <div className="term-example">
-            <span className="mono mute term-eyebrow">예시</span>
-            <div className="mono">{term.example}</div>
+        {TERMS_WITH_MINI_DIAGRAM.has(term.id) && (
+          <div className="term-mini-wrap">
+            <TermMiniDiagram termId={term.id} />
           </div>
         )}
 

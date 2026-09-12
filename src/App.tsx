@@ -2,22 +2,27 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import { chapters, quizChapterIds } from './chapters'
 import { CommandPalette } from './components/CommandPalette'
 import { ErrorBoundary } from './components/ErrorBoundary'
+import { HomePage } from './HomePage'
 import { useProgress } from './hooks/useProgress'
 import { ChapterIdContext } from './glossary/ChapterContext'
 import { GlossaryPage } from './glossary/GlossaryPage'
 
 type Route =
+  | { kind: 'home' }
   | { kind: 'chapter'; id: string; anchor?: string }
   | { kind: 'glossary'; termId?: string }
 
 function parseHash(): Route {
   const h = window.location.hash.replace(/^#/, '')
+  // 빈 해시·"home"은 시작 화면. 알 수 없는 해시도 시작 화면으로 안전하게 착지시킨다.
+  if (h === '' || h === 'home') return { kind: 'home' }
   if (h === 'glossary') return { kind: 'glossary' }
   if (h.startsWith('glossary/')) return { kind: 'glossary', termId: h.slice('glossary/'.length) || undefined }
   // 챕터::anchor 형식 지원
   const [chapterId, anchor] = h.split('::')
   const found = chapters.find((c) => c.id === chapterId)
-  return { kind: 'chapter', id: found?.id ?? chapters[0].id, anchor }
+  if (!found) return { kind: 'home' }
+  return { kind: 'chapter', id: found.id, anchor }
 }
 
 export default function App() {
@@ -26,8 +31,9 @@ export default function App() {
   const [paletteOpen, setPaletteOpen] = useState(false)
   const contentRef = useRef<HTMLElement | null>(null)
   const sidebarScrollRef = useRef<HTMLElement | null>(null)
-  const { visited, understood, markVisited, reset: resetProgress } = useProgress()
+  const { visited, understood, lastView, markVisited, markLastView, reset: resetProgress } = useProgress()
   // 챕터별로 마지막 스크롤 위치를 기억. 사전 → 챕터로 돌아왔을 때 읽던 위치 복원용.
+  // 세션 내 캐시로, useProgress가 유지하는 localStorage 값과는 별도의 빠른 조회 경로.
   const scrollMemory = useRef<Record<string, number>>({})
 
   useEffect(() => {
@@ -45,7 +51,12 @@ export default function App() {
   const prev = active ? chapters[activeIndex - 1] : undefined
   const next = active ? chapters[activeIndex + 1] : undefined
 
-  // 스크롤: 앵커가 있으면 앵커로, 아니면 저장된 위치 or 맨 위
+  // 스크롤 effect 의존성을 정적으로 잡히도록 미리 추출한다.
+  const scrollKey =
+    route.kind === 'chapter' ? route.id : route.kind === 'glossary' ? route.termId : undefined
+  const scrollAnchor = route.kind === 'chapter' ? route.anchor : undefined
+
+  // 스크롤: 앵커가 있으면 앵커로, 아니면 세션 캐시 → localStorage lastView → 맨 위 순으로 복원.
   useEffect(() => {
     const el = contentRef.current
     if (!el) return
@@ -65,25 +76,45 @@ export default function App() {
         }
         window.setTimeout(() => tryScroll(0), 40)
       } else {
-        const saved = scrollMemory.current[route.id]
-        el.scrollTo({ top: saved ?? 0, behavior: 'instant' as ScrollBehavior })
+        const cached = scrollMemory.current[route.id]
+        const persisted = lastView && lastView.chapterId === route.id ? lastView.scrollTop : undefined
+        const target = cached ?? persisted ?? 0
+        if (target <= 0) {
+          el.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
+        } else {
+          // Suspense 로 lazy 로드된 챕터가 아직 짧을 수 있으므로, 콘텐츠 높이가 충분히 자라거나 한도까지 반복 시도.
+          const tryRestore = (attempt: number) => {
+            const maxScrollable = el.scrollHeight - el.clientHeight
+            if (maxScrollable >= target - 4 || attempt >= 20) {
+              el.scrollTo({ top: Math.min(target, Math.max(0, maxScrollable)), behavior: 'instant' as ScrollBehavior })
+              return
+            }
+            window.setTimeout(() => tryRestore(attempt + 1), 60)
+          }
+          window.setTimeout(() => tryRestore(0), 20)
+        }
       }
     } else {
-      // 사전 페이지는 항상 맨 위에서 시작
+      // 사전·홈 페이지는 항상 맨 위에서 시작
       el.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [route.kind, route.kind === 'chapter' ? route.id : route.termId, route.kind === 'chapter' ? route.anchor : undefined])
+  }, [route.kind, scrollKey, scrollAnchor])
 
-  // 방문 마킹 + 챕터별 스크롤 위치 기억
+  // 방문 마킹 + 챕터별 스크롤 위치 기억 + 실제 마지막 열람 챕터/스크롤 저장
   useEffect(() => {
     if (route.kind !== 'chapter') return
     const el = contentRef.current
     if (!el) return
     const chapterId = route.id
 
+    // 이 챕터에 진입하는 순간 곧바로 "마지막 열람 챕터"로 기록해 둔다.
+    // (스크롤이 없어도 다음 방문에서 이어서 학습 대상이 되게 하기 위함)
+    markLastView(chapterId, el.scrollTop)
+
     const onScroll = () => {
       scrollMemory.current[chapterId] = el.scrollTop
+      markLastView(chapterId, el.scrollTop)
       if (el.scrollHeight <= el.clientHeight) return
       if (el.scrollHeight - el.scrollTop - el.clientHeight < 8) {
         markVisited(chapterId)
@@ -91,7 +122,7 @@ export default function App() {
     }
     el.addEventListener('scroll', onScroll, { passive: true })
     return () => el.removeEventListener('scroll', onScroll)
-  }, [route, markVisited])
+  }, [route, markVisited, markLastView])
 
   const groups = useMemo(() => {
     const out: { name: string; items: typeof chapters }[] = []
@@ -173,6 +204,7 @@ export default function App() {
     : Math.round((understoodQuizCount / quizChapterIds.size) * 100)
 
   const isGlossary = route.kind === 'glossary'
+  const isHome = route.kind === 'home'
   const activeId = route.kind === 'chapter' ? route.id : undefined
 
   return (
@@ -189,10 +221,15 @@ export default function App() {
           <span />
           <span />
         </button>
-        <div className="top-title">
+        <button
+          type="button"
+          className="top-title top-title-btn"
+          aria-label="AI Lab 시작 화면으로"
+          onClick={() => goto('home')}
+        >
           <span className="dot" aria-hidden="true" />
           AI Lab
-        </div>
+        </button>
         <button
           type="button"
           className="ghost search-btn"
@@ -214,8 +251,16 @@ export default function App() {
       >
         <div className="sidebar-head">
           <h1>
-            <span className="dot" aria-hidden="true" />
-            AI Lab
+            <button
+              type="button"
+              className={`sidebar-home-btn${isHome ? ' active' : ''}`}
+              aria-label="AI Lab 시작 화면으로"
+              aria-current={isHome ? 'page' : undefined}
+              onClick={() => goto('home')}
+            >
+              <span className="dot" aria-hidden="true" />
+              AI Lab
+            </button>
             <span className="sub">v0.1</span>
           </h1>
           <div className="dim sidebar-intro">
@@ -317,7 +362,15 @@ export default function App() {
         tabIndex={-1}
       >
         <div className="content-inner">
-          <ErrorBoundary key={route.kind === 'chapter' ? route.id : `glossary-${route.termId ?? 'list'}`}>
+          <ErrorBoundary
+            key={
+              route.kind === 'home'
+                ? 'home'
+                : route.kind === 'chapter'
+                  ? route.id
+                  : `glossary-${route.termId ?? 'list'}`
+            }
+          >
             <Suspense
               fallback={
                 <div className="card padded" aria-busy="true" aria-live="polite">
@@ -325,7 +378,9 @@ export default function App() {
                 </div>
               }
             >
-              {route.kind === 'chapter' && active ? (
+              {route.kind === 'home' ? (
+                <HomePage lastView={lastView} onNavigate={goto} />
+              ) : route.kind === 'chapter' && active ? (
                 <ChapterIdContext.Provider value={active.id}>
                   <active.Component />
                 </ChapterIdContext.Provider>
