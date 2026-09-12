@@ -588,6 +588,64 @@ export const glossary: GlossaryTerm[] = [
     learnIn: ['embedding', 'attention'],
   },
 
+  // ── LLM 활용·검증·하네스 ────────────────────────────────
+  {
+    id: 'task-spec',
+    ko: '작업 명세',
+    en: 'task specification',
+    aliases: ['프롬프트 명세', 'prompt spec'],
+    category: 'llm',
+    short:
+      '모델에 시킬 일을 목표·입력·제약·완료 기준·불확실성 처리로 분해해 놓은 문서. 프롬프트를 즉흥으로 쓰지 않고 이 다섯 요소로 구성하는 습관이 결과 품질에 큰 영향을 준다.',
+    example:
+      '목표 = "회의록을 의사결정자용 요약으로", 입력 = "선택한 문서만", 제약 = "JSON 형식", 완료 기준 = "결정·담당자·기한을 각각 담을 것", 불확실성 = "자료에 없으면 확인 불가로 표시".',
+    related: ['few-shot', 'eval-set', 'inference'],
+    learnIn: ['prompt-spec'],
+  },
+  {
+    id: 'few-shot',
+    ko: 'few-shot 예시',
+    en: 'few-shot examples',
+    aliases: ['in-context examples', 'exemplars'],
+    category: 'llm',
+    short:
+      '프롬프트 안에 넣어 주는 (입력, 정답) 예시. 모델이 이 예시를 참고해 응답을 만들지만, 이 예시가 가중치를 바꾸지는 않는다(학습이 아니다).',
+    example: '"입력: 회의록 → 출력: JSON 요약" 예시 2개를 프롬프트에 함께 붙여 형식을 유도.',
+    long:
+      '흔한 오해: few-shot이 "모델을 학습시킨다"고 생각하기 쉽지만 일반 추론에서는 가중치가 변하지 않는다. 예시가 컨텍스트로 남아 모델의 다음 토큰 확률에만 영향을 준다.\n' +
+      '예시 개수가 늘면 컨텍스트 길이도 함께 늘어 비용/지연이 올라간다. 회귀 사례가 없는지 평가 세트로 확인할 것.',
+    related: ['task-spec', 'inference', 'eval-set'],
+    learnIn: ['prompt-spec'],
+  },
+  {
+    id: 'eval-set',
+    ko: '평가 세트',
+    en: 'evaluation set',
+    aliases: ['eval set', '평가 데이터', 'dev set', 'holdout'],
+    category: 'llm',
+    short:
+      '프롬프트나 모델 변경을 판단하기 위해 미리 준비해 둔 사례 모음. 개발 세트는 조정에, 검증(holdout) 세트는 최종 확인에 사용. 한 번 공개된 검증 세트는 신뢰도가 떨어져 새 독립 세트가 필요하다.',
+    example:
+      '개발 세트 8건(정상·경계·오답 유도·형식)을 반복해 A/B를 비교한 뒤, 홀드아웃 4건으로 마지막으로 성적을 확인.',
+    related: ['regression', 'task-spec', 'few-shot'],
+    learnIn: ['prompt-spec'],
+  },
+  {
+    id: 'regression',
+    ko: '회귀',
+    en: 'regression',
+    aliases: ['성능 회귀', 'regression case'],
+    category: 'llm',
+    short:
+      '프롬프트나 모델을 바꾸었을 때 이전에는 잘 되던 사례가 오히려 나빠지는 현상. 전체 통과율이 오르더라도 특정 사례군에서 회귀가 나오면 새 변경이 안전하지 않을 수 있다.',
+    example:
+      '"담당자를 반드시 명시"라는 완료 기준을 넣었더니 정상 사례는 개선됐지만, 담당자가 자료에 없는 사례에서는 모델이 사람 이름을 지어내는 회귀가 발생.',
+    related: ['eval-set', 'task-spec'],
+    learnIn: ['prompt-spec'],
+  },
+  // NOTE: 컨텍스트 예산·근거·도구 호출·워크플로·에이전트·하네스·인가·최소 권한·멱등성·샌드박스·프롬프트 인젝션은
+  // 각각의 챕터(C3~C6)가 등록될 때 함께 추가된다. 그때까지는 learnIn 참조가 없어야 회귀 테스트가 통과한다.
+
   // ── 하드웨어 · 성능 ─────────────────────────────────────
   {
     id: 'bandwidth',
@@ -681,6 +739,20 @@ export const chapterContext: Record<string, string> = {
     '점수 행렬의 각 행을 softmax로 확률화한 뒤 V를 가중합하는 과정을 시각화합니다.',
   'attention:kv-cache':
     '어텐션 정의에서 왜 KV만 캐시하고 Q는 캐시하지 않는지 이 장에서 자연스럽게 드러납니다.',
+  'prompt-spec:task-spec':
+    '이 장의 실습 전체가 작업 명세를 다섯 요소로 채우는 연습입니다. 다섯 요소가 다 채워진다고 모델이 정답을 낸다는 보장은 없다는 사실도 함께 확인합니다.',
+  'prompt-spec:few-shot':
+    'B 기준안은 few-shot 3개를 강제로 넣습니다. 예시가 모델을 학습시키는 것이 아니라 컨텍스트로 참고되는 방식임을 잊지 마세요.',
+  'prompt-spec:eval-set':
+    '실습에서는 스탠드업 사례 하나로 A/B를 비교하지만, 진짜 판단은 다음 장의 평가 세트 12건으로 합니다.',
+  'prompt-spec:regression':
+    'B는 정상 사례를 개선하지만 답이 없는 사례에서 담당자를 지어내는 회귀를 유발합니다. 이 장의 실패 사례에서 정확히 확인합니다.',
+  'prompt-spec:weight':
+    '이 장에서는 가중치가 그대로인 상태로 프롬프트만 바꾸어 결과가 달라지는 것을 다룹니다.',
+  'prompt-spec:inference':
+    '이 장의 모든 요청은 학습이 아니라 추론입니다. 모델 파일은 하나도 바뀌지 않습니다.',
+  'prompt-spec:temperature':
+    'temperature를 낮춘다고 사실성이 보장되지 않는다는 흔한 오해를 실패 사례에서 다룹니다.',
 }
 
 /** '${chapterId}:${termId}' 형태 키에서 챕터 맥락 문장을 얻는다. 없으면 undefined. */

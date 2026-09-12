@@ -168,6 +168,16 @@ export const chapters: Chapter[] = [
     keywords: ['pipeline', '통합', 'end-to-end', '전체', 'stack'],
     Component: l(() => import('./14-full-pipeline'), 'FullPipelineChapter'),
   },
+
+  {
+    id: 'prompt-spec',
+    title: '프롬프트를 작업 명세로',
+    subtitle: '다섯 요소 · A/B',
+    group: '활용과 검증',
+    hasQuiz: true,
+    keywords: ['prompt', '프롬프트', '명세', 'spec', 'task', '작업 명세', 'few-shot', 'temperature'],
+    Component: l(() => import('./15-prompt-spec'), 'PromptSpecChapter'),
+  },
 ]
 
 export const quizChapterIds = new Set(chapters.filter((c) => c.hasQuiz).map((c) => c.id))
