@@ -75,9 +75,18 @@ export function TrainingChapter() {
         </p>
         <NextTokenLoss />
         <div className="callout">
-          <b>Teacher forcing</b>: 학습 중에는 이전 위치의 <b>정답 토큰</b>을 다음 입력으로 씁니다. 모델이 뽑은 걸 쓰지 않기 때문에
-          한 스텝의 실수가 뒤로 전파되지 않아 학습이 빠릅니다. 대신 실제 추론 시엔 모델이 뽑은 토큰을 이어붙이므로
-          <b>학습·추론 분포 차이(exposure bias)</b>가 생깁니다. instruction tuning·RLHF는 이 차이를 좁히는 후속 학습이에요.
+          <b>Teacher forcing</b>: 학습 중에는 매 위치의 입력으로 모델이 방금 뽑은 토큰이 아니라 <b>데이터셋의 정답 토큰</b>을 씁니다.
+          이렇게 하면 causal mask 아래에서 모든 위치의 손실을 <b>한 번의 forward로 병렬 계산</b>할 수 있어 한 스텝이 훨씬 저렴해집니다.
+          각 위치의 손실에 대한 기울기는 <b>정상적으로 역전파</b>되어 그 위치까지의 모든 가중치를 업데이트합니다 — 뒤로 전파가 없다는 뜻이 아니에요.
+          다만 학습 때는 <b>이전 예측 오류가 뒤 입력에 누적</b>되지 않지만 실제 추론에서는 누적되므로 학습·추론 분포 차이(<b>exposure bias</b>)가 생깁니다.
+        </div>
+        <div className="callout warn">
+          <b>SFT/RLHF는 exposure bias 해소용이 아닙니다.</b>
+          <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.75 }}>
+            <li><b>Instruction tuning (SFT)</b>: 사람이 만든 (지시, 답변) 쌍으로 <b>다음 토큰 예측을 계속</b>하되, 손실을 <b>답변 부분에만</b> 걸어 <b>지시를 따르는 습관과 채팅 형식</b>을 학습시킵니다. 여전히 teacher forcing 방식으로 훈련합니다.</li>
+            <li><b>RLHF / DPO</b>: (좋은 답, 나쁜 답) 비교 데이터로 <b>사람 선호에 가까운 응답을 더 자주 만들도록 정렬</b>합니다. 안전성·유용성·톤 같은 사람 판단을 반영하는 것이 목적이고, exposure bias 해소는 부수적 효과에 가깝습니다.</li>
+            <li>노출 편향 자체를 완화하려는 별도 기법(scheduled sampling, minimum-risk training 등)은 존재하지만, 최근 오픈 LLM 학습 파이프라인의 SFT/RLHF와는 목적이 다릅니다.</li>
+          </ul>
         </div>
       </section>
 
@@ -103,18 +112,18 @@ export function TrainingChapter() {
           />
           <Stage
             name="지시튜닝 (SFT · instruction tuning)"
-            what="사람이 만든 (지시, 답변) 쌍으로 계속 next-token 학습"
+            what="(지시, 답변) 쌍으로 답변 부분에만 다음-토큰 손실을 걸어 채팅 형식·지시 이행 습관을 학습"
             data="수만~수십만 예시"
             loss="cross-entropy (답변 부분에만)"
-            outcome="user/assistant 형식과 지시를 따르는 습관이 붙음."
+            outcome="user/assistant 형식을 지키고 지시를 따르는 습관. exposure bias 해소가 아니라 지시 이행이 목표."
             color="#00ffb0"
           />
           <Stage
             name="선호 정렬 (RLHF · DPO 등)"
-            what="사람이 (좋은 답, 나쁜 답) 비교한 데이터로 모델을 좋은 쪽으로"
+            what="(좋은 답, 나쁜 답) 쌍으로 사람 선호에 맞춰 응답 확률 분포를 이동"
             data="수만~수십만 pair"
-            loss="preference loss (Bradley-Terry / DPO)"
-            outcome="더 안전·유용한 응답 성향을 얻음."
+            loss="preference loss (Bradley-Terry / DPO 등)"
+            outcome="안전성·유용성·톤 같은 사람 판단을 반영. exposure bias 해소가 주 목적은 아님."
             color="#ffb84d"
           />
           <Stage

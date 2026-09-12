@@ -163,29 +163,34 @@ function MultiHeadDiagram() {
 
       <div className="mono dim" style={{ fontSize: 11, marginTop: 14, marginBottom: 6 }}>
         {numHeads}개 Q 헤드 · {kvHeads}개 K/V 헤드
+        <span className="mute mha-scroll-hint"> · 좁은 화면에서는 옆으로 스와이프하세요</span>
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${numHeads}, 1fr)`, gap: 6 }}>
-        {Array.from({ length: numHeads }, (_, i) => {
-          const kvGroup = Math.floor(i / (numHeads / kvHeads))
-          const color = headColors[i]
-          const kvColor = headColors[kvGroup * (numHeads / kvHeads)]
-          return (
-            <div key={i} style={{ background: '#050505', border: '1px solid var(--border)', borderRadius: 8, padding: 8 }}>
-              <div className="mono mute" style={{ fontSize: 10, textAlign: 'center', marginBottom: 4 }}>head {i}</div>
-              <div style={{ height: 12, background: color, borderRadius: 3, marginBottom: 3 }} />
-              <div className="mono mute" style={{ fontSize: 9, textAlign: 'center' }}>Q</div>
-              <div style={{ height: 12, background: kvColor, borderRadius: 3, marginTop: 6, opacity: mode === 'gqa' ? 0.6 : 1 }} />
-              <div className="mono mute" style={{ fontSize: 9, textAlign: 'center' }}>K/V{mode === 'gqa' ? ` (grp ${kvGroup})` : ''}</div>
-            </div>
-          )
-        })}
+      <div className="mha-scroll">
+        <div className="mha-heads">
+          {Array.from({ length: numHeads }, (_, i) => {
+            const kvGroup = Math.floor(i / (numHeads / kvHeads))
+            const color = headColors[i]
+            const kvColor = headColors[kvGroup * (numHeads / kvHeads)]
+            return (
+              <div key={i} className="mha-head-card">
+                <div className="mono mute mha-head-label">head {i}</div>
+                <div style={{ height: 12, background: color, borderRadius: 3, marginBottom: 3 }} />
+                <div className="mono mute mha-head-label" style={{ fontSize: 9 }}>Q</div>
+                <div style={{ height: 12, background: kvColor, borderRadius: 3, marginTop: 6, opacity: mode === 'gqa' ? 0.6 : 1 }} />
+                <div className="mono mute mha-head-label" style={{ fontSize: 9 }}>K/V{mode === 'gqa' ? ` (grp ${kvGroup})` : ''}</div>
+              </div>
+            )
+          })}
+        </div>
       </div>
 
       <div className="mono dim" style={{ fontSize: 11, marginTop: 14, marginBottom: 6 }}>각 헤드의 attention 결과 → concat → W_O</div>
-      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${numHeads}, 1fr)`, gap: 2 }}>
-        {Array.from({ length: numHeads }, (_, i) => (
-          <div key={i} style={{ height: 16, background: headColors[i], opacity: 0.6, borderRadius: 2 }} />
-        ))}
+      <div className="mha-scroll">
+        <div className="mha-concat">
+          {Array.from({ length: numHeads }, (_, i) => (
+            <div key={i} style={{ height: 16, background: headColors[i], opacity: 0.6, borderRadius: 2 }} />
+          ))}
+        </div>
       </div>
       <div style={{ height: 4 }} />
       <div style={{ height: 18, background: 'linear-gradient(90deg, #00ffb055, #00ffb0)', borderRadius: 4 }} />
@@ -385,6 +390,7 @@ function ExactAttentionDemo() {
     </div>
   )
 }
+
 
 function ComplexityChart() {
   const W = 640

@@ -136,51 +136,39 @@ export function FullPipelineChapter() {
           <span className="chip">step {idx + 1}/{stages.length}</span>
         </div>
 
-        <div className="card padded" style={{ marginTop: 20 }}>
+        <div className="card padded pipeline-stages" style={{ marginTop: 20 }}>
           {stages.map((s, i) => {
             const active = i === idx
             const done = i < idx
             return (
-              <div
+              <button
+                type="button"
                 key={s.id}
                 onClick={() => setIdx(i)}
+                className={`pipeline-stage${active ? ' active' : ''}${done ? ' done' : ''}`}
+                aria-current={active ? 'step' : undefined}
                 style={{
-                  display: 'grid',
-                  gridTemplateColumns: '32px 200px 1fr',
-                  gap: 14,
-                  padding: '12px 10px',
-                  borderRadius: 10,
-                  cursor: 'pointer',
                   background: active ? '#0a1512' : 'transparent',
-                  border: `1px solid ${active ? s.color + '77' : 'transparent'}`,
-                  opacity: done ? 0.55 : 1,
-                  transition: 'all 200ms ease',
-                  margin: '2px 0',
+                  borderColor: active ? s.color + '77' : 'transparent',
                 }}
               >
                 <div
-                  className="mono"
+                  className="mono pipeline-stage-num"
                   style={{
-                    width: 32,
-                    height: 32,
-                    borderRadius: '50%',
                     background: active ? s.color : '#151519',
                     color: active ? '#001' : 'var(--text-mute)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontSize: 12,
-                    fontWeight: 700,
                   }}
                 >
                   {String(i + 1).padStart(2, '0')}
                 </div>
-                <div>
-                  <div style={{ fontWeight: 600, color: active ? s.color : 'var(--text)' }}>{s.title}</div>
-                  <div className="mono dim" style={{ fontSize: 11 }}>{s.where}</div>
+                <div className="pipeline-stage-head">
+                  <div className="pipeline-stage-title" style={{ color: active ? s.color : 'var(--text)' }}>
+                    {s.title}
+                  </div>
+                  <div className="mono dim pipeline-stage-where">{s.where}</div>
                 </div>
-                <div className="dim" style={{ fontSize: 13, alignSelf: 'center' }}>{s.detail}</div>
-              </div>
+                <div className="dim pipeline-stage-detail">{s.detail}</div>
+              </button>
             )
           })}
         </div>
