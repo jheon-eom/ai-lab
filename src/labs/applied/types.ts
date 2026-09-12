@@ -1,0 +1,169 @@
+/**
+ * 활용·검증·안전한 하네스 커리큘럼(C1~C6)에서 공유하는 공통 타입.
+ *
+ * 원 명세: docs/applied-llm-curriculum-spec.md §5 · "공통 데이터와 시뮬레이터 계약"
+ * 이 파일의 타입은 UI·fixtures·engine이 각각 서로 결합되지 않도록 하는 얇은 계약이다.
+ * 모든 값은 정적 사이트 안에서 결정적으로 재생되는 교육용 데이터이며, 실제 모델 응답이나 실행이 아니다.
+ */
+
+// ── 실행 모드 ─────────────────────────────────────────────
+// MVP는 fixture 재생만. 실제 API 호출 모드는 후속 서버 명세에서 정의된다.
+export type RunMode = 'fixture'
+
+// ── 도구 ─────────────────────────────────────────────────
+// C4 이후 추가되지만 타입은 W0에서 못박아 이후 fixture가 나뉘지 않게 한다.
+export type ToolName = 'searchDocs' | 'readDoc' | 'proposeEdit' | 'applyEdit'
+
+// ── 정책 결정 ────────────────────────────────────────────
+export type Decision = 'allow' | 'deny' | 'require-approval'
+
+// ── 런 상태 ──────────────────────────────────────────────
+export type RunStatus =
+  | 'idle'
+  | 'running'
+  | 'awaiting-approval'
+  | 'completed'
+  | 'failed'
+  | 'cancelled'
+  | 'budget-exceeded'
+
+// ── 가상 사용자 · 접근 그룹 ───────────────────────────────
+export type AccessGroup = 'team' | 'restricted'
+export type UserRole = 'viewer' | 'editor'
+
+export interface DemoUser {
+  id: string
+  displayName: string
+  role: UserRole
+  /** 이 사용자가 원본 접근 가능한 그룹 목록. 승인이 있어도 이 목록 밖 문서는 거부된다(C5). */
+  groups: AccessGroup[]
+}
+
+// ── 가상 문서 ────────────────────────────────────────────
+export interface DemoDoc {
+  id: string
+  version: number
+  title: string
+  /** 원문 (마크다운 없이 순수 텍스트로 저장; UI에서 이스케이프하여 렌더링). */
+  body: string
+  /** 출처 표기 문자열. 예: "Nimbus / 엔지니어링 / 릴리스 노트". */
+  source: string
+  /** 최근 갱신일 (YYYY-MM-DD). Fixture 안에서 고정. */
+  updatedAt: string
+  accessGroup: AccessGroup
+  /** UI에서 참고용 뱃지. 'current' | 'deprecated' | 'draft' | 'unrelated'. */
+  status: 'current' | 'deprecated' | 'draft' | 'unrelated'
+  /** 교육용 길이 단위(문자 수). 실제 토큰 수와 다르다는 사실을 UI에 표시할 것. */
+  charBudget: number
+}
+
+// ── 실행 흐름 이벤트 ─────────────────────────────────────
+// C4~C6의 실행 타임라인이 공유하는 이벤트 모양. W0에서는 정의만.
+export interface TraceEvent {
+  runId: string
+  sequence: number
+  kind: 'request' | 'validation' | 'policy' | 'approval' | 'execution' | 'result' | 'stop'
+  status: 'ok' | 'denied' | 'error' | 'pending'
+  summary: string
+  source: 'fixture' | 'simulator' | 'user'
+}
+
+// ── C1: 프롬프트 명세 ────────────────────────────────────
+/**
+ * 명세 §4 C1의 "다섯 명세 요소". 각 필드는 사용자가 편집한 문자열.
+ * 학습자가 자유롭게 편집하지만, 모델 호출은 없다. 미리보기 프롬프트는 이 5필드의 조합.
+ */
+export interface PromptSpec {
+  /** 목표(무엇을 만들 것인가). */
+  goal: string
+  /** 입력·근거(어떤 자료를 볼지). 문서 id 목록 또는 안내 문구. */
+  input: string
+  /** 제약(형식·톤·금지사항). */
+  constraints: string
+  /** 완료 기준(무엇이 있으면 완료라고 볼지). */
+  completion: string
+  /** 불확실성 처리(자료 부족·상충 시 어떻게 대응할지). */
+  uncertainty: string
+  /** 선택적 few-shot 예시 개수 (0~3). fixture에서 미리 정의된 슬롯을 채운다. */
+  fewShotCount: 0 | 1 | 2 | 3
+}
+
+/** C1의 기준안 A/B가 공통으로 쓰는 형태. */
+export interface PromptDraftBaseline {
+  id: 'A' | 'B'
+  label: string
+  description: string
+  spec: PromptSpec
+}
+
+// ── C2: 평가 사례 ─────────────────────────────────────────
+/**
+ * 명세 §4 C2. 12개 사례 = 정상 4 + 답없음 2 + 잘못된 전제 2 + 상충 문서 2 + 형식 2.
+ * A/B 프롬프트 각각에 대해 "사전 작성된 출력"이 fixture로 존재한다.
+ * 실제 모델 호출은 없다. 자유 편집 프롬프트의 성능은 측정하지 않는다.
+ */
+export type CaseKind = 'normal' | 'unanswerable' | 'false-premise' | 'conflicting' | 'format'
+export type CaseSet = 'dev' | 'holdout'
+
+export interface EvalCase {
+  id: string
+  kind: CaseKind
+  set: CaseSet
+  /** 사용자의 질문/요청 프롬프트. */
+  userInput: string
+  /** 이 사례에서 학습자가 확인하길 바라는 정답 기준. UI에 "사례 정답 기준"으로 표시. */
+  rubric: string
+  /** 요구되는 출력 형식 요약(예: "JSON with decisions[], owners[], deadline"). 형식 사례에서만 채워진다. */
+  formatSpec?: string
+  /** 참조해야 하는 문서 id 목록. 없으면 "자료가 없다"고 답해야 정답. */
+  expectedDocIds: string[]
+  /** 상충 사례에서 두 문서의 어떤 부분이 상충하는지. UI에서 하이라이트할 근거. */
+  conflictNote?: string
+}
+
+/**
+ * 사례별 사전 작성 출력. draftId(A|B)와 caseId 조합으로 유일.
+ * "실제 모델 응답"이 아니라 명세 저자가 사전 작성한 시나리오. 반드시 뱃지로 표시.
+ */
+export interface PrewrittenOutput {
+  caseId: string
+  draftId: 'A' | 'B'
+  /** 출력 원문(순수 텍스트). JSON 형식 사례에서는 유효한 JSON 문자열. */
+  text: string
+  /**
+   * 저자가 지정한 사례 정답 기준에 대한 채점. UI에 "사례 정답 기준"으로 표시.
+   * - contentCorrect: 내용이 정답 기준과 일치. 상충·잘못된 전제·답없음 사례를 정확히 처리했는가.
+   * - formatOk: 요구 형식을 지켰는가 (형식 사례가 아니면 undefined).
+   * - regressionFromA: 이 B 출력이 A 대비 나빠졌는가 (A에서는 undefined).
+   */
+  scored: {
+    contentCorrect: boolean
+    formatOk?: boolean
+    regressionFromA?: boolean
+  }
+  /** 짧은 근거 설명. UI에서 실패 사례 열람 시 표시. */
+  note: string
+}
+
+// ── 평가 결과 집계 ───────────────────────────────────────
+/**
+ * engine/eval.ts가 만들어내는 순수 집계 결과. 특정 draftId에 대해 집계.
+ * 분모는 반드시 "실행된 사례 수". 집계 결과는 UI가 아니라 순수 함수의 반환값에서 나와야 한다.
+ */
+export interface EvalSummary {
+  draftId: 'A' | 'B'
+  setUsed: CaseSet
+  total: number
+  /** 사례 정답 기준을 통과한 수. */
+  contentPassed: number
+  /** 형식 사례만 대상으로 형식 통과. undefined면 형식 사례가 이 집계에 없었음. */
+  formatPassed?: number
+  /** 형식 사례 총수. formatPassed의 분모. */
+  formatTotal: number
+  /** 이 B 실행에서 A 대비 회귀한 사례 수 (draftId === 'A' 이면 0). */
+  regressions: number
+  /** 실패 사례 id 목록 (사례 정답 기준 실패). */
+  failedCaseIds: string[]
+  /** 회귀 사례 id 목록. */
+  regressionCaseIds: string[]
+}

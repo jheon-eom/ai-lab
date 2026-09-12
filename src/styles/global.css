@@ -2493,3 +2493,489 @@ pre {
     color: #0b7a5a !important;
   }
 }
+
+/* ======================================================================
+   Applied LLM curriculum (C1~C6)
+   Source: docs/applied-llm-curriculum-spec.md
+   ====================================================================== */
+
+/* ── Source badges (사전 작성 예시 · 실제 계산 · 교육용 시뮬레이션) ── */
+.source-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-size: 11px;
+  font-family: var(--mono);
+  letter-spacing: 0.02em;
+  vertical-align: middle;
+}
+.source-badge-glyph {
+  font-weight: 700;
+}
+.source-badge-prewritten {
+  color: #a08bff;
+  border-color: #7c5cff77;
+  background: #0b0916;
+}
+.source-badge-computed {
+  color: var(--accent);
+  border-color: var(--accent-dim);
+  background: #061a13;
+}
+.source-badge-simulation {
+  color: var(--warn);
+  border-color: #ffb84d55;
+  background: #14100a;
+}
+
+/* ── Evidence card (문서 카드) ────────────────────────────── */
+.evidence-card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-elev);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.evidence-status-deprecated {
+  opacity: 0.75;
+  border-style: dashed;
+}
+.evidence-status-unrelated {
+  opacity: 0.6;
+}
+.evidence-restricted {
+  border-color: #ffb84d55;
+  background: #14100a;
+}
+.evidence-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+.evidence-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.evidence-id {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+.evidence-title-text {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.evidence-meta {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.evidence-status-chip {
+  font-size: 10px;
+}
+.evidence-status-chip-current {
+  color: var(--accent);
+  border-color: var(--accent-dim);
+}
+.evidence-status-chip-deprecated {
+  color: var(--text-mute);
+}
+.evidence-status-chip-draft {
+  color: #a08bff;
+  border-color: #7c5cff55;
+}
+.evidence-status-chip-unrelated {
+  color: var(--text-mute);
+}
+.evidence-version-chip {
+  font-size: 10px;
+}
+.evidence-updated {
+  font-size: 11px;
+}
+.evidence-source {
+  font-size: 11px;
+}
+.evidence-toggle {
+  align-self: flex-start;
+  font-size: 11px;
+  padding: 4px 10px;
+  color: var(--text-dim);
+  background: transparent;
+}
+.evidence-body {
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.7;
+  padding: 10px 12px;
+  background: #050505;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  white-space: pre-wrap;
+  color: var(--text);
+  margin: 0;
+}
+.evidence-restricted-hint {
+  font-size: 12px;
+  color: var(--warn);
+}
+.evidence-budget {
+  font-size: 10px;
+}
+
+/* ── Prompt spec lab (C1) ────────────────────────────────── */
+.prompt-spec-lab {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 12px;
+}
+@media (max-width: 900px) {
+  .prompt-spec-lab {
+    grid-template-columns: 1fr;
+  }
+}
+.prompt-spec-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-elev-2);
+}
+.prompt-spec-editor-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.prompt-spec-editor-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+.prompt-spec-eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #a08bff;
+}
+.prompt-spec-baselines {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.prompt-spec-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.prompt-spec-field label {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.prompt-spec-field textarea {
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.55;
+  resize: vertical;
+}
+.prompt-spec-field-hint {
+  font-size: 11px;
+  color: var(--text-mute);
+  line-height: 1.5;
+}
+.prompt-spec-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px dashed #7c5cff55;
+  background: #0a0815;
+}
+.prompt-spec-checklist-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 12px;
+}
+.prompt-spec-checklist-row.filled {
+  color: var(--accent);
+}
+.prompt-spec-checklist-row.empty {
+  color: var(--text-mute);
+}
+.prompt-spec-checklist-glyph {
+  font-family: var(--mono);
+  font-weight: 700;
+  width: 14px;
+  text-align: center;
+}
+.prompt-spec-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.prompt-spec-preview {
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-elev-2);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.prompt-spec-preview-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.prompt-spec-preview-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+.prompt-spec-preview-body {
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.75;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #050505;
+  border: 1px solid var(--border);
+  white-space: pre-wrap;
+  color: var(--text);
+  min-height: 200px;
+  max-height: 380px;
+  overflow-y: auto;
+  margin: 0;
+}
+.prompt-spec-output {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #0a0a0a;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.prompt-spec-output-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.prompt-spec-output-body {
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  color: var(--text);
+  margin: 0;
+}
+.prompt-spec-copied {
+  font-size: 11px;
+  color: var(--accent);
+}
+.prompt-spec-copied-error {
+  font-size: 11px;
+  color: var(--danger);
+}
+
+/* ── Evaluation lab (C2) ─────────────────────────────────── */
+.eval-lab {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 12px;
+}
+.eval-controls {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.eval-summary-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+@media (max-width: 720px) {
+  .eval-summary-cards {
+    grid-template-columns: 1fr;
+  }
+}
+.eval-summary-card {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-elev-2);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.eval-summary-card-b .eval-summary-card-title {
+  color: var(--warn);
+}
+.eval-summary-card-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+.eval-summary-numbers {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.eval-summary-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-size: 12px;
+  font-family: var(--mono);
+  background: #0a0a0a;
+}
+.eval-summary-chip.pass {
+  color: var(--accent);
+  border-color: var(--accent-dim);
+}
+.eval-summary-chip.regression {
+  color: var(--warn);
+  border-color: #ffb84d55;
+}
+.eval-summary-chip.fail {
+  color: var(--danger);
+  border-color: #ff5c7c55;
+}
+.eval-matrix-wrapper {
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.eval-matrix {
+  min-width: 620px;
+  border-collapse: separate;
+  border-spacing: 4px;
+  font-size: 12px;
+}
+.eval-matrix th,
+.eval-matrix td {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  vertical-align: top;
+  background: #0a0a0a;
+}
+.eval-matrix th {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+  text-align: left;
+  background: var(--bg-elev);
+}
+.eval-matrix .eval-cell-case {
+  min-width: 220px;
+}
+.eval-matrix .eval-cell-a,
+.eval-matrix .eval-cell-b {
+  min-width: 90px;
+  text-align: center;
+  font-family: var(--mono);
+}
+.eval-cell-pass {
+  color: var(--accent);
+}
+.eval-cell-fail {
+  color: var(--danger);
+}
+.eval-cell-format-fail {
+  color: var(--warn);
+}
+.eval-cell-regression {
+  border: 1px solid var(--warn) !important;
+  box-shadow: 0 0 0 1px #ffb84d33 inset;
+}
+.eval-cell-kind {
+  font-size: 10px;
+  color: var(--text-mute);
+  letter-spacing: 0.06em;
+}
+.eval-cell-input {
+  font-size: 12px;
+  line-height: 1.4;
+  margin-top: 2px;
+}
+.eval-failure-list {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-elev-2);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.eval-failure-list-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+.eval-failure-item {
+  padding: 10px 12px;
+  border-left: 3px solid var(--warn);
+  background: #0a0a0a;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.eval-failure-item .eval-failure-case {
+  font-size: 12px;
+  font-weight: 600;
+}
+.eval-failure-item .eval-failure-note {
+  font-size: 12px;
+  color: var(--text-dim);
+  line-height: 1.55;
+}
+.eval-failure-item .eval-failure-rubric {
+  font-size: 11px;
+  color: var(--text-mute);
+  line-height: 1.5;
+}
+.eval-failure-output {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: #050505;
+  border: 1px solid var(--border);
+  color: var(--text);
+  white-space: pre-wrap;
+  margin: 4px 0 0;
+  max-height: 200px;
+  overflow-y: auto;
+}
+.eval-holdout-warning {
+  border-left: 3px solid var(--warn);
+  background: #14100a;
+  padding: 10px 12px;
+  border-radius: 4px;
+  font-size: 13px;
+  color: var(--text);
+}
