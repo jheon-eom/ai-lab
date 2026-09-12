@@ -1,5 +1,9 @@
 import { useState } from 'react'
 import { ChapterHeader } from '../components/ChapterHeader'
+import { ChapterTerms } from '../components/ChapterTerms'
+import { LearningObjectives } from '../components/LearningObjectives'
+import { Quiz } from '../components/Quiz'
+import { Term } from '../components/Term'
 
 export function NeuronChapter() {
   return (
@@ -10,22 +14,33 @@ export function NeuronChapter() {
         lead="여기서부터는 하드웨어가 아니라 그 위에서 돌아가는 수학입니다. 뉴런 하나는 입력에 가중치를 곱해 더하고, 비선형 함수를 통과시킨 결과입니다. 이게 다예요."
       />
 
-      <section className="section">
+      <LearningObjectives items={[
+        '뉴런 하나의 정의 y = σ(Wx + b)에서 W, x, b, σ의 역할을 각각 설명한다.',
+        '층을 쌓을 때 비선형 함수(σ)가 없으면 왜 표현력이 늘어나지 않는지 말할 수 있다.',
+        '여러 뉴런을 한 층으로 묶으면 그것이 곧 행렬 곱임을 이해한다.',
+        '4장의 "가중치"와 이 챕터의 W가 같은 대상임을 인식한다.',
+      ]} />
+
+      <ChapterTerms ids={['neuron', 'weight', 'bias', 'activation-fn', 'activation', 'vector']} />
+
+      <section id="neuron-demo" className="section">
         <h3>인터랙티브 뉴런</h3>
         <NeuronDemo />
       </section>
 
-      <section className="section">
+      <section id="neuron-nonlinear" className="section">
         <h3>왜 비선형?</h3>
         <p>
-          <span className="mono">Wx + b</span>만 계속 쌓으면 결국 <span className="mono">W'x + b'</span>
-          로 압축됩니다. 층을 쌓아도 표현력이 안 늘어요. <b>비선형 함수(σ)</b>가 사이사이 끼어야
+          여기서 <span className="mono">W</span>가 바로 4장에서 말한 <Term id="weight">가중치</Term>이고, <span className="mono">b</span>는 <Term id="bias">편향</Term>이에요.
+          <span className="mono"> Wx + b</span>만 계속 쌓으면 결국 <span className="mono">W'x + b'</span>
+          로 압축됩니다. 층을 쌓아도 표현력이 안 늘어요. <Term id="activation-fn">활성화 함수</Term>(σ)가 사이사이 끼어야
           <b> 층수가 의미</b>를 갖습니다. LLM에서는 주로 <b>SiLU / GELU</b>를 씁니다.
+          σ를 통과해 다음 층으로 넘어가는 결과 숫자는 <Term id="activation">활성값</Term>이라 부르고, 이 둘은 이름이 비슷하지만 다른 대상이에요.
         </p>
         <ActivationCurves />
       </section>
 
-      <section className="section">
+      <section id="neuron-layer" className="section">
         <h3>층 하나</h3>
         <p>
           뉴런을 여러 개 쌓으면 층이 됩니다. 층은 결국 <b>행렬 곱</b>입니다. 그래서 5장에서 배운 MAC이
@@ -45,6 +60,48 @@ h2 = W2 @ h1 + b2    # 축소 (k·in → in)`}</pre>
           <b> bias 파라미터는 아예 없습니다</b>(성능·안정성상 크게 중요하지 않아서 뺀 경우가 많습니다). 자세한 구조는 12장에서.
         </div>
       </section>
+
+      <Quiz
+        chapterId="neuron"
+        questions={[
+          {
+            q: '뉴런 하나의 수식 y = σ(Wx + b)에서 W와 b의 역할을 가장 정확하게 설명한 것은?',
+            options: [
+              'W는 입력, b는 출력',
+              'W(가중치)는 각 입력의 중요도, b(바이어스)는 편이(offset). 둘 다 학습으로 조정되는 파라미터',
+              'W와 b는 항상 0',
+              'W는 데이터의 이름, b는 데이터의 값',
+            ],
+            answer: 1,
+            explain: 'W는 학습 파라미터로 각 입력의 가중치, b는 활성 임계를 밀어주는 바이어스입니다. 4장에서 "메모리에 사는 가중치"가 바로 이 W들이에요.',
+            review: { label: '인터랙티브 뉴런', href: 'neuron-demo' },
+          },
+          {
+            q: '층을 여러 개 쌓기만 하고 사이에 비선형(σ)이 없으면?',
+            options: [
+              '표현력이 층 수만큼 늘어난다',
+              '결국 하나의 행렬 곱 W\'x + b\'로 압축되어 층 수의 의미가 없어진다',
+              'GPU가 못 돌린다',
+              '메모리를 반만 쓴다',
+            ],
+            answer: 1,
+            explain: '선형 변환들의 합성은 다시 선형이라, ReLU/GELU/SiLU 같은 비선형이 사이사이 있어야 층 수가 실제 표현력이 됩니다.',
+            review: { label: '왜 비선형', href: 'neuron-nonlinear' },
+          },
+          {
+            q: '여러 개의 뉴런을 한 층으로 묶는다는 것은 실제 계산에서 무엇과 같은가?',
+            options: [
+              '순차 반복문',
+              '행렬 곱 h = σ(W @ x + b)',
+              '데이터베이스 조회',
+              'GPU를 통해 화면에 픽셀을 그리는 것',
+            ],
+            answer: 1,
+            explain: '한 층의 모든 뉴런은 같은 입력을 다른 W_row로 곱해 나온 결과입니다. 그래서 GPU의 행렬 곱 회로가 이걸 그대로 처리합니다.',
+            review: { label: '층 하나', href: 'neuron-layer' },
+          },
+        ]}
+      />
     </>
   )
 }

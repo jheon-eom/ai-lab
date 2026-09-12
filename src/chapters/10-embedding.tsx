@@ -1,5 +1,9 @@
 import { useMemo, useState } from 'react'
 import { ChapterHeader } from '../components/ChapterHeader'
+import { ChapterTerms } from '../components/ChapterTerms'
+import { LearningObjectives } from '../components/LearningObjectives'
+import { Quiz } from '../components/Quiz'
+import { Term } from '../components/Term'
 
 export function EmbeddingChapter() {
   return (
@@ -10,16 +14,26 @@ export function EmbeddingChapter() {
         lead="토큰 id는 그냥 번호일 뿐 의미가 없습니다. 임베딩 층은 각 id마다 학습된 d차원 벡터(예: 4096차원)를 붙여줍니다. 이 벡터에 '의미'가 담깁니다."
       />
 
-      <section className="section">
+      <LearningObjectives items={[
+        '임베딩이 [vocab, d] 크기의 lookup 테이블이며 학습되는 파라미터임을 이해한다.',
+        '"의미가 방향에 담긴다"는 직관과, 실제 LLM에서는 문맥에 따라 표현이 계속 바뀐다는 사실을 구분한다.',
+        '순수 lookup만으로는 위치 정보를 담을 수 없어 별도 위치 인코딩이 필요함을 안다.',
+        '(참고) RoPE가 Q·K 회전으로 상대 위치를 넣는 방식임을 이름 수준에서 인식한다.',
+      ]} />
+
+      <ChapterTerms ids={['embedding', 'token', 'vector', 'dim', 'rope']} />
+
+      <section id="embedding-lookup" className="section">
         <h3>Lookup 테이블</h3>
         <p>
-          임베딩 층은 <b>[vocab, d] 행렬</b>입니다. 토큰 id가 40이면 40번째 <b>행</b>을 꺼내는 것.
+          <Term id="embedding">임베딩</Term> 층은 <b>[vocab, d] 행렬</b>입니다.
+          <Term id="token">토큰</Term> id가 40이면 40번째 <b>행</b>을 꺼내는 것 — 여기서 나오는 <Term id="vector">벡터</Term>가 이후 모든 층의 입력이 됩니다.
           "행렬 곱"이 아니라 <b>단순 인덱싱</b>이에요. 하지만 이 행렬 자체는 학습됩니다.
         </p>
         <EmbeddingDemo />
       </section>
 
-      <section className="section">
+      <section id="embedding-semantic" className="section">
         <h3>의미가 방향에 담긴다</h3>
         <p>
           잘 학습된 임베딩에서는 비슷한 의미의 토큰이 <b>가까운 방향</b>에 놓이는 경향이 있습니다.
@@ -35,7 +49,7 @@ export function EmbeddingChapter() {
         </div>
       </section>
 
-      <section className="section">
+      <section id="embedding-position" className="section">
         <h3>+ 위치 정보</h3>
         <p>
           같은 단어라도 <b>문장에서의 위치</b>에 따라 의미가 다릅니다. "그가 그녀를 좋아한다"와 "그녀가 그를 좋아한다"는
@@ -60,6 +74,48 @@ attn  = softmax(Q_rot @ K_rotᵀ / √d) @ V
         </div>
         <RopeDemo />
       </section>
+
+      <Quiz
+        chapterId="embedding"
+        questions={[
+          {
+            q: '임베딩 층에서 실제로 일어나는 연산은?',
+            options: [
+              '큰 행렬 곱 W·x',
+              '토큰 id를 인덱스로 [vocab, d] 테이블의 한 <b>행</b>을 꺼내는 lookup',
+              'FFT',
+              '정수를 실수로 캐스팅만 한다',
+            ],
+            answer: 1,
+            explain: '임베딩은 lookup 테이블이에요. 곱셈이 아니라 인덱싱. 그 테이블 자체는 학습으로 조정됩니다.',
+            review: { label: 'Lookup 테이블', href: 'embedding-lookup' },
+          },
+          {
+            q: '"현대 LLM의 표현은 문맥에 따라 계속 바뀐다"는 문장을 가장 잘 설명하는 것은?',
+            options: [
+              '토크나이저가 매번 다르게 자른다',
+              '초기 임베딩은 순수 lookup이지만, transformer 층의 self-attention이 주변 토큰 정보를 섞어 문맥별 표현으로 바꾼다',
+              '가중치가 forward마다 재학습된다',
+              '입력이 매번 랜덤이다',
+            ],
+            answer: 1,
+            explain: '고정된 정적 임베딩(word2vec 등)과 달리, LLM은 층을 통과할수록 같은 토큰도 문장에 따라 다른 벡터가 됩니다.',
+            review: { label: '의미가 방향에 담긴다', href: 'embedding-semantic' },
+          },
+          {
+            q: '위치 정보를 넣는 이유로 가장 알맞은 것은?',
+            options: [
+              '입력을 압축하기 위해',
+              '순수 lookup만으로는 토큰의 순서·위치가 사라져 attention이 순서 없는 집합처럼 보기 때문',
+              'GPU 활용도를 높이기 위해',
+              '토큰 개수를 줄이기 위해',
+            ],
+            answer: 1,
+            explain: 'attention은 기본적으로 위치 무관 연산이라, 별도의 위치 인코딩(absolute/relative/RoPE 등)이 필요합니다.',
+            review: { label: '+ 위치 정보', href: 'embedding-position' },
+          },
+        ]}
+      />
     </>
   )
 }

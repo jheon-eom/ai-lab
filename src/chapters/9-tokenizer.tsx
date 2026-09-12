@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react'
 import { ChapterHeader } from '../components/ChapterHeader'
+import { LearningObjectives } from '../components/LearningObjectives'
+import { Quiz } from '../components/Quiz'
 
 export function TokenizerChapter() {
   return (
@@ -10,7 +12,14 @@ export function TokenizerChapter() {
         lead="LLM은 문자를 모릅니다. 오직 정수(token id)만 이해해요. 토크나이저는 문자열을 '자주 같이 나오는 조각' 단위로 쪼개서 각 조각을 정수로 매핑합니다."
       />
 
-      <section className="section">
+      <LearningObjectives items={[
+        'LLM 입력이 문자열이 아닌 정수 id 시퀀스임을 이해한다.',
+        'BPE의 핵심 아이디어(자주 붙는 두 조각을 하나로 병합)를 한 문장으로 말할 수 있다.',
+        '"토큰 = 문자"가 아니라는 사실을 알고, 언어·기호에 따라 토큰 수가 달라지는 이유를 설명한다.',
+        'BOS/EOS·chat template 같은 특수 토큰이 왜 필요한지 감각을 갖는다.',
+      ]} />
+
+      <section id="tokenizer-bpe" className="section">
         <h3>Byte-Pair Encoding(BPE) 감 잡기</h3>
         <p>
           시작은 문자(정확히는 바이트) 단위입니다. 코퍼스에서 <b>가장 자주 붙어 다니는 두 조각</b>을 하나로 합치는 과정을 반복합니다.
@@ -21,7 +30,7 @@ export function TokenizerChapter() {
         <BpePairFrequency />
       </section>
 
-      <section className="section">
+      <section id="tokenizer-sim" className="section">
         <h3>토큰화 시뮬레이션</h3>
         <div className="callout warn">
           <b>주의</b>: 아래 데모의 <span className="mono">pseudoTokenize</span>는 실제 BPE 토크나이저가 아니라
@@ -40,7 +49,7 @@ export function TokenizerChapter() {
         <BpeLearnVsApply />
       </section>
 
-      <section className="section">
+      <section id="tokenizer-special" className="section">
         <h3>encode / decode · 특수 토큰 · chat template</h3>
         <p>
           실제 서빙에서 토크나이저는 <b>양방향</b>으로 씁니다: 사용자 문자열 → 토큰 id 시퀀스 (encode) → 모델 forward → 토큰 id → 문자열 (decode).
@@ -54,7 +63,7 @@ export function TokenizerChapter() {
         </div>
       </section>
 
-      <section className="section">
+      <section id="tokenizer-why" className="section">
         <h3>왜 이게 중요한가</h3>
         <div className="card">
           <ul className="dim" style={{ margin: 0, paddingLeft: 20, lineHeight: 1.9 }}>
@@ -69,6 +78,48 @@ export function TokenizerChapter() {
           </ul>
         </div>
       </section>
+
+      <Quiz
+        chapterId="tokenizer"
+        questions={[
+          {
+            q: 'LLM이 문자열을 직접 다룰 수 있는가?',
+            options: [
+              '가능하다',
+              '아니다. 토크나이저가 문자열을 정수 id 시퀀스로 변환해 넣는다',
+              '한글만 가능',
+              '문자열은 이미지로 변환된다',
+            ],
+            answer: 1,
+            explain: '모델의 입력은 항상 정수(token id) 시퀀스입니다. 토크나이저는 그 정수를 만드는 규칙(어휘집)이에요.',
+            review: { label: 'BPE 감 잡기', href: 'tokenizer-bpe' },
+          },
+          {
+            q: 'BPE의 핵심 아이디어는?',
+            options: [
+              '알파벳 순서대로 자른다',
+              '코퍼스에서 자주 붙어 나오는 두 조각을 하나로 병합하는 규칙을 반복해 어휘를 만든다',
+              '띄어쓰기 단위로 자른다',
+              '모든 단어를 통째로 저장한다',
+            ],
+            answer: 1,
+            explain: 'BPE는 "자주 붙는 pair를 하나의 토큰으로 승격"을 반복합니다. 자주 나오는 서브워드가 상위 어휘에 오르는 거예요.',
+            review: { label: 'BPE 감 잡기', href: 'tokenizer-bpe' },
+          },
+          {
+            q: '"챗봇에 같은 모델 가중치를 쓰는데 응답 품질이 크게 낮다"는 상황에서 <b>토크나이저 쪽</b>에서 흔한 원인은?',
+            options: [
+              '토크나이저가 문자를 임베딩으로 바꾸지 않아서',
+              'chat template(특수 토큰 배치 규칙)이 잘못돼서',
+              '컴퓨터가 느려서',
+              'GPU가 부족해서',
+            ],
+            answer: 1,
+            explain: '역할 구분 특수 토큰을 붙이지 않거나 다른 형식으로 붙이면 모델이 대화 흐름을 잘못 해석해요. apply_chat_template()이 이 문제를 다룹니다.',
+            review: { label: 'chat template', href: 'tokenizer-special' },
+          },
+        ]}
+      />
     </>
   )
 }

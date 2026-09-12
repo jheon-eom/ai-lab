@@ -6,6 +6,13 @@ export type Chapter = {
   title: string
   subtitle: string
   group: string
+  /** true면 이 챕터에 확인 문제가 있고, 이해도 진행률(★) 분모에 포함된다. */
+  hasQuiz: boolean
+  /**
+   * ⌘K 팔레트가 챕터 자체를 매칭할 때 쓰는 추가 키워드.
+   * (용어 사전과 겹치는 원소가 있다면 그 용어는 공통 데이터(`src/glossary/data.ts`)를 신뢰한다.)
+   */
+  keywords?: string[]
   Component: LazyExoticComponent<ComponentType>
 }
 
@@ -13,24 +20,154 @@ const l = <K extends string>(loader: () => Promise<Record<string, ComponentType>
   lazy(() => loader().then((m) => ({ default: m[name] })))
 
 export const chapters: Chapter[] = [
-  { id: 'intro',       title: '왜 하드웨어부터인가',    subtitle: '지도',              group: '시작',        Component: l(() => import('./0-intro'),          'IntroChapter') },
+  {
+    id: 'intro',
+    title: '왜 하드웨어부터인가',
+    subtitle: '지도',
+    group: '시작',
+    hasQuiz: false,
+    keywords: ['소개', '지도', '가이드', '읽는 순서', 'roadmap'],
+    Component: l(() => import('./0-intro'), 'IntroChapter'),
+  },
 
-  { id: 'transistor',  title: '트랜지스터',              subtitle: '스위치 하나',       group: '하드웨어',    Component: l(() => import('./1-transistor'),      'TransistorChapter') },
-  { id: 'logic-gate',  title: '논리 게이트',             subtitle: '스위치의 조합',     group: '하드웨어',    Component: l(() => import('./2-logic-gate'),      'LogicGateChapter') },
-  { id: 'cpu-gpu',     title: 'CPU vs GPU',              subtitle: '왜 병렬이 필요한가', group: '하드웨어',   Component: l(() => import('./3-cpu-gpu'),         'CpuGpuChapter') },
-  { id: 'memory',      title: '메모리 계층',             subtitle: '레지스터부터 HBM까지', group: '하드웨어', Component: l(() => import('./4-memory'),          'MemoryChapter') },
-  { id: 'matmul',      title: '행렬 곱과 텐서 코어',      subtitle: 'MAC이 모든 것이다', group: '하드웨어',    Component: l(() => import('./5-matmul'),          'MatMulChapter') },
-  { id: 'precision',   title: '수 표현과 양자화',        subtitle: 'FP32/FP16/INT8',    group: '하드웨어',    Component: l(() => import('./6-precision'),       'PrecisionChapter') },
+  {
+    id: 'transistor',
+    title: '트랜지스터',
+    subtitle: '스위치 하나',
+    group: '하드웨어',
+    hasQuiz: true,
+    keywords: ['transistor', 'MOSFET', 'gate', 'source', 'drain', '반도체', '스위치', '문턱전압', 'Vth'],
+    Component: l(() => import('./1-transistor'), 'TransistorChapter'),
+  },
+  {
+    id: 'logic-gate',
+    title: '논리 게이트',
+    subtitle: '스위치의 조합',
+    group: '하드웨어',
+    hasQuiz: true,
+    keywords: ['AND', 'OR', 'NOT', 'NAND', 'XOR', '게이트', '진리표', '가산기', 'adder', 'boolean'],
+    Component: l(() => import('./2-logic-gate'), 'LogicGateChapter'),
+  },
+  {
+    id: 'cpu-gpu',
+    title: 'CPU vs GPU',
+    subtitle: '왜 병렬이 필요한가',
+    group: '하드웨어',
+    hasQuiz: true,
+    keywords: ['CPU', 'GPU', 'SIMT', 'SIMD', 'core', 'SM', 'warp', '병렬', 'throughput', 'latency'],
+    Component: l(() => import('./3-cpu-gpu'), 'CpuGpuChapter'),
+  },
+  {
+    id: 'memory',
+    title: '메모리 계층',
+    subtitle: '레지스터부터 HBM까지',
+    group: '하드웨어',
+    hasQuiz: true,
+    keywords: ['memory', '메모리', 'HBM', 'VRAM', 'DRAM', 'cache', 'L1', 'L2', '레지스터', '대역폭', 'roofline'],
+    Component: l(() => import('./4-memory'), 'MemoryChapter'),
+  },
+  {
+    id: 'matmul',
+    title: '행렬 곱과 텐서 코어',
+    subtitle: 'MAC이 모든 것이다',
+    group: '하드웨어',
+    hasQuiz: true,
+    keywords: ['matmul', '행렬 곱', 'MAC', 'FMA', 'tensor core', '텐서 코어', 'MMA', 'WGMMA', 'tiling', 'GEMM', 'CUTLASS'],
+    Component: l(() => import('./5-matmul'), 'MatMulChapter'),
+  },
+  {
+    id: 'precision',
+    title: '수 표현과 양자화',
+    subtitle: 'FP32/FP16/INT8',
+    group: '하드웨어',
+    hasQuiz: true,
+    keywords: ['precision', 'FP32', 'FP16', 'BF16', 'FP8', 'INT8', 'INT4', 'quantization', '양자화', 'dtype'],
+    Component: l(() => import('./6-precision'), 'PrecisionChapter'),
+  },
 
-  { id: 'neuron',      title: '뉴런과 신경망',           subtitle: '가중합과 활성화',   group: '신경망',      Component: l(() => import('./7-neuron'),          'NeuronChapter') },
-  { id: 'training',    title: '학습과 역전파',            subtitle: '손실·기울기·SGD',   group: '신경망',      Component: l(() => import('./7b-training'),       'TrainingChapter') },
-  { id: 'transformer', title: '트랜스포머 전체 지도',    subtitle: '블록 다이어그램',   group: '신경망',      Component: l(() => import('./8-transformer'),     'TransformerChapter') },
+  {
+    id: 'neuron',
+    title: '뉴런과 신경망',
+    subtitle: '가중합과 활성화',
+    group: '신경망',
+    hasQuiz: true,
+    keywords: ['neuron', '뉴런', 'ReLU', 'sigmoid', '가중합'],
+    Component: l(() => import('./7-neuron'), 'NeuronChapter'),
+  },
+  {
+    id: 'training',
+    title: '학습과 역전파',
+    subtitle: '손실·기울기·SGD',
+    group: '신경망',
+    hasQuiz: true,
+    keywords: ['training', '학습', 'backprop', '역전파', 'SGD', 'Adam', 'optimizer'],
+    Component: l(() => import('./7b-training'), 'TrainingChapter'),
+  },
+  {
+    id: 'transformer',
+    title: '트랜스포머 전체 지도',
+    subtitle: '블록 다이어그램',
+    group: '신경망',
+    hasQuiz: true,
+    keywords: ['transformer', '트랜스포머', 'FFN', 'MLP', 'residual', 'LayerNorm', 'RMSNorm', 'block'],
+    Component: l(() => import('./8-transformer'), 'TransformerChapter'),
+  },
 
-  { id: 'tokenizer',   title: '① 토크나이저',            subtitle: '문자→정수',         group: 'LLM 파이프라인', Component: l(() => import('./9-tokenizer'),   'TokenizerChapter') },
-  { id: 'embedding',   title: '② 임베딩',                subtitle: '정수→벡터',         group: 'LLM 파이프라인', Component: l(() => import('./10-embedding'),  'EmbeddingChapter') },
-  { id: 'attention',   title: '③ 어텐션',                subtitle: 'Q·Kᵀ / √d',         group: 'LLM 파이프라인', Component: l(() => import('./11-attention'),  'AttentionChapter') },
-  { id: 'mlp',         title: '④ MLP / FFN',             subtitle: '단어별 비선형 변환', group: 'LLM 파이프라인', Component: l(() => import('./12-mlp'),        'MlpChapter') },
-  { id: 'sampling',    title: '⑤ 로짓과 샘플링',         subtitle: 'softmax·temperature', group: 'LLM 파이프라인', Component: l(() => import('./13-sampling'), 'SamplingChapter') },
+  {
+    id: 'tokenizer',
+    title: '① 토크나이저',
+    subtitle: '문자→정수',
+    group: 'LLM 파이프라인',
+    hasQuiz: true,
+    keywords: ['tokenizer', '토크나이저', 'BPE', 'byte pair encoding', 'vocab', 'token', 'subword'],
+    Component: l(() => import('./9-tokenizer'), 'TokenizerChapter'),
+  },
+  {
+    id: 'embedding',
+    title: '② 임베딩',
+    subtitle: '정수→벡터',
+    group: 'LLM 파이프라인',
+    hasQuiz: true,
+    keywords: ['embedding', '임베딩', 'lookup', 'vector', '벡터', 'd_model', 'positional encoding', 'RoPE'],
+    Component: l(() => import('./10-embedding'), 'EmbeddingChapter'),
+  },
+  {
+    id: 'attention',
+    title: '③ 어텐션',
+    subtitle: 'Q·Kᵀ / √d',
+    group: 'LLM 파이프라인',
+    hasQuiz: true,
+    keywords: ['attention', '어텐션', 'Q', 'K', 'V', 'query', 'key', 'value', 'multi-head', 'MHA', 'GQA', 'causal mask'],
+    Component: l(() => import('./11-attention'), 'AttentionChapter'),
+  },
+  {
+    id: 'mlp',
+    title: '④ MLP / FFN',
+    subtitle: '단어별 비선형 변환',
+    group: 'LLM 파이프라인',
+    hasQuiz: true,
+    keywords: ['MLP', 'FFN', 'feedforward', 'SwiGLU', 'GELU', 'up-projection', 'down-projection', '비선형'],
+    Component: l(() => import('./12-mlp'), 'MlpChapter'),
+  },
+  {
+    id: 'sampling',
+    title: '⑤ 로짓과 샘플링',
+    subtitle: 'softmax·temperature',
+    group: 'LLM 파이프라인',
+    hasQuiz: true,
+    keywords: ['logits', '로짓', 'top-k', 'top-p', 'nucleus', 'sampling', 'greedy'],
+    Component: l(() => import('./13-sampling'), 'SamplingChapter'),
+  },
 
-  { id: 'full',        title: '전체 흐름',                subtitle: '전자→토큰',         group: '통합',        Component: l(() => import('./14-full-pipeline'),  'FullPipelineChapter') },
+  {
+    id: 'full',
+    title: '전체 흐름',
+    subtitle: '전자→토큰',
+    group: '통합',
+    hasQuiz: true,
+    keywords: ['pipeline', '통합', 'end-to-end', '전체', 'stack'],
+    Component: l(() => import('./14-full-pipeline'), 'FullPipelineChapter'),
+  },
 ]
+
+export const quizChapterIds = new Set(chapters.filter((c) => c.hasQuiz).map((c) => c.id))

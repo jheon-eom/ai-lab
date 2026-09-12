@@ -6,6 +6,11 @@ export type QuizQuestion = {
   options: string[]
   answer: number // index of correct option
   explain: string
+  /**
+   * 오답 시 다시 읽어볼 원 설명 앵커.
+   * `href`는 챕터 내부 요소 id (# 없이). 필요하면 챕터 본문의 관련 섹션에 `id`를 붙여 둔다.
+   */
+  review?: { label: string; href: string }
 }
 
 type Props = {
@@ -15,11 +20,11 @@ type Props = {
 }
 
 /**
- * 챕터 하단에 두는 짧은 예측 문제 카드. 모든 문항을 맞추면 이 챕터를
- * "이해 완료(understood)"로 표시하고 진행 상태를 저장한다. 스크롤에 의한
+ * 챕터 하단에 두는 짧은 확인 문제 카드. 모든 문항을 맞추면 이 챕터를
+ * "확인 문제 통과(understood)"로 표시하고 진행 상태를 저장한다. 스크롤에 의한
  * "방문(visited)"과는 별도의 신호로 관리한다.
  */
-export function Quiz({ chapterId, title = '이해도 확인', questions }: Props) {
+export function Quiz({ chapterId, title = '확인 문제', questions }: Props) {
   const [answers, setAnswers] = useState<number[]>(() => questions.map(() => -1))
   const [checked, setChecked] = useState(false)
 
@@ -37,11 +42,20 @@ export function Quiz({ chapterId, title = '이해도 확인', questions }: Props
     setChecked(false)
   }
 
+  const scrollToReview = (id: string) => {
+    const el = document.getElementById(id)
+    if (!el) return
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    // Flash the target briefly so the user knows where they landed.
+    el.classList.add('review-target-flash')
+    window.setTimeout(() => el.classList.remove('review-target-flash'), 1400)
+  }
+
   return (
     <section className="section">
       <h3>{title}</h3>
       <div className="dim" style={{ fontSize: 13, marginBottom: 10 }}>
-        모두 맞히면 이 챕터가 <b>이해 완료(★)</b>로 저장됩니다. 스크롤만으론 "방문(✓)"만 표시돼요.
+        모두 맞히면 이 챕터가 <b>확인 문제 통과(★)</b>로 저장됩니다. 스크롤만으론 "방문(✓)"만 표시돼요.
       </div>
       <div className="card padded" style={{ borderColor: checked ? (allCorrect ? 'var(--accent-dim)' : '#ffb84d55') : 'var(--border)' }}>
         {questions.map((q, qi) => (
@@ -100,6 +114,17 @@ export function Quiz({ chapterId, title = '이해도 확인', questions }: Props
             {checked && (
               <div className="dim" style={{ fontSize: 12, marginTop: 8, paddingLeft: 4 }}>
                 <b style={{ color: correctness[qi] ? 'var(--accent)' : 'var(--warn)' }}>해설</b>: {q.explain}
+                {!correctness[qi] && q.review && (
+                  <div>
+                    <button
+                      type="button"
+                      className="quiz-review-link"
+                      onClick={() => scrollToReview(q.review!.href)}
+                    >
+                      ↑ 관련 설명 다시 보기 · {q.review.label}
+                    </button>
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -111,7 +136,7 @@ export function Quiz({ chapterId, title = '이해도 확인', questions }: Props
           ) : (
             <>
               {allCorrect ? (
-                <span className="chip accent">★ 이해 완료 (진행 상태에 저장됨)</span>
+                <span className="chip accent">★ 확인 문제 통과 (진행 상태에 저장됨)</span>
               ) : (
                 <span className="chip" style={{ color: 'var(--warn)', borderColor: '#ffb84d55' }}>
                   {correctness.filter(Boolean).length} / {questions.length} 정답 · 해설을 보고 다시 시도

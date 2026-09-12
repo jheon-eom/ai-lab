@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { ChapterHeader } from '../components/ChapterHeader'
+import { LearningObjectives } from '../components/LearningObjectives'
+import { Quiz } from '../components/Quiz'
 
 export function MlpChapter() {
   return (
@@ -10,7 +12,14 @@ export function MlpChapter() {
         lead="어텐션이 토큰끼리 정보를 섞었다면, MLP는 각 토큰의 벡터를 독립적으로 크게 늘렸다가 다시 줄이면서 비선형 변환을 겁니다. LLM 파라미터의 대부분이 여기 있어요."
       />
 
-      <section className="section">
+      <LearningObjectives items={[
+        'FFN이 "확대 → 비선형 → 축소" 두(또는 세) 개의 큰 선형층으로 이루어짐을 안다.',
+        '토큰마다 <b>독립적으로</b> 적용된다는 점을 attention과 대비해 설명한다.',
+        '왜 LLM 파라미터의 절반 이상이 FFN에 몰려 있는지 감각을 얻는다.',
+        'SwiGLU가 gate/up/down 세 행렬 구조라는 이름 수준 개념을 인식한다.',
+      ]} />
+
+      <section id="mlp-structure" className="section">
         <h3>구조: expand → activate → project</h3>
         <p>
           두 개의 선형층과 그 사이의 활성화 함수. 원 트랜스포머 논문 기준으로는 은닉 차원을 <b>d의 4배</b>로 늘리는 것이
@@ -34,7 +43,7 @@ y    = h @ W_down    # [k·d] → [d]`}</pre>
         <SwiGluDiagram />
       </section>
 
-      <section className="section">
+      <section id="mlp-params" className="section">
         <h3>파라미터 대부분이 여기 있는 이유</h3>
         <BlockParamBreakdown />
         <div className="callout">
@@ -43,7 +52,7 @@ y    = h @ W_down    # [k·d] → [d]`}</pre>
         </div>
       </section>
 
-      <section className="section">
+      <section id="mlp-inference" className="section">
         <h3>추론 시 물리적으로 무슨 일이?</h3>
         <p>
           d=4096, intermediate=14336(Llama 3 8B 기준), 배치 1이면 <b>SwiGLU MLP 한 번은 세 개의 큰 MatMul</b>입니다
@@ -52,6 +61,36 @@ y    = h @ W_down    # [k·d] → [d]`}</pre>
           이 부분이 앞서 배운 <b>HBM 대역폭 병목</b>과 <b>텐서 코어의 존재 이유</b>가 만나는 지점이에요.
         </p>
       </section>
+
+      <Quiz
+        chapterId="mlp"
+        questions={[
+          {
+            q: 'FFN(MLP)의 계산은 시퀀스 안의 다른 토큰과 <b>어떻게</b> 상호작용하는가?',
+            options: [
+              '모든 토큰이 서로를 참조한다',
+              '토큰마다 독립적으로 같은 W_gate/W_up/W_down 행렬을 통과할 뿐, 다른 토큰의 정보는 섞지 않는다',
+              '앞 토큰만 참조한다',
+              '뒤 토큰만 참조한다',
+            ],
+            answer: 1,
+            explain: '토큰 사이 정보를 섞는 건 attention의 몫이에요. FFN은 각 토큰 벡터를 독립적으로 확장·비선형·축소합니다.',
+            review: { label: '구조', href: 'mlp-structure' },
+          },
+          {
+            q: '전체 파라미터에서 FFN이 가장 큰 비중을 차지하는 이유로 가장 알맞은 것은?',
+            options: [
+              '어텐션에 학습 파라미터가 아예 없어서',
+              'intermediate 차원이 d의 여러 배가 되고 SwiGLU는 그런 큰 행렬이 세 개라 3·k·d² 규모로 커지기 때문',
+              'FFN이 무한 반복돼서',
+              '이름이 길어서',
+            ],
+            answer: 1,
+            explain: 'Attention의 QKVO 파라미터(~4d²)에 비해 FFN(SwiGLU)은 3·k·d²로 훨씬 큽니다. 이 블록이 층 수만큼 쌓이니 FFN이 지배적이죠.',
+            review: { label: '파라미터 대부분이 여기', href: 'mlp-params' },
+          },
+        ]}
+      />
     </>
   )
 }

@@ -1,25 +1,41 @@
 import { useMemo, useState } from 'react'
+import { AdvancedSection } from '../components/AdvancedSection'
 import { ChapterHeader } from '../components/ChapterHeader'
+import { LearningObjectives } from '../components/LearningObjectives'
+import { Quiz } from '../components/Quiz'
 
 export function MatMulChapter() {
   return (
     <>
       <ChapterHeader
         eyebrow="05 · 하드웨어"
-        title="행렬 곱 = MAC = 텐서 코어의 존재 이유"
-        lead="LLM 추론에서 소모되는 FLOPs의 대부분은 행렬 곱(과 batched matmul 형태로 표현되는 attention)입니다. 그 핵심 원자 연산은 '곱하고 더해서 누적한다'(MAC)이고, Tensor Core는 이 MAC을 작은 행렬 타일 단위로 한 번에 처리하는 회로입니다."
+        title="행렬 곱: MAC(곱하고 더하기)의 산업화"
+        lead="LLM이 하는 계산의 대부분은 결국 '숫자 곱하고 더하기'입니다. 이 챕터에서는 손으로 2×2 곱셈부터 해보고, 왜 GPU에는 이 계산 전용 회로가 따로 붙어있는지까지 봅니다."
       />
 
-      <section className="section">
-        <h3>손으로 해보는 2×2 행렬 곱</h3>
+      <LearningObjectives items={[
+        '행렬 곱의 정의 C[i,j] = Σ A[i,k]·B[k,j]를 한 셀 단위로 손으로 따라가며 확인한다.',
+        '이 정의가 하드웨어의 기본 연산 MAC(Multiply-Accumulate)와 어떻게 대응되는지 안다.',
+        '왜 GPU에 별도의 텐서 코어(Tensor Core)가 붙어 있는지 한 문장으로 설명한다.',
+        '(심화) 큰 행렬을 여러 SM이 어떻게 타일 단위로 나눠 처리하는지 감각을 얻는다.',
+      ]} />
+
+      <section id="matmul-hand" className="section">
+        <h3>1) 손으로 해보는 2×2 행렬 곱</h3>
+        <p>
+          두 행렬 A, B의 곱 <b>C = A × B</b>에서 결과 셀 <span className="mono">C[i,j]</span>는
+          <b> "A의 i번째 행"과 "B의 j번째 열"의 점곱</b>입니다. 아래에서 결과 셀 하나를 눌러 어떤 값들이
+          곱해져 더해졌는지 확인해 보세요.
+        </p>
         <MatMulDemo />
       </section>
 
-      <section className="section">
-        <h3>MAC: Multiply-Accumulate</h3>
+      <section id="matmul-mac" className="section">
+        <h3>2) MAC: Multiply-Accumulate</h3>
         <p>
           한 셀 <span className="mono">C[i,j]</span>는 <span className="mono">Σ A[i,k] · B[k,j]</span>입니다.
-          이 <b>곱하고→누적</b> 한 쌍이 하드웨어의 기본 오퍼레이션 <b>MAC</b>입니다.
+          이 <b>곱하고 → 누적</b> 한 쌍이 하드웨어의 기본 오퍼레이션 <b>MAC</b>입니다.
+          곱셈만 있는 회로보다, "곱하고 누적기에 더하기까지 한 클럭에 처리하는" 회로가 훨씬 효율적이에요.
         </p>
         <pre>{`# 한 셀 계산
 acc = 0
@@ -28,48 +44,102 @@ for k in range(K):
 C[i,j] = acc`}</pre>
       </section>
 
-      <section className="section">
-        <h3>Tensor Core: MAC의 산업화</h3>
+      <section id="matmul-why-tensor-core" className="section">
+        <h3>3) 왜 GPU에 텐서 코어가 따로 있나</h3>
         <p>
-          Tensor Core는 스칼라 하나가 아니라 <b>작은 행렬 타일끼리의 MMA(Matrix-Multiply-Accumulate)</b>를
-          한 명령으로 처리하는 회로입니다. 예를 들어 Ampere의 <span className="mono">mma.m16n8k16</span>은 fp16 16×8×16 타일을,
-          Hopper의 <b>WGMMA</b>는 warp-group 단위로 그보다 훨씬 큰 타일(예: 64×N×16, N은 최대 256)까지 처리합니다.
-          지원되는 정확한 타일 shape는 세대(Volta/Ampere/Hopper/Blackwell)와 정밀도(fp16, bf16, fp8, int8, fp4 …)마다 다르니
-          숫자보다는 <b>"작은 행렬 타일 곱셈을 한 명령에 몰아 처리한다"</b>는 아이디어를 기억하면 됩니다.
+          CPU는 한 클럭에 몇 개의 MAC을 할 수 있지만, LLM은 <b>수십억 개의 MAC</b>을 매 토큰마다 요구합니다.
+          그래서 NVIDIA는 GPU 안에 <b>Tensor Core</b>라는 전용 회로를 넣었어요 — 스칼라 곱셈 하나가 아니라
+          <b> 작은 행렬 타일끼리의 곱셈</b>을 <b>한 명령</b>으로 처리합니다. "MAC을 대량으로 몰아 하기"가 이 회로의 존재 이유예요.
         </p>
         <div className="grid-2">
           <div className="card">
             <div className="mono dim" style={{ fontSize: 11 }}>CPU FMA (scalar)</div>
             <div style={{ fontSize: 18, fontWeight: 600 }}>2 FLOP/cycle</div>
             <div className="dim" style={{ fontSize: 13 }}>
-              한 번의 곱셈+덧셈. 실제 x86 AVX-512나 Apple AMX는 SIMD로 <b>16~64 FLOP/cycle</b>까지 뽑고,
-              CPU MatMul은 이 SIMD/AMX 유닛으로 상당한 처리량을 냅니다.
+              한 번의 곱셈+덧셈. SIMD 확장(AVX-512, Apple AMX)으로는 코어당 16~64 FLOP/cycle까지 나옵니다.
             </div>
           </div>
           <div className="card">
             <div className="mono dim" style={{ fontSize: 11 }}>Tensor Core (SM 1개)</div>
             <div style={{ fontSize: 18, fontWeight: 600, color: 'var(--accent)' }}>~1,024 FMA/cycle</div>
             <div className="dim" style={{ fontSize: 13 }}>
-              H100 SM 하나가 fp16 dense에서 대략 이 수준. FMA는 곱셈+덧셈이라 FLOP으로는 그 두 배.
-              132 SM × 1.83 GHz로 <b>≈989.5 TFLOPS(dense)</b>, 2:4 sparse에서 ≈1,979 TFLOPS.
+              H100 SM 하나가 fp16 dense에서 대략 이 수준. 132 SM × 1.83 GHz로 ≈ <b>989.5 TFLOPS(dense)</b>가 나옵니다.
             </div>
           </div>
         </div>
         <div className="callout">
-          "GPU가 AI에 좋다"의 가장 뾰족한 이유는 이 <b>텐서 코어</b>입니다. 실리콘의 상당한 면적이
-          이 대량 MAC 회로에 배정되어 있어요.
+          "GPU가 AI에 좋다"의 가장 뾰족한 이유는 이 <b>텐서 코어</b>입니다.
+          실리콘의 상당한 면적이 이 대량 MAC 회로에 배정되어 있어요.
         </div>
       </section>
 
-      <section className="section">
-        <h3>실제 LLM 행렬은 이렇게 크다 — 그리고 타일링</h3>
-        <p>
-          Llama 3 8B의 FFN 확대 행렬 하나만 해도 <b>4096 × 14336</b>입니다. GPU는 이걸 통째로 처리하지 않고,
-          <b>작은 타일</b>로 쪼개서 각 SM(streaming multiprocessor)이 하나씩 맡습니다. 각 SM 안에서 텐서 코어가
-          그 타일을 다시 잘라서 MMA 명령으로 처리해요.
-        </p>
-        <TilingDemo />
-      </section>
+      <Quiz
+        chapterId="matmul"
+        questions={[
+          {
+            q: 'A = [[1,2],[3,4]], B = [[5,6],[7,8]] 일 때, C = A × B의 C[0][1] 값은?',
+            options: ['17', '19', '22', '26'],
+            answer: 2,
+            explain: 'C[0][1] = 1·6 + 2·8 = 6 + 16 = 22. "A의 0행" × "B의 1열"을 점곱한 결과예요.',
+            review: { label: '2×2 손 계산', href: 'matmul-hand' },
+          },
+          {
+            q: 'MAC(Multiply-Accumulate)이 CPU의 곱셈 명령보다 회로 관점에서 더 효율적인 이유는?',
+            options: [
+              '곱셈만 따로 하면 되니까',
+              '곱셈과 누적 덧셈을 한 명령에 묶어 파이프라인·에너지를 절약하기 때문',
+              '메모리를 안 쓰기 때문',
+              '반드시 실수로만 동작하기 때문',
+            ],
+            answer: 1,
+            explain: '두 연산을 한 클럭에 처리하면 명령 페치·디코드·데이터 이동 오버헤드가 절반이 됩니다.',
+            review: { label: 'MAC 정의', href: 'matmul-mac' },
+          },
+          {
+            q: 'GPU가 CPU보다 LLM 학습·추론에 유리한 가장 직접적인 이유로 가장 알맞은 것은?',
+            options: [
+              '클럭 속도가 훨씬 높기 때문',
+              '작은 행렬 타일 곱셈을 한 명령에 처리하는 전용 회로(Tensor Core)를 대량으로 갖췄기 때문',
+              '메모리가 하나뿐이라 간단하기 때문',
+              'OS를 직접 돌리기 때문',
+            ],
+            answer: 1,
+            explain: 'GPU의 클럭은 오히려 CPU보다 낮습니다. 이점은 "대량의 MAC 회로"를 한 다이에 몰아넣은 데서 옵니다.',
+            review: { label: '텐서 코어', href: 'matmul-why-tensor-core' },
+          },
+        ]}
+      />
+
+      <AdvancedSection
+        title="Tensor Core 내부: MMA / WGMMA · 세대별 타일 shape"
+        summary="Tensor Core가 한 번에 처리하는 '작은 행렬 타일'의 크기와 세대별 차이."
+        prereq="위 3개 절과 확인 문제를 먼저 통과한 뒤 오면 좋습니다."
+      >
+        <section className="section">
+          <p>
+            Tensor Core는 <b>MMA(Matrix-Multiply-Accumulate)</b>라는 명령으로 작은 행렬 곱을 한 방에 처리합니다.
+            예를 들어 Ampere의 <span className="mono">mma.m16n8k16</span>은 fp16 16×8×16 타일을,
+            Hopper의 <b>WGMMA</b>는 warp-group 단위로 훨씬 큰 타일(예: 64×N×16, N은 최대 256)까지 처리합니다.
+            지원되는 정확한 타일 shape는 세대(Volta/Ampere/Hopper/Blackwell)와 정밀도(fp16, bf16, fp8, int8, fp4 …)마다 다르니
+            숫자보다는 <b>"작은 행렬 타일 곱셈을 한 명령에 몰아 처리한다"</b>는 아이디어를 기억하면 됩니다.
+          </p>
+        </section>
+      </AdvancedSection>
+
+      <AdvancedSection
+        title="실제 LLM 행렬은 이렇게 크다 — 그리고 타일링"
+        summary="4096×14336 같은 행렬을 여러 SM이 타일로 나눠 병렬 처리하는 방식."
+        prereq="메모리 계층 · Tensor Core 상세를 본 뒤 오면 각 숫자의 의미가 보입니다."
+      >
+        <section className="section">
+          <p>
+            Llama 3 8B의 FFN 확대 행렬 하나만 해도 <b>4096 × 14336</b>입니다. GPU는 이걸 통째로 처리하지 않고,
+            <b>작은 타일</b>로 쪼개서 각 SM(streaming multiprocessor)이 하나씩 맡습니다. 각 SM 안에서 텐서 코어가
+            그 타일을 다시 잘라서 MMA 명령으로 처리해요.
+          </p>
+          <TilingDemo />
+        </section>
+      </AdvancedSection>
     </>
   )
 }

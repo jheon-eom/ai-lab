@@ -2,7 +2,7 @@
 
 전자 스위칭에서 시작해서, LLM이 프롬프트에 답하기까지의 여정을 층별로 쌓아 올려 이해하는 학습 사이트.
 
-트랜지스터 → 논리 게이트 → GPU 병렬성 → 메모리 대역폭 → 행렬 곱 → 정밀도 → 뉴런 → 학습(역전파) → 트랜스포머 → 토크나이저 → 임베딩 → 어텐션 → MLP → 샘플링 → 통합 흐름, 총 16개 챕터로 구성. 각 챕터에 직접 조작 가능한 인터랙티브 데모가 있고, 핵심 챕터에는 <b>학습 목표</b>와 <b>이해도 확인 퀴즈</b>가 있습니다.
+트랜지스터 → 논리 게이트 → GPU 병렬성 → 메모리 대역폭 → 행렬 곱 → 정밀도 → 뉴런 → 학습(역전파) → 트랜스포머 → 토크나이저 → 임베딩 → 어텐션 → MLP → 샘플링 → 통합 흐름, 총 16개 챕터로 구성. 각 챕터에 직접 조작 가능한 인터랙티브 데모가 있고, 도입 지도(0-intro)를 제외한 모든 챕터에 <b>학습 목표</b>와 <b>확인 문제</b>가 있습니다. 심화 개념(KV 캐시, Roofline, MMA/WGMMA, 텐서 shape 추적 등)은 접힘식 <b>심화 섹션</b>으로 분리되어 있어 기본 개념부터 순서대로 배울 수 있습니다.
 
 ## 시작하기
 
@@ -40,7 +40,8 @@ npm run dev
 - 챕터는 `React.lazy`로 코드 분할, `Suspense`로 로딩
 - 진행 상황은 `localStorage`에 저장
 - 백엔드 없음 — 정적 호스팅으로 배포 가능
-- 진행 상태 두 축: **방문(✓, 스크롤 완료)** vs **이해(★, 퀴즈 통과)** 를 별도로 저장
+- 진행 상태 두 축: **방문(✓, 스크롤 완료)** 는 전체 챕터(16개) 대비, **이해(★, 확인 문제 통과)** 는 확인 문제가 있는 챕터(15개) 대비로 계산
+- 각 챕터 메타(`chapters/index.ts`)에 `hasQuiz`, `keywords`, `glossary`가 있어 ⌘K 검색이 챕터 제목 뿐 아니라 본문 용어(예: `KV 캐시`, `RoPE`, `softmax`)로도 매칭됨
 
 ## 배포
 
@@ -65,11 +66,12 @@ src/
     0-intro.tsx ~ 14-full-pipeline.tsx
     7b-training.tsx        # 신규: 학습·역전파·손실
   components/
+    AdvancedSection.tsx    # 심화 내용을 기본 접힘으로 분리하는 컴포넌트
     ChapterHeader.tsx
-    CommandPalette.tsx     # ⌘K 검색 팔레트
+    CommandPalette.tsx     # ⌘K 검색 팔레트 (챕터 제목 + keywords + glossary)
     ErrorBoundary.tsx      # 챕터 렌더 오류 격리
     LearningObjectives.tsx # 각 챕터 상단 목표 카드
-    Quiz.tsx               # 짧은 예측 문제 · 이해도 저장
+    Quiz.tsx               # 짧은 확인 문제 · 오답 시 관련 설명 링크 · ★ 저장
   hooks/
     useProgress.ts         # visited + understood 두 축 localStorage 저장
   styles/
@@ -77,7 +79,9 @@ src/
 tests/
   smoke.mjs                # Playwright 렌더/콘솔 에러/인터랙션
   verify-scroll-progress.mjs
-  properties.mjs           # 신규: 순수 함수/불변식 검증
+  verify-understood.mjs
+  verify-refactor.mjs      # 확인 문제 분모 · 용어 검색 · 심화 접기 · 관련 설명 스크롤
+  properties.mjs           # 순수 함수/불변식 검증
 ```
 
 ## 접근성

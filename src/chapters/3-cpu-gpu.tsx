@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChapterHeader } from '../components/ChapterHeader'
+import { LearningObjectives } from '../components/LearningObjectives'
+import { Quiz } from '../components/Quiz'
 
 export function CpuGpuChapter() {
   return (
@@ -10,7 +12,13 @@ export function CpuGpuChapter() {
         lead="CPU는 소수 정예 프로세서로 복잡한 로직을, GPU는 수만 개의 단순한 코어로 같은 연산을 병렬로 처리합니다. 신경망은 곱셈-덧셈이 대부분이라 후자가 압도적으로 유리합니다."
       />
 
-      <section className="section">
+      <LearningObjectives items={[
+        'CPU와 GPU의 설계 철학(소수 정예 vs 대규모 병렬)의 차이를 한 문장으로 말한다.',
+        '왜 "같은 연산을 다른 데이터에 반복"하는 신경망이 GPU와 잘 맞는지 설명한다.',
+        'SIMT/warp의 개념과, branch divergence·memory coalescing이 왜 GPU 성능을 좌우하는지 감각을 얻는다.',
+      ]} />
+
+      <section id="cpu-gpu-parallel" className="section">
         <h3>같은 일을 하는 두 방식</h3>
         <p>
           아래 시뮬레이션은 4×4 픽셀 그리드에 같은 함수를 적용합니다.
@@ -19,7 +27,7 @@ export function CpuGpuChapter() {
         <ParallelismDemo />
       </section>
 
-      <section className="section">
+      <section id="cpu-gpu-numbers" className="section">
         <h3>수치 비교 (러프하게)</h3>
         <div className="grid-2">
           <Chip
@@ -50,7 +58,7 @@ export function CpuGpuChapter() {
         </div>
       </section>
 
-      <section className="section">
+      <section id="cpu-gpu-simt" className="section">
         <h3>SIMT: 한 명령을 여러 스레드가</h3>
         <p>
           GPU의 실행 모델은 <b>SIMT</b>(Single Instruction, Multiple Threads)입니다. 하나의 명령(예: <span className="mono">a = b + c</span>)이 발행되면,
@@ -71,6 +79,48 @@ export function CpuGpuChapter() {
         <WarpDivergenceDemo />
         <CoalescingDemo />
       </section>
+
+      <Quiz
+        chapterId="cpu-gpu"
+        questions={[
+          {
+            q: '"CPU와 GPU"의 설계 철학 차이로 가장 알맞은 것은?',
+            options: [
+              'CPU는 병렬, GPU는 순차 처리',
+              'CPU는 소수 정예 코어로 복잡한 분기를, GPU는 대규모 병렬로 같은 연산 반복을 잘 처리',
+              '둘 다 같은 구조',
+              'GPU는 정수만, CPU는 실수만 처리',
+            ],
+            answer: 1,
+            explain: 'CPU는 강력한 코어 몇 개(복잡·저지연에 강함), GPU는 단순한 코어를 수만 개(같은 연산 병렬에 강함). 신경망은 후자에 맞아요.',
+            review: { label: '같은 일을 하는 두 방식', href: 'cpu-gpu-parallel' },
+          },
+          {
+            q: 'GPU의 warp 안에서 스레드들이 서로 다른 if 분기를 타면 어떤 일이 벌어지는가?',
+            options: [
+              '문제 없이 병렬 실행',
+              '분기를 순차 실행해 병렬성이 떨어짐 (branch divergence)',
+              '스레드가 죽음',
+              'CPU가 대신 처리',
+            ],
+            answer: 1,
+            explain: '같은 warp의 32 스레드는 같은 명령을 실행해요. 다른 분기를 타면 각 분기를 순차 실행해 병렬성이 사라집니다.',
+            review: { label: 'SIMT', href: 'cpu-gpu-simt' },
+          },
+          {
+            q: 'Memory coalescing이 잘 되는 접근 패턴은?',
+            options: [
+              '32개 스레드가 무작위 주소를 읽는 경우',
+              '32개 스레드가 연속된 32개 주소를 읽는 경우 → 하나의 HBM 트랜잭션으로 묶임',
+              '스레드 하나만 읽는 경우',
+              '모든 스레드가 같은 값만 씀',
+            ],
+            answer: 1,
+            explain: '연속된 주소를 읽으면 트랜잭션이 하나로 묶여 실효 대역폭이 최대가 됩니다. LLM 커널이 stride/레이아웃에 예민한 이유예요.',
+            review: { label: 'SIMT', href: 'cpu-gpu-simt' },
+          },
+        ]}
+      />
     </>
   )
 }

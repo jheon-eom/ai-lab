@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { ChapterHeader } from '../components/ChapterHeader'
+import { LearningObjectives } from '../components/LearningObjectives'
+import { Quiz } from '../components/Quiz'
 
 type Gate = 'AND' | 'OR' | 'XOR' | 'NAND' | 'NOT'
 
@@ -32,7 +34,13 @@ export function LogicGateChapter() {
         lead="트랜지스터 몇 개를 붙이면 AND/OR/NOT이 되고, 그것들을 붙이면 가산기(adder)가 되고, 그것을 붙이면 곱셈기(multiplier)가 됩니다."
       />
 
-      <section className="section">
+      <LearningObjectives items={[
+        '기본 게이트(AND, OR, NOT, XOR, NAND)의 진리표를 보고 결과를 예측할 수 있다.',
+        'A + B가 half-adder(XOR + AND) 두 게이트만으로 만들어짐을 이해한다.',
+        'NAND 하나로 모든 논리를 조립할 수 있다는 universal gate 아이디어를 안다.',
+      ]} />
+
+      <section id="gate-playground" className="section">
         <h3>게이트 놀이터</h3>
         <p>입력 A, B를 켜고 게이트를 바꿔가며 출력 Y가 어떻게 결정되는지 확인해 보세요.</p>
 
@@ -108,7 +116,7 @@ export function LogicGateChapter() {
         </div>
       </section>
 
-      <section className="section">
+      <section id="gate-truth" className="section">
         <h3>진리표</h3>
         <div className="card">
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
@@ -139,7 +147,7 @@ export function LogicGateChapter() {
         </div>
       </section>
 
-      <section className="section">
+      <section id="gate-adder" className="section">
         <h3>여기서 산수로</h3>
         <p>
           A + B = Sum·Carry는 <b>XOR</b>과 <b>AND</b> 하나씩이면 만들어집니다 (half adder). 두 개를 겹치면 full adder,
@@ -153,7 +161,7 @@ export function LogicGateChapter() {
         <RippleAdderDemo />
       </section>
 
-      <section className="section">
+      <section id="gate-nand" className="section">
         <h3>NAND / NOR: universal gate</h3>
         <p>
           더 놀라운 사실: <b>NAND만 있어도</b>(또는 NOR만 있어도) 세상의 <b>모든 논리 회로</b>를 만들 수 있습니다.
@@ -165,6 +173,43 @@ export function LogicGateChapter() {
 AND(A,B)   = NAND( NAND(A,B), NAND(A,B) )
 OR(A,B)    = NAND( NAND(A,A), NAND(B,B) )`}</pre>
       </section>
+
+      <Quiz
+        chapterId="logic-gate"
+        questions={[
+          {
+            q: 'XOR(1, 1)의 값은?',
+            options: ['0', '1', 'undefined', '−1'],
+            answer: 0,
+            explain: 'XOR은 "두 입력이 서로 다를 때만 1". 둘 다 1이면 0이 됩니다.',
+            review: { label: '진리표', href: 'gate-truth' },
+          },
+          {
+            q: 'half adder에서 Sum과 Carry를 만들어 내는 게이트 조합으로 옳은 것은?',
+            options: [
+              'Sum = A AND B, Carry = A XOR B',
+              'Sum = A XOR B, Carry = A AND B',
+              'Sum = A OR B, Carry = A NOT',
+              'Sum = A NAND B, Carry = A OR B',
+            ],
+            answer: 1,
+            explain: 'Sum은 다르면 1이니 XOR, Carry는 둘 다 1일 때만 발생하니 AND입니다.',
+            review: { label: '여기서 산수로', href: 'gate-adder' },
+          },
+          {
+            q: 'NAND가 "universal gate"라 불리는 이유는?',
+            options: [
+              '가장 빠른 게이트라서',
+              'NAND만 조립해서 NOT/AND/OR/XOR 등 모든 논리를 만들 수 있어서',
+              '트랜지스터가 필요 없어서',
+              '가장 많이 팔려서',
+            ],
+            answer: 1,
+            explain: 'NAND(또는 NOR) 하나로 세상의 모든 논리 회로를 만들 수 있어요. 그래서 파운드리는 이 한 종류를 극도로 최적화합니다.',
+            review: { label: 'NAND / NOR', href: 'gate-nand' },
+          },
+        ]}
+      />
     </>
   )
 }

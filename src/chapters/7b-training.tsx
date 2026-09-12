@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react'
 import { ChapterHeader } from '../components/ChapterHeader'
+import { ChapterTerms } from '../components/ChapterTerms'
 import { LearningObjectives } from '../components/LearningObjectives'
 import { Quiz } from '../components/Quiz'
+import { Term } from '../components/Term'
 
 export function TrainingChapter() {
   return (
@@ -18,6 +20,8 @@ export function TrainingChapter() {
         'LLM 학습의 손실이 "다음 토큰의 −log 확률"이라는 걸 이해하고, teacher forcing + causal mask가 왜 필수인지 안다.',
         '사전학습·지시튜닝·선호정렬의 데이터·손실·산출물 차이를 구분한다.',
       ]} />
+
+      <ChapterTerms ids={['loss', 'gradient', 'lr', 'backprop', 'training', 'inference']} />
 
       <section className="section">
         <h3>학습 vs 추론 — 무엇이 다른가</h3>
@@ -46,8 +50,9 @@ export function TrainingChapter() {
       <section className="section">
         <h3>손실 → 기울기 → 경사하강 (수치 데모)</h3>
         <p>
-          가장 단순한 예: <span className="mono">f(w) = (w - 3)²</span>. 최솟값은 w=3. 임의의 시작점에서 기울기 <span className="mono">df/dw = 2(w-3)</span>을
-          따라 조금씩 내려가는 걸 <b>경사하강</b>이라 합니다. <b>learning rate</b>가 너무 크면 발산, 너무 작으면 느립니다.
+          가장 단순한 예: <span className="mono">f(w) = (w - 3)²</span>. 여기서 f는 <Term id="loss">손실</Term>이고, 최솟값은 w=3.
+          임의의 시작점에서 <Term id="gradient">기울기</Term> <span className="mono">df/dw = 2(w-3)</span>을
+          따라 조금씩 내려가는 걸 <b>경사하강</b>이라 합니다. <Term id="lr">학습률</Term>이 너무 크면 발산, 너무 작으면 느립니다.
         </p>
         <SGDDemo />
       </section>

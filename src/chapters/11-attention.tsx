@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react'
 import { ChapterHeader } from '../components/ChapterHeader'
+import { ChapterTerms } from '../components/ChapterTerms'
 import { LearningObjectives } from '../components/LearningObjectives'
 import { Quiz } from '../components/Quiz'
+import { Term } from '../components/Term'
 
 export function AttentionChapter() {
   return (
@@ -19,13 +21,15 @@ export function AttentionChapter() {
         'Prefill이 O(N²), decode가 새 토큰당 O(N)인 이유와 실제 서빙 지표(TTFT, TPOT)로의 연결을 설명한다.',
       ]} />
 
+      <ChapterTerms ids={['attention', 'qkv', 'softmax', 'kv-cache', 'dot-product', 'transpose']} />
+
       <section className="section">
         <h3>세 가지 벡터: Q, K, V</h3>
         <p>
           각 토큰의 임베딩 <span className="mono">x</span>에 세 개의 <b>학습된 행렬</b>
-          <span className="mono"> W_Q, W_K, W_V</span>를 곱해서 <b>Query, Key, Value</b>를 만듭니다.
-          이 행렬들은 학습으로 고정되지만, 그로부터 나오는 <b>attention 점수는 입력마다 매번 새로 계산</b>됩니다.
-          같은 모델이라도 문장이 바뀌면 attention 패턴이 통째로 바뀝니다.
+          <span className="mono"> W_Q, W_K, W_V</span>를 곱해서 <Term id="qkv">Query, Key, Value</Term>를 만듭니다.
+          이 행렬들은 학습으로 고정되지만, 그로부터 나오는 <Term id="attention">어텐션</Term> 점수는 입력마다 매번 새로 계산됩니다 — Q와 K를 <Term id="dot-product">내적</Term>해 점수를 만들고, 그 점수를 <Term id="softmax">softmax</Term>로 확률화한 뒤 V를 가중합해요.
+          같은 모델이라도 문장이 바뀌면 attention 패턴이 통째로 바뀝니다. 그리고 이전 토큰들의 K, V를 재사용하려고 저장해 두는 저장소를 <Term id="kv-cache">KV 캐시</Term>라 부릅니다.
         </p>
         <pre>{`# 학습 파라미터 (고정): W_Q, W_K, W_V, W_O
 # 입력마다 동적으로 계산되는 것: Q, K, V, 그리고 attention 점수

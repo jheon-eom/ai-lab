@@ -24,8 +24,8 @@ await page.evaluate(() => {
 })
 await page.waitForTimeout(200)
 
-// Answer all correct: q1 → option index 1, q2 → 2, q3 → 1 (from Ch4 quiz definition)
-const correctIdx = [1, 2, 1]
+// Answer all correct: q1 → 1, q2 → 1, q3 → 1 (Ch4 quiz "basic" 3문항 인덱스)
+const correctIdx = [1, 1, 1]
 for (let qi = 0; qi < correctIdx.length; qi++) {
   const oi = correctIdx[qi]
   // click nth radio in quiz block. Each question has 4 options.

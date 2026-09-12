@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react'
 import { ChapterHeader } from '../components/ChapterHeader'
+import { LearningObjectives } from '../components/LearningObjectives'
+import { Quiz } from '../components/Quiz'
 
 export function PrecisionChapter() {
   return (
@@ -10,7 +12,14 @@ export function PrecisionChapter() {
         lead="더 작은 숫자 표현을 쓰면 같은 메모리·같은 대역폭으로 더 많은 파라미터를 다룰 수 있습니다. 대신 오차가 생기죠. 이 균형을 이해하면 왜 로컬·서빙 환경에서 4-bit 양자화가 그렇게 인기가 있는지 보입니다."
       />
 
-      <section className="section">
+      <LearningObjectives items={[
+        'FP32/FP16/BF16/FP8/INT8/INT4의 비트 수와 대략적 트레이드오프(정확도 vs 메모리)를 안다.',
+        '같은 모델을 정밀도만 낮추면 메모리·대역폭이 몇 배로 줄어드는지 감각을 갖는다.',
+        '양자화가 "스케일 s로 실수를 격자에 스냅한다"는 기본 아이디어를 안다.',
+        '왜 학습은 fp16/bf16, 로컬 서빙은 INT4가 흔한지 이유를 말할 수 있다.',
+      ]} />
+
+      <section id="precision-formats" className="section">
         <h3>형식 비교</h3>
         <div className="grid-2">
           {formats.map((f) => (
@@ -33,7 +42,7 @@ export function PrecisionChapter() {
         </div>
       </section>
 
-      <section className="section">
+      <section id="precision-fp32" className="section">
         <h3>FP32 이진 뜯어보기</h3>
         <Fp32Demo />
       </section>
@@ -52,7 +61,7 @@ export function PrecisionChapter() {
         </div>
       </section>
 
-      <section className="section">
+      <section id="precision-quant" className="section">
         <h3>양자화 미리보기</h3>
         <p>
           fp16 값을 int8로 <b>스케일링해서 매핑</b>하는 과정입니다. 스케일 s와 zero-point z를 정해 두면
@@ -63,6 +72,43 @@ export function PrecisionChapter() {
         <QuantGridDemo />
         <QuantDemo />
       </section>
+
+      <Quiz
+        chapterId="precision"
+        questions={[
+          {
+            q: '70B 파라미터 모델을 FP16으로 저장하면 순수 weight만 약 140 GB입니다. 같은 모델을 INT4로 바꾸면 순수 weight는 몇 GB에 가장 가까운가?',
+            options: ['약 17.5 GB', '약 35 GB', '약 70 GB', '약 280 GB'],
+            answer: 1,
+            explain: '70B × 0.5 byte/param ≈ 35 GB. 스케일/zero-point 등의 메타데이터로 실제로는 조금 더 커집니다.',
+            review: { label: '형식 비교', href: 'precision-formats' },
+          },
+          {
+            q: '양자화(quantization)의 기본 아이디어는?',
+            options: [
+              '실수를 완전히 버린다',
+              '실수 x를 스케일 s로 나눠 정수 격자에 매핑한 뒤, 사용할 때 s를 곱해 근사 복원한다',
+              '가중치를 랜덤으로 지운다',
+              'GPU를 하나 더 붙인다',
+            ],
+            answer: 1,
+            explain: 'q = round(x/s) + z. 다시 x\' = s·(q−z)로 복원. 격자 간격 s가 커질수록 오차도 커집니다.',
+            review: { label: '양자화 미리보기', href: 'precision-quant' },
+          },
+          {
+            q: '로컬 실행이나 단일 GPU 서빙에서 INT4/Q4 양자화가 자주 쓰이는 이유로 가장 알맞은 것은?',
+            options: [
+              '학습이 빨라져서',
+              '가중치 메모리·HBM 대역폭 요구가 크게 줄어 같은 GPU에 더 큰 모델을 올릴 수 있어서',
+              '오차가 없어서',
+              '수학이 더 정확해져서',
+            ],
+            answer: 1,
+            explain: 'INT4로 낮추면 메모리·대역폭이 fp16 대비 1/4 수준이 됩니다. 24GB VRAM에 30B급을 굴리는 요령의 핵심이에요.',
+            review: { label: '양자화 미리보기', href: 'precision-quant' },
+          },
+        ]}
+      />
     </>
   )
 }

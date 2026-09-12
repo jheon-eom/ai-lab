@@ -1,5 +1,8 @@
 import { useMemo, useState } from 'react'
+import { AdvancedSection } from '../components/AdvancedSection'
 import { ChapterHeader } from '../components/ChapterHeader'
+import { LearningObjectives } from '../components/LearningObjectives'
+import { Quiz } from '../components/Quiz'
 
 export function TransformerChapter() {
   return (
@@ -10,15 +13,22 @@ export function TransformerChapter() {
         lead="GPT는 결국 같은 블록(Transformer Block)을 수십 번 쌓은 구조입니다. 각 블록은 '문맥을 섞는 부분(Attention)'과 '단어별로 생각하는 부분(FFN)' 두 개로 되어 있어요."
       />
 
-      <section className="section">
-        <h3>블록 다이어그램</h3>
+      <LearningObjectives items={[
+        '트랜스포머의 한 블록이 Attention과 FFN(MLP) 두 서브층으로 이루어짐을 말할 수 있다.',
+        '"입력 → 임베딩 → (Attention + FFN) × N → 로짓 → 샘플링" 전체 흐름을 그림 없이도 나열할 수 있다.',
+        '같은 블록을 여러 번 쌓았을 때 "층 수 × 헤드 수 × 은닉 차원"이 모델 크기 감각에 어떻게 반영되는지 안다.',
+        '(심화) residual · LayerNorm이 왜 필요한지, 텐서 shape이 어떻게 이동하는지 이해한다.',
+      ]} />
+
+      <section id="transformer-diagram" className="section">
+        <h3>1) 블록 다이어그램</h3>
         <div className="card padded">
           <TransformerDiagram />
         </div>
       </section>
 
-      <section className="section">
-        <h3>두 개의 서브층</h3>
+      <section id="transformer-sublayers" className="section">
+        <h3>2) 두 개의 서브층</h3>
         <div className="grid-2">
           <div className="card">
             <div className="chip accent" style={{ marginBottom: 8 }}>Attention</div>
@@ -46,8 +56,8 @@ export function TransformerChapter() {
         </div>
       </section>
 
-      <section className="section">
-        <h3>스케일 감각</h3>
+      <section id="transformer-scale" className="section">
+        <h3>3) 스케일 감각</h3>
         <div className="grid-2">
           <ModelCard name="GPT-2 Small" layers={12} d={768} heads={12} params="124M" />
           <ModelCard name="GPT-3 175B" layers={96} d={12288} heads={96} params="175B" />
@@ -56,24 +66,76 @@ export function TransformerChapter() {
         </div>
       </section>
 
-      <section className="section">
-        <h3>왜 residual · normalize가 있나</h3>
-        <p>
-          블록을 수십 번 쌓으면 <b>기울기가 사라지거나 폭발</b>합니다. 그래서 각 서브층 결과를 <b>원 입력에 더하고</b>(residual),
-          <b> LayerNorm</b>으로 스케일을 안정화합니다. 이 두 장치가 없으면 100층짜리 트랜스포머는 학습이 안 됩니다.
-        </p>
-        <ResidualDiagram />
-        <NormDemo />
-      </section>
+      <Quiz
+        chapterId="transformer"
+        questions={[
+          {
+            q: '트랜스포머 한 블록의 두 서브층은?',
+            options: [
+              'Convolution + Pooling',
+              'Attention + FFN(MLP)',
+              'Encoder + Decoder',
+              'Embedding + Softmax',
+            ],
+            answer: 1,
+            explain: '한 블록은 문맥을 섞는 Attention과, 토큰별 비선형 변환을 하는 FFN(MLP)로 구성돼요.',
+            review: { label: '블록 다이어그램', href: 'transformer-diagram' },
+          },
+          {
+            q: '"attention"과 "컨텍스트 윈도우"의 관계로 가장 알맞은 것은?',
+            options: [
+              '같은 말이다',
+              'attention이 컨텍스트 윈도우 크기를 정한다',
+              '컨텍스트 윈도우는 모델이 한 번에 볼 수 있는 최대 토큰 수이고, attention은 그 안에서 토큰을 섞는 연산이다',
+              '컨텍스트 윈도우가 클수록 attention이 필요없다',
+            ],
+            answer: 2,
+            explain: '윈도우는 상한, attention은 그 상한 안에서 매 스텝 정보를 섞는 연산입니다.',
+            review: { label: '두 개의 서브층', href: 'transformer-sublayers' },
+          },
+          {
+            q: 'Llama 3 70B(층 수 80, d_model 8192, 헤드 64)와 GPT-3 175B(층 96, d 12288, 헤드 96)를 비교했을 때, 파라미터 수 차이(약 2.5배)에 가장 크게 기여하는 축은?',
+            options: [
+              '토크나이저 크기',
+              '층 수와 은닉 차원 d의 곱셈적 증가',
+              '학습 데이터의 언어 종류',
+              '어텐션 헤드 수 하나만',
+            ],
+            answer: 1,
+            explain: '한 층의 가중치는 대략 O(d²)로 늘어나고, 층 수가 곱해집니다. d와 층 수가 함께 커지면 파라미터가 곱해서 뜁니다.',
+            review: { label: '스케일 감각', href: 'transformer-scale' },
+          },
+        ]}
+      />
 
-      <section className="section">
-        <h3>텐서 차원 추적 — 한 층을 관통하는 shape</h3>
-        <p>
-          트랜스포머 코드를 읽을 때 헷갈리는 대부분은 <b>텐서 shape</b>입니다. B(배치), T(시퀀스), d_model(은닉),
-          H(헤드 수), d_head(헤드 차원)이 언제 어떻게 나뉘고 합쳐지는지 한 예제에서 추적해 봅니다.
-        </p>
-        <TensorShapeTracker />
-      </section>
+      <AdvancedSection
+        title="왜 residual · normalize가 있나"
+        summary="깊은 스택을 학습 가능하게 만드는 두 장치. 학습 챕터 후에 오면 완벽히 이해됩니다."
+        prereq="학습·역전파 챕터를 통과하고 오면 '기울기 소실/폭발'이 자연스럽게 읽힙니다."
+      >
+        <section className="section">
+          <p>
+            블록을 수십 번 쌓으면 <b>기울기가 사라지거나 폭발</b>합니다. 그래서 각 서브층 결과를 <b>원 입력에 더하고</b>(residual),
+            <b> LayerNorm</b>으로 스케일을 안정화합니다. 이 두 장치가 없으면 100층짜리 트랜스포머는 학습이 안 됩니다.
+          </p>
+          <ResidualDiagram />
+          <NormDemo />
+        </section>
+      </AdvancedSection>
+
+      <AdvancedSection
+        title="텐서 차원 추적 — 한 층을 관통하는 shape"
+        summary="B(배치), T(시퀀스), d_model, H(헤드), d_head가 언제 어떻게 나뉘고 합쳐지는지 한 예제에서 따라가봅니다."
+        prereq="어텐션 · MLP 챕터를 한 번 훑고 오면 각 단계의 이름이 익숙합니다."
+      >
+        <section className="section">
+          <p>
+            트랜스포머 코드를 읽을 때 헷갈리는 대부분은 <b>텐서 shape</b>입니다. 아래 슬라이더로 값을 바꿔가며
+            한 층을 관통하는 shape 변화를 확인해 보세요.
+          </p>
+          <TensorShapeTracker />
+        </section>
+      </AdvancedSection>
     </>
   )
 }

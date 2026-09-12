@@ -1,0 +1,595 @@
+// 프로젝트 전역에서 공유하는 용어 사전.
+// 본문 <Term> 팝오버, 독립 사전 페이지, ⌘K 통합 검색, 챕터 상단 용어 카드가 모두 이 파일 하나를 참조한다.
+// 정의는 "기초 CS만 아는 사람"이 다른 미설명 전문용어 없이 이해할 수 있어야 하며, 챕터별 맥락 설명은
+// per-chapter 오버라이드(`chapterContext`)로 따로 붙인다.
+
+export type GlossaryCategory = 'math' | 'nn' | 'llm' | 'hw'
+
+export const CATEGORY_LABEL: Record<GlossaryCategory, string> = {
+  math: '기초 수학',
+  nn: '신경망',
+  llm: 'LLM',
+  hw: '하드웨어·성능',
+}
+
+export type GlossaryTerm = {
+  /** URL·저장·상호참조에 쓰는 안정 id. 소문자·하이픈. */
+  id: string
+  /** 한국어 이름 (본문·사전 표시용). */
+  ko: string
+  /** 영문 이름. 없으면 미표시. */
+  en?: string
+  /** 검색 별칭. 대소문자/띄어쓰기 무시로 매칭됨. ko/en과 다른 것만 넣는다. */
+  aliases?: string[]
+  category: GlossaryCategory
+  /** 한 줄 정의. 다른 전문용어에 의존하지 않도록 조심. */
+  short: string
+  /** 아주 작은 숫자/문장 예시 (선택). */
+  example?: string
+  /** 상세 설명. React가 아닌 순수 문자열(줄바꿈 유지). */
+  long?: string
+  /** 수식·심화 (선택). 사전 상세에서 접혀 있음. */
+  formula?: string
+  /** 관련 용어 id 목록. */
+  related?: string[]
+  /** 이 개념을 다루는 챕터 참조 목록. 단순 챕터 id 문자열 또는 앵커 지정 객체. */
+  learnIn?: LearnRef[]
+}
+
+/**
+ * 챕터 참조. 문자열은 그 챕터의 시작 위치로 이동.
+ * 객체 형태는 특정 섹션(anchor)으로 스크롤. anchor가 심화(AdvancedSection) 내부라면 자동으로 그 섹션을 펼친다.
+ */
+export type LearnRef = string | { chapterId: string; anchor?: string; label?: string }
+
+export function resolveLearnRef(ref: LearnRef): { chapterId: string; anchor?: string; label?: string } {
+  return typeof ref === 'string' ? { chapterId: ref } : ref
+}
+
+export const glossary: GlossaryTerm[] = [
+  // ── 기초 수학 ───────────────────────────────────────────
+  {
+    id: 'vector',
+    ko: '벡터',
+    en: 'vector',
+    aliases: ['array'],
+    category: 'math',
+    short: '숫자를 한 줄로 늘어놓은 목록. 대괄호로 감싼 한 줄짜리 배열이라고 보면 됩니다.',
+    example: '[0.2, -0.5, 1.0] 은 원소 3개짜리 벡터.',
+    long:
+      '프로그래밍의 1차원 배열과 같습니다. 길이(원소 개수)가 그 벡터의 "차원"이에요.\n' +
+      'LLM에서는 한 단어(토큰)의 의미를 담기 위해 보통 수백~수천 개짜리 벡터를 씁니다.',
+    related: ['matrix', 'dim', 'tensor', 'dot-product'],
+    learnIn: ['neuron', 'embedding'],
+  },
+  {
+    id: 'matrix',
+    ko: '행렬',
+    en: 'matrix',
+    category: 'math',
+    short: '숫자를 표(행 × 열)로 정리한 것. 각 행이 벡터 한 개라고 보면 됩니다.',
+    example: '2행 3열 행렬:  [[1, 2, 3], [4, 5, 6]]',
+    long:
+      '신경망의 "층 하나"는 결국 행렬입니다. 행렬 × 벡터 계산이 곧 뉴런 여러 개의 가중합을 한 번에 처리하는 것과 같아요.',
+    related: ['vector', 'tensor', 'weight', 'dot-product'],
+    learnIn: ['matmul', 'neuron'],
+  },
+  {
+    id: 'dim',
+    ko: '차원',
+    en: 'dimension',
+    aliases: ['d', 'd_model'],
+    category: 'math',
+    short: '벡터가 담고 있는 숫자의 개수. 벡터 [0.1, 0.5, -0.3] 의 차원은 3.',
+    example: 'Llama 3 8B의 은닉 차원(d_model)은 4096 — 토큰 하나를 4096개의 숫자로 표현합니다.',
+    long:
+      '차원이 크면 표현력은 늘어나지만 그만큼 계산·메모리도 늘어납니다.\n' +
+      '텐서에서는 "축(axis) 개수"를 차원이라 부르기도 합니다. 문맥에 따라 "길이"인지 "축 개수"인지 다릅니다.',
+    related: ['vector', 'tensor', 'embedding'],
+    learnIn: ['embedding', 'transformer'],
+  },
+  {
+    id: 'tensor',
+    ko: '텐서',
+    en: 'tensor',
+    aliases: ['ndarray'],
+    category: 'math',
+    short: '벡터(1차원)·행렬(2차원)을 일반화한 다차원 숫자 배열.',
+    example: '[배치=2, 시퀀스=4, 차원=8] 모양의 텐서 = 크기 2×4×8 = 64개의 숫자 묶음.',
+    long:
+      '신경망 프레임워크(PyTorch, JAX)의 기본 자료구조. 축(axis)이 3개 이상이면 그냥 "텐서"라고 부릅니다.',
+    related: ['vector', 'matrix', 'dim'],
+    learnIn: ['transformer'],
+  },
+  {
+    id: 'dot-product',
+    ko: '내적',
+    en: 'dot product',
+    aliases: ['inner product', '스칼라곱'],
+    category: 'math',
+    short: '두 벡터의 같은 자리 숫자끼리 곱해서 모두 더한 값. 결과는 스칼라(숫자 1개).',
+    example: '[1, 2, 3] · [4, 5, 6] = 1·4 + 2·5 + 3·6 = 32',
+    long:
+      '두 벡터가 "얼마나 같은 방향을 가리키는가"를 재는 도구입니다.\n' +
+      '어텐션에서 Query와 Key의 내적으로 "이 쿼리가 이 키에 얼마나 주목할지" 점수를 만듭니다.',
+    related: ['vector', 'attention', 'qkv'],
+    learnIn: ['neuron', 'attention'],
+  },
+  {
+    id: 'transpose',
+    ko: '전치',
+    en: 'transpose',
+    aliases: ['Aᵀ', 'A^T'],
+    category: 'math',
+    short: '행렬의 행과 열을 뒤바꾸는 연산. 2×3 행렬을 전치하면 3×2가 됩니다.',
+    example: '[[1, 2, 3], [4, 5, 6]] 의 전치 = [[1, 4], [2, 5], [3, 6]]',
+    long:
+      '어텐션 공식에 나오는 Kᵀ는 Key 행렬을 눕혔다 세운 것. 곱하는 두 행렬의 "안쪽 차원"을 맞추기 위해 자주 씁니다.',
+    related: ['matrix'],
+    learnIn: ['attention'],
+  },
+
+  // ── 신경망 / 학습 ───────────────────────────────────────
+  {
+    id: 'weight',
+    ko: '가중치',
+    en: 'weight',
+    aliases: ['weights', '웨이트', 'W'],
+    category: 'nn',
+    short: '입력 숫자에 곱하는 값. 입력이 결과에 미치는 방향과 크기를 조절하며, 학습 과정에서 조금씩 바뀝니다.',
+    example: '입력 3 × 가중치 2 = 6. 가중치가 −1이면 결과는 −3으로 방향까지 뒤집힙니다.',
+    long:
+      '한 뉴런은 "각 입력에 서로 다른 가중치를 곱해 더한 값"에 비선형을 씌워 출력을 냅니다.\n' +
+      '가중치는 양수·음수·0 모두 가능하고, 크기 제한(예: 0~1)이 있는 게 아닙니다. 학습이 끝나면 파일에 저장되어 재사용됩니다 — 이 저장된 숫자 덩어리를 흔히 "모델"이라 부릅니다.',
+    formula: 'y = w₁·x₁ + w₂·x₂ + … + wₙ·xₙ + b',
+    related: ['parameter', 'bias', 'neuron', 'activation-fn', 'training'],
+    learnIn: ['memory', 'neuron', 'training'],
+  },
+  {
+    id: 'bias',
+    ko: '편향',
+    en: 'bias',
+    aliases: ['b'],
+    category: 'nn',
+    short: '가중합에 더해주는 상수. 입력이 모두 0이어도 뉴런이 특정 값에서 출발할 수 있게 해줍니다.',
+    example: '가중합이 −1인데 bias가 +0.5면 최종 값은 −0.5.',
+    long:
+      '가중치가 "각도"를 정한다면, bias는 "위·아래로 얼마나 밀지"를 정합니다.\n' +
+      'Llama 계열 최근 오픈 LLM은 파라미터·안정성 이유로 대부분의 층에서 bias를 아예 두지 않습니다.',
+    related: ['weight', 'parameter', 'neuron'],
+    learnIn: ['neuron'],
+  },
+  {
+    id: 'parameter',
+    ko: '파라미터',
+    en: 'parameter',
+    aliases: ['params', '매개변수'],
+    category: 'nn',
+    short: '학습으로 값이 정해지는 모든 숫자의 총칭. 가중치와 bias를 포함합니다.',
+    example: '"Llama 3 8B" 의 8B(80억)은 이 모델의 파라미터 총 개수를 뜻합니다.',
+    long:
+      '"가중치"와 "파라미터"는 종종 섞여 쓰이지만 엄밀히는 다릅니다: 가중치는 곱하는 수(W), bias·정규화 스케일(γ) 등도 파라미터에 포함돼요.\n' +
+      '모델 크기·메모리 사용량을 이야기할 때는 대개 파라미터 수(=학습되는 숫자의 총 개수)를 기준으로 말합니다.',
+    related: ['weight', 'bias', 'training'],
+    learnIn: ['neuron', 'training', 'memory'],
+  },
+  {
+    id: 'activation-fn',
+    ko: '활성화 함수',
+    en: 'activation function',
+    aliases: ['σ', 'ReLU', 'GELU', 'SiLU', 'sigmoid'],
+    category: 'nn',
+    short: '가중합에 씌우는 비선형 함수. 입력이 얼마 이상이면 켜지고, 미만이면 죽이는 식으로 신호를 변형합니다.',
+    example: 'ReLU(x) = max(0, x): 음수는 0, 양수는 그대로.',
+    long:
+      '활성화 함수가 없으면 층을 아무리 쌓아도 결국 하나의 선형 변환으로 압축돼서 표현력이 늘지 않습니다.\n' +
+      '이름은 "활성화 함수"지만 그 결과 값 자체는 "활성값(activation)"이라고 부릅니다 — 함수와 그 출력 값을 헷갈리지 마세요.',
+    related: ['activation', 'neuron', 'weight'],
+    learnIn: ['neuron'],
+  },
+  {
+    id: 'activation',
+    ko: '활성값',
+    en: 'activation',
+    aliases: ['activations', '중간값'],
+    category: 'nn',
+    short: '한 층의 계산이 끝나고 다음 층에 넘겨주는 중간 결과 값들.',
+    example: '어떤 층 뉴런의 출력이 [0.2, 0.0, 1.5] 면 이 세 숫자가 그 층의 활성값.',
+    long:
+      '학습 파일에 저장되는 값(가중치)과 다르게, 활성값은 <b>계산할 때만 잠깐</b> 존재하고 사라집니다.\n' +
+      '학습 중에는 backward(역전파)를 위해 남겨야 해서 메모리를 더 많이 씁니다. 추론(inference) 때는 대개 다음 층으로 넘기고 바로 버립니다.',
+    related: ['activation-fn', 'weight', 'inference', 'training'],
+    learnIn: [
+      { chapterId: 'memory', anchor: 'memory-contents', label: '메모리 계층 · 심화: 활성값' },
+      'neuron',
+      'training',
+    ],
+  },
+  {
+    id: 'neuron',
+    ko: '뉴런',
+    en: 'neuron',
+    aliases: ['unit', '노드'],
+    category: 'nn',
+    short: '입력들을 가중합한 뒤 활성화 함수를 씌워 한 개의 숫자를 내는 아주 작은 함수 단위.',
+    example: 'y = σ(w₁·x₁ + w₂·x₂ + b)',
+    long:
+      '한 층은 여러 뉴런을 옆으로 나란히 놓은 것이고, 층 하나의 계산은 결국 행렬 곱입니다.',
+    related: ['weight', 'bias', 'activation-fn', 'matrix'],
+    learnIn: ['neuron'],
+  },
+  {
+    id: 'loss',
+    ko: '손실',
+    en: 'loss',
+    aliases: ['loss function', '손실 함수', '비용', 'cost'],
+    category: 'nn',
+    short: '모델의 예측이 정답에서 얼마나 벗어났는지 재는 하나의 숫자. 작을수록 좋습니다.',
+    example: '정답=3, 예측=2.5 → 제곱오차 loss = (3−2.5)² = 0.25',
+    long:
+      'LLM 학습에서는 대개 "정답 토큰의 확률이 얼마나 낮게 나왔는가"를 로그 스케일로 재는 cross-entropy loss를 씁니다.',
+    related: ['gradient', 'training', 'logits'],
+    learnIn: ['training'],
+  },
+  {
+    id: 'gradient',
+    ko: '기울기',
+    en: 'gradient',
+    aliases: ['grad', '경사'],
+    category: 'nn',
+    short: '어떤 파라미터를 조금 늘리면 손실이 얼마나 늘어나는지를 알려주는 값. 부호(±)와 크기가 있습니다.',
+    example: 'loss = (w − 3)², 현재 w = 1 → 기울기 = 2·(1 − 3) = −4 (w를 늘리면 손실이 줄어든다는 뜻).',
+    long:
+      '학습은 결국 "기울기의 반대 방향으로 파라미터를 아주 조금 이동"을 반복하는 과정입니다.\n' +
+      '수학적으로는 loss를 각 파라미터로 편미분한 값이에요.',
+    related: ['loss', 'lr', 'backprop', 'training'],
+    learnIn: ['training'],
+  },
+  {
+    id: 'lr',
+    ko: '학습률',
+    en: 'learning rate',
+    aliases: ['lr', 'eta', 'η'],
+    category: 'nn',
+    short: '기울기 방향으로 파라미터를 한 번에 얼마나 이동할지 결정하는 작은 양의 수.',
+    example: 'w ← w − 0.1 × grad. 여기서 0.1이 학습률.',
+    long:
+      '너무 크면 손실이 튀어 오르고, 너무 작으면 학습이 지지부진합니다.\n' +
+      '보통 1e−3 ~ 1e−5 범위에서 시작하고, 학습 도중 서서히 줄이는(schedule) 게 표준입니다.',
+    related: ['gradient', 'training'],
+    learnIn: ['training'],
+  },
+  {
+    id: 'backprop',
+    ko: '역전파',
+    en: 'backpropagation',
+    aliases: ['backward', '역방향'],
+    category: 'nn',
+    short: '손실 값에서 시작해 신경망을 거꾸로 훑으며 각 파라미터의 기울기를 계산해 나가는 알고리즘.',
+    example: '순방향: 입력 → … → 손실. 역방향: 손실 → … → 각 가중치의 기울기.',
+    long:
+      '연쇄법칙(chain rule)을 반복 적용해서 층별 기울기를 앞 층으로 전달합니다.\n' +
+      '역전파를 하려면 forward 때의 활성값을 메모리에 남겨두어야 해서, 학습이 추론보다 메모리를 훨씬 많이 씁니다.',
+    related: ['gradient', 'loss', 'training', 'activation'],
+    learnIn: ['training'],
+  },
+  {
+    id: 'training',
+    ko: '학습',
+    en: 'training',
+    aliases: ['fit', 'train'],
+    category: 'nn',
+    short: '많은 예시 데이터로 손실을 계산하고, 기울기를 따라 파라미터를 조금씩 조정하기를 반복하는 과정.',
+    example: '한 스텝: 예시 배치 → 예측 → 손실 → 역전파 → 파라미터 업데이트. 이걸 수백만~수십억 번 반복.',
+    related: ['loss', 'gradient', 'backprop', 'lr', 'parameter', 'inference'],
+    learnIn: ['training'],
+  },
+  {
+    id: 'inference',
+    ko: '추론',
+    en: 'inference',
+    aliases: ['serving', '서빙', 'predict'],
+    category: 'nn',
+    short: '학습이 끝난 모델을 그대로 두고 새 입력에 대해 결과만 뽑는 사용 단계.',
+    example: '챗봇에 "안녕"을 입력해 답변을 받는 매 순간이 곧 추론.',
+    long:
+      '학습과 달리 파라미터는 바뀌지 않고, 활성값도 다음 층에 넘기고 곧 버립니다.\n' +
+      '그래서 추론 중 메모리를 지배하는 것은 대개 <b>모델 가중치</b>와 <b>KV 캐시</b>입니다.',
+    related: ['training', 'weight', 'kv-cache', 'prefill', 'decode'],
+    learnIn: ['memory'],
+  },
+
+  // ── LLM / 파이프라인 ─────────────────────────────────────
+  {
+    id: 'token',
+    ko: '토큰',
+    en: 'token',
+    aliases: ['token id', 'tokens'],
+    category: 'llm',
+    short: '토크나이저가 문자열을 잘라 만든 조각 하나. 모델 입장에서는 정수 id 하나입니다.',
+    example: '"lower" → ["low", "er"] → [1547, 89]. 문자 수가 아니라 이 조각 수가 곧 "토큰 수".',
+    long:
+      '한 토큰이 반드시 한 글자·한 단어인 것은 아닙니다. 자주 붙어 나오는 조각은 한 토큰으로 합쳐지고, 드문 표현은 여러 토큰으로 쪼개져요.',
+    related: ['tokenizer', 'embedding'],
+    learnIn: ['tokenizer'],
+  },
+  {
+    id: 'tokenizer',
+    ko: '토크나이저',
+    en: 'tokenizer',
+    aliases: ['BPE', 'byte-pair encoding'],
+    category: 'llm',
+    short: '문자열을 토큰(정수 id) 시퀀스로 잘라주는 규칙 집합.',
+    example: 'Llama 3 토크나이저는 약 128,000개의 서로 다른 토큰을 압니다.',
+    related: ['token', 'embedding'],
+    learnIn: ['tokenizer'],
+  },
+  {
+    id: 'embedding',
+    ko: '임베딩',
+    en: 'embedding',
+    aliases: ['embed', '임베드'],
+    category: 'llm',
+    short: '토큰 id마다 하나씩 붙어 있는 학습된 실수 벡터. 이 벡터에 "의미"가 담깁니다.',
+    example: '토큰 id 40 → 임베딩 테이블의 40번째 행 [0.02, −0.11, …, 0.35] (예: 길이 4096).',
+    long:
+      '실제로는 [단어 수(vocab), 차원(d)] 크기의 큰 표에서 id번째 <b>행</b>을 꺼내는 lookup 연산일 뿐이지만, 그 표 자체는 학습으로 조정됩니다.',
+    related: ['token', 'vector', 'dim'],
+    learnIn: ['embedding'],
+  },
+  {
+    id: 'attention',
+    ko: '어텐션',
+    en: 'attention',
+    aliases: ['self-attention'],
+    category: 'llm',
+    short: '어떤 토큰이 다른 어떤 토큰들에 얼마나 "주의를 줄지" 계산해서 정보를 섞는 연산.',
+    example: '"He gave [it] to her" 에서 [it]의 어텐션이 앞의 명사에 쏠리면 그 대명사의 의미가 명사로 채워집니다.',
+    long:
+      '각 토큰이 만든 Query와 다른 토큰들의 Key를 내적해 점수를 만들고, 그 점수를 softmax로 확률화한 뒤 Value를 가중합합니다.',
+    formula: 'attn(Q, K, V) = softmax(Q · Kᵀ / √d) · V',
+    related: ['qkv', 'softmax', 'kv-cache', 'dot-product', 'transpose'],
+    learnIn: ['attention', 'transformer'],
+  },
+  {
+    id: 'qkv',
+    ko: 'Q / K / V',
+    en: 'query / key / value',
+    aliases: ['Query', 'Key', 'Value', 'query key value'],
+    category: 'llm',
+    short: '어텐션에서 각 토큰이 만드는 세 종류 벡터. Q는 "찾는 질문", K는 "색인표", V는 "실제 내용".',
+    example: 'Q·Kᵀ 로 "어느 토큰이 얼마나 관련 있는지" 점수를 만들고, 그 점수로 V를 가중합.',
+    long:
+      'Q, K, V는 학습된 세 개의 행렬(W_Q, W_K, W_V)로 입력 벡터를 사영해 만듭니다. 이 세 행렬만 학습으로 바뀌고, Q·Kᵀ 점수 자체는 입력마다 매번 새로 계산됩니다.',
+    related: ['attention', 'kv-cache', 'weight'],
+    learnIn: ['attention'],
+  },
+  {
+    id: 'kv-cache',
+    ko: 'KV 캐시',
+    en: 'KV cache',
+    aliases: ['kv cache', 'kvcache', 'kv캐시'],
+    category: 'llm',
+    short: '이전 토큰들이 만들었던 Key와 Value 벡터를 저장해 두었다가, 다음 토큰을 생성할 때 재사용하는 장치.',
+    example: '"안녕하세요, 저는" 까지 이미 계산했다면 그 부분의 K, V를 그대로 두고, 새 토큰의 Q만 이들과 곱해 attention 점수를 만듭니다.',
+    long:
+      '없다면 매 토큰마다 처음부터 모든 위치의 K, V를 다시 계산해야 합니다.\n' +
+      '단, 컨텍스트가 길수록 KV 캐시 자체가 커져서 HBM을 많이 씁니다 — 긴 문맥 decode의 병목이 여기서 옵니다.',
+    related: ['attention', 'qkv', 'decode', 'prefill', 'bandwidth'],
+    learnIn: [
+      { chapterId: 'memory', anchor: 'memory-contents', label: '메모리 계층 · 심화: 세 가지 데이터' },
+      'attention',
+    ],
+  },
+  {
+    id: 'logits',
+    ko: '로짓',
+    en: 'logits',
+    aliases: ['scores', 'raw scores'],
+    category: 'llm',
+    short: '모델이 마지막에 내는, 어휘 전체에 대한 원시 점수 벡터. 확률이 아니라 그냥 실수 값.',
+    example: '어휘가 128,000개면 마지막 로짓은 크기 128,000인 벡터. 여기에 softmax를 씌우면 확률이 됩니다.',
+    related: ['softmax', 'sampling', 'temperature'],
+    learnIn: ['sampling'],
+  },
+  {
+    id: 'softmax',
+    ko: 'softmax',
+    en: 'softmax',
+    aliases: ['소프트맥스'],
+    category: 'llm',
+    short: '실수 벡터를 "합이 1인 확률 분포"로 바꾸는 함수. 큰 값은 더 크게, 작은 값은 더 작게 만듭니다.',
+    example: 'softmax([2, 1, 0]) ≈ [0.66, 0.24, 0.09]. 합은 1.',
+    formula: 'softmax(x)ᵢ = exp(xᵢ) / Σⱼ exp(xⱼ)',
+    related: ['logits', 'attention', 'temperature', 'sampling'],
+    learnIn: ['sampling', 'attention'],
+  },
+  {
+    id: 'temperature',
+    ko: 'temperature',
+    en: 'temperature',
+    aliases: ['T', '온도'],
+    category: 'llm',
+    short: 'softmax 이전에 로짓을 나누는 양의 수. 클수록 확률 분포가 부드러워지고 랜덤성이 커집니다.',
+    example: 'T=1: 원래 분포. T=0.1: 최고점에 확률이 몰림. T=2: 여러 후보가 비슷하게 나올 확률.',
+    formula: 'softmax(logits / T)',
+    related: ['softmax', 'sampling', 'logits'],
+    learnIn: ['sampling'],
+  },
+  {
+    id: 'context',
+    ko: '컨텍스트 (윈도우)',
+    en: 'context window',
+    aliases: ['context length', 'ctx', '문맥'],
+    category: 'llm',
+    short: '모델이 한 번에 볼 수 있는 최대 토큰 수. 예: 8k, 128k, 200k.',
+    example: 'ctx = 8192 라면 프롬프트 + 지금까지 생성한 답을 합쳐 8192개 토큰까지만 볼 수 있습니다.',
+    long: '컨텍스트가 길수록 KV 캐시가 커지고, decode 매 스텝의 HBM 로드도 늘어납니다.',
+    related: ['token', 'kv-cache', 'prefill', 'decode'],
+    learnIn: ['transformer', 'memory'],
+  },
+  {
+    id: 'batch',
+    ko: '배치',
+    en: 'batch',
+    aliases: ['batch size', 'BS'],
+    category: 'llm',
+    short: '한 번에 나란히 처리하는 시퀀스(문장·요청)의 개수.',
+    example: '배치 1: 한 번에 요청 하나. 배치 32: 서로 다른 요청 32개를 한 GPU에서 동시에 처리.',
+    long:
+      '배치가 커지면 같은 가중치를 여러 시퀀스가 공유해서 GPU가 놀지 않게 됩니다. 하지만 KV 캐시는 시퀀스마다 따로 필요해서 메모리가 그만큼 늘어요.',
+    related: ['bandwidth', 'kv-cache', 'prefill', 'decode'],
+    learnIn: ['memory', 'transformer'],
+  },
+  {
+    id: 'prefill',
+    ko: 'Prefill',
+    en: 'prefill',
+    aliases: ['프리필', 'context filling', 'prompt processing'],
+    category: 'llm',
+    short: '입력한 프롬프트 전체를 한 번에 처리해 각 위치의 K/V를 채우는 단계. 답 생성 이전.',
+    example: '"다음 문장을 요약해줘: …" 로 프롬프트가 2,000토큰이면, 이 2,000개를 한꺼번에 계산.',
+    long:
+      '토큰이 많이 병렬 처리되어 GPU의 텐서 코어가 잘 활용됩니다 (compute-bound에 가까움).',
+    related: ['decode', 'kv-cache', 'context'],
+    learnIn: [
+      { chapterId: 'memory', anchor: 'memory-decode', label: '메모리 계층 · 심화: Prefill/Decode' },
+      'attention',
+    ],
+  },
+  {
+    id: 'decode',
+    ko: 'Decode',
+    en: 'decode',
+    aliases: ['디코드', 'token generation', '토큰 생성'],
+    category: 'llm',
+    short: 'prefill 이후 답을 한 토큰씩 순차적으로 뽑는 단계. 매 스텝마다 새 토큰의 Q만 만들어 저장된 KV와 곱합니다.',
+    example: '"안녕", "하", "세", "요" — 이렇게 한 개씩 나오는 게 다 각각의 decode 스텝.',
+    long:
+      '한 스텝에 처리하는 토큰이 1개뿐이라 GPU가 놀기 쉽고, 대신 매 스텝 <b>모델 가중치 + KV 캐시</b>를 HBM에서 읽는 비용이 지배적입니다. 그래서 decode는 대체로 메모리 대역폭에 걸립니다.',
+    related: ['prefill', 'kv-cache', 'bandwidth', 'weight'],
+    learnIn: [
+      { chapterId: 'memory', anchor: 'memory-decode', label: '메모리 계층 · 심화: Decode' },
+    ],
+  },
+  {
+    id: 'sampling',
+    ko: '샘플링',
+    en: 'sampling',
+    aliases: ['샘플', 'sample', 'greedy', 'top-k', 'top-p', 'nucleus'],
+    category: 'llm',
+    short: '로짓/확률에서 실제로 다음 토큰 하나를 골라내는 방식. greedy(최고점)와 확률적 sampling이 있습니다.',
+    example: 'top-p=0.9: 확률이 높은 후보들만 남기고, 그 합이 0.9가 될 때까지 자른 뒤 그 안에서 확률적으로 하나 선택.',
+    related: ['logits', 'softmax', 'temperature'],
+    learnIn: ['sampling'],
+  },
+  {
+    id: 'rope',
+    ko: 'RoPE',
+    en: 'Rotary Position Embedding',
+    aliases: ['rotary', '로프', '로터리'],
+    category: 'llm',
+    short: '토큰의 위치 정보를 벡터에 "더하는" 대신, Q와 K를 위치별 각도만큼 <b>회전</b>시켜 넣는 방법.',
+    example: '위치 0의 Q는 0° 회전, 위치 5의 Q는 5·θ° 회전 — 두 토큰 Q·K 내적이 자연스럽게 상대 위치에 의존.',
+    long:
+      'Llama·Qwen 등 대부분의 최근 오픈 LLM이 씁니다. 학습 때 본 길이보다 더 긴 컨텍스트로 확장할 때 유리합니다.',
+    related: ['attention', 'qkv', 'embedding'],
+    learnIn: ['embedding', 'attention'],
+  },
+
+  // ── 하드웨어 · 성능 ─────────────────────────────────────
+  {
+    id: 'bandwidth',
+    ko: '대역폭',
+    en: 'bandwidth',
+    aliases: ['memory bandwidth', 'BW', '메모리 대역폭'],
+    category: 'hw',
+    short: '메모리가 초당 옮길 수 있는 바이트의 양. GB/s, TB/s 단위.',
+    example: 'HBM3 3.35 TB/s = 1초에 3.35 TB의 숫자를 GPU 계산 유닛에 흘려보낼 수 있음.',
+    long:
+      '용량(GB) 과는 다른 개념. LLM decode처럼 매 스텝 거대한 가중치를 다시 읽어야 하는 상황에서는 이 대역폭이 실질 상한이 됩니다.',
+    related: ['latency', 'weight', 'kv-cache', 'decode'],
+    learnIn: [
+      { chapterId: 'memory', anchor: 'memory-decode', label: '메모리 계층 · 심화: Decode 하한' },
+    ],
+  },
+  {
+    id: 'latency',
+    ko: '지연시간',
+    en: 'latency',
+    aliases: ['latency', '레이턴시', 'delay'],
+    category: 'hw',
+    short: '한 번의 접근·요청이 시작되고 결과가 돌아오기까지 걸리는 시간. ns/ms 단위.',
+    example: '레지스터: ~0.3 ns · L1 캐시: ~1 ns · HBM: ~100 ns · SSD: ~100 μs.',
+    long:
+      '대역폭이 "1초에 얼마나 많이"라면, 지연시간은 "한 건에 얼마나 오래". 캐시 계층은 지연시간을 줄이려고 존재합니다.',
+    related: ['bandwidth'],
+    learnIn: ['memory'],
+  },
+  {
+    id: 'quantization',
+    ko: '양자화',
+    en: 'quantization',
+    aliases: ['quant', 'INT8', 'INT4', 'Q4', 'FP8'],
+    category: 'hw',
+    short: '실수(예: fp16)로 저장돼 있는 가중치를 더 적은 비트(예: 4-bit 정수)로 압축해 메모리·대역폭을 아끼는 기법.',
+    example: '70B 모델을 FP16으로 저장하면 순수 weight 약 140 GB, INT4로 바꾸면 약 35 GB.',
+    long:
+      '정수 격자에 실수를 "스냅"하는 방식이라 오차가 조금 생깁니다. 얼마나 감내 가능한지가 관건이에요.\n' +
+      '학습은 여전히 fp16/bf16이 표준, 로컬 실행·단일 GPU 서빙에서는 INT4/Q4가 인기.',
+    related: ['weight', 'bandwidth', 'inference'],
+    learnIn: ['precision', 'memory'],
+  },
+]
+
+// id → term
+export const glossaryById: Record<string, GlossaryTerm> = Object.fromEntries(
+  glossary.map((t) => [t.id, t]),
+)
+
+/**
+ * 챕터별 맥락 설명. `${chapterId}:${termId}` 를 키로 사용.
+ * 팝오버에서 "이 장에서는" 섹션에 추가로 노출되며, 없으면 해당 섹션이 렌더링되지 않는다.
+ */
+export const chapterContext: Record<string, string> = {
+  'memory:weight':
+    '이 장에서는 이런 가중치 숫자 뭉치를 HBM에서 캐시·레지스터로 실어 나르는 비용이 문제라는 사실을 다룹니다.',
+  'memory:activation':
+    '활성값은 계산 중에만 잠깐 존재하지만, 그 순간에도 HBM 예산의 일부를 차지합니다.',
+  'memory:kv-cache':
+    '컨텍스트가 길수록 KV 캐시가 커져서 가중치와 함께 HBM 대역폭 병목의 주범이 됩니다.',
+  'memory:bandwidth':
+    'decode 한 스텝의 이론 하한은 "다시 읽어야 하는 바이트 ÷ HBM 대역폭"으로 근사할 수 있습니다.',
+  'memory:decode':
+    'decode 스텝에서는 매번 모델 전체 가중치를 스트리밍해야 해서 대역폭에 걸립니다.',
+  'memory:parameter':
+    '"70B 파라미터"는 그만큼의 숫자가 HBM에 상주해야 한다는 뜻이라 곧 GPU 용량 문제로 이어집니다.',
+  'neuron:weight':
+    '이 장에서는 뉴런 한 개가 각 입력에 서로 다른 가중치를 곱해 더한다는 정의부터 시작합니다.',
+  'neuron:activation-fn':
+    '이 장에서 σ(⋅)로 표기된 함수가 바로 활성화 함수입니다.',
+  'neuron:activation':
+    '뉴런이 σ를 통과해 낸 결과 숫자가 이 활성값이고, 다음 층의 입력이 됩니다.',
+  'training:loss':
+    '학습은 이 손실 값을 낮추는 방향으로 파라미터를 조금씩 바꾸는 반복입니다.',
+  'training:gradient':
+    '역전파가 각 파라미터의 기울기를 계산해 주면, 옵티마이저는 그 방향의 반대로 파라미터를 이동시킵니다.',
+  'training:backprop':
+    '이 장의 후반부에서 forward → loss → backward 순서를 그림으로 따라가 봅니다.',
+  'embedding:embedding':
+    '이 장은 임베딩 테이블이 어떻게 생겼고, 왜 lookup만으로 "의미"가 담기게 되는지에 집중합니다.',
+  'embedding:token':
+    '앞 장에서 만든 토큰 id 하나가 이 장에서 벡터 한 개로 바뀝니다.',
+  'attention:qkv':
+    '이 장의 데모에서 각 토큰이 만드는 Q, K, V 벡터를 눈으로 확인할 수 있습니다.',
+  'attention:softmax':
+    '점수 행렬의 각 행을 softmax로 확률화한 뒤 V를 가중합하는 과정을 시각화합니다.',
+  'attention:kv-cache':
+    '어텐션 정의에서 왜 KV만 캐시하고 Q는 캐시하지 않는지 이 장에서 자연스럽게 드러납니다.',
+}
+
+/** '${chapterId}:${termId}' 형태 키에서 챕터 맥락 문장을 얻는다. 없으면 undefined. */
+export function getChapterContext(chapterId: string | undefined, termId: string): string | undefined {
+  if (!chapterId) return undefined
+  return chapterContext[`${chapterId}:${termId}`]
+}

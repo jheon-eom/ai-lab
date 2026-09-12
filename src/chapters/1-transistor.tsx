@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { ChapterHeader } from '../components/ChapterHeader'
+import { LearningObjectives } from '../components/LearningObjectives'
+import { Quiz } from '../components/Quiz'
 
 export function TransistorChapter() {
   return (
@@ -10,7 +12,14 @@ export function TransistorChapter() {
         lead="AI의 모든 연산은 결국 이 스위치가 열고 닫힘의 결과입니다. 게이트 전압으로 소스↔드레인 사이에 전자가 흐르거나 막힙니다."
       />
 
-      <section className="section">
+      <LearningObjectives items={[
+        '트랜지스터가 gate 전압으로 source-drain 사이를 여닫는 "전기 스위치"임을 설명한다.',
+        '"켜짐=1 / 꺼짐=0"이 어떻게 디지털의 물리적 기반이 되는지 말할 수 있다.',
+        '"3nm"가 마케팅 노드 이름이지 실제 채널 길이가 아니라는 사실을 안다.',
+        '트랜지스터 수가 많고 스위칭이 빠를수록 왜 곧 "곱셈을 더 많이 할 수 있다"로 이어지는지 감각을 갖는다.',
+      ]} />
+
+      <section id="transistor-mosfet" className="section">
         <h3>MOSFET 한 개</h3>
         <p>
           현대 칩은 <b>MOSFET</b>(금속-산화막-반도체 전계효과 트랜지스터)이라는 스위치를
@@ -29,7 +38,7 @@ export function TransistorChapter() {
         </div>
       </section>
 
-      <section className="section">
+      <section id="transistor-scale" className="section">
         <h3>얼마나 작은가</h3>
         <p>
           "3 nm"가 얼마나 작은지 감이 잘 안 옵니다. 익숙한 크기와 로그 스케일로 비교해 보세요 —
@@ -73,7 +82,7 @@ export function TransistorChapter() {
         </div>
       </section>
 
-      <section className="section">
+      <section id="transistor-ai" className="section">
         <h3>왜 이게 AI와 관계 있는가</h3>
         <p>
           AI에서 실제로 소모되는 하드웨어 연산은 <b>가중치×입력의 덧셈(MAC)</b>입니다.
@@ -82,6 +91,43 @@ export function TransistorChapter() {
           그것이 곧 "더 큰 모델을 더 빨리 추론"과 동의어입니다.
         </p>
       </section>
+
+      <Quiz
+        chapterId="transistor"
+        questions={[
+          {
+            q: 'nMOS 트랜지스터는 어떤 조건에서 source↔drain이 통(通)하는가?',
+            options: ['gate 전압을 낮게(0) 걸었을 때', 'gate 전압을 높게(1) 걸어 채널을 형성했을 때', '항상 통한다', '전원을 껐을 때'],
+            answer: 1,
+            explain: 'nMOS는 gate에 충분한 양전압이 걸리면 채널이 형성되어 도통합니다. 이 켜짐/꺼짐이 논리 1/0의 물리적 기반입니다.',
+            review: { label: 'MOSFET 한 개', href: 'transistor-mosfet' },
+          },
+          {
+            q: '"3nm 공정"이라는 이름이 뜻하는 것은?',
+            options: [
+              '트랜지스터 게이트의 실제 물리 길이가 3nm',
+              '실제 채널 길이는 대개 10~20nm대이며, "3nm"는 세대(노드) 이름일 뿐',
+              '트랜지스터 하나의 면적',
+              '전자 하나의 크기',
+            ],
+            answer: 1,
+            explain: '공정 노드 이름과 실제 물리 치수는 오래전에 분리됐어요. 마케팅 명칭입니다.',
+            review: { label: '스케일 감각', href: 'transistor-scale' },
+          },
+          {
+            q: '트랜지스터가 더 작고 빠르게 만들어질수록 AI에 좋은 이유로 가장 알맞은 것은?',
+            options: [
+              '전기가 아예 안 들기 때문',
+              '같은 다이 면적에 더 많은 곱셈기·MAC 회로를 배치할 수 있어 병렬 처리량이 커지기 때문',
+              '색이 다양해지기 때문',
+              '소프트웨어가 단순해지기 때문',
+            ],
+            answer: 1,
+            explain: '핵심은 "면적당 MAC 밀도". 스위칭 속도와 밀도가 곧 병렬 곱셈 처리량, 즉 학습·추론 속도로 이어져요.',
+            review: { label: '왜 이게 AI와 관계 있는가', href: 'transistor-ai' },
+          },
+        ]}
+      />
     </>
   )
 }

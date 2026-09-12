@@ -1,7 +1,10 @@
 import { useMemo, useState } from 'react'
+import { AdvancedSection } from '../components/AdvancedSection'
 import { ChapterHeader } from '../components/ChapterHeader'
+import { ChapterTerms } from '../components/ChapterTerms'
 import { LearningObjectives } from '../components/LearningObjectives'
 import { Quiz } from '../components/Quiz'
+import { Term } from '../components/Term'
 
 type Layer = {
   name: string
@@ -17,7 +20,7 @@ const layers: Layer[] = [
   { name: 'L1 캐시', latencyNs: 1, bandwidth: '~1 TB/s', size: '32~128 KB', color: '#5bffc9', note: '코어 전용. 가장 뜨거운 데이터가 여기 산다.' },
   { name: 'L2 캐시', latencyNs: 4, bandwidth: '~500 GB/s', size: '수 MB', color: '#7c5cff', note: '코어별 or 클러스터 공유.' },
   { name: 'L3 캐시', latencyNs: 15, bandwidth: '~200 GB/s', size: '수십 MB', color: '#a08bff', note: 'CPU에서는 공유 캐시. GPU는 L2까지가 보통.' },
-  { name: 'HBM / VRAM', latencyNs: 100, bandwidth: '3.35~8 TB/s (HBM3/3e)', size: '80~192 GB', color: '#ffb84d', note: 'GPU에 붙은 대형 메모리. 모델 가중치·KV 캐시가 여기 산다.' },
+  { name: 'HBM / VRAM', latencyNs: 100, bandwidth: '3.35~8 TB/s (HBM3/3e)', size: '80~192 GB', color: '#ffb84d', note: 'GPU에 붙은 대형 메모리. 여기서 모델을 스트리밍한다.' },
   { name: 'DRAM (호스트)', latencyNs: 100, bandwidth: '~100 GB/s', size: '수백 GB', color: '#ff8c5a', note: '메인 메모리. PCIe로 GPU와 오간다.' },
   { name: 'SSD', latencyNs: 100_000, bandwidth: '~7 GB/s', size: 'TB급', color: '#ff5c7c', note: '체크포인트, 모델 로딩. 추론 중엔 안 건드림.' },
 ]
@@ -27,139 +30,194 @@ export function MemoryChapter() {
     <>
       <ChapterHeader
         eyebrow="04 · 하드웨어"
-        title="메모리 계층: LLM의 진짜 병목"
-        lead="GPU가 아무리 빨라도 데이터가 안 오면 놉니다. 최신 LLM 추론은 대부분 '계산 부족'이 아니라 '메모리 대역폭 부족'입니다."
+        title="메모리 계층: 데이터가 있어야 계산이 있다"
+        lead="GPU가 아무리 빨라도 데이터가 도착 못하면 놉니다. 이 챕터는 '메모리는 왜 계층으로 되어 있는가 · 왜 큰 모델은 캐시에 안 담기는가'까지가 기본이고, 뒤쪽 심화는 뉴런/어텐션을 배운 뒤 다시 오면 자연스럽게 이어집니다."
       />
 
       <LearningObjectives items={[
-        'HBM/L2/L1/레지스터 계층의 대략적 지연·대역폭·용량 감각을 갖는다.',
-        'LLM 추론 중 HBM을 차지하는 세 가지(가중치·KV 캐시·활성값)의 역할과 크기 스케일링을 구분한다.',
-        '왜 batch=1 decode가 HBM 대역폭에 걸리는지, 그리고 batch가 커질 때 왜 개선되는지 설명할 수 있다.',
-        'Roofline에서 커널이 memory-bound인지 compute-bound인지 arithmetic intensity로 판단한다.',
+        '레지스터→L1→L2→HBM→DRAM→SSD 순서와 각 층의 대략적 지연·대역폭·용량 감각을 갖는다.',
+        '왜 위로 갈수록 빠르고 작아지고, 아래로 갈수록 크고 느려지는지 한 문장으로 설명한다.',
+        '수 GB 크기의 모델 가중치가 왜 캐시(수십 MB)에 통째로 담기지 않는지 이해한다.',
+        '(심화) LLM 추론이 계산이 아니라 메모리 대역폭에 걸리는 상황을 뉴런·어텐션 챕터 후에 다시 볼 수 있다.',
       ]} />
 
-      <section className="section">
-        <h3>피라미드</h3>
-        <p>위로 갈수록 빠르고 작고 비쌉니다. 아래로 갈수록 느리고 크고 쌉니다.</p>
+      <ChapterTerms ids={['weight', 'bandwidth', 'latency', 'activation', 'kv-cache', 'decode']} />
+
+      <section id="memory-pyramid" className="section">
+        <h3>1) 피라미드: 빠르면 작고, 크면 느리다</h3>
+        <p>
+          컴퓨터의 메모리는 <b>딱 하나</b>가 아니라, 아주 빠르지만 작은 것부터 아주 크지만 느린 것까지 여러 층이 쌓여 있어요.
+          위쪽은 프로세서 코어에 붙어있는 <b>레지스터·캐시</b>, 아래쪽은 우리가 흔히 아는 <b>DRAM·SSD</b>입니다.
+          트레이드오프는 한 문장으로 정리됩니다 — <b>빠른 저장소는 비싸서 크게 못 만든다</b>.
+        </p>
         <div className="card padded">
           {layers.map((l, i) => (
             <MemoryBar key={l.name} l={l} i={i} />
           ))}
         </div>
+        <div className="callout">
+          <b>왜 GPU에는 HBM이 붙어 있나?</b> LLM은 매 계산마다 어마어마한 양의 숫자(=<Term id="weight">가중치</Term>)를 읽어야 합니다.
+          일반 DRAM(~100 GB/s)으로는 계산 유닛이 놀아버려요. 그래서 GPU 다이(die) 옆에 <b>초고대역폭 메모리(HBM)</b>를
+          바로 붙여, 3~8 TB/s로 숫자를 퍼올려 넣습니다 — 이 초당 처리량을 <Term id="bandwidth">대역폭</Term>이라 부릅니다.
+        </div>
       </section>
 
-      <section className="section">
-        <h3>그래서 메모리에는 정확히 뭐가 들어있는가</h3>
+      <section id="memory-scale" className="section">
+        <h3>2) 왜 큰 모델은 캐시에 안 들어가는가</h3>
         <p>
-          "LLM이 메모리를 많이 쓴다"의 실체는 <b>딱 세 가지 데이터</b>입니다.
-          각각이 어떤 역할이고, 어디에 살고, 얼마나 큰지 짚어봅시다. 이 세 가지가 <b>HBM을 얼마나 차지하는지</b>가
-          곧 "이 GPU에 이 모델이 들어가느냐"를 결정합니다.
+          여기서 처음으로 <b>"모델의 크기"</b>가 이야기에 등장합니다. 지금은 <Term id="weight">가중치</Term>가 무엇인지 정확히 몰라도 좋아요 —
+          <b>모델이 담고 있는 숫자들의 총합</b>이라고만 생각하면 됩니다. 뉴런 챕터에서 곧 자세히 배웁니다.
         </p>
-        <MemoryContentsCards />
-        <MemoryBreakdownExample />
-      </section>
-
-      <section className="section">
-        <h3>왜 캐시에 못 담고 매 스텝 HBM에서 다시 읽나</h3>
         <p>
-          위 피라미드에서 캐시(L1/L2)는 최대 <b>수십 MB</b> 수준입니다.
-          그런데 Llama 3 8B의 가중치만 <b>16 GB</b>, 70B는 <b>140 GB</b>예요. <b>모델 전체는커녕 한 층의 가중치도 캐시에 안 들어갑니다.</b>
-          그래서 GPU는 매 토큰마다 HBM에서 가중치를 <b>스트리밍</b>합니다 — 조금씩 잘라 캐시·레지스터로 흘려보내며 곱하고 버리기.
+          위 피라미드에서 캐시(L1/L2)는 최대 <b>수십 MB</b> 수준입니다. 그런데 요즘 오픈 LLM 하나의 크기는 <b>수 GB에서 수백 GB</b>예요.
+          <b>모델 전체는커녕 한 층의 숫자도 캐시에 안 들어갑니다.</b>
+          그래서 GPU는 매번 필요한 조각만 HBM에서 <b>스트리밍</b>해서 계산 유닛에 흘려보내고, 다 쓰면 버리고 다음 조각을 또 읽어옵니다.
         </p>
         <CacheVsWeightsVisual />
-        <WeightStreamingFlow />
-      </section>
-
-      <section className="section">
-        <h3>메모리 예산 계산기</h3>
-        <p>
-          모델·정밀도·컨텍스트·배치를 바꿔 보면서 <b>HBM 어디에 몇 GB가 쌓이는지</b> 직접 확인해 보세요.
-          GPU 용량 선을 넘으면 그 조합은 <b>한 GPU에 안 들어가는</b> 상황입니다 (실제로는 멀티-GPU로 나누거나 오프로드하죠).
-        </p>
-        <MemoryBudgetCalc />
-      </section>
-
-      <section className="section">
-        <h3>왜 이게 중요한가</h3>
-        <p>
-          <b>전제</b>: batch=1로 토큰 한 개를 decode하는 상황에서, 캐시에 못 담기는 <b>모델 가중치</b>는
-          매 스텝 HBM에서 다시 읽어야 합니다. 70B fp16이면 그 무게가 <b>약 140 GB</b>.
-          H100 SXM(HBM3, 3.35 TB/s)으로 나누면 이론 하한이 대략 <b>42 ms/token</b> 수준입니다.
-          계산량이 아니라 <b>메모리를 읽어오는 속도</b>가 답을 결정하는 순간입니다.
-        </p>
-        <pre>{`토큰당 이론 하한 ≈ (모델 파라미터 바이트) / (HBM 대역폭)
-                ≈ 140 GB / 3.35 TB/s
-                ≈ ~42 ms   ← batch=1, decode, 가중치만 고려한 매우 단순화된 계산`}</pre>
-        <div className="callout warn">
-          위 수식은 <b>배치=1, decode 스텝, 활성화·KV 캐시·오버헤드 무시</b>라는 강한 전제 아래의 감각용 근사입니다.
-          실제로는 KV 캐시 로드, 커널 오버헤드, 커널 fusion, 통신, 정밀도 등에 따라 결과가 달라져요.
-          그래도 이 수식이 유용한 이유는, <b>"왜 GPU가 아무리 빨라도 batch=1 decode가 이 이상 못 빨라지는지"</b>를
-          한 줄로 설명해 주기 때문입니다.
-        </div>
-        <div className="callout">
-          <b>HBM은 세대마다 대역폭이 크게 달라집니다.</b>
-          <ul style={{ margin: '8px 0 0', paddingLeft: 18, lineHeight: 1.8 }}>
-            <li>H100 SXM · HBM3 80 GB · <b>3.35 TB/s</b></li>
-            <li>H200 · HBM3e 141 GB · <b>4.8 TB/s</b></li>
-            <li>B200 · HBM3e 최대 <b>~192 GB · 8 TB/s</b></li>
-          </ul>
-          같은 70B 모델이라도 어느 GPU에서 돌리느냐에 따라 하한이 몇 배씩 바뀌는 이유입니다.
-        </div>
-      </section>
-
-      <section className="section">
-        <h3>Prefill · Decode · KV 캐시 · Batch</h3>
-        <p>
-          같은 "메모리 대역폭 병목"이라도 실제 서빙에서는 세 가지 상황이 겹쳐서 나타납니다.
-        </p>
-        <div className="card padded">
-          <ul className="dim" style={{ margin: 0, paddingLeft: 20, lineHeight: 1.9 }}>
-            <li><b>Prefill</b>은 프롬프트 전체 토큰을 한꺼번에 처리하는 큰 MatMul 덩어리 → compute-bound에 가까움.
-              여기서는 오히려 <b>Tensor Core FLOPs</b>가 병목이 될 수 있습니다.</li>
-            <li><b>Decode</b>는 한 토큰씩 뽑는 memory-bound 상황 → 매 스텝 <b>가중치 + KV 캐시</b>를 HBM에서 읽습니다.
-              위 42 ms 계산이 여기에 해당해요.</li>
-            <li><b>KV 캐시</b>는 컨텍스트가 길수록 커집니다(레이어 수 × 2 × head 수 × head 차원 × 시퀀스 길이).
-              긴 컨텍스트 decode에서 KV 캐시 로드가 가중치 로드에 맞먹거나 넘어서기도 합니다.</li>
-            <li><b>Batch</b>가 커지면 같은 가중치 로드를 여러 시퀀스가 공유하므로 <b>처리량이 거의 배수로</b> 뜁니다.
-              단, 각 시퀀스의 KV 캐시는 공유되지 않아 메모리 소비는 그대로 늘어납니다.</li>
-          </ul>
-        </div>
       </section>
 
       <Quiz
         chapterId="memory"
         questions={[
           {
-            q: '같은 70B fp16 모델을 H100 SXM(3.35 TB/s) 위에서 batch=1로 decode할 때, 이론 하한(가중치 로드만 고려)에 가장 가까운 값은?',
-            options: ['~4 ms/token', '~42 ms/token', '~200 ms/token', 'HBM과 상관없다'],
+            q: '메모리 계층에서 "위로 갈수록 어떤 특성"인가?',
+            options: ['빠르고 크고 비싸다', '빠르고 작고 비싸다', '느리고 크고 싸다', '빠르고 크고 싸다'],
             answer: 1,
-            explain: '140 GB / 3.35 TB/s ≈ 41.8 ms/token. 실제로는 KV 캐시·오버헤드로 더 큼.',
+            explain: '위쪽(레지스터·캐시)은 코어에 붙어 지연이 짧고 대역폭이 크지만, 실리콘 면적을 많이 먹어 용량은 작아요.',
+            review: { label: '피라미드', href: 'memory-pyramid' },
           },
           {
-            q: '컨텍스트를 4k → 32k로 8배 늘렸다. KV 캐시 크기와 decode 스텝당 KV 로드는 대략 몇 배가 되는가?',
-            options: ['둘 다 그대로', 'KV 8×, 로드 그대로', 'KV 8×, 로드도 8× (스텝마다 전체 KV 재로드)', 'KV 64×'],
-            answer: 2,
-            explain: 'KV 캐시는 컨텍스트에 선형 비례. decode에서는 매 스텝마다 전체 KV를 다시 읽어야 하므로 로드 바이트도 같은 배수로 커진다.',
+            q: 'GPU에 HBM이 붙어 있는 주된 이유는?',
+            options: [
+              '가격이 가장 싸서',
+              '계산 유닛이 놀지 않도록 초당 수 TB의 숫자를 공급하기 위해',
+              '용량이 SSD보다 커서',
+              'CPU가 접근하기 편해서',
+            ],
+            answer: 1,
+            explain: 'GPU의 연산 처리량이 워낙 커서, 일반 DRAM 대역폭으로는 데이터를 대주지 못해요. HBM은 GPU 다이 옆에 붙어 3~8 TB/s로 공급합니다.',
+            review: { label: '피라미드', href: 'memory-pyramid' },
           },
           {
-            q: '"GPU 캐시(L1/L2)는 LLM에서 무의미하다"는 표현이 부적절한 이유는?',
-            options: ['LLM은 캐시를 아예 안 씀', '한 층 W 안의 타일 재사용에는 L2 히트가 살아 있음', '캐시 크기가 곧 대역폭이라서', 'HBM이 없기 때문'],
+            q: '16 GB짜리 LLM 가중치를 GPU L2 캐시(수십 MB)에 <b>통째로</b> 담을 수 있을까?',
+            options: ['가능하다', '불가능하다 — 캐시가 수천 배 작아서 조각 단위로만 재사용 가능', '아무 관계 없다', '캐시가 오히려 더 크다'],
             answer: 1,
-            explain: '층 전체 W가 캐시에 안 들어갈 뿐, 타일 단위(m×n) 재사용에는 캐시가 여전히 작동한다. Batch가 크거나 prefill에서는 그 효과가 커짐.',
+            explain: 'L2가 수십 MB 수준이라 16 GB는 통째로 못 담아요. 대신 "지금 곱하고 있는 작은 조각"만 잠깐 캐시에 머무를 수 있습니다.',
+            review: { label: '캐시 vs 가중치 시각화', href: 'memory-scale' },
           },
         ]}
       />
 
-      <section className="section">
-        <h3>연산/메모리 비율 — Roofline</h3>
-        <p>
-          H100 기준 <b>fp16 Tensor 코어 ~989 TFLOPS(dense)</b>, HBM3 <b>3.35 TB/s</b>.
-          비율은 대략 <b>~300 FLOP/byte</b>. 이 지점을 <b>roofline</b>이라 부르고,
-          이보다 낮은 연산 밀도의 커널은 무조건 <b>메모리 바운드</b>입니다.
-          Attention의 softmax, LayerNorm, 그리고 batch=1 decode의 대부분이 여기 걸립니다.
-        </p>
-        <RooflinePlot />
-      </section>
+      <AdvancedSection
+        id="memory-contents"
+        title="메모리에는 정확히 뭐가 살고 있는가 (가중치·KV 캐시·활성값)"
+        summary="'LLM이 메모리를 많이 쓴다'의 실체를 세 가지 데이터로 쪼개서 봅니다."
+        prereq="뉴런(가중치) · 어텐션(KV 캐시) 챕터를 먼저 보고 오면 훨씬 잘 읽힙니다."
+      >
+        <section className="section">
+          <p>
+            LLM <Term id="inference">추론</Term> 중 HBM을 차지하는 데이터는 크게 <b>딱 세 가지</b>입니다 —
+            학습된 <Term id="weight">가중치</Term>, 이어지는 대화 상태인 <Term id="kv-cache">KV 캐시</Term>, 그리고 계산 중간값인 <Term id="activation">활성값</Term>이에요.
+            각각이 어떤 역할이고, 어디에 살고, 얼마나 큰지 짚어봅시다. 이 세 가지가 <b>HBM을 얼마나 차지하는지</b>가
+            곧 "이 GPU에 이 모델이 들어가느냐"를 결정합니다.
+          </p>
+          <MemoryContentsCards />
+          <MemoryBreakdownExample />
+        </section>
+      </AdvancedSection>
+
+      <AdvancedSection
+        id="memory-decode"
+        title="Decode에서 왜 매 스텝 HBM을 다시 읽는가"
+        summary="한 토큰을 만들기 위해 모델의 모든 층 숫자를 HBM에서 흘려보내는 이유와 시각화."
+        prereq="트랜스포머 · 어텐션 챕터 후에 오면 '왜 이렇게까지?'가 잡힙니다."
+      >
+        <section className="section">
+          <p>
+            트랜스포머는 여러 층(예: 32~80층)이 순서대로 계산됩니다. 각 층의 가중치가 이미 캐시에 안 들어간다고 위에서 봤죠?
+            그래서 <Term id="decode">Decode</Term> 스텝에서 <b>토큰 하나</b>를 만드는 데도 각 층의 가중치를 HBM → 캐시 → 레지스터로 <b>다시</b> 흘려보내야 합니다.
+            아래 시각화의 "▶ next layer" 버튼을 눌러 보세요.
+          </p>
+          <WeightStreamingFlow />
+        </section>
+
+        <section className="section">
+          <h4>Prefill · Decode · KV 캐시 · Batch</h4>
+          <p>
+            같은 "메모리 대역폭 병목"이라도 실제 서빙에서는 세 가지 상황이 겹쳐서 나타납니다.
+          </p>
+          <div className="card padded">
+            <ul className="dim" style={{ margin: 0, paddingLeft: 20, lineHeight: 1.9 }}>
+              <li><b>Prefill</b>은 프롬프트 전체 토큰을 한꺼번에 처리하는 큰 MatMul 덩어리 → compute-bound에 가까움.
+                여기서는 오히려 <b>Tensor Core FLOPs</b>가 병목이 될 수 있습니다.</li>
+              <li><b>Decode</b>는 한 토큰씩 뽑는 memory-bound 상황 → 매 스텝 <b>가중치 + KV 캐시</b>를 HBM에서 읽습니다.</li>
+              <li><b>KV 캐시</b>는 컨텍스트가 길수록 커집니다(레이어 수 × 2 × head 수 × head 차원 × 시퀀스 길이).
+                긴 컨텍스트 decode에서 KV 캐시 로드가 가중치 로드에 맞먹거나 넘어서기도 합니다.</li>
+              <li><b>Batch</b>가 커지면 같은 가중치 로드를 여러 시퀀스가 공유하므로 <b>처리량이 거의 배수로</b> 뜁니다.
+                단, 각 시퀀스의 KV 캐시는 공유되지 않아 메모리 소비는 그대로 늘어납니다.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section className="section">
+          <h4>왜 이게 중요한가 — batch=1 decode 예시</h4>
+          <p>
+            <b>전제</b>: batch=1로 토큰 한 개를 decode하는 상황에서, 캐시에 못 담기는 <b>모델 가중치</b>는
+            매 스텝 HBM에서 다시 읽어야 합니다. 70B fp16이면 그 무게가 <b>약 140 GB</b>.
+            H100 SXM(HBM3, 3.35 TB/s)으로 나누면 이론 하한이 대략 <b>42 ms/token</b> 수준입니다.
+            계산량이 아니라 <b>메모리를 읽어오는 속도</b>가 답을 결정하는 순간입니다.
+          </p>
+          <pre>{`토큰당 이론 하한 ≈ (모델 파라미터 바이트) / (HBM 대역폭)
+                ≈ 140 GB / 3.35 TB/s
+                ≈ ~42 ms   ← batch=1, decode, 가중치만 고려한 매우 단순화된 계산`}</pre>
+          <div className="callout warn">
+            위 수식은 <b>배치=1, decode 스텝, 활성화·KV 캐시·오버헤드 무시</b>라는 강한 전제 아래의 감각용 근사입니다.
+            실제로는 KV 캐시 로드, 커널 오버헤드, 커널 fusion, 통신, 정밀도 등에 따라 결과가 달라져요.
+            그래도 이 수식이 유용한 이유는, <b>"왜 GPU가 아무리 빨라도 batch=1 decode가 이 이상 못 빨라지는지"</b>를
+            한 줄로 설명해 주기 때문입니다.
+          </div>
+          <div className="callout">
+            <b>HBM은 세대마다 대역폭이 크게 달라집니다.</b>
+            <ul style={{ margin: '8px 0 0', paddingLeft: 18, lineHeight: 1.8 }}>
+              <li>H100 SXM · HBM3 80 GB · <b>3.35 TB/s</b></li>
+              <li>H200 · HBM3e 141 GB · <b>4.8 TB/s</b></li>
+              <li>B200 · HBM3e 최대 <b>~192 GB · 8 TB/s</b></li>
+            </ul>
+            같은 70B 모델이라도 어느 GPU에서 돌리느냐에 따라 하한이 몇 배씩 바뀌는 이유입니다.
+          </div>
+        </section>
+      </AdvancedSection>
+
+      <AdvancedSection
+        id="memory-budget"
+        title="메모리 예산 계산기"
+        summary="모델·정밀도·컨텍스트·배치를 바꿔가며 HBM 어디에 몇 GB가 쌓이는지 눈으로 확인합니다."
+        prereq="정밀도(FP16/FP8/INT4) · 어텐션 챕터 후에 각 항목의 의미가 잡힙니다."
+      >
+        <section className="section">
+          <p>
+            GPU 용량 선을 넘으면 그 조합은 <b>한 GPU에 안 들어가는</b> 상황입니다 (실제로는 멀티-GPU로 나누거나 오프로드하죠).
+          </p>
+          <MemoryBudgetCalc />
+        </section>
+      </AdvancedSection>
+
+      <AdvancedSection
+        id="memory-roofline"
+        title="Roofline — 연산/메모리 비율"
+        summary="커널이 memory-bound인지 compute-bound인지 판단하는 표준 시각화."
+        prereq="행렬 곱 · 트랜스포머 챕터를 먼저 보면 커널 이름들이 익숙해집니다."
+      >
+        <section className="section">
+          <p>
+            H100 기준 <b>fp16 Tensor 코어 ~989 TFLOPS(dense)</b>, HBM3 <b>3.35 TB/s</b>.
+            비율은 대략 <b>~300 FLOP/byte</b>. 이 지점을 <b>roofline</b>이라 부르고,
+            이보다 낮은 연산 밀도의 커널은 무조건 <b>메모리 바운드</b>입니다.
+            Attention의 softmax, LayerNorm, 그리고 batch=1 decode의 대부분이 여기 걸립니다.
+          </p>
+          <RooflinePlot />
+        </section>
+      </AdvancedSection>
     </>
   )
 }
@@ -277,18 +335,18 @@ function CacheVsWeightsVisual() {
   const items = [
     { label: 'GPU L1 캐시', bytes: 0.128, color: '#5bffc9' },
     { label: 'GPU L2 캐시', bytes: 50, color: '#7c5cff' },
-    { label: 'Llama 3 8B 한 층 가중치', bytes: 500, color: '#ffb84d' },
-    { label: 'Llama 3 8B 전체 가중치', bytes: 16_000, color: '#ff8c5a' },
-    { label: 'Llama 3 70B 전체 가중치', bytes: 140_000, color: '#ff5c7c' },
+    { label: 'Llama 3 8B 한 층 숫자', bytes: 500, color: '#ffb84d' },
+    { label: 'Llama 3 8B 전체', bytes: 16_000, color: '#ff8c5a' },
+    { label: 'Llama 3 70B 전체', bytes: 140_000, color: '#ff5c7c' },
   ]
   const maxLog = Math.log10(Math.max(...items.map((i) => i.bytes)))
   const minLog = Math.log10(0.1)
 
   return (
     <div className="card padded">
-      <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 6 }}>working set vs 캐시 크기</div>
+      <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 6 }}>모델 크기 vs 캐시 크기 (로그 스케일)</div>
       <div className="dim" style={{ fontSize: 13, marginBottom: 12 }}>
-        로그 스케일. LLM의 가중치는 <b>캐시보다 수만~수백만 배</b> 큽니다. 캐시 히트로 재사용할 수 있는 크기가 아니에요.
+        LLM의 숫자 뭉치는 <b>캐시보다 수만~수백만 배</b> 큽니다. 캐시 히트로 통째 재사용할 수 있는 크기가 아니에요.
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
         {items.map((it) => {
@@ -311,9 +369,9 @@ function CacheVsWeightsVisual() {
       </div>
       <div className="callout" style={{ marginTop: 14 }}>
         <b>CPU 상식</b>: "자주 쓰는 데이터는 캐시에 담으면 빨라진다."<br />
-        <b>LLM에서 캐시가 여전히 하는 일</b>: 한 층의 W 안에서 <b>타일 단위로는 재사용</b>이 크게 일어납니다.
-        하지만 <b>층 전체 W나 여러 층 W가 스텝 간에 캐시에 남지는 않음</b> — 크기가 너무 큼.
-        그래서 GPU 설계는 캐시를 키우기보다 <b>HBM 대역폭을 극단적으로 늘리는 방향</b>으로 진화했습니다 (H100 3.35 TB/s, B200 8 TB/s).
+        <b>LLM에서 캐시가 여전히 하는 일</b>: 지금 곱하는 <b>작은 조각(타일)</b>은 캐시에 잠깐 머물러 여러 번 재사용됩니다.
+        하지만 <b>모델 전체나 한 층의 숫자 전부</b>가 캐시에 남지는 못해요 — 너무 크니까요.
+        그래서 GPU는 캐시를 키우기보다 <b>HBM 대역폭을 극단적으로 늘리는 방향</b>으로 진화했습니다 (H100 3.35 TB/s, B200 8 TB/s).
       </div>
     </div>
   )
@@ -672,14 +730,26 @@ function RooflinePlot() {
   }
   const roofPath = roofPoints.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${toX(x).toFixed(1)} ${toY(y).toFixed(1)}`).join(' ')
 
-  type Kernel = { name: string; ai: number; achieved: number; color: string; note: string }
+  // labelDx / labelDy: 점(dot) 기준 라벨 오프셋(px). anchor 로 정렬 제어.
+  type Kernel = {
+    name: string
+    ai: number
+    achieved: number
+    color: string
+    note: string
+    labelDx?: number
+    labelDy?: number
+    anchor?: 'start' | 'end' | 'middle'
+  }
   const kernels: Kernel[] = [
     { name: 'LayerNorm', ai: 0.5, achieved: 0.5 * bw * 0.7, color: '#ff5c7c', note: '메모리 바운드' },
     { name: 'Softmax', ai: 1, achieved: 1 * bw * 0.7, color: '#ffb84d', note: '메모리 바운드' },
     { name: 'Decode MatMul (batch=1)', ai: 2, achieved: 2 * bw * 0.75, color: '#ff8c5a', note: 'HBM 병목' },
     { name: 'Attention (Q·Kᵀ, 짧은 seq)', ai: 10, achieved: 10 * bw * 0.7, color: '#7c5cff', note: '메모리 바운드' },
-    { name: 'Prefill MatMul (긴 seq)', ai: 800, achieved: peak * 0.7, color: '#00ffb0', note: '연산 바운드' },
-    { name: 'GEMM (batch 32, 큰 d)', ai: 1500, achieved: peak * 0.75, color: '#5bffc9', note: '연산 바운드' },
+    // compute-bound 두 커널은 우측 상단 knee/COMPUTE BOUND 라벨과 겹치므로 점 아래·왼쪽으로 오프셋
+    // Prefill과 GEMM은 y가 거의 같은 지붕 위 점이라 서로 겹치지 않도록 vertical stagger를 크게 준다
+    { name: 'Prefill MatMul (긴 seq)', ai: 800, achieved: peak * 0.7, color: '#00ffb0', note: '연산 바운드', labelDx: -8, labelDy: 22, anchor: 'end' },
+    { name: 'GEMM (batch 32, 큰 d)', ai: 1500, achieved: peak * 0.75, color: '#5bffc9', note: '연산 바운드', labelDx: -8, labelDy: 46, anchor: 'end' },
   ]
 
   const format = (n: number) => (n < 1 ? n.toFixed(2) : n < 100 ? n.toFixed(0) : n >= 1000 ? `${(n / 1000).toFixed(1)}k` : n.toFixed(0))
@@ -721,29 +791,49 @@ function RooflinePlot() {
         {/* roofline */}
         <path d={roofPath} fill="none" stroke="#00ffb0" strokeWidth="2.5" />
 
-        {/* knee */}
+        {/* knee — 라벨은 knee 점 왼쪽 위 대각으로 빼서 COMPUTE BOUND 라벨과 겹치지 않게 */}
         <circle cx={toX(Math.log10(knee))} cy={toY(Math.log10(peak))} r="4" fill="#00ffb0" />
-        <text x={toX(Math.log10(knee)) + 8} y={toY(Math.log10(peak)) - 6} fill="#00ffb0" fontSize="11" fontFamily="ui-monospace">
+        <text
+          x={toX(Math.log10(knee)) - 10}
+          y={toY(Math.log10(peak)) - 10}
+          textAnchor="end"
+          fill="#00ffb0"
+          fontSize="11"
+          fontFamily="ui-monospace"
+        >
           knee ≈ {knee.toFixed(0)} FLOP/byte
         </text>
 
-        {/* labels: bandwidth region */}
+        {/* labels: bandwidth region — MEMORY는 좌하단 음영 위, COMPUTE는 우상단 안전 지대 */}
         <text x={toX(-1.6)} y={toY(1.4)} fill="#ffb84d" fontSize="11" fontFamily="ui-monospace">
           MEMORY BOUND
         </text>
-        <text x={toX(2.6)} y={toY(3.0)} fill="#00ffb0" fontSize="11" fontFamily="ui-monospace">
+        <text
+          x={W - padR - 6}
+          y={padT + 14}
+          textAnchor="end"
+          fill="#00ffb0"
+          fontSize="11"
+          fontFamily="ui-monospace"
+        >
           COMPUTE BOUND
         </text>
 
         {/* kernels */}
-        {kernels.map((k) => (
-          <g key={k.name}>
-            <circle cx={toX(Math.log10(k.ai))} cy={toY(Math.log10(k.achieved))} r="5" fill={k.color} stroke="#000" strokeWidth="1" />
-            <text x={toX(Math.log10(k.ai)) + 8} y={toY(Math.log10(k.achieved)) - 6} fill={k.color} fontSize="11">
-              {k.name}
-            </text>
-          </g>
-        ))}
+        {kernels.map((k) => {
+          const cx = toX(Math.log10(k.ai))
+          const cy = toY(Math.log10(k.achieved))
+          const dx = k.labelDx ?? 8
+          const dy = k.labelDy ?? -6
+          return (
+            <g key={k.name}>
+              <circle cx={cx} cy={cy} r="5" fill={k.color} stroke="#000" strokeWidth="1" />
+              <text x={cx + dx} y={cy + dy} textAnchor={k.anchor ?? 'start'} fill={k.color} fontSize="11">
+                {k.name}
+              </text>
+            </g>
+          )
+        })}
 
         {/* axis labels */}
         <text x={(W + padL) / 2} y={H - 8} textAnchor="middle" fill="#9a9aa8" fontSize="12">

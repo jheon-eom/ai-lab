@@ -511,10 +511,38 @@ pre {
 }
 .palette-item .palette-title {
   font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 .palette-item .palette-sub {
   font-size: 11px;
   color: var(--text-mute);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.palette-item .palette-en {
+  font-size: 11px;
+}
+.palette-item .palette-kind {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.palette-item .palette-hit {
+  font-size: 10px;
+  color: var(--text-dim);
+  border-color: #7c5cff44;
+  background: #0b0916;
+}
+.palette-summary {
+  font-size: 11px;
+  padding: 8px 16px 4px;
+  border-bottom: 1px solid var(--border);
 }
 .palette-empty {
   padding: 24px;
@@ -585,6 +613,409 @@ pre {
 .section .warn {
   border-left-color: var(--warn);
   background: #14100a;
+}
+
+/* Advanced (collapsible) section — 심화 접기 */
+.section.advanced {
+  border: 1px dashed #7c5cff55;
+  border-radius: 12px;
+  padding: 6px 16px 8px;
+  margin: 32px 0;
+  background: linear-gradient(180deg, #0a081566 0%, transparent 40%);
+}
+.section.advanced .advanced-head {
+  padding: 6px 0 4px;
+}
+.section.advanced .advanced-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: transparent;
+  border: none;
+  padding: 6px 0;
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.section.advanced .advanced-toggle:hover {
+  background: transparent;
+}
+.section.advanced .advanced-title {
+  letter-spacing: -0.01em;
+}
+.section.advanced .advanced-caret {
+  color: #a08bff;
+  font-size: 14px;
+  margin-left: 2px;
+}
+.section.advanced .advanced-summary {
+  font-size: 13px;
+  margin: 2px 0 4px 4px;
+  color: var(--text-dim);
+  max-width: 780px;
+}
+.section.advanced .advanced-prereq {
+  font-size: 11px;
+  color: #a08bff;
+  margin: 4px 0 8px 4px;
+}
+.section.advanced .advanced-body {
+  padding-top: 4px;
+}
+.section.advanced .advanced-body > .section {
+  margin: 20px 0;
+}
+.section.advanced .advanced-body > .section:first-child {
+  margin-top: 6px;
+}
+.section.advanced .advanced-body > .section:last-child {
+  margin-bottom: 6px;
+}
+
+/* Quiz "review this section" target flash */
+.review-target-flash {
+  animation: reviewFlash 1.2s ease-out;
+  border-radius: 8px;
+}
+@keyframes reviewFlash {
+  0%   { box-shadow: 0 0 0 0 #ffb84d00, 0 0 0 6px #ffb84d00; }
+  25%  { box-shadow: 0 0 0 2px #ffb84dcc, 0 0 24px 4px #ffb84d55; }
+  100% { box-shadow: 0 0 0 0 #ffb84d00, 0 0 0 0 #ffb84d00; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .review-target-flash { animation: none; outline: 2px dashed var(--warn); outline-offset: 4px; }
+}
+
+/* ── Chapter prep card (이 장에서 사용할 용어) ───────────────────── */
+.chapter-terms {
+  border: 1px dashed #7c5cff55;
+  background: linear-gradient(180deg, #0a081566 0%, transparent 70%);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin: 0 0 20px;
+}
+.chapter-terms-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.chapter-terms-eyebrow {
+  font-size: 10px;
+  color: #a08bff;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.chapter-terms-hint { font-size: 11px; }
+.chapter-terms-list {
+  row-gap: 8px;
+}
+.chapter-terms-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
+.chapter-terms-cat {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+
+/* ── Glossary page ─────────────────────────────────────────────── */
+.glossary-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.glossary-search {
+  width: 100%;
+  padding: 10px 14px;
+  font-size: 15px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  color: var(--text);
+}
+.glossary-meta {
+  font-size: 11px;
+  margin: 10px 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.glossary-reset {
+  padding: 2px 10px;
+  font-size: 11px;
+}
+.glossary-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+@media (max-width: 720px) {
+  .glossary-list { grid-template-columns: 1fr; }
+}
+.glossary-item-link {
+  display: block;
+  padding: 14px 16px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+.glossary-item-link:hover,
+.glossary-item-link:focus-visible {
+  border-color: #7c5cff88;
+  background: var(--bg-elev-2);
+}
+.glossary-item-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.glossary-item-ko {
+  font-weight: 600;
+  font-size: 16px;
+}
+.glossary-item-en {
+  font-size: 12px;
+  color: var(--text-mute);
+}
+.glossary-item-cat {
+  font-size: 10px;
+  color: #a08bff;
+  border-color: #7c5cff44;
+  margin-left: auto;
+}
+.glossary-item-short {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.glossary-empty {
+  padding: 20px;
+  text-align: center;
+}
+.glossary-back {
+  cursor: pointer;
+  color: var(--text-dim);
+}
+.glossary-back:hover { color: var(--text); }
+.glossary-example {
+  background: var(--bg-elev);
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  overflow-x: auto;
+}
+.glossary-long p {
+  margin: 0 0 10px;
+  max-width: 780px;
+  line-height: 1.7;
+}
+.glossary-formula {
+  background: #0b0916;
+  border: 1px solid #7c5cff44;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-family: var(--mono);
+  font-size: 14px;
+  margin-top: 10px;
+  overflow-x: auto;
+}
+.glossary-related {
+  text-decoration: none;
+  cursor: pointer;
+}
+.glossary-related:hover { background: #1a1a22; border-color: #7c5cff77; }
+.glossary-learnin {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.glossary-learnin a {
+  color: var(--accent);
+}
+
+/* ── Term (본문 용어 팝오버 트리거 + 인라인 링크) ────────────────── */
+.term-trigger {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  padding: 0 4px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px dashed #7c5cffaa;
+  border-radius: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: background 100ms ease, border-color 100ms ease;
+}
+.term-trigger:hover,
+.term-trigger.open {
+  background: #7c5cff22;
+  border-bottom-color: #a08bff;
+}
+.term-trigger-icon {
+  font-size: 10px;
+  color: #a08bff;
+  border: 1px solid #7c5cff77;
+  border-radius: 999px;
+  padding: 0 4px;
+  line-height: 1.4;
+  transform: translateY(-2px);
+}
+.term-inline {
+  display: inline;
+  background: transparent;
+  border: none;
+  border-bottom: 1px dashed #7c5cff77;
+  border-radius: 0;
+  padding: 0 2px;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.term-inline:hover {
+  background: #7c5cff22;
+}
+
+/* ── Term popover (다이얼로그) ─────────────────────────────────── */
+.term-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.term-popover {
+  background: var(--bg-elev);
+  border: 1px solid #7c5cff55;
+  border-radius: 14px;
+  padding: 20px 22px;
+  width: min(520px, 100%);
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  color: var(--text);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+}
+.term-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.term-title {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.term-en {
+  font-size: 13px;
+  color: var(--text-mute);
+  font-family: var(--mono);
+  font-weight: 400;
+}
+.term-cat {
+  font-size: 10px;
+  color: #a08bff;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+.term-close {
+  font-size: 14px;
+  padding: 4px 10px;
+}
+.term-short {
+  font-size: 15px;
+  line-height: 1.65;
+  margin: 10px 0;
+}
+.term-example,
+.term-chapter-ctx,
+.term-related {
+  margin: 14px 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--bg-elev-2);
+  border: 1px solid var(--border);
+}
+.term-chapter-ctx {
+  border-color: #7c5cff44;
+  background: #0b0916;
+}
+.term-eyebrow {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.term-related-chip {
+  background: #101014;
+  cursor: pointer;
+}
+.term-related-chip:hover {
+  background: #1a1a22;
+}
+.term-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+.term-learnin {
+  font-size: 12px;
+  line-height: 1.6;
+}
+.term-learnin a {
+  color: var(--accent);
+}
+
+@media (max-width: 520px) {
+  .term-popover { padding: 16px; }
+  .term-title { font-size: 18px; }
+}
+
+/* Quiz "review this section" back-link */
+.quiz-review-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid #ffb84d55;
+  color: var(--warn);
+  background: #14100a;
+  font-size: 11px;
+  font-family: var(--mono);
+  margin-top: 6px;
+  cursor: pointer;
+}
+.quiz-review-link:hover {
+  background: #1b1710;
 }
 
 .card {
