@@ -178,6 +178,15 @@ export const chapters: Chapter[] = [
     keywords: ['prompt', '프롬프트', '명세', 'spec', 'task', '작업 명세', 'few-shot', 'temperature'],
     Component: l(() => import('./15-prompt-spec'), 'PromptSpecChapter'),
   },
+  {
+    id: 'prompt-evaluation',
+    title: '프롬프트 평가와 개선',
+    subtitle: '평가 세트 · 회귀',
+    group: '활용과 검증',
+    hasQuiz: true,
+    keywords: ['evaluation', '평가', 'eval', 'regression', '회귀', 'holdout', '검증 세트', 'A/B'],
+    Component: l(() => import('./16-prompt-evaluation'), 'PromptEvaluationChapter'),
+  },
 ]
 
 export const quizChapterIds = new Set(chapters.filter((c) => c.hasQuiz).map((c) => c.id))

@@ -615,7 +615,7 @@ export const glossary: GlossaryTerm[] = [
       '흔한 오해: few-shot이 "모델을 학습시킨다"고 생각하기 쉽지만 일반 추론에서는 가중치가 변하지 않는다. 예시가 컨텍스트로 남아 모델의 다음 토큰 확률에만 영향을 준다.\n' +
       '예시 개수가 늘면 컨텍스트 길이도 함께 늘어 비용/지연이 올라간다. 회귀 사례가 없는지 평가 세트로 확인할 것.',
     related: ['task-spec', 'inference', 'eval-set'],
-    learnIn: ['prompt-spec'],
+    learnIn: ['prompt-spec', 'prompt-evaluation'],
   },
   {
     id: 'eval-set',
@@ -628,7 +628,7 @@ export const glossary: GlossaryTerm[] = [
     example:
       '개발 세트 8건(정상·경계·오답 유도·형식)을 반복해 A/B를 비교한 뒤, 홀드아웃 4건으로 마지막으로 성적을 확인.',
     related: ['regression', 'task-spec', 'few-shot'],
-    learnIn: ['prompt-spec'],
+    learnIn: ['prompt-evaluation', 'prompt-spec'],
   },
   {
     id: 'regression',
@@ -641,7 +641,7 @@ export const glossary: GlossaryTerm[] = [
     example:
       '"담당자를 반드시 명시"라는 완료 기준을 넣었더니 정상 사례는 개선됐지만, 담당자가 자료에 없는 사례에서는 모델이 사람 이름을 지어내는 회귀가 발생.',
     related: ['eval-set', 'task-spec'],
-    learnIn: ['prompt-spec'],
+    learnIn: ['prompt-evaluation', 'prompt-spec'],
   },
   // NOTE: 컨텍스트 예산·근거·도구 호출·워크플로·에이전트·하네스·인가·최소 권한·멱등성·샌드박스·프롬프트 인젝션은
   // 각각의 챕터(C3~C6)가 등록될 때 함께 추가된다. 그때까지는 learnIn 참조가 없어야 회귀 테스트가 통과한다.
@@ -753,6 +753,14 @@ export const chapterContext: Record<string, string> = {
     '이 장의 모든 요청은 학습이 아니라 추론입니다. 모델 파일은 하나도 바뀌지 않습니다.',
   'prompt-spec:temperature':
     'temperature를 낮춘다고 사실성이 보장되지 않는다는 흔한 오해를 실패 사례에서 다룹니다.',
+  'prompt-evaluation:eval-set':
+    '이 장 전체가 개발 세트와 검증(holdout) 세트를 어떻게 만들고 언제 쓰는지에 대한 실습입니다.',
+  'prompt-evaluation:regression':
+    'B의 dev 결과에서 통과율이 오르더라도 답 없는 사례가 나빠지는 회귀를 매트릭스로 확인합니다.',
+  'prompt-evaluation:task-spec':
+    '이 장의 A/B는 C1(작업 명세) 실습에서 만든 두 기준안과 정확히 같은 프롬프트입니다.',
+  'prompt-evaluation:few-shot':
+    'B 기준안이 few-shot 3개를 강제하는 것이 정상 사례에는 이득이지만 답 없는 사례에는 회귀로 이어질 수 있습니다.',
 }
 
 /** '${chapterId}:${termId}' 형태 키에서 챕터 맥락 문장을 얻는다. 없으면 undefined. */

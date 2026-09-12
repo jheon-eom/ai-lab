@@ -14,6 +14,7 @@ const BASE = process.env.BASE ?? 'http://localhost:5173'
 const CHAPTERS = [
   'intro','transistor','logic-gate','cpu-gpu','memory','matmul','precision',
   'neuron','training','transformer','tokenizer','embedding','attention','mlp','sampling','full',
+  'prompt-spec','prompt-evaluation',
 ]
 
 const IGNORE_MSG = [/vite/i, /HMR/i, /React DevTools/i]

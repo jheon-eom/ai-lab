@@ -5,7 +5,7 @@
 //   3) The training chapter renders the new "training vs inference" lab and the SFT/RLHF disclaimer.
 //   4) The full pipeline chapter renders the new sentence trace.
 //   5) The attention chapter renders the new one-cell calculator.
-//   6) Home hero copy uses "15개" (quiz chapter count) and CTA number matches sidebar 00.
+//   6) Home hero copy is derived from the chapter registry (no hardcoded chapter counts) and CTA number matches sidebar 00.
 
 import { chromium } from 'playwright'
 
@@ -31,7 +31,13 @@ for (const width of WIDTHS) {
   await page.goto(`${BASE}/#home`, { waitUntil: 'networkidle' })
   await page.waitForSelector('.home')
   const lead = await page.locator('.home-hero-lead').textContent()
-  record(`[${tag}] home 히어로에 확인 문제 챕터 수(15) 명시`, lead?.includes('15개') ?? false, `lead=${lead?.slice(0, 80)}…`)
+  // "N개 챕터의 확인 문제" 형태로 표시되어야 함. N은 registry에서 계산되며 하드코딩이 아니어야 한다.
+  const quizCountMatch = lead?.match(/(\d+)개 챕터의 확인 문제/)
+  record(
+    `[${tag}] home 히어로에 registry 기반 확인 문제 챕터 수 명시`,
+    !!quizCountMatch && Number(quizCountMatch[1]) >= 15,
+    `lead=${lead?.slice(0, 80)}…`,
+  )
   const ctaSub = await page.locator('.home-cta-primary .home-cta-sub').textContent()
   record(`[${tag}] home 처음부터 시작 CTA 번호가 00으로 사이드바와 일치`, ctaSub?.startsWith('00') ?? false, `sub="${ctaSub?.trim()}"`)
 

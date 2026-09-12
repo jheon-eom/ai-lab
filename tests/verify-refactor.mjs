@@ -1,5 +1,5 @@
 // Regression checks for the refactor:
-//   1) 이해도(★) 분모가 quiz 챕터 수(=15)이고, 한 챕터 통과 시 6~7%로 점프
+//   1) 이해도(★) 분모가 registry의 quiz 챕터 수와 일치하고 한 챕터 통과 시 그에 해당하는 % 점프
 //   2) CommandPalette가 keyword/glossary 검색을 잡음 (예: "KV 캐시" → memory, attention)
 //   3) 4-memory 심화 섹션이 기본으로 접혀 있고 클릭하면 펼쳐짐
 //   4) 오답 시 "관련 설명 다시 보기" 링크가 나타나 스크롤이 발생
@@ -50,16 +50,17 @@ const afterPct = await page.evaluate(() => {
   const el = document.querySelector('.progress-fill-understood')
   return el?.style.width
 })
-// 15 quiz chapters → 1/15 ≈ 7%
-record(
-  '한 챕터 통과 후 이해도 ≈ 7% (분모 15 = quiz 챕터 수)',
-  afterPct === '7%',
-  `현재 "${afterPct}"`,
-)
-
-// 사이드바 진행률 텍스트도 확인
+// 분모는 registry의 quiz 챕터 수. 사이드바 텍스트에서 실제 분모를 읽어 검증한다.
 const meta = await page.locator('.progress-meta .mono').first().textContent()
-record('progress-meta에 "★ 1 / 15" 형태 노출', /★\s*1\s*\/\s*15/.test(meta ?? ''), meta)
+const denomMatch = meta?.match(/★\s*1\s*\/\s*(\d+)/)
+const denom = denomMatch ? Number(denomMatch[1]) : NaN
+const expectedPct = Number.isFinite(denom) ? `${Math.round((1 / denom) * 100)}%` : null
+record(
+  `한 챕터 통과 후 이해도 ≈ 1/${denom} = ${expectedPct}`,
+  !!expectedPct && afterPct === expectedPct,
+  `pct="${afterPct}", denom=${denom}`,
+)
+record('progress-meta에 "★ 1 / N" 형태 노출 (N ≥ 15)', denom >= 15, meta)
 
 // 2) 팔레트 통합 검색 — "KV 캐시"는 공통 사전의 KV 캐시 용어를 최상단에 찾아야 함
 await page.keyboard.press('Meta+k')

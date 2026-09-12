@@ -49,7 +49,7 @@ const whyCards = await page.locator('.home-why-card').count()
 const roadmapItems = await page.locator('.home-roadmap-item').count()
 const howItems = await page.locator('.home-how-item').count()
 record('왜 필요한가 카드 3개', whyCards === 3, `count=${whyCards}`)
-record('로드맵 4개 그룹', roadmapItems === 4, `count=${roadmapItems}`)
+record('로드맵 5개 그룹 (원리 4 + 활용 1)', roadmapItems === 5, `count=${roadmapItems}`)
 record('학습 방법 3개', howItems === 3, `count=${howItems}`)
 
 // ── 3) 시작 CTA → 첫 챕터 ──

@@ -35,8 +35,8 @@ export function HomePage({ lastView, onNavigate }: Props) {
           하드웨어부터 이해하는 <span className="accent">LLM</span>
         </h2>
         <p className="home-hero-lead">
-          챗봇이 어떻게 다음 단어를 골라내는지, 트랜지스터 한 개에서 시작해 층을 쌓아 올려 이해합니다.
-          도입 지도를 포함한 16개 챕터, {quizChapterCount}개 챕터의 확인 문제와 인터랙티브 실습,
+          챗봇이 어떻게 다음 단어를 골라내는지 <b>원리</b>부터, 그것을 실제로 <b>활용·검증하는 방법</b>까지 층별로 쌓아 올려 이해합니다.
+          도입 지도를 포함한 {chapters.length}개 챕터 · {quizChapterCount}개 챕터의 확인 문제와 인터랙티브 실습,
           낯선 용어는 언제든 팝오버·사전으로 확인할 수 있어요.
         </p>
         <div className="home-hero-cta">
@@ -105,7 +105,8 @@ export function HomePage({ lastView, onNavigate }: Props) {
       <section className="home-section" aria-labelledby="home-what">
         <h3 id="home-what" className="home-section-title">이 서비스가 다루는 것</h3>
         <p className="home-section-lead dim">
-          16개 챕터를 네 개 층으로 나눠 쌓아 올립니다. 각 층은 앞 층의 언어로 다음 층을 설명해요.
+          총 {chapters.length}개 챕터를 두 개 과정으로 나눠 쌓아 올립니다.
+          앞은 계산 원리, 뒤는 그 계산을 실제로 <b>활용·검증</b>하는 방법입니다.
         </p>
         <ol className="home-roadmap">
           <li className="home-roadmap-item">
@@ -141,6 +142,15 @@ export function HomePage({ lastView, onNavigate }: Props) {
               <div className="home-roadmap-title">통합</div>
               <div className="dim home-roadmap-desc">
                 프롬프트 한 줄이 GPU 사이클로 번역되는 전체 여정
+              </div>
+            </div>
+          </li>
+          <li className="home-roadmap-item">
+            <div className="mono home-roadmap-idx">05</div>
+            <div className="home-roadmap-body">
+              <div className="home-roadmap-title">활용과 검증</div>
+              <div className="dim home-roadmap-desc">
+                프롬프트를 작업 명세로 만들기 · 평가 세트로 A/B 판단하기 (실전 활용 과정)
               </div>
             </div>
           </li>
