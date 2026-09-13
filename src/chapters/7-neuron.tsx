@@ -64,6 +64,7 @@ export function NeuronChapter() {
           σ를 통과해 다음 층으로 넘어가는 결과 숫자는 <Term id="activation">활성값</Term>이라 부르고, 이 둘은 이름이 비슷하지만 다른 대상이에요.
         </p>
         <ActivationCurves />
+        <XorDecisionBoundary />
       </section>
 
       <section id="neuron-layer" className="section">
@@ -357,6 +358,161 @@ function NetworkDiagram() {
         <div style={{ marginTop: 6, color: 'var(--text-mute)' }}>
           → 총 <b className="accent">4·6 + 6·6 + 6·3 = 78</b>개 가중치. LLM은 이 숫자가 층당 <b>수천만~수억</b>이 되는 거예요.
         </div>
+      </div>
+    </div>
+  )
+}
+
+function XorDecisionBoundary() {
+  const [useActivation, setUseActivation] = useState(true)
+  const sigmoid = (z: number) => 1 / (1 + Math.exp(-z))
+  const relu = (z: number) => Math.max(0, z)
+
+  // XOR 정답: 대각선 두 점끼리 한 클래스
+  const pts = [
+    { x1: 0, x2: 0, cls: 0 },
+    { x1: 1, x2: 1, cls: 0 },
+    { x1: 0, x2: 1, cls: 1 },
+    { x1: 1, x2: 0, cls: 1 },
+  ]
+
+  // 단일 선형층: y = σ(w1·x1 + w2·x2 + b). 사전 구성된 값 (가장 좋게 배치해도 4개 중 2개까지만 분리 가능).
+  function linearPredict(x1: number, x2: number): number {
+    return sigmoid(6 * x1 - 6 * x2 + 0) // 대각선 경계 x1=x2 → (0,1) vs (1,0) 하나만 잘 분리
+  }
+
+  // 2-은닉 유닛 MLP · 사전 구성된 가중치. 활성화 유무로 표현력 차이를 확인.
+  function mlpPredict(x1: number, x2: number, act: boolean): number {
+    const z1 = x1 + x2 - 0.5
+    const z2 = x1 + x2 - 1.5
+    const h1 = act ? relu(z1) : z1
+    const h2 = act ? relu(z2) : z2
+    return sigmoid(6 * (h1 - 3 * h2) - 1.5)
+  }
+
+  const N = 32
+  const cellW = 260 / N
+  function cellFill(p: number) {
+    // 0 → 파랑, 1 → 오렌지 (색맹 안전 · 라벨과 함께 사용)
+    const t = Math.max(0, Math.min(1, p))
+    const r = Math.round(30 + t * (255 - 30))
+    const g = Math.round(60 + (1 - Math.abs(0.5 - t) * 2) * 40)
+    const b = Math.round(200 - t * 180)
+    return `rgb(${r},${g},${b})`
+  }
+
+  function renderPanel(title: string, predictFn: (a: number, b: number) => number, note: string) {
+    // 정확도 계산
+    let correct = 0
+    for (const p of pts) {
+      const y = predictFn(p.x1, p.x2)
+      const cls = y >= 0.5 ? 1 : 0
+      if (cls === p.cls) correct++
+    }
+    return (
+      <div className="card padded" style={{ minWidth: 0 }}>
+        <div className="hstack" style={{ justifyContent: 'space-between', marginBottom: 6, flexWrap: 'wrap', gap: 6 }}>
+          <div style={{ fontSize: 13, fontWeight: 600 }}>{title}</div>
+          <span className="chip" style={{ borderColor: correct === 4 ? 'var(--accent-dim)' : correct >= 3 ? '#ffb84d55' : '#ff5c7c55', color: correct === 4 ? 'var(--accent)' : correct >= 3 ? 'var(--warn)' : 'var(--danger)' }}>
+            정답 {correct} / 4
+          </span>
+        </div>
+        <svg viewBox="0 0 280 280" width="100%" style={{ maxWidth: 320, display: 'block', border: '1px solid var(--border)', borderRadius: 6 }}>
+          {/* 결정 영역 히트맵 */}
+          {Array.from({ length: N }, (_, iy) =>
+            Array.from({ length: N }, (_, ix) => {
+              const x1 = ix / (N - 1)
+              const x2 = 1 - iy / (N - 1)
+              const p = predictFn(x1, x2)
+              return (
+                <rect
+                  key={`${ix}-${iy}`}
+                  x={10 + ix * cellW}
+                  y={10 + iy * cellW}
+                  width={cellW + 0.5}
+                  height={cellW + 0.5}
+                  fill={cellFill(p)}
+                  opacity={0.55}
+                />
+              )
+            }),
+          )}
+          {/* 0.5 결정 경계 (approx by contour marching not implemented — 그리드 셀로 표현됨) */}
+          {/* 축 */}
+          <line x1={10} y1={270} x2={270} y2={270} stroke="#2a2a33" />
+          <line x1={10} y1={10} x2={10} y2={270} stroke="#2a2a33" />
+          <text x={140} y={278} fill="#62626d" fontSize="9" textAnchor="middle" fontFamily="ui-monospace">x₁</text>
+          <text x={6} y={140} fill="#62626d" fontSize="9" textAnchor="end" fontFamily="ui-monospace">x₂</text>
+          {/* XOR 4점 */}
+          {pts.map((p, i) => {
+            const cx = 10 + p.x1 * 260
+            const cy = 10 + (1 - p.x2) * 260
+            const y = predictFn(p.x1, p.x2)
+            const pred = y >= 0.5 ? 1 : 0
+            const correct = pred === p.cls
+            return (
+              <g key={i}>
+                <circle cx={cx} cy={cy} r={10} fill={p.cls === 1 ? '#ffb84d' : '#61bffd'} stroke="#000" strokeWidth={1} />
+                <text x={cx} y={cy + 3} fontSize="10" textAnchor="middle" fill="#000" fontFamily="ui-monospace">
+                  {p.cls}
+                </text>
+                {!correct && (
+                  <circle cx={cx} cy={cy} r={14} fill="none" stroke="#ff5c7c" strokeWidth={2} strokeDasharray="3 3" />
+                )}
+              </g>
+            )
+          })}
+        </svg>
+        <div className="dim" style={{ fontSize: 11, marginTop: 6 }}>
+          {note}
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="card padded" style={{ marginTop: 12 }}>
+      <div className="hstack" style={{ justifyContent: 'space-between', marginBottom: 10, flexWrap: 'wrap', gap: 8 }}>
+        <div>
+          <div style={{ fontSize: 15, fontWeight: 600 }}>결정 경계 — 선형 vs 비선형</div>
+          <div className="dim" style={{ fontSize: 13 }}>
+            같은 XOR 4점을 두 모형이 어떻게 나누는지 나란히 보세요. 파랑=클래스 0, 오렌지=클래스 1.
+          </div>
+        </div>
+        <label className="hstack" style={{ gap: 6, fontSize: 12 }}>
+          <input
+            type="checkbox"
+            checked={useActivation}
+            onChange={(e) => setUseActivation(e.target.checked)}
+            aria-label="MLP에 ReLU 활성화 사용"
+          />
+          MLP에 ReLU 활성화 사용
+        </label>
+      </div>
+
+      <div className="callout" style={{ fontSize: 12, marginBottom: 10 }}>
+        <b>사전 구성된 가중치입니다.</b> 두 모형의 가중치는 학습으로 찾은 것이 아니라 <b>손으로 정한 값</b>이에요.
+        무작위 초기화로 XOR을 한 번에 푸는 것처럼 보이지 않게 하기 위해서 최적화 애니메이션은 제공하지 않습니다.
+      </div>
+
+      <div className="grid-2" style={{ gap: 12 }}>
+        {renderPanel(
+          '① 단일 선형층 · σ(Wx + b)',
+          linearPredict,
+          '경계가 반드시 직선(하이퍼플레인)입니다. XOR의 대각선 두 점을 한 선으로 분리할 수 없어요.',
+        )}
+        {renderPanel(
+          useActivation ? '② 2-은닉 MLP · ReLU 활성화 ON' : '② 2-은닉 MLP · 활성화 OFF (= 다시 선형)',
+          (a, b) => mlpPredict(a, b, useActivation),
+          useActivation
+            ? 'ReLU가 층을 진짜 두 층으로 만들어 곡선 경계를 그립니다. 4점 모두 분리 가능.'
+            : '활성화가 없으면 두 선형층의 합성이 다시 선형입니다. 결국 직선 경계 → XOR은 여전히 못 풀어요.',
+        )}
+      </div>
+
+      <div className="dim" style={{ fontSize: 12, marginTop: 10, lineHeight: 1.7 }}>
+        <b>확인 문제.</b> 선을 여러 번 변환해도 이 네 점을 왜 분리하지 못하는가? →
+        선형 함수 여러 개의 합성은 다시 <b>하나의 선형 함수</b>이기 때문. 서로 다른 방향에서 오는 두 개의 판단을 <b>비선형 유닛</b>이 합쳐야 곡선(꺾이는 경계)이 만들어집니다.
       </div>
     </div>
   )
