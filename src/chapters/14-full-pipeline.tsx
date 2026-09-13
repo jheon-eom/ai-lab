@@ -215,6 +215,16 @@ export function FullPipelineChapter() {
         <PrefillDecodeCompare />
       </section>
 
+      <section id="kv-reuse" className="section">
+        <h3>KV 캐시 재사용 · 추가 · 재계산</h3>
+        <p>
+          Prefill이 끝나면 각 위치의 <b>K·V 벡터</b>가 슬롯에 저장돼 있습니다. Decode는 새 토큰 하나의 K·V만 <b>추가</b>하고,
+          기존 슬롯은 그대로 <b>재사용</b>합니다. 캐시가 없다면 매 스텝마다 모든 위치의 K·V를 <b>재계산</b>해야 해요.
+          아래에서 셀 단위로 어느 슬롯이 어떤 상태인지 눈으로 확인해 보세요.
+        </p>
+        <KvCacheReuseDiagram />
+      </section>
+
       <section className="section">
         <h3>실제 병목은 어디에 있는가</h3>
         <div className="callout warn">
@@ -686,6 +696,240 @@ function softmax(l: number[], T = 1) {
   const exps = scaled.map((v) => Math.exp(v - max))
   const s = exps.reduce((a, b) => a + b)
   return exps.map((v) => v / s)
+}
+
+function KvCacheReuseDiagram() {
+  const promptLen = 4
+  const [step, setStep] = useState(0) // 0 = prefill only; k > 0 = after k decode steps
+  const maxDecode = 5
+  const totalLen = promptLen + step
+  const [showQArrows, setShowQArrows] = useState(true)
+
+  // 각 위치의 상태를 반환. mode가 cache-on이면 초기(prefill)와 append만 fresh, 나머지는 reused
+  type CellState = 'unused' | 'fresh-prefill' | 'fresh-append' | 'reused' | 'recompute'
+  function cellStateAt(mode: 'on' | 'off', pos: number, stepNow: number): CellState {
+    if (pos >= promptLen + stepNow) return 'unused'
+    if (mode === 'off') return 'recompute'
+    // cache on
+    if (stepNow === 0) return pos < promptLen ? 'fresh-prefill' : 'unused'
+    if (pos === promptLen + stepNow - 1) return 'fresh-append'
+    return 'reused'
+  }
+
+  function stateColor(s: CellState) {
+    switch (s) {
+      case 'unused':        return { fill: '#1c1c22', stroke: '#2a2a33', label: '·' }
+      case 'fresh-prefill': return { fill: '#7c5cff', stroke: '#a08bff', label: 'P' } // prefill fresh
+      case 'fresh-append':  return { fill: '#00ffb0', stroke: '#00ffb0', label: 'A' } // append
+      case 'reused':        return { fill: '#0a1a14', stroke: '#00ffb055', label: 'R' } // reused
+      case 'recompute':     return { fill: '#3a1010', stroke: '#ff5c7c', label: 'X' } // recomputed
+    }
+  }
+
+  // 계산량 요약 (K·V 벡터 계산 횟수)
+  const cacheOnCells = promptLen + step // prefill fills promptLen, each step adds 1
+  const cacheOffCells = (() => {
+    let sum = promptLen // t=0
+    for (let s = 1; s <= step; s++) sum += promptLen + s
+    return sum
+  })()
+
+  return (
+    <div className="card padded">
+      <div className="hstack" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
+        <div>
+          <div style={{ fontSize: 15, fontWeight: 600 }}>K/V 셀 단위 재사용 vs 재계산</div>
+          <div className="dim" style={{ fontSize: 13 }}>
+            프롬프트 길이 <b>{promptLen}</b> · decode 스텝 <b>{step}</b> / 최대 {maxDecode}. 셀 = 토큰 위치의 K/V 슬롯.
+          </div>
+        </div>
+        <div className="hstack" style={{ gap: 6, flexWrap: 'wrap' }}>
+          <button onClick={() => setStep(0)} disabled={step === 0}>◀◀ 초기화</button>
+          <button onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0}>◀ prev</button>
+          <button className="primary" onClick={() => setStep((s) => Math.min(maxDecode, s + 1))} disabled={step === maxDecode}>next ▶</button>
+          <label className="hstack" style={{ gap: 4, fontSize: 11, marginLeft: 8 }}>
+            <input type="checkbox" checked={showQArrows} onChange={(e) => setShowQArrows(e.target.checked)} />
+            새 Q의 K/V 읽기 표시
+          </label>
+        </div>
+      </div>
+
+      <div className="callout" style={{ fontSize: 12, marginBottom: 12 }}>
+        <b>교육용 축소 모형입니다.</b> 실제 LLM은 위치 수천~수만, 층 수십, 헤드 수십, 각 K/V는 헤드당 벡터.
+        여기서는 <b>한 층·한 헤드</b>의 슬롯을 한 줄로 그렸습니다. 계산량 비교는 K/V 벡터의 <b>계산 횟수</b>만 세는 근사예요.
+      </div>
+
+      <KvLegend />
+
+      {/* Cache ON */}
+      <div className="mono dim" style={{ fontSize: 11, margin: '14px 0 6px' }}>캐시 사용 (Cache ON)</div>
+      <KvCellRow
+        totalLen={promptLen + maxDecode}
+        promptLen={promptLen}
+        stateOf={(pos) => cellStateAt('on', pos, step)}
+        stateColor={stateColor}
+        currentPos={step === 0 ? promptLen - 1 : promptLen + step - 1}
+        showQArrows={showQArrows && step > 0}
+        totalLenNow={totalLen}
+      />
+
+      {/* Cache OFF */}
+      <div className="mono dim" style={{ fontSize: 11, margin: '14px 0 6px' }}>캐시 미사용 (Cache OFF · 매 스텝 재계산)</div>
+      <KvCellRow
+        totalLen={promptLen + maxDecode}
+        promptLen={promptLen}
+        stateOf={(pos) => cellStateAt('off', pos, step)}
+        stateColor={stateColor}
+        currentPos={step === 0 ? promptLen - 1 : promptLen + step - 1}
+        showQArrows={showQArrows && step > 0}
+        totalLenNow={totalLen}
+      />
+
+      {/* 계산량 비교 */}
+      <div className="grid-2" style={{ gap: 10, marginTop: 14 }}>
+        <div className="card padded" style={{ padding: '10px 12px', borderColor: 'var(--accent-dim)' }}>
+          <div className="mono" style={{ fontSize: 12, color: 'var(--accent)' }}>
+            Cache ON: 지금까지 <b>{cacheOnCells}</b>개 슬롯 계산
+          </div>
+          <div className="dim" style={{ fontSize: 11, marginTop: 4 }}>
+            prefill {promptLen} + append {step} = {cacheOnCells}. 이후 스텝마다 <b>+1</b>씩만 늘어납니다.
+          </div>
+        </div>
+        <div className="card padded" style={{ padding: '10px 12px', borderColor: '#ff5c7c55' }}>
+          <div className="mono" style={{ fontSize: 12, color: '#ff8fa0' }}>
+            Cache OFF: 지금까지 <b>{cacheOffCells}</b>개 슬롯 계산
+          </div>
+          <div className="dim" style={{ fontSize: 11, marginTop: 4 }}>
+            매 스텝마다 <b>전 위치</b>를 다시 계산 → 스텝 수의 제곱에 가깝게 증가합니다.
+          </div>
+        </div>
+      </div>
+
+      <div className="callout" style={{ marginTop: 12, fontSize: 12 }}>
+        <b>확인 문제.</b> 계산을 줄였는데도 결과가 같을 수 있는 이유는? → K·V는 <b>토큰 위치가 정해지면 값이 바뀌지 않으니</b>
+        한 번 계산해 두고 재사용해도 수학적으로 동일합니다. 캐시가 있으면 과거 K/V를 <b>읽는</b> 작업도 없어지는가? →
+        아니오. 새 Q는 여전히 <b>모든 과거 K/V를 읽어야</b> attention 결과가 나옵니다 (재계산이 없을 뿐).
+      </div>
+
+      <div className="dim" style={{ fontSize: 12, marginTop: 8, lineHeight: 1.7 }}>
+        <b>Prefill 이후 상태 흐름 주의.</b> 이 챕터의 TinyModelDemo에서 <span className="mono">step</span> 버튼은 편의상 매번 prefill부터 다시 시작합니다.
+        위 그림은 그 제약과 무관하게 <b>이론상의 재사용/추가 순서</b>를 보여줍니다.
+      </div>
+    </div>
+  )
+}
+
+function KvLegend() {
+  return (
+    <div className="hstack" style={{ flexWrap: 'wrap', gap: 8, fontSize: 11 }}>
+      <LegendItem color="#7c5cff" label="prefill 계산 (신규)" />
+      <LegendItem color="#00ffb0" label="append (신규)" />
+      <LegendItem color="#0a1a14" label="재사용" stroke="#00ffb055" />
+      <LegendItem color="#3a1010" label="재계산 (캐시 미사용)" stroke="#ff5c7c" />
+      <LegendItem color="#1c1c22" label="미사용" stroke="#2a2a33" />
+    </div>
+  )
+}
+function LegendItem({ color, label, stroke }: { color: string; label: string; stroke?: string }) {
+  return (
+    <span className="hstack" style={{ gap: 4 }}>
+      <span style={{ display: 'inline-block', width: 12, height: 12, background: color, border: `1px solid ${stroke ?? color}`, borderRadius: 3 }} />
+      <span className="mute" style={{ fontSize: 10 }}>{label}</span>
+    </span>
+  )
+}
+
+function KvCellRow({
+  totalLen,
+  promptLen,
+  stateOf,
+  stateColor,
+  currentPos,
+  showQArrows,
+  totalLenNow,
+}: {
+  totalLen: number
+  promptLen: number
+  stateOf: (pos: number) => 'unused' | 'fresh-prefill' | 'fresh-append' | 'reused' | 'recompute'
+  stateColor: (s: 'unused' | 'fresh-prefill' | 'fresh-append' | 'reused' | 'recompute') => { fill: string; stroke: string; label: string }
+  currentPos: number
+  showQArrows: boolean
+  totalLenNow: number
+}) {
+  const cellW = 46
+  const cellH = 36
+  const gap = 4
+  const svgW = totalLen * (cellW + gap) + 40
+  const arrowY = cellH + 22
+  const svgH = cellH + (showQArrows ? 40 : 8) + 8
+
+  return (
+    <div style={{ overflowX: 'auto' }}>
+      <svg viewBox={`0 0 ${svgW} ${svgH}`} width="100%" style={{ minWidth: 380, maxWidth: svgW, display: 'block' }}>
+        {/* 셀 */}
+        {Array.from({ length: totalLen }, (_, pos) => {
+          const st = stateOf(pos)
+          const { fill, stroke, label } = stateColor(st)
+          const x = 20 + pos * (cellW + gap)
+          const isCurrent = pos === currentPos && st !== 'unused'
+          return (
+            <g key={pos}>
+              <rect x={x} y={4} width={cellW} height={cellH} rx={4} fill={fill} stroke={isCurrent ? '#ffffff' : stroke} strokeWidth={isCurrent ? 2 : 1} />
+              <text x={x + cellW / 2} y={cellH / 2 + 8} fill="#eee" fontSize="11" textAnchor="middle" fontFamily="ui-monospace">
+                K/V·{pos}
+              </text>
+              <text x={x + cellW / 2} y={cellH - 3} fill="#c8c8d0" fontSize="9" textAnchor="middle" fontFamily="ui-monospace">
+                {label}
+              </text>
+              {pos === promptLen - 0.5 && null}
+            </g>
+          )
+        })}
+        {/* prompt/decode 구분선 */}
+        <line
+          x1={20 + promptLen * (cellW + gap) - gap / 2 - 1}
+          y1={2}
+          x2={20 + promptLen * (cellW + gap) - gap / 2 - 1}
+          y2={cellH + 6}
+          stroke="#a08bff"
+          strokeDasharray="3 3"
+        />
+        <text
+          x={20 + promptLen * (cellW + gap) - gap / 2 - 1}
+          y={cellH + 15}
+          fill="#a08bff"
+          fontSize="9"
+          textAnchor="middle"
+          fontFamily="ui-monospace"
+        >
+          | prompt | decode
+        </text>
+
+        {/* Q read arrows: current Q(pos=currentPos) reads all K·pos for pos in [0..totalLenNow-1] */}
+        {showQArrows && (() => {
+          const qx = 20 + currentPos * (cellW + gap) + cellW / 2
+          return (
+            <g>
+              <text x={qx} y={arrowY + 14} fill="#00ffb0" fontSize="10" textAnchor="middle" fontFamily="ui-monospace">
+                새 Q (pos {currentPos})
+              </text>
+              {Array.from({ length: totalLenNow }, (_, pos) => {
+                const kx = 20 + pos * (cellW + gap) + cellW / 2
+                return (
+                  <line
+                    key={pos}
+                    x1={qx} y1={arrowY + 4}
+                    x2={kx} y2={cellH + 5}
+                    stroke="#00ffb066" strokeWidth={1}
+                  />
+                )
+              })}
+            </g>
+          )
+        })()}
+      </svg>
+    </div>
+  )
 }
 
 function TinyModelDemo() {
