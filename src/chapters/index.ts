@@ -187,6 +187,15 @@ export const chapters: Chapter[] = [
     keywords: ['evaluation', '평가', 'eval', 'regression', '회귀', 'holdout', '검증 세트', 'A/B'],
     Component: l(() => import('./16-prompt-evaluation'), 'PromptEvaluationChapter'),
   },
+  {
+    id: 'context-design',
+    title: '컨텍스트 설계와 근거',
+    subtitle: '검색 · 예산 · 인용',
+    group: '활용과 검증',
+    hasQuiz: true,
+    keywords: ['context', '컨텍스트', 'retrieval', '검색', 'RAG', 'grounding', '근거', 'citation', '인용', '예산', 'budget'],
+    Component: l(() => import('./17-context-design'), 'ContextDesignChapter'),
+  },
 ]
 
 export const quizChapterIds = new Set(chapters.filter((c) => c.hasQuiz).map((c) => c.id))

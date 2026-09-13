@@ -643,8 +643,66 @@ export const glossary: GlossaryTerm[] = [
     related: ['eval-set', 'task-spec'],
     learnIn: ['prompt-evaluation', 'prompt-spec'],
   },
-  // NOTE: 컨텍스트 예산·근거·도구 호출·워크플로·에이전트·하네스·인가·최소 권한·멱등성·샌드박스·프롬프트 인젝션은
-  // 각각의 챕터(C3~C6)가 등록될 때 함께 추가된다. 그때까지는 learnIn 참조가 없어야 회귀 테스트가 통과한다.
+  {
+    id: 'context-budget',
+    ko: '컨텍스트 예산',
+    en: 'context budget',
+    aliases: ['token budget', '입력 예산'],
+    category: 'llm',
+    short:
+      '한 요청에 실제로 담을 수 있는 자료의 총량 상한. 모델의 컨텍스트 윈도우와 시스템·프롬프트·응답 여유를 뺀 나머지를 문서에 배분한다. 실습에서는 문자 수 기반의 축소 모형으로 다룬다.',
+    example:
+      '컨텍스트 8k, 시스템+지시 1k, 응답 여유 1k → 자료 예산 ≈ 6k 토큰. 실습에서는 문자 수 800이 기본이고, 초과분은 자동으로 잘라내지 않고 excluded 목록으로 명시한다.',
+    related: ['context', 'retrieval', 'grounding'],
+    learnIn: ['context-design'],
+  },
+  {
+    id: 'retrieval',
+    ko: '검색',
+    en: 'retrieval',
+    aliases: ['RAG', 'search', '리트리벌'],
+    category: 'llm',
+    short:
+      '질문에 필요한 자료를 문서 저장소에서 골라 컨텍스트에 넣어주는 단계. 대표 방식은 키워드 검색과 벡터(임베딩) 유사도 검색이며, 실습은 키워드 부분 문자열 매칭으로 축소했다.',
+    example:
+      'RAG = Retrieval-Augmented Generation. 모델이 스스로 아는 지식만 쓰지 않고, 검색으로 물어온 문서를 근거로 답을 생성하는 흐름.',
+    long:
+      '검색이 관련 문서를 못 찾는 실패(누락)와, 찾았지만 응답이 자료를 잘못 인용하는 실패(grounding 실패)는 원인이 다르다.\n' +
+      '실습에서 이 둘을 별도의 시나리오로 재생하는 이유는, 실제 서비스에서도 검색 지표와 응답 지표를 따로 보고 각 계층을 별개로 고쳐야 하기 때문이다.',
+    related: ['context', 'context-budget', 'grounding', 'citation'],
+    learnIn: ['context-design'],
+  },
+  {
+    id: 'grounding',
+    ko: '근거 있음',
+    en: 'grounding',
+    aliases: ['grounded', '근거 연결'],
+    category: 'llm',
+    short:
+      '응답의 각 주장이 실제 자료의 특정 구절과 연결되어 있는 상태. 인용이 있어도 원문에 그 문장이 없으면 근거 없음(grounding 실패)이다.',
+    example:
+      '응답이 "리뷰어 2명 필수라고 답하고 [[리뷰 가이드 v2]]"를 인용했는데, v2 본문에는 그 문장이 없다면 grounding 실패. 실습의 잘못된 주장 시나리오에서 실제로 재현된다.',
+    long:
+      'grounding은 "인용의 존재"가 아니라 "인용된 문장이 원문에 있는지"로 판단한다. 실습은 인용 마커의 스팬 문자열을 문서 본문에서 indexOf로 찾아 grounded / missing-span으로 표시한다.\n' +
+      '실제 서비스에서는 문장 단위 정합, 재랭킹, 인용 자동 정합기 등을 조합하지만 판단의 원칙은 같다.',
+    related: ['citation', 'retrieval', 'context-budget'],
+    learnIn: ['context-design'],
+  },
+  {
+    id: 'citation',
+    ko: '인용',
+    en: 'citation',
+    aliases: ['reference', '출처 표기'],
+    category: 'llm',
+    short:
+      '응답의 특정 주장이 어느 문서(그리고 가능하면 어느 구절)에서 왔는지 명시하는 표기. 인용의 존재는 사실성을 보장하지 않으며, 원문과 실제로 연결됐는지(grounding)가 별도 판단이다.',
+    example:
+      '실습의 인용 마커는 [[doc-id#원문 스니펫]] 형태. 스니펫이 문서 본문에 없으면 "원문에 없음" 상태로 표시한다.',
+    related: ['grounding', 'retrieval'],
+    learnIn: ['context-design'],
+  },
+  // NOTE: 도구 호출·워크플로·에이전트·하네스·인가·최소 권한·멱등성·샌드박스·프롬프트 인젝션은
+  // 각각의 챕터(C4~C6)가 등록될 때 함께 추가된다. 그때까지는 learnIn 참조가 없어야 회귀 테스트가 통과한다.
 
   // ── 하드웨어 · 성능 ─────────────────────────────────────
   {
@@ -761,6 +819,16 @@ export const chapterContext: Record<string, string> = {
     '이 장의 A/B는 C1(작업 명세) 실습에서 만든 두 기준안과 정확히 같은 프롬프트입니다.',
   'prompt-evaluation:few-shot':
     'B 기준안이 few-shot 3개를 강제하는 것이 정상 사례에는 이득이지만 답 없는 사례에는 회귀로 이어질 수 있습니다.',
+  'context-design:context-budget':
+    '이 장의 실습은 문자 수 800이 기본 예산입니다. 초과 시 자동으로 잘리지 않고 excluded 목록에 표시되어 학습자가 무엇을 뺄지 다시 결정합니다.',
+  'context-design:retrieval':
+    '이 장에서 검색은 소문자 부분 문자열 매칭입니다. 임베딩 유사도가 아니고, 실제 서비스의 벡터 검색보다 훨씬 단순합니다. 실패 유형(누락/오순위)의 이름은 그대로 유지됩니다.',
+  'context-design:grounding':
+    '실습은 인용 마커의 스팬을 문서 본문에서 실제로 indexOf로 찾아 grounded/missing-span으로 판정합니다. "잘못된 주장" 시나리오에서 이 실패를 눈으로 확인할 수 있습니다.',
+  'context-design:citation':
+    '이 장의 응답 본문은 사전 작성 예시지만, 인용 마커의 grounding 판정은 실제 코드로 이뤄집니다. 인용이 있다고 사실이 아니라는 사실을 실습으로 짚습니다.',
+  'context-design:context':
+    '컨텍스트 윈도우가 예산의 상한이라면, 자료 예산은 그중 문서에 배분되는 몫입니다. 이 장은 자료 예산 쪽을 다룹니다.',
 }
 
 /** '${chapterId}:${termId}' 형태 키에서 챕터 맥락 문장을 얻는다. 없으면 undefined. */

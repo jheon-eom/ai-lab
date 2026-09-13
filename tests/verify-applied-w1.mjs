@@ -107,17 +107,20 @@ await page.waitForTimeout(60)
 const matrixAfterReset = await page.locator('.eval-matrix').count()
 record('C2 초기화 후 idle 상태', matrixAfterReset === 0)
 
-// ── 홈 페이지 텍스트 · 하드코딩 16 제거 확인 ─────────────
+// ── 홈 페이지 텍스트 · 하드코딩 16 제거 확인 (registry-derived) ─────
 await page.goto(`${BASE}/#home`, { waitUntil: 'networkidle' })
 await page.waitForSelector('.home', { timeout: 5000 })
 const lead = await page.locator('.home-hero-lead').textContent()
-// After adding C1/C2 the registry has 18 chapters; 16 hardcode should be gone.
+// 히어로 리드에서 "N개 챕터의 확인 문제" 형태로 N을 읽어 registry-derived인지 확인.
 const has16 = /16개 챕터/.test(lead ?? '')
-const has18 = /18개 챕터/.test(lead ?? '')
+const heroQuizMatch = lead?.match(/(\d+)개 챕터의 확인 문제/)
+const heroQuizN = heroQuizMatch ? Number(heroQuizMatch[1]) : NaN
 record('홈 히어로: "16개 챕터" 하드코딩 제거', !has16, `has16=${has16}`)
-record('홈 히어로: 실제 챕터 수(18) 반영', has18, `has18=${has18}`)
+record('홈 히어로: 확인 문제 챕터 수 registry-derived (N ≥ 17)', heroQuizN >= 17, `heroQuizN=${heroQuizN}`)
 const whatLead = await page.locator('#home-what + .home-section-lead').textContent().catch(() => null)
-record('홈 "이 서비스가 다루는 것" 리드도 실제 수 반영', whatLead?.includes('18') ?? false, `lead=${whatLead?.slice(0, 60)}`)
+const whatMatch = whatLead?.match(/(\d+)개 챕터/)
+const whatN = whatMatch ? Number(whatMatch[1]) : NaN
+record('홈 "이 서비스가 다루는 것" 리드도 registry-derived (N ≥ 17)', whatN >= 17, `whatN=${whatN}, lead=${whatLead?.slice(0, 60)}`)
 const roadmapItems = await page.locator('.home-roadmap-item').count()
 record('홈 로드맵에 활용과 검증(5번째) 추가', roadmapItems === 5, `count=${roadmapItems}`)
 

@@ -11,6 +11,10 @@ type Props = {
   /** 원문 대신 짧은 이유를 대신 표시할 때(예: "권한 부족으로 본문 제공 안 함"). */
   bodyOverride?: string
   onToggle?: () => void
+  /** 본문 안에서 강조할 부분 문자열. 첫 번째 등장 위치에 <mark>. C3 인용 이동 하이라이트용. */
+  highlightSpan?: string
+  /** 스크롤 타겟 id. 지정 시 카드 wrapper에 부여. C3에서 인용 클릭 → scrollIntoView 대상. */
+  anchorId?: string
 }
 
 const statusLabel: Record<DemoDoc['status'], string> = {
@@ -20,10 +24,22 @@ const statusLabel: Record<DemoDoc['status'], string> = {
   unrelated: '범위 밖',
 }
 
-export function EvidenceCard({ doc, expanded = false, bodyOverride, onToggle }: Props) {
+export function EvidenceCard({
+  doc,
+  expanded = false,
+  bodyOverride,
+  onToggle,
+  highlightSpan,
+  anchorId,
+}: Props) {
   const restricted = doc.accessGroup === 'restricted'
+  const bodyText = bodyOverride ?? doc.body
+  const highlightIdx = highlightSpan ? bodyText.indexOf(highlightSpan) : -1
   return (
-    <article className={`evidence-card evidence-status-${doc.status}${restricted ? ' evidence-restricted' : ''}`}>
+    <article
+      id={anchorId}
+      className={`evidence-card evidence-status-${doc.status}${restricted ? ' evidence-restricted' : ''}`}
+    >
       <header className="evidence-head">
         <div className="evidence-title">
           <span className="mono mute evidence-id">{doc.id}</span>
@@ -50,7 +66,15 @@ export function EvidenceCard({ doc, expanded = false, bodyOverride, onToggle }: 
       ) : null}
       {expanded ? (
         <pre className="evidence-body">
-          {bodyOverride ?? doc.body}
+          {highlightSpan && highlightIdx >= 0 ? (
+            <>
+              {bodyText.slice(0, highlightIdx)}
+              <mark className="evidence-highlight">{highlightSpan}</mark>
+              {bodyText.slice(highlightIdx + highlightSpan.length)}
+            </>
+          ) : (
+            bodyText
+          )}
         </pre>
       ) : null}
       {restricted ? (
