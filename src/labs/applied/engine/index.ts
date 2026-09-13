@@ -33,6 +33,7 @@ export {
 export type { RunnerState, PendingEdit } from './tools'
 export {
   evaluatePolicy,
+  evaluatePolicyDetailed,
   matchesApproval,
   initPermissionRunner,
   beginPermissionRunner,
@@ -43,6 +44,13 @@ export {
   resetPermissionRunner,
   adminUpdatePolicy,
 } from './permissions'
-export type { PermissionRunnerState, PendingApprovalState } from './permissions'
+export type {
+  PermissionRunnerState,
+  PendingApprovalState,
+  PolicyCheck,
+  PolicyCheckKey,
+  PolicyCheckOutcome,
+  PolicyEvaluationDetailed,
+} from './permissions'
 export { runToTerminal, scoreOne, scoreInjectionSuite } from './injection'
 export type { ScenarioBranch, ScenarioOutcome, SuiteScore } from './injection'

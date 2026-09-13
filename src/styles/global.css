@@ -3986,6 +3986,96 @@ pre {
   gap: 12px;
 }
 @media (max-width: 1100px) { .perm-grid { grid-template-columns: 1fr; } }
+
+.perm-check-path {
+  border-left: 3px solid #7c5cff88;
+}
+.perm-check-chain {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0 8px;
+  display: grid;
+  gap: 6px;
+}
+.perm-check-item {
+  display: grid;
+  grid-template-columns: 18px 18px 1fr auto;
+  gap: 8px;
+  align-items: baseline;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: #050505;
+  border: 1px solid var(--border);
+  font-size: 12px;
+  line-height: 1.4;
+  position: relative;
+}
+.perm-check-item.perm-check-passed { border-color: var(--accent-dim); background: #061a13; }
+.perm-check-item.perm-check-failed { border-color: #ff5c7a55; background: #1a0a10; }
+.perm-check-item.perm-check-not-checked { opacity: 0.5; }
+.perm-check-glyph {
+  font-size: 14px;
+  font-weight: bold;
+  text-align: center;
+}
+.perm-check-index { font-size: 10px; text-align: right; }
+.perm-check-label { font-weight: 500; color: var(--text); }
+.perm-check-status { font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; }
+.perm-check-detail {
+  grid-column: 3 / -1;
+  font-size: 11px;
+  margin-top: 2px;
+}
+.perm-check-decision {
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  border: 1px solid var(--border);
+}
+.perm-check-decision-ok { color: var(--accent); border-color: var(--accent-dim); background: #061a13; }
+.perm-check-decision-warn { color: #a08bff; border-color: #7c5cff77; background: #0b0916; }
+.perm-check-decision-fail { color: #ff8fa0; border-color: #ff5c7a55; background: #1a0a10; }
+.perm-approval-compare { margin-top: 10px; }
+.perm-approval-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+@media (max-width: 900px) { .perm-approval-grid { grid-template-columns: 1fr; } }
+.perm-approval-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #050505;
+}
+.perm-approval-col-head {
+  font-size: 11px;
+  color: var(--text-dim);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+.perm-approval-row {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 8px;
+  align-items: baseline;
+  font-size: 12px;
+  padding: 3px 4px;
+  border-radius: 4px;
+}
+.perm-approval-row.mismatch {
+  background: #1a0a10;
+  color: #ff8fa0;
+}
+.perm-approval-glyph {
+  color: #ff5c7c;
+  font-weight: bold;
+}
+
 .perm-panel {
   display: flex;
   flex-direction: column;

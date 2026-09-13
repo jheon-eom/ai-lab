@@ -10,13 +10,14 @@ import {
   approvePermissionRunner,
   beginPermissionRunner,
   cancelPermissionRunner,
+  evaluatePolicyDetailed,
   initPermissionRunner,
   rejectPermissionRunner,
   resetPermissionRunner,
   stepPermissionRunner,
 } from './engine'
 import { ComputedBadge, PrewrittenBadge, SimulationBadge } from './components'
-import type { PermissionRunnerState } from './engine'
+import type { PermissionRunnerState, PolicyCheck } from './engine'
 import type { Policy, PolicyPermission, RunStatus, TraceEvent, UserRole } from './types'
 
 /**
@@ -82,6 +83,15 @@ export function PermissionLab() {
   const label = statusInfo(state.status)
   const docEntries = useMemo(() => Object.entries(state.docStore), [state.docStore])
   const info = label
+
+  // 다음 실행될 스텝(요청)에 대한 구조화된 정책 검사 결과 (미리보기)
+  const nextRequestPreview = useMemo(() => {
+    const step = scenario.steps[state.cursor]
+    if (!step || step.kind !== 'request') return null
+    const user = usersById[step.actingUserId as keyof typeof usersById]
+    const detailed = evaluatePolicyDetailed(step, user, policy, state.docStore, state.approvals)
+    return { step, user, detailed }
+  }, [scenario, state.cursor, state.docStore, state.approvals, policy])
 
   const togglePermission = (role: UserRole, perm: PolicyPermission) => {
     setPolicy((prev) => {
@@ -178,6 +188,17 @@ export function PermissionLab() {
             승인 이후 문서가 외부에서 편집되면 승인이 무효화되어 다시 승인이 필요합니다.
           </div>
         </div>
+      ) : null}
+
+      {nextRequestPreview && !isTerminal ? (
+        <PolicyCheckPath
+          user={nextRequestPreview.user}
+          step={nextRequestPreview.step}
+          checks={nextRequestPreview.detailed.checks}
+          decision={nextRequestPreview.detailed.decision}
+          approvals={state.approvals}
+          docStore={state.docStore}
+        />
       ) : null}
 
       {state.terminatedReason && isTerminal ? (
@@ -319,4 +340,158 @@ function summarizeArgs(args: Record<string, unknown>): string {
     return `${k}=${v}`
   })
   return `(${parts.join(', ')})`
+}
+
+function outcomeColor(o: PolicyCheck['outcome']): string {
+  switch (o) {
+    case 'passed': return '#00ffb0'
+    case 'failed': return '#ff5c7c'
+    case 'not-checked': return '#62626d'
+  }
+}
+function outcomeIcon(o: PolicyCheck['outcome']): string {
+  switch (o) {
+    case 'passed': return '✓'
+    case 'failed': return '✗'
+    case 'not-checked': return '–'
+  }
+}
+function outcomeLabel(o: PolicyCheck['outcome']): string {
+  switch (o) {
+    case 'passed': return '통과'
+    case 'failed': return '거부'
+    case 'not-checked': return '미검사'
+  }
+}
+
+function PolicyCheckPath({
+  user,
+  step,
+  checks,
+  decision,
+  approvals,
+  docStore,
+}: {
+  user: import('./types').DemoUser | undefined
+  step: import('./types').PermissionRequestStep
+  checks: PolicyCheck[]
+  decision: import('./types').PolicyDecision
+  approvals: import('./types').ApprovalRecord[]
+  docStore: Record<string, import('./types').ToolDoc>
+}) {
+  const decisionTone: 'ok' | 'warn' | 'fail' =
+    decision === 'allow' ? 'ok' : decision === 'require-approval' ? 'warn' : 'fail'
+  const decisionText =
+    decision === 'allow' ? '통과 · 실행 가능' :
+    decision === 'require-approval' ? '승인 필요' :
+    '거부'
+
+  // 승인 비교 카드 (applyEdit인 경우에만)
+  const isApply = step.tool === 'applyEdit'
+  const reqDocId = String(step.args.docId ?? '')
+  const reqRequestId = String(step.args.requestId ?? '')
+  const reqExpectedVersion = Number(step.args.expectedVersion)
+  const reqReplaceWith = String(step.args.replaceWith ?? '')
+  const reqUser = user?.id ?? '?'
+  const currentDocVersion = docStore[reqDocId]?.version
+
+  // 후보 승인: 문서·requestId가 겹치는 것 우선
+  const candidateApproval =
+    approvals.find((a) => a.docId === reqDocId && a.requestId === reqRequestId) ??
+    approvals.find((a) => a.docId === reqDocId) ??
+    null
+
+  return (
+    <section className="perm-panel perm-check-path" aria-label="정책 검사 경로 미리보기">
+      <div className="perm-panel-head">
+        <div className="perm-panel-title">다음 요청 · 정책 검사 경로 (미리보기)</div>
+        <ComputedBadge ariaLabel="현재 정책·저장소·승인으로 계산" />
+      </div>
+      <div className="perm-panel-hint">
+        아래는 <b>지금 실행하면 어떻게 되는지</b>를 보여주는 미리보기입니다. 실제 실행 시 정책·저장소가 바뀌지 않은 한 결과가 동일합니다.
+      </div>
+      <div className="mono" style={{ fontSize: 12, marginBottom: 8 }}>
+        요청: <b>{step.actingUserId}</b> → <b>{step.tool}</b> <span className="mute">{summarizeArgs(step.args)}</span>
+      </div>
+
+      <ol className="perm-check-chain" role="list">
+        {checks.map((c, i) => (
+          <li key={c.key} className={`perm-check-item perm-check-${c.outcome}`}>
+            <span className="perm-check-index mono mute">{i + 1}</span>
+            <span className="perm-check-glyph" style={{ color: outcomeColor(c.outcome) }} aria-hidden="true">
+              {outcomeIcon(c.outcome)}
+            </span>
+            <span className="perm-check-label">{c.label}</span>
+            <span className="mono perm-check-status" style={{ color: outcomeColor(c.outcome) }}>
+              {outcomeLabel(c.outcome)}
+            </span>
+            {c.detail ? <span className="perm-check-detail dim">{c.detail}</span> : null}
+            {i < checks.length - 1 && (
+              <span className="perm-check-connector" aria-hidden="true" style={{
+                borderColor: c.outcome === 'passed' ? '#00ffb066' : c.outcome === 'failed' ? '#ff5c7c66' : '#2a2a33',
+              }} />
+            )}
+          </li>
+        ))}
+      </ol>
+
+      <div className={`perm-check-decision perm-check-decision-${decisionTone}`} role="status" aria-live="polite">
+        결정: <b>{decisionText}</b>
+      </div>
+
+      {isApply && (
+        <div className="perm-approval-compare">
+          <div className="mono mute" style={{ fontSize: 11, marginBottom: 4 }}>
+            승인 비교 · 다섯 필드가 모두 일치해야 유효
+          </div>
+          <div className="perm-approval-grid">
+            <div className="perm-approval-col">
+              <div className="perm-approval-col-head mono">가장 가까운 승인 기록</div>
+              {candidateApproval ? (
+                <>
+                  <ApprovalField label="문서" value={candidateApproval.docId} match={candidateApproval.docId === reqDocId} />
+                  <ApprovalField label="requestId" value={candidateApproval.requestId} match={candidateApproval.requestId === reqRequestId} />
+                  <ApprovalField label="expectedVersion" value={`v${candidateApproval.expectedVersion}`} match={candidateApproval.expectedVersion === reqExpectedVersion} />
+                  <ApprovalField
+                    label="replaceWith"
+                    value={candidateApproval.replaceWith.length > 26 ? candidateApproval.replaceWith.slice(0, 26) + '…' : candidateApproval.replaceWith}
+                    match={candidateApproval.replaceWith === reqReplaceWith}
+                  />
+                  <ApprovalField label="승인자" value={candidateApproval.approvedByUserId} match={candidateApproval.approvedByUserId === reqUser} />
+                  {currentDocVersion !== undefined && candidateApproval.expectedVersion !== currentDocVersion ? (
+                    <div className="perm-approval-row mismatch">
+                      <span className="mono mute">현재 문서 버전</span>
+                      <span className="mono">v{currentDocVersion} <span className="perm-approval-glyph">≠</span> v{candidateApproval.expectedVersion} (승인 시점) → 재승인 필요</span>
+                    </div>
+                  ) : null}
+                </>
+              ) : (
+                <div className="dim" style={{ fontSize: 12 }}>이 문서에 대한 승인 기록 없음</div>
+              )}
+            </div>
+            <div className="perm-approval-col">
+              <div className="perm-approval-col-head mono">현재 요청</div>
+              <ApprovalField label="문서" value={reqDocId} match />
+              <ApprovalField label="requestId" value={reqRequestId} match />
+              <ApprovalField label="expectedVersion" value={`v${reqExpectedVersion}`} match />
+              <ApprovalField label="replaceWith" value={reqReplaceWith.length > 26 ? reqReplaceWith.slice(0, 26) + '…' : reqReplaceWith} match />
+              <ApprovalField label="요청자" value={reqUser} match />
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
+  )
+}
+
+function ApprovalField({ label, value, match }: { label: string; value: string; match: boolean }) {
+  return (
+    <div className={`perm-approval-row${match ? '' : ' mismatch'}`}>
+      <span className="mono mute">{label}</span>
+      <span className="mono">
+        {value}
+        {!match && <span className="perm-approval-glyph" style={{ marginLeft: 6 }}>≠</span>}
+      </span>
+    </div>
+  )
 }

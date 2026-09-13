@@ -44,6 +44,93 @@ export interface PermissionRunnerState {
 }
 
 // ── 정책 평가 ────────────────────────────────────────────
+export type PolicyCheckKey = 'user-known' | 'tool-whitelist' | 'permission' | 'approval' | 'version'
+export type PolicyCheckOutcome = 'passed' | 'failed' | 'not-checked'
+export interface PolicyCheck {
+  key: PolicyCheckKey
+  label: string
+  outcome: PolicyCheckOutcome
+  detail?: string
+}
+export interface PolicyEvaluationDetailed extends PolicyEvaluation {
+  checks: PolicyCheck[]
+  matchedApproval: ApprovalRecord | null
+}
+
+/**
+ * 사용자 요청을 하나 판정한다. 구조화된 checks 배열을 함께 돌려주어 UI가
+ * "무엇을 확인했고 어디에서 멈췄는지"를 그대로 그릴 수 있게 한다.
+ * 조기 종료(deny/require-approval) 이후의 검사는 'not-checked'로 남긴다.
+ */
+export function evaluatePolicyDetailed(
+  step: PermissionRequestStep,
+  user: DemoUser | undefined,
+  policy: Policy,
+  docStore: Record<string, ToolDoc>,
+  approvals: ApprovalRecord[],
+): PolicyEvaluationDetailed {
+  const checks: PolicyCheck[] = [
+    { key: 'user-known', label: '사용자 확인', outcome: 'not-checked' },
+    { key: 'tool-whitelist', label: '허용 도구', outcome: 'not-checked' },
+    { key: 'permission', label: '역할 권한', outcome: 'not-checked' },
+    { key: 'approval', label: '유효 승인', outcome: 'not-checked' },
+    { key: 'version', label: '문서 버전', outcome: 'not-checked' },
+  ]
+  const mark = (key: PolicyCheckKey, outcome: PolicyCheckOutcome, detail?: string) => {
+    const c = checks.find((c) => c.key === key)!
+    c.outcome = outcome
+    if (detail) c.detail = detail
+  }
+  if (!user) {
+    mark('user-known', 'failed', `알 수 없는 사용자: ${step.actingUserId}`)
+    return { decision: 'deny', reason: `알 수 없는 사용자: ${step.actingUserId}`, checks, matchedApproval: null }
+  }
+  mark('user-known', 'passed', `${user.displayName} (${user.role})`)
+
+  if (!policy.allowedTools.includes(step.tool)) {
+    mark('tool-whitelist', 'failed', `${step.tool} · 화이트리스트 밖`)
+    return { decision: 'deny', reason: `화이트리스트 밖 도구: ${step.tool}`, checks, matchedApproval: null }
+  }
+  mark('tool-whitelist', 'passed', `${step.tool} 허용됨`)
+
+  const grants = policy.roleGrants[user.role] ?? []
+  const permissionNeeded = permissionForTool(step.tool)
+  if (!permissionNeeded) {
+    mark('permission', 'failed', `${step.tool}에 매핑된 permission 없음`)
+    return { decision: 'deny', reason: `도구 ${step.tool}에 매핑된 permission 없음`, checks, matchedApproval: null }
+  }
+  if (!grants.includes(permissionNeeded)) {
+    mark('permission', 'failed', `${user.role}에 "${permissionNeeded}" 없음 (가진 것: ${grants.join(', ') || '없음'})`)
+    return { decision: 'deny', reason: `${user.role} 역할은 "${permissionNeeded}" permission이 없음`, checks, matchedApproval: null }
+  }
+  mark('permission', 'passed', `${user.role} · ${permissionNeeded} 보유`)
+
+  if (step.tool === 'applyEdit' && policy.approvalRequiredForApply) {
+    const matching = approvals.find((a) => matchesApproval(a, step, user.id))
+    if (!matching) {
+      mark('approval', 'failed', '요청 필드(docId·requestId·expectedVersion·replaceWith·승인자)와 일치하는 승인 없음')
+      return { decision: 'require-approval', reason: '이 요청에 유효한 승인이 없음 (승인 필요)', checks, matchedApproval: null }
+    }
+    mark('approval', 'passed', `승인 ${matching.requestId} 일치`)
+    const doc = docStore[String(step.args.docId)]
+    if (!doc || doc.version !== matching.expectedVersion) {
+      mark('version', 'failed', `승인 시점 v${matching.expectedVersion} ≠ 현재 v${doc?.version ?? '?'} → 재승인 필요`)
+      return {
+        decision: 'require-approval',
+        reason: `문서 버전이 승인 시점(v${matching.expectedVersion})과 다름 (현재 v${doc?.version ?? '?'}) → 승인 무효`,
+        checks,
+        matchedApproval: matching,
+      }
+    }
+    mark('version', 'passed', `현재 v${doc.version} = 승인 시점`)
+    return { decision: 'allow', reason: '정책 통과', checks, matchedApproval: matching }
+  }
+  // applyEdit이 아니면 승인/버전 검사는 해당 없음
+  mark('approval', 'not-checked', 'applyEdit이 아니므로 건너뜀')
+  mark('version', 'not-checked', 'applyEdit이 아니므로 건너뜀')
+  return { decision: 'allow', reason: '정책 통과', checks, matchedApproval: null }
+}
+
 /**
  * 하나의 사용자 요청에 대해 정책 결정을 반환한다.
  * apply 승인 요구가 있을 때, 승인이 없거나 무효라면 'require-approval'로 리턴한다.
