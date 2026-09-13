@@ -111,6 +111,40 @@ export function TrainingChapter() {
       </section>
 
       <section className="section">
+        <h3>학습 데이터 — 모델이 읽은 원본</h3>
+        <p>
+          다음 토큰 맞히기의 정답표는 <b>사람이 이미 써 놓은 텍스트</b>에서 옵니다.
+          학습 파이프라인에 흘려보내는 이 방대한 텍스트 뭉치를 <b>학습 데이터(training corpus)</b>라 부르고,
+          사람에게 책과 수업 자료가 하는 역할을 LLM에게는 이 텍스트가 합니다.
+        </p>
+        <div className="grid-2">
+          <div className="card">
+            <div className="chip" style={{ marginBottom: 8 }}>학습 데이터에 흔히 들어가는 것</div>
+            <ul className="dim" style={{ margin: 0, paddingLeft: 18, lineHeight: 1.9, fontSize: 13 }}>
+              <li>웹 문서 (Common Crawl, 뉴스, 블로그)</li>
+              <li>책과 기사</li>
+              <li>위키 문서 (Wikipedia 등)</li>
+              <li>프로그램 코드 (GitHub 저장소)</li>
+              <li>질문·답변 쌍 (포럼, Stack Overflow 등)</li>
+            </ul>
+          </div>
+          <div className="card">
+            <div className="chip accent" style={{ marginBottom: 8 }}>세 개념을 한 줄로</div>
+            <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.9, fontSize: 13, color: 'var(--text-dim)' }}>
+              <li><b>학습 데이터</b> = 사람의 <b>책 · 수업 자료</b></li>
+              <li><Term id="parameter">파라미터</Term> = 그것을 읽고 형성된 <b>기억과 사고방식</b></li>
+              <li><Term id="inference">추론</Term> = 그 기억으로 <b>새 질문에 대답하는 과정</b></li>
+            </ul>
+          </div>
+        </div>
+        <div className="callout">
+          "Llama 3 8B에 문장 80억 개가 그대로 저장돼 있다"는 흔한 오해입니다.
+          실제로는 <b>수조 개 토큰에서 뽑아낸 언어의 규칙과 관계가 약 80억 개의 숫자에 분산되어 반영</b>돼 있고,
+          개별 <Term id="weight">가중치</Term> 하나가 특정 문장·사실을 담당하지 않습니다.
+        </div>
+      </section>
+
+      <section className="section">
         <h3>사전학습 · 지시튜닝 · 정렬 — 세 단계</h3>
         <div className="grid-2">
           <Stage
