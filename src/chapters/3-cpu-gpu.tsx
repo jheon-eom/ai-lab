@@ -318,24 +318,28 @@ function CoalescingDemo() {
         </div>
       </div>
 
-      <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>HBM · 128 addresses (4 addr/transaction)</div>
-      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${memCells}, 1fr)`, gap: 1 }}>
-        {Array.from({ length: memCells }, (_, i) => {
-          const isAccessed = accessed.has(i)
-          const txId = Math.floor(i / perTx)
-          const isInAccessedTx = txIds.has(txId)
-          return (
-            <div
-              key={i}
-              style={{
-                aspectRatio: '1 / 2',
-                background: isAccessed ? '#00ffb0' : isInAccessedTx ? '#00ffb022' : '#0a0a0a',
-                border: (i + 1) % perTx === 0 ? '1px solid #1c1c22' : 'none',
-                borderRight: (i + 1) % perTx === 0 ? '2px solid #2a2a33' : 'none',
-              }}
-            />
-          )
-        })}
+      <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>
+        HBM · 128 addresses (4 addr/transaction) <span className="mute">· 좁은 화면에선 좌우로 밀어서 볼 수 있어요.</span>
+      </div>
+      <div className="hscroll-inner">
+        <div style={{ display: 'grid', gridTemplateColumns: `repeat(${memCells}, minmax(3px, 1fr))`, gap: 1, minWidth: 480 }}>
+          {Array.from({ length: memCells }, (_, i) => {
+            const isAccessed = accessed.has(i)
+            const txId = Math.floor(i / perTx)
+            const isInAccessedTx = txIds.has(txId)
+            return (
+              <div
+                key={i}
+                style={{
+                  aspectRatio: '1 / 2',
+                  background: isAccessed ? '#00ffb0' : isInAccessedTx ? '#00ffb022' : '#0a0a0a',
+                  border: (i + 1) % perTx === 0 ? '1px solid #1c1c22' : 'none',
+                  borderRight: (i + 1) % perTx === 0 ? '2px solid #2a2a33' : 'none',
+                }}
+              />
+            )
+          })}
+        </div>
       </div>
 
       <div className="hstack" style={{ marginTop: 14 }}>

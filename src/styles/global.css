@@ -2299,14 +2299,22 @@ pre {
 
 .kv {
   display: grid;
-  grid-template-columns: 160px 1fr;
+  grid-template-columns: 160px minmax(0, 1fr);
   gap: 8px 20px;
   font-size: 13px;
   color: var(--text-dim);
+  overflow-wrap: anywhere;
 }
 .kv b {
   color: var(--text);
   font-weight: 500;
+  min-width: 0;
+}
+@media (max-width: 720px) {
+  .kv {
+    grid-template-columns: minmax(96px, 42%) minmax(0, 1fr);
+    gap: 6px 12px;
+  }
 }
 
 .chip {
@@ -2328,12 +2336,97 @@ pre {
 
 .grid-2 {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 16px;
 }
 @media (max-width: 720px) {
   .grid-2 {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* 컴포넌트 내부 가로 스크롤 컨테이너 — 본문을 넘기지 않고 자체 스크롤 */
+.hscroll-inner {
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-color: var(--border-strong) transparent;
+}
+.hscroll-inner::-webkit-scrollbar { height: 6px; }
+.hscroll-inner::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+
+/* Tokenizer · 특수 토큰 목록의 mono 이름이 길어도 안전하게 접히도록 */
+.special-tokens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.special-token-chip {
+  font-size: 11px;
+  max-width: 100%;
+  min-width: 0;
+}
+.special-token-name {
+  color: #00ffb0;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+.special-token-note {
+  overflow-wrap: anywhere;
+}
+
+/* Transistor · 크기 비교 행: 라벨 · 막대 · 수치 */
+.scale-row {
+  display: grid;
+  grid-template-columns: minmax(0, 210px) minmax(0, 1fr) 90px;
+  gap: 12px;
+  align-items: center;
+}
+.scale-row-name {
+  font-size: 13px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.scale-row-value {
+  font-size: 12px;
+  text-align: right;
+  min-width: 0;
+}
+@media (max-width: 720px) {
+  .scale-row {
+    grid-template-columns: minmax(0, 1fr) 68px;
+    grid-template-areas:
+      'name value'
+      'bar bar';
+    gap: 4px 10px;
+  }
+  .scale-row-name { grid-area: name; font-size: 12px; }
+  .scale-row-value { grid-area: value; }
+  .scale-row > div:nth-child(2) { grid-area: bar; }
+}
+
+/* Embedding lookup vector — 데스크톱은 한 줄, 모바일은 4×2 로 접기 */
+.embed-vector {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+}
+.embed-vector-cell {
+  padding: 12px 4px;
+  border-radius: 8px;
+  color: #001;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 720px) {
+  .embed-vector {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
@@ -2397,6 +2490,7 @@ pre {
 /* utility */
 .mono {
   font-family: var(--mono);
+  overflow-wrap: anywhere;
 }
 .dim {
   color: var(--text-dim);

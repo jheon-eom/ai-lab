@@ -283,29 +283,15 @@ function EmbeddingDemo() {
 
       <div style={{ marginTop: 20 }}>
         <div className="mono dim" style={{ fontSize: 12, marginBottom: 6 }}>lookup: E[{id}]</div>
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: `repeat(${d}, 1fr)`,
-            gap: 6,
-          }}
-        >
+        <div className="embed-vector">
           {vector.map((v, i) => {
             const n = Number(v)
             const bg = n > 0 ? `rgba(0,255,176,${Math.min(1, Math.abs(n))})` : `rgba(255,92,124,${Math.min(1, Math.abs(n))})`
             return (
               <div
                 key={i}
-                className="mono"
-                style={{
-                  padding: 12,
-                  borderRadius: 8,
-                  background: bg,
-                  color: '#001',
-                  fontSize: 12,
-                  fontWeight: 600,
-                  textAlign: 'center',
-                }}
+                className="mono embed-vector-cell"
+                style={{ background: bg }}
               >
                 {v}
               </div>

@@ -280,8 +280,8 @@ function ScaleComparison() {
         {scaleItems.map((it) => {
           const pct = toPct(it.nm)
           return (
-            <div key={it.name} style={{ display: 'grid', gridTemplateColumns: '210px 1fr 90px', gap: 12, alignItems: 'center' }}>
-              <div style={{ fontSize: 13 }}>{it.name}</div>
+            <div key={it.name} className="scale-row">
+              <div className="scale-row-name">{it.name}</div>
               <div style={{ position: 'relative', height: 12 }}>
                 <div style={{ position: 'absolute', inset: 0, background: '#080808', border: '1px solid var(--border)', borderRadius: 4 }} />
                 <div
@@ -309,7 +309,7 @@ function ScaleComparison() {
                   }}
                 />
               </div>
-              <div className="mono" style={{ fontSize: 12, color: it.color, textAlign: 'right' }}>
+              <div className="mono scale-row-value" style={{ color: it.color }}>
                 {format(it.nm)}
               </div>
             </div>

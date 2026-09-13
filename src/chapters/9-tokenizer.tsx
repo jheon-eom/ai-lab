@@ -590,7 +590,7 @@ function SpecialTokensDemo() {
       <div className="mono dim" style={{ fontSize: 11, marginTop: 14, marginBottom: 6 }}>
         Llama 3의 대표 특수 토큰 (참고 · Meta 공식 tokenizer.json)
       </div>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+      <div className="special-tokens">
         {[
           ['<|begin_of_text|>', '문장 전체 시작'],
           ['<|end_of_text|>', 'EOS (기본 종료)'],
@@ -599,9 +599,9 @@ function SpecialTokensDemo() {
           ['<|eot_id|>', '한 턴 끝'],
           ['<|python_tag|>', '도구 호출 시작'],
         ].map(([tok, note]) => (
-          <span key={tok} className="chip" style={{ fontSize: 11 }}>
-            <span className="mono" style={{ color: '#00ffb0' }}>{tok}</span>
-            <span className="mute"> · {note}</span>
+          <span key={tok} className="chip special-token-chip">
+            <span className="mono special-token-name">{tok}</span>
+            <span className="mute special-token-note"> · {note}</span>
           </span>
         ))}
       </div>
