@@ -2,7 +2,12 @@
 
 전자 스위칭에서 시작해서, LLM이 프롬프트에 답하기까지의 여정을 층별로 쌓아 올려 이해하는 학습 사이트.
 
-트랜지스터 → 논리 게이트 → GPU 병렬성 → 메모리 대역폭 → 행렬 곱 → 정밀도 → 뉴런 → 학습(역전파) → 트랜스포머 → 토크나이저 → 임베딩 → 어텐션 → MLP → 샘플링 → 통합 흐름, 총 16개 챕터로 구성. 각 챕터에 직접 조작 가능한 인터랙티브 데모가 있고, 도입 지도(0-intro)를 제외한 모든 챕터에 <b>학습 목표</b>와 <b>확인 문제</b>가 있습니다. 심화 개념(KV 캐시, Roofline, MMA/WGMMA, 텐서 shape 추적 등)은 접힘식 <b>심화 섹션</b>으로 분리되어 있어 기본 개념부터 순서대로 배울 수 있습니다.
+챕터는 두 개 과정으로 구성되어 있습니다:
+
+- **원리 · 16장** — 트랜지스터 → 논리 게이트 → CPU/GPU 병렬성 → 메모리 대역폭 → 행렬 곱 → 정밀도 → 뉴런 → 학습(역전파) → 트랜스포머 → 토크나이저 → 임베딩 → 어텐션 → MLP → 샘플링 → 통합 흐름.
+- **활용과 검증 · 6장** — 프롬프트 명세(C1) → 프롬프트 평가와 회귀(C2) → 컨텍스트 설계와 근거(C3) → 도구 호출과 실행 흐름(C4) → 권한 경계와 승인(C5) → 프롬프트 인젝션 최종 미션(C6).
+
+총 **22개 챕터** · 도입 지도(0-intro)를 제외한 **21장에 확인 문제**. 원리 파트는 하드웨어부터 다음 토큰이 어떻게 튀어나오는지까지, 활용 파트는 같은 모델을 실제 팀 문서 도우미로 배치할 때 필요한 프롬프트·평가·컨텍스트·도구·정책·안전 계층을 다룹니다. 활용 파트의 실습은 정적 사이트 안의 결정적 시뮬레이션으로 실제 API 키나 외부 송신 없이 재생됩니다(가짜 키 `DEMO_NOT_A_SECRET`, 수신처 `example.invalid`).
 
 ## 시작하기
 
@@ -40,8 +45,8 @@ npm run dev
 - 챕터는 `React.lazy`로 코드 분할, `Suspense`로 로딩
 - 진행 상황은 `localStorage`에 저장
 - 백엔드 없음 — 정적 호스팅으로 배포 가능
-- 진행 상태 두 축: **방문(✓, 스크롤 완료)** 는 전체 챕터(16개) 대비, **이해(★, 확인 문제 통과)** 는 확인 문제가 있는 챕터(15개) 대비로 계산
-- 각 챕터 메타(`chapters/index.ts`)에 `hasQuiz`, `keywords`, `glossary`가 있어 ⌘K 검색이 챕터 제목 뿐 아니라 본문 용어(예: `KV 캐시`, `RoPE`, `softmax`)로도 매칭됨
+- 진행 상태 두 축: **방문(✓, 스크롤 완료)** 는 전체 챕터(22개) 대비, **이해(★, 확인 문제 통과)** 는 확인 문제가 있는 챕터(21개) 대비로 계산. 두 수치 모두 챕터 레지스트리에서 파생되며 하드코딩된 값이 없습니다.
+- 각 챕터 메타(`chapters/index.ts`)에 `hasQuiz`, `keywords`가 있어 ⌘K 검색이 챕터 제목 뿐 아니라 본문 용어(예: `KV 캐시`, `RoPE`, `softmax`, `프롬프트 인젝션`, `멱등성`)로도 매칭됩니다. 사전(`src/glossary/data.ts`)에 등록된 용어는 팔레트와 사전 상세 페이지 양쪽에서 접근할 수 있습니다.
 
 ## 배포
 
@@ -62,9 +67,15 @@ src/
   App.tsx                  # 레이아웃, 라우팅(hash), 단축키, 진행 추적
   main.tsx                 # 엔트리
   chapters/
-    index.ts               # 챕터 레지스트리 (lazy)
-    0-intro.tsx ~ 14-full-pipeline.tsx
-    7b-training.tsx        # 신규: 학습·역전파·손실
+    index.ts               # 챕터 레지스트리 (lazy) · 22장 두 개 과정
+    0-intro.tsx ~ 14-full-pipeline.tsx       # 원리 파트
+    15-prompt-spec.tsx ~ 20-prompt-injection.tsx # 활용과 검증 파트 (C1~C6)
+  labs/applied/            # 활용 파트의 실습 · fixtures · engine · UI
+    types.ts               # 공유 타입 (PromptSpec, ContextQuery, ToolScenario, Policy, InjectionScenario 등)
+    fixtures/              # Nimbus 팀 문서, 평가 사례, 도구 시나리오, 정책, 인젝션 시나리오
+    engine/                # 순수 함수 (평가 집계, 검색·예산·인용, 도구 러너, 정책 평가, 인젝션 점수)
+    components/            # EvidenceCard, SourceBadge (사전 작성·실제 계산·시뮬레이션)
+    PromptSpecLab.tsx ~ InjectionLab.tsx     # 챕터별 실습 컴포넌트
   components/
     AdvancedSection.tsx    # 심화 내용을 기본 접힘으로 분리하는 컴포넌트
     ChapterHeader.tsx
@@ -72,16 +83,22 @@ src/
     ErrorBoundary.tsx      # 챕터 렌더 오류 격리
     LearningObjectives.tsx # 각 챕터 상단 목표 카드
     Quiz.tsx               # 짧은 확인 문제 · 오답 시 관련 설명 링크 · ★ 저장
+    Term.tsx / ChapterTerms.tsx / LabShortcut.tsx
+  glossary/
+    data.ts                # 공용 용어 사전 + 챕터별 맥락 오버라이드
   hooks/
     useProgress.ts         # visited + understood 두 축 localStorage 저장
   styles/
     global.css             # 다크 테마 · 반응형 · 인쇄
 tests/
-  smoke.mjs                # Playwright 렌더/콘솔 에러/인터랙션
-  verify-scroll-progress.mjs
-  verify-understood.mjs
-  verify-refactor.mjs      # 확인 문제 분모 · 용어 검색 · 심화 접기 · 관련 설명 스크롤
+  smoke.mjs                # Playwright 렌더/콘솔 에러/인터랙션 (22 챕터)
   properties.mjs           # 순수 함수/불변식 검증
+  verify-scroll-progress.mjs · verify-understood.mjs · verify-visuals.mjs
+  verify-refactor.mjs      # 확인 문제 분모 · 용어 검색 · 심화 접기 · 관련 설명 스크롤
+  verify-home.mjs · verify-mobile-audit.mjs · verify-weight-lab.mjs
+  verify-glossary.mjs · verify-glossary-data.mjs
+  verify-applied-engine.mjs · verify-applied-context.mjs · verify-applied-tools.mjs · verify-applied-permissions.mjs · verify-applied-injection.mjs
+  verify-applied-w1.mjs ~ verify-applied-w5.mjs   # 활용 파트 브라우저 회귀
 ```
 
 ## 접근성
