@@ -37,6 +37,13 @@ const BUDGET_MAX = 1400
 const BUDGET_STEP = 100
 const HIGHLIGHT_MS = 1600
 
+const DOC_COLORS = ['#00ffb0', '#7c5cff', '#ffb84d', '#ff8c5a', '#61bffd', '#c8b8ff', '#ff5c7c']
+function docColor(docId: string): string {
+  let hash = 0
+  for (let i = 0; i < docId.length; i++) hash = (hash * 31 + docId.charCodeAt(i)) >>> 0
+  return DOC_COLORS[hash % DOC_COLORS.length]
+}
+
 type UserId = keyof typeof usersById
 
 function anchorIdFor(docId: string) {
@@ -66,6 +73,7 @@ export function ContextLab() {
   const [selectedDocIds, setSelectedDocIds] = useState<Set<string>>(new Set())
   const [budget, setBudget] = useState<number>(DEFAULT_BUDGET)
   const [highlight, setHighlight] = useState<{ docId: string; span?: string } | null>(null)
+  const [focusedDocId, setFocusedDocId] = useState<string | null>(null)
 
   const query = contextQueriesById[queryId]
   const user: DemoUser = usersById[userId]
@@ -76,12 +84,14 @@ export function ContextLab() {
     setSelectedDocIds(new Set())
     setBudget(DEFAULT_BUDGET)
     setHighlight(null)
+    setFocusedDocId(null)
   }, [])
   const changeUser = useCallback((id: UserId) => {
     setUserId(id)
     setSelectedDocIds(new Set())
     setBudget(DEFAULT_BUDGET)
     setHighlight(null)
+    setFocusedDocId(null)
   }, [])
 
   // 하이라이트는 잠깐 남았다가 자동 해제(색은 CSS 트랜지션).
@@ -142,6 +152,21 @@ export function ContextLab() {
     const el = document.getElementById(anchorIdFor(docId))
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
     setHighlight({ docId, span })
+    setFocusedDocId(docId)
+  }, [])
+
+  const focusDoc = useCallback((docId: string, opts: { scroll?: boolean } = {}) => {
+    setFocusedDocId((prev) => (prev === docId ? null : docId))
+    setHighlight({ docId })
+    if (opts.scroll) {
+      const el = document.getElementById(anchorIdFor(docId))
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    }
+  }, [])
+
+  const clearFocus = useCallback(() => {
+    setFocusedDocId(null)
+    setHighlight(null)
   }, [])
 
   // UI 렌더 순서: 시나리오 → 사용자·예산 → 3열(검색·선택·응답) → EvidenceCard 목록
@@ -301,44 +326,137 @@ export function ContextLab() {
             학습자가 선택한 순서대로 문자 수를 누적합니다. 예산 초과분은 자동으로 잘라내지 않고 아래 excluded 목록으로 표시합니다.
           </div>
 
-          <div className={`context-budget-bar context-budget-${budgetBarTone}`} aria-hidden="true">
-            <div
-              className="context-budget-fill"
-              style={{ width: `${budgetPct}%` }}
-            />
+          {/* 예산 막대: 문서별 블록 (안쪽) + 예산 밖 대기 영역 */}
+          <div className={`context-budget-lane context-budget-${budgetBarTone}`}>
+            <div className="context-budget-inside" role="list" aria-label="예산 안 문서 블록">
+              {pack.included.map((seg) => {
+                const w = Math.max(2, (seg.chars / Math.max(1, budget)) * 100)
+                const doc = docsById[seg.docId]
+                const color = docColor(seg.docId)
+                const isFocus = focusedDocId === seg.docId
+                return (
+                  <button
+                    key={seg.docId}
+                    type="button"
+                    role="listitem"
+                    className={`context-budget-seg${isFocus ? ' focus' : ''}`}
+                    style={{ width: `${w}%`, backgroundColor: color }}
+                    onClick={() => focusDoc(seg.docId, { scroll: true })}
+                    aria-label={`${doc?.title ?? seg.docId} · ${seg.chars}자 · 클릭 시 근거 카드로`}
+                    title={`${doc?.title ?? seg.docId} · ${seg.chars}자`}
+                  />
+                )
+              })}
+              {pack.usedChars < budget && pack.included.length > 0 && (
+                <div className="context-budget-empty" aria-hidden="true">
+                  <span>여유 {budget - pack.usedChars}자</span>
+                </div>
+              )}
+              {pack.included.length === 0 && (
+                <div className="context-budget-empty" aria-hidden="true">
+                  <span>문서를 선택해 예산을 채우세요</span>
+                </div>
+              )}
+            </div>
+            {pack.excluded.length > 0 && (
+              <div className="context-budget-outside" role="list" aria-label="예산 밖 대기 문서">
+                <span className="mono mute context-budget-outside-tag">예산 밖</span>
+                {pack.excluded.map((seg) => {
+                  const color = docColor(seg.docId)
+                  const doc = docsById[seg.docId]
+                  const isFocus = focusedDocId === seg.docId
+                  const w = Math.min(48, Math.max(18, Math.round((seg.chars / Math.max(1, budget)) * 60)))
+                  return (
+                    <button
+                      key={seg.docId}
+                      type="button"
+                      role="listitem"
+                      className={`context-budget-seg outside${isFocus ? ' focus' : ''}`}
+                      style={{ width: w, borderColor: color, backgroundColor: color + '22' }}
+                      onClick={() => focusDoc(seg.docId, { scroll: true })}
+                      aria-label={`${doc?.title ?? seg.docId} · ${seg.chars}자 · 예산 초과로 대기`}
+                      title={`${doc?.title ?? seg.docId} · ${seg.chars}자 (예산 밖)`}
+                    />
+                  )
+                })}
+              </div>
+            )}
           </div>
           <div className="mono context-budget-numbers">
             {pack.usedChars} / {budget}자 사용 ({budgetPct}%)
             {pack.overBudget ? ' · 초과' : ''}
+            {focusedDocId && (
+              <button
+                type="button"
+                className="ghost"
+                style={{ marginLeft: 8, fontSize: 10, padding: '1px 6px' }}
+                onClick={clearFocus}
+              >
+                포커스 해제
+              </button>
+            )}
           </div>
 
           <div className="context-select-block">
-            <div className="mono mute" style={{ fontSize: 11 }}>포함된 문서</div>
+            <div className="mono mute" style={{ fontSize: 11 }}>포함된 문서 (클릭 = 근거로 이동)</div>
             {pack.included.length === 0 ? (
               <div className="dim" style={{ fontSize: 12 }}>선택된 문서가 없습니다.</div>
             ) : (
               <ul className="context-included-list">
-                {pack.included.map((i) => (
-                  <li key={i.docId}>
-                    <span className="mono mute">{i.docId}</span> · {i.chars}자
-                  </li>
-                ))}
+                {pack.included.map((i) => {
+                  const isFocus = focusedDocId === i.docId
+                  const color = docColor(i.docId)
+                  return (
+                    <li key={i.docId}>
+                      <button
+                        type="button"
+                        className={`context-doc-row${isFocus ? ' focus' : ''}`}
+                        onClick={() => focusDoc(i.docId, { scroll: true })}
+                      >
+                        <span
+                          className="context-doc-swatch"
+                          style={{ backgroundColor: color }}
+                          aria-hidden="true"
+                        />
+                        <span className="mono mute">{i.docId}</span>
+                        <span className="mono" style={{ marginLeft: 'auto' }}>{i.chars}자</span>
+                      </button>
+                    </li>
+                  )
+                })}
               </ul>
             )}
           </div>
 
           {pack.excluded.length > 0 ? (
             <div className="context-excluded-block" role="note">
-              <div className="mono" style={{ fontSize: 11 }}>예산 초과로 제외됨 · {pack.excluded.length}개</div>
+              <div className="mono" style={{ fontSize: 11 }}>예산 초과로 밀려남 · {pack.excluded.length}개</div>
               <ul className="context-excluded-list">
-                {pack.excluded.map((e) => (
-                  <li key={e.docId}>
-                    <span className="mono mute">{e.docId}</span> · {e.chars}자
-                  </li>
-                ))}
+                {pack.excluded.map((e) => {
+                  const isFocus = focusedDocId === e.docId
+                  const color = docColor(e.docId)
+                  return (
+                    <li key={e.docId}>
+                      <button
+                        type="button"
+                        className={`context-doc-row${isFocus ? ' focus' : ''}`}
+                        onClick={() => focusDoc(e.docId, { scroll: true })}
+                      >
+                        <span
+                          className="context-doc-swatch"
+                          style={{ backgroundColor: color, opacity: 0.4 }}
+                          aria-hidden="true"
+                        />
+                        <span className="mono mute">{e.docId}</span>
+                        <span className="mono" style={{ marginLeft: 'auto' }}>{e.chars}자</span>
+                      </button>
+                    </li>
+                  )
+                })}
               </ul>
               <div className="dim" style={{ fontSize: 11 }}>
-                제외된 문서를 반드시 넣어야 한다면 예산을 늘리거나 우선순위가 낮은 다른 문서를 빼세요.
+                예산을 늘리거나 우선순위 낮은 다른 문서를 빼면 이 문서가 예산 안으로 들어옵니다.
+                답변에서 이 문서를 인용하는 마커는 <b>선택 안 됨</b>으로 뜹니다.
               </div>
             </div>
           ) : null}
@@ -373,14 +491,17 @@ export function ContextLab() {
               const { text, tone } = citationStatusLabel(status)
               const doc = docsById[tok.docId]
               const shortSpan = tok.span ? `#${tok.span.length > 14 ? tok.span.slice(0, 14) + '…' : tok.span}` : ''
+              const isFocused = focusedDocId === tok.docId
+              const isDimmed = focusedDocId !== null && !isFocused
               return (
                 <button
                   key={i}
                   type="button"
-                  className={`context-citation context-citation-${tone}`}
+                  className={`context-citation context-citation-${tone}${isFocused ? ' focused' : ''}${isDimmed ? ' dimmed' : ''}`}
                   onClick={() => jumpToCitation(tok.docId, tok.span)}
                   aria-label={`인용 ${doc?.title ?? tok.docId} · ${text}`}
                   title={`${doc?.title ?? tok.docId} · ${text}`}
+                  style={{ ['--doc-color' as string]: docColor(tok.docId) }}
                 >
                   <span className="mono">{tok.docId}{shortSpan}</span>
                   <span className="context-citation-status">{text}</span>
@@ -408,10 +529,13 @@ export function ContextLab() {
             const isHit = search.hits.some((h) => h.docId === doc.id)
             const highlightSpan = highlight?.docId === doc.id ? highlight.span : undefined
             const highlighted = highlight?.docId === doc.id
+            const isFocused = focusedDocId === doc.id
+            const isFadedByFocus = focusedDocId !== null && !isFocused
             return (
               <div
                 key={doc.id}
-                className={`context-evidence-slot${highlighted ? ' highlighted' : ''}${isBlocked ? ' blocked' : ''}${!isHit && !isBlocked ? ' inert' : ''}${isSelected && !isIncluded ? ' selected-but-over' : ''}`}
+                className={`context-evidence-slot${highlighted ? ' highlighted' : ''}${isBlocked ? ' blocked' : ''}${!isHit && !isBlocked ? ' inert' : ''}${isSelected && !isIncluded ? ' selected-but-over' : ''}${isFocused ? ' focused' : ''}${isFadedByFocus ? ' faded' : ''}`}
+                style={{ ['--doc-color' as string]: docColor(doc.id) }}
               >
                 <div className="context-evidence-tags mono mute">
                   {isBlocked ? '권한 차단' : null}
