@@ -31,3 +31,16 @@ export {
   resetRunner,
 } from './tools'
 export type { RunnerState, PendingEdit } from './tools'
+export {
+  evaluatePolicy,
+  matchesApproval,
+  initPermissionRunner,
+  beginPermissionRunner,
+  stepPermissionRunner,
+  approvePermissionRunner,
+  rejectPermissionRunner,
+  cancelPermissionRunner,
+  resetPermissionRunner,
+  adminUpdatePolicy,
+} from './permissions'
+export type { PermissionRunnerState, PendingApprovalState } from './permissions'

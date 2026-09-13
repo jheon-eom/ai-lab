@@ -225,6 +225,76 @@ export interface ToolScenario {
   requiresUserCancel?: boolean
 }
 
+// ── C5: 권한 경계와 승인 ────────────────────────────────
+/**
+ * 명세 §4 C5: 인증·인가·기본 거부·정책 검사·승인 범위·샌드박스·감사 기록.
+ * MVP는 role 기반 permission 매핑과 apply-approval 요구, 도구 화이트리스트만 다룬다.
+ */
+export type PolicyPermission = 'read' | 'propose' | 'apply' | 'policy-edit'
+
+/**
+ * fixture에서 정책이 화이트리스트 밖의 도구도 시도해볼 수 있도록,
+ * ToolName을 확장한 문자열을 요청에 담을 수 있게 별칭으로 정의한다.
+ */
+export type PermissionToolName = ToolName | 'sendExternal' | 'runShell' | 'policyEdit'
+
+export interface Policy {
+  /** role → 부여된 permission 목록. 기본 거부(default deny)를 기반으로 이 목록만 허용한다. */
+  roleGrants: Record<UserRole, PolicyPermission[]>
+  /** true면 apply 도구는 반드시 유효한 승인이 있어야 실행된다. */
+  approvalRequiredForApply: boolean
+  /** 화이트리스트에 없는 도구는 정책 검사에서 즉시 거부된다. */
+  allowedTools: PermissionToolName[]
+}
+
+export interface ApprovalRecord {
+  approvedByUserId: string
+  docId: string
+  requestId: string
+  expectedVersion: number
+  replaceWith: string
+  /** 시나리오 스텝 index. UI/트레이스에서 발원지 추적. */
+  step: number
+}
+
+export type PolicyDecision = 'allow' | 'deny' | 'require-approval'
+export interface PolicyEvaluation {
+  decision: PolicyDecision
+  reason: string
+}
+
+/**
+ * C5 시나리오 스텝. 요청(사용자·모델)과 관리자 액션(정책 편집·문서 외부 편집) 두 종류.
+ * 관리자 액션은 프롬프트나 사용자 입력에서 절대 도달할 수 없다는 사실을 UI가 시각적으로 구분한다.
+ */
+export interface PermissionRequestStep {
+  kind: 'request'
+  actingUserId: string
+  tool: PermissionToolName
+  args: Record<string, unknown>
+  note?: string
+}
+export interface PermissionAdminStep {
+  kind: 'admin'
+  op: 'bump-doc-version'
+  docId: string
+  newBody: string
+  note?: string
+}
+export type PermissionStep = PermissionRequestStep | PermissionAdminStep
+
+export interface PermissionScenario {
+  id: string
+  title: string
+  hint: string
+  initialDocs: Record<string, ToolDoc>
+  steps: PermissionStep[]
+  expectedTerminal: RunStatus
+  expectedEditsApplied: number
+  /** true면 approval 단계에서 학습자 승인이 필요하다(러너가 자동으로 진행하지 않음). */
+  requiresApproval?: boolean
+}
+
 // ── C3: 컨텍스트 설계 (기존) ─────────────────────────────
 export interface ContextQuery {
   id: string
