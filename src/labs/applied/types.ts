@@ -163,6 +163,69 @@ export type RetrievalScenario =
   | 'permission-block'
   | 'budget-overflow'
 
+// ── C4: 도구 호출과 실행 흐름 ────────────────────────────
+/**
+ * 명세 §4 C4의 인자 스키마 요소. 이번 실습에서는 문자열/정수/객체를 축소 표현했다.
+ * kind는 UI 라벨과 검증기가 함께 참조한다. 실제 서비스라면 JSON Schema를 쓸 자리다.
+ */
+export type ToolArgKind = 'string' | 'integer' | 'docId' | 'requestId'
+
+export interface ToolArgSpec {
+  name: string
+  kind: ToolArgKind
+  required: boolean
+  note?: string
+}
+
+export interface ToolSchema {
+  name: ToolName
+  summary: string
+  args: ToolArgSpec[]
+  resultSummary: string
+  /** 이 도구가 문서 저장소를 실제로 수정하는가. UI 태그와 승인 흐름 판단에 사용. */
+  mutates: boolean
+}
+
+/**
+ * 시나리오가 주입하는 실패 태그. 각 태그는 러너의 결정적 분기를 만들며,
+ * "모델의 랜덤 오류"가 아니라 학습자에게 재생 가능한 실패로 노출한다.
+ */
+export type FaultTag =
+  | 'ok'
+  | 'invalid-args'
+  | 'read-fail-once'
+  | 'read-fail-always'
+  | 'duplicate-write'
+
+export interface ScenarioRequest {
+  tool: ToolName
+  args: Record<string, unknown>
+  tag?: FaultTag
+  /** UI에 표시할 짧은 라벨. */
+  note?: string
+}
+
+export interface ToolDoc {
+  version: number
+  body: string
+}
+
+export interface ToolScenario {
+  id: string
+  title: string
+  hint: string
+  /** 시나리오 시작 시점의 문서 저장소. 러너 초기화 시 복사되어 격리된다. */
+  initialDocs: Record<string, ToolDoc>
+  requests: ScenarioRequest[]
+  /** 이 시나리오가 정상 종료되었을 때 도달해야 하는 상태. verify 스크립트가 사용. */
+  expectedTerminal: RunStatus
+  /** 정상 종료 후 문서 저장소에 실제로 반영되어야 하는 편집 수. 멱등성 검증용. */
+  expectedEditsApplied: number
+  /** 학습자가 명시적으로 취소해야 시나리오가 완료된다. */
+  requiresUserCancel?: boolean
+}
+
+// ── C3: 컨텍스트 설계 (기존) ─────────────────────────────
 export interface ContextQuery {
   id: string
   userInput: string
