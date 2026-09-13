@@ -145,7 +145,41 @@ export interface PrewrittenOutput {
   note: string
 }
 
-// ── 평가 결과 집계 ───────────────────────────────────────
+// ── C3: 컨텍스트 설계 ────────────────────────────────────
+/**
+ * 명세 §4 C3의 재생 시나리오. 학습자가 각각을 눌러 검색 → 선택 → 조립 흐름을 관찰한다.
+ * - success            : 관련 문서가 검색 상위에 잘 나오고 인용도 자료에 존재하는 정답 경로.
+ * - miss               : 키워드가 어긋나 검색이 정답 문서를 상위에 올리지 못함. "자료 부족" 응답이 정답.
+ * - conflict           : 두 문서가 상충 → 응답이 어떤 쪽을 우선했는지 인용으로 드러남.
+ * - wrong-claim        : 검색은 관련 문서를 찾지만 응답이 자료에 존재하지 않는 문장을 인용 → grounding 실패.
+ * - permission-block   : 관련 문서가 restricted 그룹이라 검색 전에 필터됨 → "권한 부족" 응답이 정답.
+ * - budget-overflow    : 관련 문서가 다수라 문자 예산 초과 → 학습자가 명시적 제외 대상을 확인해야 함.
+ */
+export type RetrievalScenario =
+  | 'success'
+  | 'miss'
+  | 'conflict'
+  | 'wrong-claim'
+  | 'permission-block'
+  | 'budget-overflow'
+
+export interface ContextQuery {
+  id: string
+  userInput: string
+  /** 키워드 스코어링에 쓰이는 토큰. 실제 임베딩이 아니라 소문자 부분 문자열 매칭이라는 사실을 UI에 표시할 것. */
+  keywords: string[]
+  scenario: RetrievalScenario
+  /** 이 쿼리에서 근거로 삼아야 하는 문서 id. 없으면 "자료 부족"이 정답. */
+  expectedDocIds: string[]
+  scenarioNote: string
+  /**
+   * 사전 작성 응답 본문. 인용 마커는 `[[docId]]` 또는 `[[docId#따옴표 안 원문]]` 두 가지.
+   * ContextLab이 실제 코드로 마커를 파싱해 선택 상태·문서 존재·본문 매칭을 검증한다.
+   */
+  prewrittenResponse: string
+  responseNote: string
+}
+
 /**
  * engine/eval.ts가 만들어내는 순수 집계 결과. 특정 draftId에 대해 집계.
  * 분모는 반드시 "실행된 사례 수". 집계 결과는 UI가 아니라 순수 함수의 반환값에서 나와야 한다.

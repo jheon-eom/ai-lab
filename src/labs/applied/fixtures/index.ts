@@ -10,3 +10,4 @@ export {
   prewrittenByKey,
   caseKindLabel,
 } from './eval-cases'
+export { contextQueries, contextQueriesById, scenarioLabel } from './context'
