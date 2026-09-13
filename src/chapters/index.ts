@@ -205,6 +205,15 @@ export const chapters: Chapter[] = [
     keywords: ['tool', '도구', 'workflow', '워크플로', 'agent', '에이전트', 'idempotency', '멱등성', '재시도', 'retry', 'schema'],
     Component: l(() => import('./18-tool-workflows'), 'ToolWorkflowsChapter'),
   },
+  {
+    id: 'harness-permissions',
+    title: '권한 경계와 승인',
+    subtitle: '기본 거부 · 최소 권한 · 승인',
+    group: '활용과 검증',
+    hasQuiz: true,
+    keywords: ['permission', '권한', '정책', 'policy', 'approval', '승인', 'least privilege', '최소 권한', 'default deny', 'sandbox', '샌드박스'],
+    Component: l(() => import('./19-harness-permissions'), 'HarnessPermissionsChapter'),
+  },
 ]
 
 export const quizChapterIds = new Set(chapters.filter((c) => c.hasQuiz).map((c) => c.id))

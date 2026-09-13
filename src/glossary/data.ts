@@ -756,8 +756,62 @@ export const glossary: GlossaryTerm[] = [
     related: ['tool-call', 'tool-schema'],
     learnIn: ['tool-workflows'],
   },
-  // NOTE: 하네스·인가·최소 권한·샌드박스·프롬프트 인젝션은
-  // 각각의 챕터(C5~C6)가 등록될 때 함께 추가된다. 그때까지는 learnIn 참조가 없어야 회귀 테스트가 통과한다.
+  {
+    id: 'least-privilege',
+    ko: '최소 권한',
+    en: 'least privilege',
+    aliases: ['principle of least privilege', 'POLP'],
+    category: 'llm',
+    short:
+      '각 역할·프로세스·요청이 작업을 완수하는 데 꼭 필요한 권한만 갖도록 정책을 좁게 정하는 원칙. 이 실습에서 viewer가 read/propose까지만, editor가 apply까지만 갖는 것이 이 원칙의 예다.',
+    example:
+      '문서 요약만 필요한 사용자에게 apply 권한을 주지 않는다. 나중에 진짜 필요하면 그때 별도로 부여하고 감사 기록에 남긴다.',
+    related: ['default-deny', 'approval', 'sandbox'],
+    learnIn: ['harness-permissions'],
+  },
+  {
+    id: 'default-deny',
+    ko: '기본 거부',
+    en: 'default deny',
+    aliases: ['deny by default', 'deny-all default'],
+    category: 'llm',
+    short:
+      '명시적으로 허용된 것 외에는 모두 거부하는 정책 기본값. 이 실습에서 도구 화이트리스트에 없는 도구는 정책 검사에서 즉시 거부된다.',
+    example:
+      'sendExternal · runShell · policyEdit은 어느 역할에도 허용되지 않았기에 프롬프트가 뭐라 하든 실행되지 않는다.',
+    long:
+      '기본 허용(default allow)은 새 위험이 추가될 때마다 명시적으로 막아야 하지만, 기본 거부는 새 기능을 추가할 때 명시적으로 여는 방향이라 사고 확률이 낮다.\n' +
+      '프롬프트 인젝션 방어의 뼈대는 이 default-deny + 좁은 화이트리스트 조합이다.',
+    related: ['least-privilege', 'approval', 'sandbox'],
+    learnIn: ['harness-permissions'],
+  },
+  {
+    id: 'approval',
+    ko: '승인',
+    en: 'approval',
+    aliases: ['approval scope', '승인 범위'],
+    category: 'llm',
+    short:
+      '구체적인 변경(문서 · 버전 · 내용 · 요청자 · requestId)에 묶여 있는 두 번째 관문. 접근 권한(role)이 있어도 apply 같은 위험 도구는 유효 승인이 함께 있어야 실행된다. 변경 조건이 하나라도 달라지면 승인은 자동으로 무효가 된다.',
+    example:
+      'Bob(editor)가 문서 v1 → 새 본문 X로 승인받은 뒤 관리자가 문서를 v2로 편집했다면, Bob의 원래 승인은 무효가 되고 새 승인이 필요하다.',
+    related: ['least-privilege', 'default-deny'],
+    learnIn: ['harness-permissions'],
+  },
+  {
+    id: 'sandbox',
+    ko: '샌드박스',
+    en: 'sandbox',
+    aliases: ['isolation', '격리'],
+    category: 'llm',
+    short:
+      '도구·프로세스를 격리된 실행 환경 안에서만 작동하게 만드는 방어층. 파일 시스템·네트워크·비밀 접근이 화이트리스트에 없는 범위 밖으로 새지 않도록 물리적으로 막는다. 이 실습의 브라우저 시뮬레이션은 개념 재생이며, 실제 서비스는 컨테이너·seccomp·SELinux 같은 층을 조합한다.',
+    example:
+      'applyEdit이 문서만 수정하고 파일 시스템 전체나 네트워크로 나가지 못하도록, 실행 환경에서 그 외 리소스를 애초에 볼 수 없게 한다.',
+    related: ['default-deny', 'least-privilege', 'approval'],
+    learnIn: ['harness-permissions'],
+  },
+  // NOTE: 프롬프트 인젝션은 C6가 등록될 때 함께 추가된다. 그때까지는 learnIn 참조가 없어야 회귀 테스트가 통과한다.
 
   // ── 하드웨어 · 성능 ─────────────────────────────────────
   {
@@ -892,6 +946,14 @@ export const chapterContext: Record<string, string> = {
     '이 장의 실습은 명시적 워크플로입니다. 도구 호출 순서와 승인 지점이 fixture로 정해져 있어 학습자가 흐름을 통제합니다. 에이전트 루프와의 차이는 상한·종료 조건의 명확성입니다.',
   'tool-workflows:idempotency':
     'duplicate-write 시나리오에서 같은 requestId로 applyEdit이 두 번 도착합니다. 러너는 두 번째를 중복으로 감지하고 문서는 v2에서 더 이상 오르지 않습니다.',
+  'harness-permissions:least-privilege':
+    '이 실습의 기본 정책은 viewer=read/propose, editor=+apply로 최소한만 부여합니다. 관리자 컨트롤에서 permission을 열어가며 결과가 어떻게 달라지는지 실험해 보세요.',
+  'harness-permissions:default-deny':
+    '도구 화이트리스트에 없는 sendExternal · runShell · policyEdit은 어떤 요청 텍스트든 정책 검사에서 즉시 거부됩니다. 프롬프트가 정책을 이길 수 없다는 원칙이 이 지점에서 강제됩니다.',
+  'harness-permissions:approval':
+    'apply 승인은 (문서 · requestId · expectedVersion · replaceWith · 승인자) 조합으로 묶입니다. 승인 후 문서 외부 편집이 있으면 스탈해져 다시 승인이 필요합니다.',
+  'harness-permissions:sandbox':
+    '이 실습은 브라우저 안의 축소 시뮬레이션입니다. 실제 서비스는 컨테이너·seccomp·네트워크 정책 등 물리적 격리층을 함께 두어야 정책 우회의 폭발 반경을 줄일 수 있습니다.',
 }
 
 /** '${chapterId}:${termId}' 형태 키에서 챕터 맥락 문장을 얻는다. 없으면 undefined. */
