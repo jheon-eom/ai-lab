@@ -108,6 +108,7 @@ export function TrainingChapter() {
           "다음 토큰이 뭔지 살짝 보고" 답을 맞히게 됩니다. 그러면 학습은 손쉽게 낮은 손실을 내고 <b>추론 시에는 완전히 무너져요</b>.
           그래서 학습·추론 모두에서 <b>causal mask</b>로 위치 <span className="mono">i</span>는 위치 <span className="mono">≤ i</span>만 보게 합니다.
         </p>
+        <TeacherForceVsGen />
       </section>
 
       <section className="section">
@@ -340,28 +341,34 @@ function BackpropTiny() {
   const [w1, setW1] = useState(0.7)
   const [w2, setW2] = useState(-1.2)
   const [target, setTarget] = useState(0.5)
+  const [gStep, setGStep] = useState(0) // 0..10
   const lr = 0.2
 
   const sigmoid = (z: number) => 1 / (1 + Math.exp(-z))
   const dSigmoid = (z: number) => sigmoid(z) * (1 - sigmoid(z))
 
-  // forward: h = sigmoid(w1 * x), y = w2 * h, loss = 0.5*(y - target)^2
   const zh = w1 * x
   const h = sigmoid(zh)
   const y = w2 * h
   const err = y - target
   const loss = 0.5 * err * err
 
-  // backward
   const dLoss_dy = err
   const dLoss_dw2 = dLoss_dy * h
   const dLoss_dh = dLoss_dy * w2
   const dLoss_dzh = dLoss_dh * dSigmoid(zh)
   const dLoss_dw1 = dLoss_dzh * x
 
-  const stepOnce = () => {
-    setW1((v) => v - lr * dLoss_dw1)
-    setW2((v) => v - lr * dLoss_dw2)
+  const nextW1 = w1 - lr * dLoss_dw1
+  const nextW2 = w2 - lr * dLoss_dw2
+
+  const applyUpdate = () => {
+    setW1(nextW1)
+    setW2(nextW2)
+    setGStep(0)
+  }
+  const resetAll = () => {
+    setW1(0.7); setW2(-1.2); setGStep(0)
   }
   const stepMany = () => {
     let a = w1, b = w2
@@ -378,55 +385,307 @@ function BackpropTiny() {
       a = a - lr * dL_dw1_
       b = b - lr * dL_dw2_
     }
-    setW1(a); setW2(b)
+    setW1(a); setW2(b); setGStep(0)
   }
+
+  // ── 계산 그래프 단계 ──
+  // 0: 초기 / 1-4: forward / 5-9: backward / 10: update preview
+  const goPrev = () => setGStep((s) => Math.max(0, s - 1))
+  const goNext = () => setGStep((s) => Math.min(10, s + 1))
+
+  const phase: 'idle' | 'forward' | 'backward' | 'update' =
+    gStep === 0 ? 'idle' : gStep <= 4 ? 'forward' : gStep <= 9 ? 'backward' : 'update'
+
+  const stepInfo: { title: string; detail: string; color: string }[] = [
+    { title: '준비', detail: '슬라이더로 x, w₁, w₂, target을 정한 뒤 Next를 눌러 순전파부터 시작하세요.', color: 'var(--text-dim)' },
+    { title: '순전파 1/4', detail: `zh = w₁·x = ${w1.toFixed(2)}·${x.toFixed(2)} = ${zh.toFixed(3)}`, color: 'var(--accent)' },
+    { title: '순전파 2/4', detail: `h = σ(zh) = σ(${zh.toFixed(2)}) = ${h.toFixed(3)}`, color: 'var(--accent)' },
+    { title: '순전파 3/4', detail: `ŷ = w₂·h = ${w2.toFixed(2)}·${h.toFixed(2)} = ${y.toFixed(3)}`, color: 'var(--accent)' },
+    { title: '순전파 4/4', detail: `L = ½(ŷ − target)² = ½(${y.toFixed(2)}−${target.toFixed(2)})² = ${loss.toFixed(4)}`, color: 'var(--accent)' },
+    { title: '역전파 1/5', detail: `∂L/∂ŷ = ŷ − target = ${dLoss_dy.toFixed(3)}   (손실 노드에서 출발)`, color: '#a08bff' },
+    { title: '역전파 2/5', detail: `∂L/∂w₂ = (∂L/∂ŷ)·h = ${dLoss_dy.toFixed(3)}·${h.toFixed(2)} = ${dLoss_dw2.toFixed(4)}   ⟵ w₂ 가중치 기울기`, color: '#a08bff' },
+    { title: '역전파 3/5', detail: `∂L/∂h = (∂L/∂ŷ)·w₂ = ${dLoss_dy.toFixed(3)}·${w2.toFixed(2)} = ${dLoss_dh.toFixed(3)}   (곱셈의 다른 쪽으로 전달)`, color: '#a08bff' },
+    { title: '역전파 4/5', detail: `∂L/∂zh = (∂L/∂h)·σ'(zh) = ${dLoss_dh.toFixed(3)}·${dSigmoid(zh).toFixed(3)} = ${dLoss_dzh.toFixed(4)}   (σ의 국소 미분)`, color: '#a08bff' },
+    { title: '역전파 5/5', detail: `∂L/∂w₁ = (∂L/∂zh)·x = ${dLoss_dzh.toFixed(3)}·${x.toFixed(2)} = ${dLoss_dw1.toFixed(4)}   ⟵ w₁ 가중치 기울기 (여러 미분이 곱해진 결과)`, color: '#a08bff' },
+    { title: '가중치 갱신', detail: `w₁: ${w1.toFixed(3)} → ${nextW1.toFixed(3)}   ·   w₂: ${w2.toFixed(3)} → ${nextW2.toFixed(3)}   (Apply 전까지는 미적용)`, color: 'var(--warn)' },
+  ]
+
+  // 노드 좌표 (viewBox 720×260)
+  const N = {
+    x:  { cx: 60,  cy: 170, r: 22, label: 'x',  val: x.toFixed(2) },
+    zh: { cx: 200, cy: 170, r: 22, label: 'zh', val: zh.toFixed(2) },
+    h:  { cx: 340, cy: 170, r: 22, label: 'h',  val: h.toFixed(2) },
+    yp: { cx: 480, cy: 170, r: 22, label: 'ŷ',  val: y.toFixed(2) },
+    L:  { cx: 620, cy: 170, r: 26, label: 'L',  val: loss.toFixed(3) },
+    w1: { cx: 130, cy: 50,  r: 22, label: 'w₁', val: w1.toFixed(2) },
+    w2: { cx: 410, cy: 50,  r: 22, label: 'w₂', val: w2.toFixed(2) },
+    t:  { cx: 620, cy: 50,  r: 20, label: 't',  val: target.toFixed(2) },
+  } as const
+
+  type EdgeState = 'idle' | 'fwdActive' | 'fwdDone' | 'bwdActive' | 'bwdDone'
+  function edgeState(fwdIdx: number | null, bwdIdx: number | null): EdgeState {
+    if (bwdIdx !== null) {
+      const bwdStep = 4 + bwdIdx
+      if (gStep === bwdStep) return 'bwdActive'
+      if (gStep > bwdStep) return 'bwdDone'
+    }
+    if (fwdIdx !== null) {
+      if (gStep === fwdIdx) return 'fwdActive'
+      if (gStep > fwdIdx) return 'fwdDone'
+    }
+    return 'idle'
+  }
+  const strokeFor = (s: EdgeState) =>
+    s === 'bwdActive' ? '#a08bff' :
+    s === 'bwdDone'   ? '#7c5cff' :
+    s === 'fwdActive' ? 'var(--accent)' :
+    s === 'fwdDone'   ? '#00ffb066' :
+    '#2a2a33'
+  const widthFor  = (s: EdgeState) => (s === 'bwdActive' || s === 'fwdActive' ? 3.2 : 1.6)
+
+  // 메인 경로 에지 (수평)
+  const mainEdges = [
+    { key: 'e_x_zh', from: N.x, to: N.zh, op: '× w₁', fwdIdx: 1, bwdIdx: null, fwdVal: `zh=${zh.toFixed(2)}`, bwdVal: '' },
+    { key: 'e_zh_h', from: N.zh, to: N.h, op: 'σ',     fwdIdx: 2, bwdIdx: 4,    fwdVal: `h=${h.toFixed(2)}`,   bwdVal: `∂L/∂zh=${dLoss_dzh.toFixed(3)}` },
+    { key: 'e_h_y',  from: N.h,  to: N.yp, op: '× w₂', fwdIdx: 3, bwdIdx: 3,    fwdVal: `ŷ=${y.toFixed(2)}`,   bwdVal: `∂L/∂h=${dLoss_dh.toFixed(3)}` },
+    { key: 'e_y_L',  from: N.yp, to: N.L,  op: '½(·−t)²', fwdIdx: 4, bwdIdx: 1, fwdVal: `L=${loss.toFixed(3)}`, bwdVal: `∂L/∂ŷ=${dLoss_dy.toFixed(3)}` },
+  ]
+  // 세로 입력 에지 (가중치·target)
+  const inputEdges = [
+    { key: 'in_w1', from: N.w1, to: { cx: 130, cy: 148 }, fwdIdx: 1, bwdIdx: 5, label: `∂L/∂w₁=${dLoss_dw1.toFixed(3)}`, isWeight: true },
+    { key: 'in_w2', from: N.w2, to: { cx: 410, cy: 148 }, fwdIdx: 3, bwdIdx: 2, label: `∂L/∂w₂=${dLoss_dw2.toFixed(3)}`, isWeight: true },
+    { key: 'in_t',  from: N.t,  to: { cx: 620, cy: 144 }, fwdIdx: 4, bwdIdx: null, label: '', isWeight: false },
+  ]
+
+  function nodeFill(kind: 'input' | 'inter' | 'loss' | 'weight' | 'const', updated: boolean) {
+    if (updated) return '#3a2a10'
+    if (kind === 'loss') return '#0d1512'
+    if (kind === 'weight') return '#1a0e14'
+    return '#0d0d12'
+  }
+  function nodeStroke(kind: 'input' | 'inter' | 'loss' | 'weight' | 'const', updated: boolean) {
+    if (updated) return 'var(--warn)'
+    if (kind === 'loss') return 'var(--accent)'
+    if (kind === 'weight') return '#a08bff'
+    if (kind === 'const') return '#62626d'
+    return 'var(--border-strong)'
+  }
+
+  const cur = stepInfo[gStep]
 
   return (
     <div className="card padded">
-      <div className="hstack" style={{ justifyContent: 'space-between', marginBottom: 10 }}>
+      <div className="hstack" style={{ justifyContent: 'space-between', marginBottom: 10, flexWrap: 'wrap', gap: 8 }}>
         <div>
-          <div style={{ fontSize: 15, fontWeight: 600 }}>2층 신경망 (스칼라)</div>
+          <div style={{ fontSize: 15, fontWeight: 600 }}>2층 신경망 계산 그래프</div>
           <div className="dim" style={{ fontSize: 13 }}>
-            forward: <span className="mono">h = σ(w1·x)</span>, <span className="mono">y = w2·h</span>, loss = ½(y − target)²
+            <span className="mono">h = σ(w₁·x)</span> · <span className="mono">ŷ = w₂·h</span> · <span className="mono">L = ½(ŷ − target)²</span>. 순전파·역전파·갱신을 한 단계씩 따라가 보세요.
           </div>
         </div>
-        <div className="hstack">
-          <button className="primary" onClick={stepOnce}>▶ 1 step</button>
-          <button onClick={stepMany}>▶▶ 50 steps</button>
-          <button onClick={() => { setW1(0.7); setW2(-1.2) }}>reset</button>
+        <div className="hstack" style={{ gap: 6 }}>
+          <button onClick={() => setGStep(0)} disabled={gStep === 0}>◀◀</button>
+          <button onClick={goPrev} disabled={gStep === 0}>◀ prev</button>
+          <button className="primary" onClick={goNext} disabled={gStep === 10}>next ▶</button>
+          {gStep === 10 && (
+            <button className="primary" onClick={applyUpdate} style={{ background: 'var(--warn)', color: '#1b1103' }}>
+              ✔ Apply w 갱신
+            </button>
+          )}
         </div>
       </div>
 
-      <div className="grid-2" style={{ gap: 16 }}>
+      <div className="hstack" style={{ marginBottom: 10, gap: 6, flexWrap: 'wrap' }}>
+        <span className="chip" style={{ background: phase === 'forward' ? '#0d1512' : 'transparent', color: phase === 'forward' ? 'var(--accent)' : 'var(--text-dim)' }}>순전파</span>
+        <span className="chip" style={{ background: phase === 'backward' ? '#1a1424' : 'transparent', color: phase === 'backward' ? '#a08bff' : 'var(--text-dim)' }}>역전파</span>
+        <span className="chip" style={{ background: phase === 'update' ? '#241708' : 'transparent', color: phase === 'update' ? 'var(--warn)' : 'var(--text-dim)' }}>갱신</span>
+        <span className="mute" style={{ fontSize: 12 }}>step {gStep} / 10</span>
+      </div>
+
+      {/* 관찰 질문 */}
+      <div className="callout" style={{ marginBottom: 12 }}>
+        <b>먼저 예측해 보세요.</b> w₂의 부호를 뒤집으면 w₁의 기울기 부호는 어떻게 될까요? 그림에서 곱해지는 항을 따라가면 답이 보입니다.
+      </div>
+
+      {/* SVG 계산 그래프 */}
+      <div className="backprop-graph" role="figure" aria-label="계산 그래프">
+        <svg viewBox="0 0 720 260" width="100%" style={{ maxWidth: 760, display: 'block' }}>
+          <defs>
+            <marker id="arr-fwd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)" />
+            </marker>
+            <marker id="arr-fwd-dim" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#00ffb066" />
+            </marker>
+            <marker id="arr-bwd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#a08bff" />
+            </marker>
+            <marker id="arr-bwd-dim" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#7c5cff" />
+            </marker>
+          </defs>
+
+          {/* 배경 가이드 */}
+          <text x={10} y={16} fill="#62626d" fontSize="10" fontFamily="ui-monospace">forward →</text>
+          <text x={10} y={252} fill="#62626d" fontSize="10" fontFamily="ui-monospace">← backward</text>
+
+          {/* 입력 에지 (세로) */}
+          {inputEdges.map((e) => {
+            const st = edgeState(e.fwdIdx, e.bwdIdx)
+            const isBwd = st === 'bwdActive' || st === 'bwdDone'
+            const marker = isBwd
+              ? (st === 'bwdActive' ? 'url(#arr-bwd)' : 'url(#arr-bwd-dim)')
+              : (st === 'fwdActive' ? 'url(#arr-fwd)' : st === 'fwdDone' ? 'url(#arr-fwd-dim)' : undefined)
+            const y1 = e.from.cy + 22
+            const y2 = e.to.cy
+            return (
+              <g key={e.key}>
+                <line
+                  x1={e.from.cx} y1={isBwd ? y2 : y1}
+                  x2={e.to.cx}   y2={isBwd ? y1 : y2}
+                  stroke={strokeFor(st)} strokeWidth={widthFor(st)}
+                  strokeDasharray={e.isWeight ? '4 4' : '2 3'}
+                  markerEnd={marker}
+                />
+                {e.label && (st === 'bwdActive' || st === 'bwdDone') && (
+                  <text
+                    x={e.from.cx + 8} y={(y1 + y2) / 2 + 4}
+                    fill={st === 'bwdActive' ? '#c8b8ff' : '#a08bff'}
+                    fontSize="10" fontFamily="ui-monospace"
+                  >
+                    {e.label}
+                  </text>
+                )}
+              </g>
+            )
+          })}
+
+          {/* 메인 에지 (수평) */}
+          {mainEdges.map((e) => {
+            const st = edgeState(e.fwdIdx, e.bwdIdx)
+            const isBwd = st === 'bwdActive' || st === 'bwdDone'
+            const marker = isBwd
+              ? (st === 'bwdActive' ? 'url(#arr-bwd)' : 'url(#arr-bwd-dim)')
+              : (st === 'fwdActive' ? 'url(#arr-fwd)' : st === 'fwdDone' ? 'url(#arr-fwd-dim)' : undefined)
+            const x1 = e.from.cx + e.from.r
+            const x2 = e.to.cx - e.to.r
+            const yl = 170
+            return (
+              <g key={e.key}>
+                <line
+                  x1={isBwd ? x2 : x1} y1={yl}
+                  x2={isBwd ? x1 : x2} y2={yl}
+                  stroke={strokeFor(st)} strokeWidth={widthFor(st)}
+                  markerEnd={marker}
+                />
+                {/* op 라벨 (에지 위) */}
+                <text
+                  x={(x1 + x2) / 2} y={yl - 12}
+                  fill={st === 'fwdActive' ? 'var(--accent)' : st === 'fwdDone' ? '#00ffb0aa' : '#62626d'}
+                  fontSize="11" fontFamily="ui-monospace" textAnchor="middle"
+                >
+                  {e.op}
+                </text>
+                {/* 순전파 값 (에지 위, op 아래) */}
+                {(st === 'fwdActive' || st === 'fwdDone' || st === 'bwdActive' || st === 'bwdDone') && (
+                  <text
+                    x={(x1 + x2) / 2} y={yl - 2}
+                    fill={st === 'fwdActive' ? 'var(--accent)' : '#00ffb088'}
+                    fontSize="10" fontFamily="ui-monospace" textAnchor="middle"
+                  >
+                    {e.fwdVal}
+                  </text>
+                )}
+                {/* 역전파 값 (에지 아래) */}
+                {e.bwdVal && (st === 'bwdActive' || st === 'bwdDone') && (
+                  <text
+                    x={(x1 + x2) / 2} y={yl + 20}
+                    fill={st === 'bwdActive' ? '#c8b8ff' : '#a08bff'}
+                    fontSize="10" fontFamily="ui-monospace" textAnchor="middle"
+                  >
+                    {e.bwdVal}
+                  </text>
+                )}
+              </g>
+            )
+          })}
+
+          {/* 노드 렌더 */}
+          {([
+            ['input', N.x, false, x.toFixed(2)],
+            ['inter', N.zh, false, zh.toFixed(2)],
+            ['inter', N.h, false, h.toFixed(2)],
+            ['inter', N.yp, false, y.toFixed(2)],
+            ['loss', N.L, false, loss.toFixed(3)],
+            ['weight', N.w1, gStep === 10, w1.toFixed(2)],
+            ['weight', N.w2, gStep === 10, w2.toFixed(2)],
+            ['const', N.t, false, target.toFixed(2)],
+          ] as const).map(([kind, n, upd, val], idx) => (
+            <g key={idx}>
+              <circle cx={n.cx} cy={n.cy} r={n.r} fill={nodeFill(kind, upd)} stroke={nodeStroke(kind, upd)} strokeWidth={1.5} />
+              <text x={n.cx} y={n.cy - 2} fill="var(--text)" fontSize="12" fontFamily="ui-monospace" textAnchor="middle">{n.label}</text>
+              <text x={n.cx} y={n.cy + 12} fill="var(--text-dim)" fontSize="10" fontFamily="ui-monospace" textAnchor="middle">{val}</text>
+              {upd && (
+                <text x={n.cx} y={n.cy + n.r + 12} fill="var(--warn)" fontSize="10" fontFamily="ui-monospace" textAnchor="middle">
+                  → {kind === 'weight' && n === N.w1 ? nextW1.toFixed(3) : kind === 'weight' && n === N.w2 ? nextW2.toFixed(3) : val}
+                </text>
+              )}
+            </g>
+          ))}
+        </svg>
+      </div>
+
+      {/* 현재 단계 설명 */}
+      <div
+        className="mono"
+        role="status"
+        aria-live="polite"
+        style={{
+          marginTop: 8,
+          padding: '10px 12px',
+          borderLeft: `3px solid ${cur.color}`,
+          background: '#0a0a0f',
+          borderRadius: 6,
+          fontSize: 12,
+          lineHeight: 1.7,
+        }}
+      >
+        <b style={{ color: cur.color }}>[{cur.title}]</b> {cur.detail}
+      </div>
+
+      {/* 슬라이더 (그래프와 함께 즉시 반응) */}
+      <div className="grid-2" style={{ gap: 16, marginTop: 14 }}>
         <div>
-          <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>파라미터·입력</div>
-          <SliderRow label="x" val={x} onChange={setX} min={-2} max={2} step={0.05} />
-          <SliderRow label="w1" val={w1} onChange={setW1} min={-3} max={3} step={0.05} />
-          <SliderRow label="w2" val={w2} onChange={setW2} min={-3} max={3} step={0.05} />
-          <SliderRow label="target" val={target} onChange={setTarget} min={-1} max={2} step={0.05} />
+          <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>파라미터·입력 (변경 시 그래프 즉시 갱신)</div>
+          <SliderRow label="x" val={x} onChange={(v) => { setX(v); setGStep(0) }} min={-2} max={2} step={0.05} />
+          <SliderRow label="w1" val={w1} onChange={(v) => { setW1(v); setGStep(0) }} min={-3} max={3} step={0.05} />
+          <SliderRow label="w2" val={w2} onChange={(v) => { setW2(v); setGStep(0) }} min={-3} max={3} step={0.05} />
+          <SliderRow label="target" val={target} onChange={(v) => { setTarget(v); setGStep(0) }} min={-1} max={2} step={0.05} />
+          <div className="hstack" style={{ marginTop: 10, gap: 6, flexWrap: 'wrap' }}>
+            <button onClick={stepMany}>▶▶ 50 steps 자동 학습</button>
+            <button onClick={resetAll}>reset</button>
+          </div>
         </div>
         <div>
-          <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>Forward</div>
-          <div className="mono" style={{ fontSize: 13, lineHeight: 1.9 }}>
-            <div>zh = w1·x = {zh.toFixed(3)}</div>
-            <div>h  = σ(zh) = {h.toFixed(3)}</div>
-            <div>y  = w2·h = {y.toFixed(3)}</div>
-            <div className="accent">loss = {loss.toFixed(4)}</div>
-          </div>
-          <div className="mono dim" style={{ fontSize: 11, marginTop: 12, marginBottom: 6 }}>Backward (chain rule)</div>
-          <div className="mono" style={{ fontSize: 12, lineHeight: 1.85, color: 'var(--text-dim)' }}>
-            <div>∂L/∂y  = y − target = {dLoss_dy.toFixed(3)}</div>
-            <div>∂L/∂w2 = (∂L/∂y)·h = <b className="accent">{dLoss_dw2.toFixed(4)}</b></div>
-            <div>∂L/∂h  = (∂L/∂y)·w2 = {dLoss_dh.toFixed(3)}</div>
-            <div>∂L/∂zh = (∂L/∂h)·σ'(zh) = {dLoss_dzh.toFixed(4)}</div>
-            <div>∂L/∂w1 = (∂L/∂zh)·x = <b className="accent">{dLoss_dw1.toFixed(4)}</b></div>
+          <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>모든 수치 (그래프 뒤 계산 값)</div>
+          <div className="mono" style={{ fontSize: 12, lineHeight: 1.85 }}>
+            <div>zh = w1·x = <b>{zh.toFixed(3)}</b></div>
+            <div>h  = σ(zh) = <b>{h.toFixed(3)}</b></div>
+            <div>ŷ  = w2·h = <b>{y.toFixed(3)}</b></div>
+            <div className="accent">L = ½(ŷ−t)² = <b>{loss.toFixed(4)}</b></div>
+            <div style={{ marginTop: 6, color: 'var(--text-dim)' }}>∂L/∂ŷ = <b>{dLoss_dy.toFixed(3)}</b></div>
+            <div style={{ color: 'var(--text-dim)' }}>∂L/∂w₂ = <b style={{ color: '#c8b8ff' }}>{dLoss_dw2.toFixed(4)}</b></div>
+            <div style={{ color: 'var(--text-dim)' }}>∂L/∂h  = <b>{dLoss_dh.toFixed(3)}</b></div>
+            <div style={{ color: 'var(--text-dim)' }}>∂L/∂zh = <b>{dLoss_dzh.toFixed(4)}</b></div>
+            <div style={{ color: 'var(--text-dim)' }}>∂L/∂w₁ = <b style={{ color: '#c8b8ff' }}>{dLoss_dw1.toFixed(4)}</b></div>
           </div>
         </div>
       </div>
 
-      <div className="dim" style={{ fontSize: 12, marginTop: 10 }}>
-        핵심: 손실 스칼라부터 시작해 <b>연쇄적으로 뒤로 곱해가며</b> 각 파라미터의 gradient를 얻습니다.
-        Transformer도 원리는 같아요 — 층이 수십 겹이라 손으로는 못 쓰지만 autograd가 이걸 자동으로 합니다.
+      {/* 확인 문제 */}
+      <div className="callout" style={{ marginTop: 12 }}>
+        <b>이 노드에서 왜 이 값을 곱하는가?</b> ∂L/∂w₁을 계산할 때 σ'(zh), w₂, x, (ŷ−t)가 모두 곱해집니다.
+        하나라도 0에 가까우면 그 경로의 기울기는 사라져요. 역전파 5단계까지 지나야 w₁의 값이 바뀌기 시작한다는 점,
+        갱신 단계 전까지는 <b>가중치가 아직 바뀌지 않았다는 것</b>도 확인하세요.
       </div>
     </div>
   )
@@ -438,6 +697,243 @@ function SliderRow({ label, val, onChange, min, max, step }: { label: string; va
       <span className="mono dim" style={{ width: 60, fontSize: 12 }}>{label}</span>
       <input type="range" min={min} max={max} step={step} value={val} onChange={(e) => onChange(Number(e.target.value))} style={{ width: 160 }} />
       <span className="mono" style={{ width: 60, fontSize: 12 }}>{val.toFixed(2)}</span>
+    </div>
+  )
+}
+
+function TeacherForceVsGen() {
+  const [pos, setPos] = useState(2)
+  const [maskOn, setMaskOn] = useState(true)
+  const [genFlipAt, setGenFlipAt] = useState<number | null>(null)
+
+  const sentence = ['The', 'cat', 'sat', 'on', 'the', 'mat']
+  const tfInputs = sentence.slice(0, -1)          // ['The','cat','sat','on','the']
+  const tfTargets = sentence.slice(1)             // ['cat','sat','on','the','mat']
+  const wrongAlt = ['dog', 'ran', 'in', 'a', 'hat']
+  const N = tfInputs.length
+
+  const gen = (() => {
+    const out: { input: string; predicted: string; wasCorrect: boolean }[] = []
+    let cur = sentence[0]
+    for (let i = 0; i < N; i++) {
+      const target = tfTargets[i]
+      const isWrong = genFlipAt !== null && i >= genFlipAt
+      const predicted = isWrong ? wrongAlt[i] : target
+      out.push({ input: cur, predicted, wasCorrect: !isWrong })
+      cur = predicted
+    }
+    return out
+  })()
+
+  // 예시 손실 (실제 재학습은 하지 않음)
+  const tfLosses = tfInputs.map((_, i) => 0.5 - i * 0.06)
+
+  return (
+    <div className="card padded" style={{ marginTop: 14 }}>
+      <div className="hstack" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
+        <div>
+          <div style={{ fontSize: 15, fontWeight: 600 }}>학습(teacher forcing) vs 생성 — 같은 문장 두 방식</div>
+          <div className="dim" style={{ fontSize: 13 }}>
+            학습은 정답을 다음 입력으로 씁니다. 생성은 <b>모델이 뽑은 토큰</b>이 다음 입력이 돼요.
+          </div>
+        </div>
+        <div className="hstack" style={{ gap: 8, flexWrap: 'wrap' }}>
+          <label className="hstack" style={{ gap: 6, fontSize: 12 }}>
+            <input
+              type="checkbox"
+              checked={maskOn}
+              onChange={(e) => setMaskOn(e.target.checked)}
+              aria-label="causal mask 사용"
+            />
+            causal mask ON
+          </label>
+        </div>
+      </div>
+
+      <div className="callout" style={{ fontSize: 12, marginBottom: 12 }}>
+        <b>교육용 축소 모형입니다.</b> 실제 LLM은 수천~수백만 토큰·수천 차원 벡터에서 같은 원리를 병렬로 적용합니다.
+        여기서 <span className="mono">위치별 손실</span>과 <span className="mono">잘못된 예측</span>은 사전 작성한 값이며 실제 재학습 결과가 아닙니다.
+      </div>
+
+      {/* ── 학습 줄 (teacher forcing) ── */}
+      <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>학습 (teacher forcing) · 입력 = 데이터셋 정답 · 위치를 눌러 선택하세요</div>
+      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${N}, minmax(0, 1fr))`, gap: 6, marginBottom: 6 }}>
+        {tfInputs.map((tok, i) => {
+          const active = pos === i
+          const visible = maskOn ? i <= pos : true
+          const leakSrc = !maskOn && i === pos + 1     // 위치 pos가 이 입력을 보면 정답 커닝
+          return (
+            <button
+              key={i}
+              onClick={() => setPos(i)}
+              style={{
+                padding: '6px 4px', fontSize: 12,
+                border: '1px solid',
+                borderColor: leakSrc ? 'var(--danger)' : active ? 'var(--accent)' : visible ? 'var(--border-strong)' : 'var(--border)',
+                background: leakSrc ? '#2a1018' : active ? '#0d1512' : visible ? '#0a0a0f' : '#050508',
+                color: visible ? 'var(--text)' : 'var(--text-mute)',
+                borderRadius: 6,
+                textAlign: 'center',
+              }}
+              aria-pressed={active}
+              aria-label={`위치 ${i}: 입력 ${tok}`}
+            >
+              <div className="mono" style={{ fontWeight: active ? 700 : 400 }}>{tok}</div>
+              <div className="mono mute" style={{ fontSize: 10 }}>pos {i}</div>
+            </button>
+          )
+        })}
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${N}, minmax(0, 1fr))`, gap: 6, marginBottom: 6 }}>
+        {tfTargets.map((tg, i) => (
+          <div
+            key={i}
+            className="mono"
+            style={{
+              padding: '6px 4px', fontSize: 12, textAlign: 'center',
+              color: pos === i ? 'var(--accent)' : 'var(--text-dim)',
+              background: pos === i ? '#0d1512' : 'transparent',
+              border: '1px solid var(--border)', borderRadius: 6,
+            }}
+          >
+            → {tg}
+          </div>
+        ))}
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${N}, minmax(0, 1fr))`, gap: 6, marginBottom: 4 }}>
+        {tfLosses.map((l, i) => (
+          <div key={i} style={{ position: 'relative', height: 8, background: '#0a0a0a', borderRadius: 3, overflow: 'hidden' }} title={`위치 ${i} 손실 ${l.toFixed(2)}`}>
+            <div style={{
+              width: `${Math.min(100, l * 140)}%`, height: '100%',
+              background: pos === i ? 'var(--accent)' : '#7c5cff88',
+            }} />
+          </div>
+        ))}
+      </div>
+      <div className="mute mono" style={{ fontSize: 10, textAlign: 'right', marginBottom: 4 }}>
+        위치별 손실 (예시 값)
+      </div>
+
+      {/* mask 상태 요약 */}
+      <div className="mono" style={{ fontSize: 11, marginTop: 8, padding: '8px 10px', background: '#0a0a0f', borderRadius: 6, borderLeft: `3px solid ${maskOn ? 'var(--accent)' : 'var(--danger)'}` }}>
+        위치 {pos}에서 볼 수 있는 과거 입력: {tfInputs.slice(0, pos + 1).map((t, i) => (
+          <span key={i} className="chip" style={{ padding: '1px 6px', fontSize: 10, marginRight: 3 }}>{t}</span>
+        ))}
+        <br />
+        가려진 미래 입력: {tfInputs.slice(pos + 1).map((t, i) => {
+          const globalIdx = pos + 1 + i
+          const isLeak = !maskOn && globalIdx === pos + 1
+          return (
+            <span
+              key={i}
+              className="chip"
+              style={{
+                padding: '1px 6px', fontSize: 10, marginRight: 3,
+                color: maskOn ? 'var(--text-mute)' : isLeak ? 'var(--danger)' : 'var(--text-dim)',
+                borderColor: isLeak ? 'var(--danger)' : 'var(--border)',
+                textDecoration: maskOn ? 'line-through' : 'none',
+              }}
+            >
+              {t}{isLeak ? ' = 정답!' : ''}
+            </span>
+          )
+        })}
+      </div>
+      {!maskOn && (
+        <div className="callout warn" style={{ fontSize: 12, marginTop: 8 }}>
+          <b>Mask OFF.</b> 위치 {pos}가 다음 입력 "{tfInputs[pos + 1] ?? '(문장 끝)'}"을 볼 수 있습니다.
+          그런데 그 입력은 <b>바로 이 위치의 정답</b>이라, 모델이 답을 미리 보고 손실을 낮춥니다. 학습·추론 분포가 무너지는 지점이에요.
+          <br /><span className="mute" style={{ fontSize: 11 }}>이 데모는 실제 재학습을 돌리지 않습니다.</span>
+        </div>
+      )}
+
+      {/* ── 생성 줄 ── */}
+      <div className="mono dim" style={{ fontSize: 11, marginTop: 18, marginBottom: 6 }}>생성 (inference) · 모델이 뽑은 토큰이 다음 입력이 됩니다</div>
+      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${N}, minmax(0, 1fr))`, gap: 6, marginBottom: 6 }}>
+        {gen.map((g, i) => {
+          const inputFromFlip = genFlipAt !== null && i > genFlipAt
+          return (
+            <div
+              key={i}
+              style={{
+                padding: '6px 4px', fontSize: 12, textAlign: 'center',
+                border: '1px solid',
+                borderColor: inputFromFlip ? 'var(--danger)' : 'var(--border-strong)',
+                background: inputFromFlip ? '#1e0a12' : '#0a0a0f',
+                borderRadius: 6,
+              }}
+            >
+              <div className="mono" style={{ color: inputFromFlip ? 'var(--danger)' : 'var(--text)' }}>{g.input}</div>
+              <div className="mono mute" style={{ fontSize: 10 }}>pos {i}</div>
+            </div>
+          )
+        })}
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${N}, minmax(0, 1fr))`, gap: 6, marginBottom: 6 }}>
+        {gen.map((g, i) => (
+          <div
+            key={i}
+            className="mono"
+            style={{
+              padding: '6px 4px', fontSize: 12, textAlign: 'center',
+              color: g.wasCorrect ? 'var(--accent)' : 'var(--danger)',
+              border: '1px solid', borderColor: g.wasCorrect ? 'var(--border)' : 'var(--danger)',
+              borderRadius: 6,
+            }}
+          >
+            {g.wasCorrect ? '✓ ' : '✗ '}{g.predicted}
+          </div>
+        ))}
+      </div>
+      {/* 되먹임 화살표 */}
+      <svg viewBox={`0 0 ${N * 100} 30`} width="100%" style={{ maxWidth: 640, display: 'block', margin: '2px 0 8px' }} aria-hidden="true">
+        <defs>
+          <marker id="tfg-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--text-mute)" />
+          </marker>
+          <marker id="tfg-arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--danger)" />
+          </marker>
+        </defs>
+        {gen.slice(0, -1).map((_, i) => {
+          const x1 = 50 + i * 100
+          const x2 = 50 + (i + 1) * 100
+          const isRed = genFlipAt !== null && i + 1 > genFlipAt
+          return (
+            <path
+              key={i}
+              d={`M${x1} 4 Q ${(x1 + x2) / 2} 26 ${x2} 4`}
+              stroke={isRed ? 'var(--danger)' : 'var(--text-mute)'}
+              strokeWidth="1.2" fill="none"
+              markerEnd={isRed ? 'url(#tfg-arr-r)' : 'url(#tfg-arr)'}
+            />
+          )
+        })}
+      </svg>
+
+      <div className="hstack" style={{ gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
+        <span className="dim mono" style={{ fontSize: 12 }}>생성 오답 삽입 위치:</span>
+        {Array.from({ length: N - 1 }, (_, i) => i + 1).map((i) => (
+          <button
+            key={i}
+            className={genFlipAt === i ? 'primary' : ''}
+            onClick={() => setGenFlipAt(i)}
+          >
+            pos {i}
+          </button>
+        ))}
+        <button onClick={() => setGenFlipAt(null)}>정상 생성</button>
+      </div>
+
+      <div className="callout" style={{ fontSize: 12 }}>
+        <b>먼저 예측해 보세요.</b> 생성 줄에서 pos {genFlipAt ?? 2}를 틀리게 하면, 이후 위치의 <b>입력</b>은 왜 학습 줄과 달라질까요?
+        학습 줄은 어떤 위치가 틀려도 다음 입력이 데이터셋의 정답이라 그대로예요 — 이것이 학습·추론 분포 차이(exposure bias)의 씨앗입니다.
+      </div>
+
+      <div className="dim" style={{ fontSize: 12, marginTop: 8, lineHeight: 1.7 }}>
+        Q1. 학습에서 이전 예측이 틀려도 다음 위치의 입력은? → <b>데이터셋의 정답 토큰</b>.<br />
+        Q2. 정답이 이미 문장 안에 있는데도 mask가 필요한 이유는? → 위치 i+1의 <b>입력 자체</b>가 위치 i의 정답이라 mask 없으면 커닝.
+      </div>
     </div>
   )
 }
