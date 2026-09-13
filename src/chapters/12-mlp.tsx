@@ -43,6 +43,15 @@ y    = h @ W_down    # [k·d] → [d]`}</pre>
         <SwiGluDiagram />
       </section>
 
+      <section id="mlp-token-independence" className="section">
+        <h3>토큰 독립 처리 · 공유 가중치</h3>
+        <p>
+          MLP는 시퀀스의 각 토큰 벡터를 <b>독립적으로</b> 통과시킵니다. 그런데 세 토큰이 통과하는 MLP는 모두 <b>같은 가중치</b>예요.
+          하나의 토큰 벡터를 바꿔도 다른 토큰의 출력은 그대로지만, 공유 가중치를 조금 바꾸면 <b>모든 토큰의 출력이 함께</b> 바뀝니다.
+        </p>
+        <MlpTokenIndependence />
+      </section>
+
       <section id="mlp-params" className="section">
         <h3>파라미터 대부분이 여기 있는 이유</h3>
         <BlockParamBreakdown />
@@ -93,6 +102,215 @@ y    = h @ W_down    # [k·d] → [d]`}</pre>
       />
     </>
   )
+}
+
+function MlpTokenIndependence() {
+  // 3 토큰 × 4차원 입력 (초기 예시 값)
+  const D_IN = 4
+  const D_HID = 6
+  const [tokens, setTokens] = useState<number[][]>([
+    [0.8, -0.4, 0.2, 0.5],
+    [-0.3, 0.9, -0.6, 0.1],
+    [0.4, 0.1, 0.7, -0.5],
+  ])
+  const [selectedToken, setSelectedToken] = useState(1)
+  const [selectedDim, setSelectedDim] = useState(0)
+  // 공유 가중치 (교육용 미니 크기). SwiGLU 축소 모형: W_gate, W_up, W_down.
+  const [wGate] = useState<number[][]>(() => makeMatrix(D_HID, D_IN, [
+    [0.6, -0.2, 0.3, 0.1],
+    [-0.1, 0.5, -0.3, 0.2],
+    [0.2, 0.2, 0.4, -0.4],
+    [-0.5, 0.3, 0.1, 0.3],
+    [0.4, -0.1, -0.2, 0.5],
+    [0.1, 0.3, 0.2, -0.2],
+  ]))
+  const [wUp] = useState<number[][]>(() => makeMatrix(D_HID, D_IN, [
+    [0.3, 0.1, -0.2, 0.4],
+    [0.2, -0.3, 0.5, -0.1],
+    [-0.4, 0.2, 0.3, 0.2],
+    [0.1, 0.4, -0.1, -0.3],
+    [-0.2, 0.5, 0.2, 0.1],
+    [0.3, -0.2, 0.4, 0.3],
+  ]))
+  const [wDown, setWDown] = useState<number[][]>(() => makeMatrix(D_IN, D_HID, [
+    [0.3, -0.1, 0.4, 0.2, -0.2, 0.1],
+    [0.1, 0.4, -0.2, 0.3, 0.5, -0.1],
+    [-0.3, 0.2, 0.1, -0.4, 0.2, 0.3],
+    [0.2, 0.3, -0.4, 0.1, 0.3, 0.2],
+  ]))
+  const [sharedWeightSlider, setSharedWeightSlider] = useState(0)
+
+  // SwiGLU forward pass · 하나의 토큰
+  function silu(z: number) { return z / (1 + Math.exp(-z)) }
+  function matmul(mat: number[][], vec: number[]): number[] {
+    return mat.map((row) => row.reduce((s, w, i) => s + w * vec[i], 0))
+  }
+  function forward(x: number[]): number[] {
+    const gate = matmul(wGate, x)
+    const up = matmul(wUp, x)
+    const h = gate.map((g, i) => silu(g) * up[i])
+    return matmul(wDown, h)
+  }
+  const outputs = tokens.map(forward)
+
+  // 관찰 편의: 이전 출력 저장 대신, 각 토큰 out 표시
+  function setTokenDim(t: number, d: number, v: number) {
+    setTokens((prev) => prev.map((row, i) => i !== t ? row : row.map((x, j) => j === d ? v : x)))
+  }
+  // 공유 가중치를 한 슬라이더로 조절 (W_down[0][0] 대신 여러 원소를 함께 스케일)
+  function applySharedWeightScale(scale: number) {
+    setSharedWeightSlider(scale)
+    setWDown(() => {
+      const base = [
+        [0.3, -0.1, 0.4, 0.2, -0.2, 0.1],
+        [0.1, 0.4, -0.2, 0.3, 0.5, -0.1],
+        [-0.3, 0.2, 0.1, -0.4, 0.2, 0.3],
+        [0.2, 0.3, -0.4, 0.1, 0.3, 0.2],
+      ]
+      return base.map((row) => row.map((w) => w + scale))
+    })
+  }
+
+  return (
+    <div className="card padded">
+      <div className="hstack" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
+        <div>
+          <div style={{ fontSize: 15, fontWeight: 600 }}>토큰별 독립 통과 · 공유 가중치</div>
+          <div className="dim" style={{ fontSize: 13 }}>
+            세 토큰이 각각 다른 색 줄로 <b>같은 SwiGLU 미니 모형</b>을 통과합니다. d=4, hidden=6 (교육용 축소).
+          </div>
+        </div>
+      </div>
+
+      <div className="callout" style={{ fontSize: 12, marginBottom: 10 }}>
+        <b>교육용 축소 모형입니다.</b> 실제 LLM은 d≈4096, hidden≈14336, 토큰 수백~수만 개.
+        여기 슬라이더는 <b>실제 SwiGLU 순전파</b>를 브라우저에서 그대로 실행합니다 — 다만 가중치와 차원만 손으로 정한 값입니다.
+      </div>
+
+      {/* 세 토큰 각각의 흐름 */}
+      <div className="mlp-token-grid">
+        {tokens.map((x, ti) => {
+          const y = outputs[ti]
+          const isSelected = selectedToken === ti
+          const rowColor = ti === 0 ? '#00ffb0' : ti === 1 ? '#7c5cff' : '#ffb84d'
+          return (
+            <button
+              key={ti}
+              type="button"
+              onClick={() => setSelectedToken(ti)}
+              className={`mlp-token-row${isSelected ? ' selected' : ''}`}
+              style={{ borderColor: isSelected ? rowColor : 'var(--border)', textAlign: 'left' }}
+              aria-pressed={isSelected}
+            >
+              <span className="mono" style={{ color: rowColor, fontSize: 11, marginRight: 6 }}>T{ti + 1}</span>
+              <MiniVector values={x} label="입력 x" color={rowColor} />
+              <span className="mono mute" style={{ fontSize: 12, margin: '0 4px' }}>→ 공유 SwiGLU →</span>
+              <MiniVector values={y} label="출력 y" color={rowColor} />
+            </button>
+          )
+        })}
+      </div>
+
+      <div className="grid-2" style={{ gap: 12, marginTop: 12 }}>
+        <div className="card padded" style={{ padding: '10px 12px' }}>
+          <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>
+            선택된 토큰 T{selectedToken + 1}의 입력 차원 하나만 바꿔 보세요
+          </div>
+          <div className="hstack" style={{ gap: 4, marginBottom: 6, flexWrap: 'wrap' }}>
+            {tokens[selectedToken].map((_, d) => (
+              <button
+                key={d}
+                onClick={() => setSelectedDim(d)}
+                className={selectedDim === d ? 'primary' : ''}
+                style={{ padding: '2px 8px', fontSize: 12 }}
+              >
+                x[{d}]
+              </button>
+            ))}
+          </div>
+          <div className="hstack">
+            <span className="mono dim" style={{ fontSize: 11, width: 40 }}>x[{selectedDim}]</span>
+            <input
+              type="range"
+              min={-1.5}
+              max={1.5}
+              step={0.05}
+              value={tokens[selectedToken][selectedDim]}
+              onChange={(e) => setTokenDim(selectedToken, selectedDim, Number(e.target.value))}
+              style={{ flex: 1 }}
+              aria-label={`토큰 ${selectedToken + 1} 차원 ${selectedDim}`}
+            />
+            <span className="mono" style={{ width: 50, fontSize: 12, textAlign: 'right' }}>
+              {tokens[selectedToken][selectedDim].toFixed(2)}
+            </span>
+          </div>
+          <div className="dim" style={{ fontSize: 11, marginTop: 6, lineHeight: 1.6 }}>
+            <b>관찰.</b> T{selectedToken + 1} 줄의 <b>입력·출력만</b> 바뀌고 다른 두 줄은 그대로입니다.
+          </div>
+        </div>
+
+        <div className="card padded" style={{ padding: '10px 12px' }}>
+          <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>공유 가중치 스케일 (W_down 전체에 +값 적용)</div>
+          <div className="hstack">
+            <span className="mono dim" style={{ fontSize: 11, width: 40 }}>Δw</span>
+            <input
+              type="range"
+              min={-0.4}
+              max={0.4}
+              step={0.02}
+              value={sharedWeightSlider}
+              onChange={(e) => applySharedWeightScale(Number(e.target.value))}
+              style={{ flex: 1 }}
+              aria-label="공유 가중치 스케일"
+            />
+            <span className="mono" style={{ width: 50, fontSize: 12, textAlign: 'right' }}>
+              {sharedWeightSlider >= 0 ? '+' : ''}{sharedWeightSlider.toFixed(2)}
+            </span>
+          </div>
+          <div className="dim" style={{ fontSize: 11, marginTop: 6, lineHeight: 1.6 }}>
+            <b>관찰.</b> Δw를 조금만 움직여도 <b>세 토큰의 출력이 함께</b> 이동합니다. 학습이 왜 강력한 도구인지 감각을 잡아 보세요.
+          </div>
+        </div>
+      </div>
+
+      <div className="callout" style={{ marginTop: 12, fontSize: 12 }}>
+        <b>어텐션과 비교.</b> 여기서는 T1을 바꿔도 T2·T3에 영향이 없어요. 실제 트랜스포머 블록에서는 <b>MLP 앞의 어텐션</b>이 이미
+        토큰 사이 정보를 섞어 놓았기 때문에 T2의 <b>MLP 입력 벡터</b>에 T1의 정보가 담겨 있을 수 있습니다.
+        MLP 자체가 독립이라는 것은 <b>토큰 사이에 새로운 정보를 섞지 않는다</b>는 뜻이지, 문맥이 없다는 뜻이 아니에요.
+      </div>
+
+      <div className="dim" style={{ fontSize: 12, marginTop: 8, lineHeight: 1.7 }}>
+        Q1. 토큰마다 다른 MLP를 학습하는가? → <b>아니오. 한 층의 W_gate·W_up·W_down은 모든 토큰이 공유</b>합니다.<br />
+        Q2. 토큰 하나를 바꿨을 때 어느 출력이 직접 영향을 받는가? → <b>그 토큰의 출력뿐</b>입니다 (MLP 층만 놓고 볼 때).
+      </div>
+    </div>
+  )
+}
+
+function MiniVector({ values, label, color }: { values: number[]; label: string; color: string }) {
+  const maxAbs = Math.max(0.5, ...values.map((v) => Math.abs(v)))
+  return (
+    <span className="mlp-mini-vec" title={label}>
+      <span className="mono mute" style={{ fontSize: 9, marginRight: 4 }}>{label}</span>
+      {values.map((v, i) => (
+        <span
+          key={i}
+          className="mlp-mini-bar"
+          style={{
+            height: `${Math.min(16, Math.abs(v) / maxAbs * 16)}px`,
+            background: v >= 0 ? color : color + '55',
+            marginTop: v >= 0 ? `${16 - Math.min(16, Math.abs(v) / maxAbs * 16)}px` : '16px',
+            borderTop: v < 0 ? `1px solid ${color}` : 'none',
+          }}
+          title={`x[${i}]=${v.toFixed(2)}`}
+        />
+      ))}
+    </span>
+  )
+}
+
+function makeMatrix(rows: number, _cols: number, initial: number[][]): number[][] {
+  return Array.from({ length: rows }, (_, i) => [...(initial[i] ?? [])])
 }
 
 function SwiGluDiagram() {
