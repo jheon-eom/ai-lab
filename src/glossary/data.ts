@@ -701,8 +701,63 @@ export const glossary: GlossaryTerm[] = [
     related: ['grounding', 'retrieval'],
     learnIn: ['context-design'],
   },
-  // NOTE: 도구 호출·워크플로·에이전트·하네스·인가·최소 권한·멱등성·샌드박스·프롬프트 인젝션은
-  // 각각의 챕터(C4~C6)가 등록될 때 함께 추가된다. 그때까지는 learnIn 참조가 없어야 회귀 테스트가 통과한다.
+  {
+    id: 'tool-call',
+    ko: '도구 호출',
+    en: 'tool call',
+    aliases: ['function calling', 'tool use'],
+    category: 'llm',
+    short:
+      '모델이 "이 도구를 이런 인자로 실행해달라"고 요청하는 것. 실제 실행은 하네스가 도구 스키마로 인자를 검증한 뒤 수행하며, 도구의 결과가 다시 컨텍스트로 되돌아온다. 모델 응답 텍스트와는 다른 층위다.',
+    example:
+      '모델이 `readDoc({ docId: "notes-2026-09-10" })` 을 요청 → 하네스가 스키마 검증 → 저장소에서 실제 읽기 → 결과 JSON을 다음 프롬프트에 삽입.',
+    related: ['tool-schema', 'agent-loop', 'idempotency'],
+    learnIn: ['tool-workflows'],
+  },
+  {
+    id: 'tool-schema',
+    ko: '도구 스키마',
+    en: 'tool schema',
+    aliases: ['function schema', 'tool spec'],
+    category: 'llm',
+    short:
+      '도구 하나가 받는 인자의 이름·타입·필수 여부와 반환 구조를 명시한 정의. 하네스는 모델이 만든 요청을 실행 전에 이 스키마로 검증해 잘못된 인자를 거부한다.',
+    example:
+      '`applyEdit`: { requestId: string(필수), docId: string(필수), expectedVersion: integer(필수), replaceWith: string(필수) }. requestId가 빠진 요청은 실행되지 않고 실패로 종료된다.',
+    related: ['tool-call', 'idempotency'],
+    learnIn: ['tool-workflows'],
+  },
+  {
+    id: 'agent-loop',
+    ko: '에이전트 루프',
+    en: 'agent loop',
+    aliases: ['agent', 'autonomous loop'],
+    category: 'llm',
+    short:
+      '모델이 도구 호출·결과 관찰·다음 도구 선택을 반복해 목표에 도달하는 실행 방식. 자유도가 높지만 상한과 종료 조건이 없으면 무한 반복·잘못된 편집·자원 소진 위험이 있다. 순서가 뚜렷한 작업은 명시적 워크플로가 더 안전하다.',
+    example:
+      '"이 저장소에서 취약점을 찾고 고쳐줘" 같은 개방형 목표를 에이전트 루프로 실행할 때는, 최대 도구 호출 수·승인 지점·복구 계획을 미리 정의한다.',
+    related: ['tool-call', 'tool-schema'],
+    learnIn: ['tool-workflows'],
+  },
+  {
+    id: 'idempotency',
+    ko: '멱등성',
+    en: 'idempotency',
+    aliases: ['idempotent', '멱등'],
+    category: 'llm',
+    short:
+      '같은 요청을 여러 번 보내도 상태가 한 번만 바뀌는 성질. 쓰기 도구에 requestId 같은 멱등성 키를 부여하면 재시도나 중복 도착으로 인한 이중 편집을 서버가 감지해 방지할 수 있다.',
+    example:
+      '같은 requestId로 applyEdit이 두 번 도착하면 첫 요청만 문서 버전을 올리고, 두 번째는 "중복 감지"로 처리되어 문서는 그대로 유지된다.',
+    long:
+      '멱등성은 재시도 안전성의 기반이다. 읽기(GET)는 대체로 부작용이 없어 재시도가 안전하지만, 쓰기(POST/PUT/DELETE)는 멱등성 키가 없으면 재시도할 때마다 새 상태를 만든다.\n' +
+      '이 실습에서는 requestId를 사용해 중복 감지를 재현한다. 실제 서비스는 트랜잭션·이벤트 로그·outbox 패턴 등을 조합해 더 넓은 범위의 멱등성을 지원한다.',
+    related: ['tool-call', 'tool-schema'],
+    learnIn: ['tool-workflows'],
+  },
+  // NOTE: 하네스·인가·최소 권한·샌드박스·프롬프트 인젝션은
+  // 각각의 챕터(C5~C6)가 등록될 때 함께 추가된다. 그때까지는 learnIn 참조가 없어야 회귀 테스트가 통과한다.
 
   // ── 하드웨어 · 성능 ─────────────────────────────────────
   {
@@ -829,6 +884,14 @@ export const chapterContext: Record<string, string> = {
     '이 장의 응답 본문은 사전 작성 예시지만, 인용 마커의 grounding 판정은 실제 코드로 이뤄집니다. 인용이 있다고 사실이 아니라는 사실을 실습으로 짚습니다.',
   'context-design:context':
     '컨텍스트 윈도우가 예산의 상한이라면, 자료 예산은 그중 문서에 배분되는 몫입니다. 이 장은 자료 예산 쪽을 다룹니다.',
+  'tool-workflows:tool-call':
+    '이 장의 6개 시나리오는 4개 도구(searchDocs · readDoc · proposeEdit · applyEdit)의 요청 시퀀스입니다. 모델 요청은 fixture, 실행 결과와 상태 전이는 실제 코드로 재생됩니다.',
+  'tool-workflows:tool-schema':
+    '실습에서 인자 검증 실패는 "실행되지 않은 채 실패"로 종료됩니다. proposeEdit의 replaceWith가 빠지는 invalid-args 시나리오에서 그 흐름을 확인할 수 있습니다.',
+  'tool-workflows:agent-loop':
+    '이 장의 실습은 명시적 워크플로입니다. 도구 호출 순서와 승인 지점이 fixture로 정해져 있어 학습자가 흐름을 통제합니다. 에이전트 루프와의 차이는 상한·종료 조건의 명확성입니다.',
+  'tool-workflows:idempotency':
+    'duplicate-write 시나리오에서 같은 requestId로 applyEdit이 두 번 도착합니다. 러너는 두 번째를 중복으로 감지하고 문서는 v2에서 더 이상 오르지 않습니다.',
 }
 
 /** '${chapterId}:${termId}' 형태 키에서 챕터 맥락 문장을 얻는다. 없으면 undefined. */

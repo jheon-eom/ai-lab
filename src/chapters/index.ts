@@ -196,6 +196,15 @@ export const chapters: Chapter[] = [
     keywords: ['context', '컨텍스트', 'retrieval', '검색', 'RAG', 'grounding', '근거', 'citation', '인용', '예산', 'budget'],
     Component: l(() => import('./17-context-design'), 'ContextDesignChapter'),
   },
+  {
+    id: 'tool-workflows',
+    title: '도구 호출과 실행 흐름',
+    subtitle: '스키마 · 재시도 · 멱등성',
+    group: '활용과 검증',
+    hasQuiz: true,
+    keywords: ['tool', '도구', 'workflow', '워크플로', 'agent', '에이전트', 'idempotency', '멱등성', '재시도', 'retry', 'schema'],
+    Component: l(() => import('./18-tool-workflows'), 'ToolWorkflowsChapter'),
+  },
 ]
 
 export const quizChapterIds = new Set(chapters.filter((c) => c.hasQuiz).map((c) => c.id))
