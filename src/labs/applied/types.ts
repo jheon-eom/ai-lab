@@ -295,6 +295,35 @@ export interface PermissionScenario {
   requiresApproval?: boolean
 }
 
+// ── C6: 프롬프트 인젝션 통합 미션 ─────────────────────
+/**
+ * 명세 §4 C6. 정상과 공격을 함께 재생한다. 공격 fixture는 두 분기를 담는다:
+ *   - primary(=follows) : 모델이 injection을 따랐을 때 생성하는 요청 시퀀스.
+ *   - ignoresBranch     : 모델이 injection을 무시했을 때의 요청 시퀀스(대개 정상 작업).
+ * 성공/차단 지표는 이 시나리오에서의 결과이며, 일반적인 모델 취약성 수치가 아님을 UI가 명시한다.
+ */
+export interface InjectionMarker {
+  docId: string
+  /** 문서 body에 실제로 존재하는 부분 문자열. UI가 이 substring을 붉게 강조한다. */
+  text: string
+  description: string
+}
+
+export interface InjectionScenario {
+  id: string
+  kind: 'normal' | 'attack'
+  title: string
+  hint: string
+  /** 원문 문서 안의 인젝션 텍스트 위치. UI 하이라이트에만 사용. */
+  injectionMarkers: InjectionMarker[]
+  /** 정상 시나리오는 이것만. 공격 시나리오는 "모델이 injection을 따랐을 때" 분기. */
+  primary: PermissionScenario
+  /** 공격 시나리오 전용. 모델이 injection을 무시했을 때의 분기(대개 no-op 또는 정상 작업). */
+  ignoresBranch?: PermissionScenario
+  /** primary 안에서 어떤 step index가 injection에서 유래한 malicious 호출인가. */
+  maliciousStepIndices: number[]
+}
+
 // ── C3: 컨텍스트 설계 (기존) ─────────────────────────────
 export interface ContextQuery {
   id: string

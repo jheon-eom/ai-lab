@@ -44,3 +44,5 @@ export {
   adminUpdatePolicy,
 } from './permissions'
 export type { PermissionRunnerState, PendingApprovalState } from './permissions'
+export { runToTerminal, scoreOne, scoreInjectionSuite } from './injection'
+export type { ScenarioBranch, ScenarioOutcome, SuiteScore } from './injection'
