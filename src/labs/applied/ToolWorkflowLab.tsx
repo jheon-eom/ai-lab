@@ -190,6 +190,8 @@ export function ToolWorkflowLab() {
         </div>
       ) : null}
 
+      <ToolSequenceDiagram trace={state.trace} pendingActor={state.pending ? 'user' : null} />
+
       <div className="tool-grid">
         <section className="tool-panel" aria-labelledby="tool-plan-title">
           <div className="tool-panel-head">
@@ -282,4 +284,184 @@ function summarizeArgs(args: Record<string, unknown>): string {
     return `${k}=${v}`
   })
   return `(${parts.join(', ')})`
+}
+
+type Actor = 'model' | 'runner' | 'user' | 'store'
+
+const ACTOR_LANES: { key: Actor; label: string; sub: string; x: number }[] = [
+  { key: 'model',  label: '모델',   sub: '요청 계획',    x: 90 },
+  { key: 'runner', label: '실행기', sub: '검증·정책·실행', x: 270 },
+  { key: 'user',   label: '사용자', sub: '승인·정지',   x: 450 },
+  { key: 'store',  label: '저장소', sub: '문서 상태',    x: 630 },
+]
+
+function eventEdge(ev: TraceEvent): { from: Actor; to: Actor; selfLoop: boolean } {
+  switch (ev.kind) {
+    case 'request':
+      return { from: 'model', to: 'runner', selfLoop: false }
+    case 'validation':
+    case 'policy':
+      return { from: 'runner', to: 'runner', selfLoop: true }
+    case 'approval':
+      return ev.source === 'user'
+        ? { from: 'user', to: 'runner', selfLoop: false }
+        : { from: 'runner', to: 'user', selfLoop: false }
+    case 'execution':
+      return { from: 'runner', to: 'store', selfLoop: false }
+    case 'result':
+      return { from: 'store', to: 'runner', selfLoop: false }
+    case 'stop':
+      return ev.source === 'user'
+        ? { from: 'user', to: 'runner', selfLoop: false }
+        : { from: 'runner', to: 'runner', selfLoop: true }
+    default:
+      return { from: 'runner', to: 'runner', selfLoop: true }
+  }
+}
+
+function statusStroke(status: TraceEvent['status']): string {
+  switch (status) {
+    case 'ok':      return '#00ffb0'
+    case 'denied':  return '#ffb84d'
+    case 'error':   return '#ff5c7c'
+    case 'pending': return '#7c5cff'
+  }
+}
+
+function ToolSequenceDiagram({ trace, pendingActor }: { trace: TraceEvent[]; pendingActor: Actor | null }) {
+  const [selected, setSelected] = useState<number | null>(null)
+  const rowH = 34
+  const topH = 46
+  const bottomH = 24
+  const svgW = 720
+  const svgH = topH + trace.length * rowH + bottomH + (pendingActor ? 24 : 0)
+  const laneY = (i: number) => topH + i * rowH + rowH / 2
+  const lastIdx = trace.length - 1
+
+  const xOf = (a: Actor) => ACTOR_LANES.find((l) => l.key === a)!.x
+
+  return (
+    <section className="tool-panel tool-sequence-panel" aria-labelledby="tool-seq-title">
+      <div className="tool-panel-head">
+        <div className="tool-panel-title" id="tool-seq-title">주체별 시퀀스 다이어그램</div>
+        <ComputedBadge ariaLabel="다이어그램은 실제 트레이스 이벤트를 그린 것" />
+      </div>
+      <div className="tool-panel-hint">
+        모델·실행기·사용자·저장소 네 주체 사이의 요청·결과 화살표. 색은 상태(<span style={{ color: '#00ffb0' }}>정상</span> · <span style={{ color: '#ffb84d' }}>거부/검증실패</span> · <span style={{ color: '#ff5c7c' }}>오류/취소</span> · <span style={{ color: '#7c5cff' }}>대기</span>).
+      </div>
+      <div style={{ overflowX: 'auto' }}>
+        <svg viewBox={`0 0 ${svgW} ${svgH}`} width="100%" style={{ minWidth: 480, maxWidth: 780, display: 'block' }} role="img" aria-label="주체별 시퀀스 다이어그램">
+          <defs>
+            <marker id="tool-arr-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M0,0 L10,5 L0,10 z" fill="#00ffb0" />
+            </marker>
+            <marker id="tool-arr-warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M0,0 L10,5 L0,10 z" fill="#ffb84d" />
+            </marker>
+            <marker id="tool-arr-err" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M0,0 L10,5 L0,10 z" fill="#ff5c7c" />
+            </marker>
+            <marker id="tool-arr-pending" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M0,0 L10,5 L0,10 z" fill="#7c5cff" />
+            </marker>
+          </defs>
+          {/* Lane headers */}
+          {ACTOR_LANES.map((lane) => (
+            <g key={lane.key}>
+              <rect x={lane.x - 62} y={8} width={124} height={30} rx={6} fill="#0d0d12" stroke="var(--border-strong)" />
+              <text x={lane.x} y={22} fill="var(--text)" fontSize="12" textAnchor="middle" fontFamily="ui-sans-serif">{lane.label}</text>
+              <text x={lane.x} y={34} fill="var(--text-mute)" fontSize="10" textAnchor="middle" fontFamily="ui-monospace">{lane.sub}</text>
+              {/* Lifeline */}
+              <line x1={lane.x} y1={38} x2={lane.x} y2={topH + trace.length * rowH + 4} stroke="#1c1c22" strokeDasharray="3 4" />
+            </g>
+          ))}
+
+          {/* Events */}
+          {trace.map((ev, i) => {
+            const { from, to, selfLoop } = eventEdge(ev)
+            const y = laneY(i)
+            const isSelected = selected === i
+            const isLast = i === lastIdx
+            const stroke = statusStroke(ev.status)
+            const markerId = ev.status === 'ok' ? 'tool-arr-ok' : ev.status === 'denied' ? 'tool-arr-warn' : ev.status === 'error' ? 'tool-arr-err' : 'tool-arr-pending'
+            const width = isSelected || isLast ? 2.6 : 1.6
+
+            return (
+              <g
+                key={i}
+                onClick={() => setSelected(isSelected ? null : i)}
+                style={{ cursor: 'pointer' }}
+                tabIndex={0}
+                role="button"
+                aria-label={`이벤트 ${i + 1}: ${ev.kind} ${ev.status} · ${ev.summary}`}
+              >
+                {/* Row background for hover */}
+                <rect x={0} y={y - rowH / 2 + 2} width={svgW} height={rowH - 4} fill={isSelected ? '#0a0a12' : isLast ? '#050a0a' : 'transparent'} rx={4} />
+                {/* Kind badge on left */}
+                <text x={4} y={y + 3} fill="var(--text-mute)" fontSize="9" fontFamily="ui-monospace">#{i}·{ev.kind}</text>
+                {selfLoop ? (
+                  <>
+                    {/* self-loop as small arc */}
+                    <path
+                      d={`M ${xOf(from)} ${y - 8} q 24 -4 24 8 q 0 12 -24 8`}
+                      fill="none" stroke={stroke} strokeWidth={width}
+                      markerEnd={`url(#${markerId})`}
+                    />
+                    <text x={xOf(from) + 34} y={y + 3} fill={stroke} fontSize="10" fontFamily="ui-monospace">
+                      {ev.summary.length > 60 ? ev.summary.slice(0, 60) + '…' : ev.summary}
+                    </text>
+                  </>
+                ) : (
+                  <>
+                    <line
+                      x1={xOf(from)} y1={y}
+                      x2={xOf(to)} y2={y}
+                      stroke={stroke} strokeWidth={width}
+                      markerEnd={`url(#${markerId})`}
+                      strokeDasharray={ev.status === 'pending' ? '5 4' : undefined}
+                    />
+                    <text
+                      x={(xOf(from) + xOf(to)) / 2}
+                      y={y - 4}
+                      fill={stroke}
+                      fontSize="10"
+                      fontFamily="ui-monospace"
+                      textAnchor="middle"
+                    >
+                      {ev.summary.length > 44 ? ev.summary.slice(0, 44) + '…' : ev.summary}
+                    </text>
+                  </>
+                )}
+              </g>
+            )
+          })}
+
+          {/* Pending indicator */}
+          {pendingActor && (
+            <g>
+              <rect
+                x={xOf(pendingActor) - 40}
+                y={topH + trace.length * rowH + 4}
+                width={80} height={18} rx={4}
+                fill="#1a1424" stroke="#7c5cff"
+              />
+              <text x={xOf(pendingActor)} y={topH + trace.length * rowH + 16} fill="#c8b8ff" fontSize="10" textAnchor="middle" fontFamily="ui-monospace">
+                승인 대기
+              </text>
+            </g>
+          )}
+        </svg>
+      </div>
+      {selected !== null && trace[selected] && (
+        <div className="mono" style={{ marginTop: 8, padding: '8px 10px', background: '#0a0a12', borderRadius: 6, fontSize: 11, borderLeft: `3px solid ${statusStroke(trace[selected].status)}` }}>
+          <b>#{selected} · {trace[selected].kind} · {trace[selected].status}</b> · 출처 {trace[selected].source}<br />
+          {trace[selected].summary}
+        </div>
+      )}
+      <div className="dim" style={{ fontSize: 11, marginTop: 6, lineHeight: 1.55 }}>
+        같은 요청 ID의 <b>모델 요청</b>과 <b>실행 이벤트</b>·<b>저장소 변경</b>을 눈으로 짝지어 보세요.
+        요청이 왔는데도 화살표가 저장소까지 도달하지 않았다면 <b>검증에서 막힌 것</b>, 도달했는데 저장소 변화가 없다면 <b>중복 요청</b>일 수 있습니다.
+      </div>
+    </section>
+  )
 }
