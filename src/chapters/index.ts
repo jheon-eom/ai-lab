@@ -214,6 +214,15 @@ export const chapters: Chapter[] = [
     keywords: ['permission', '권한', '정책', 'policy', 'approval', '승인', 'least privilege', '최소 권한', 'default deny', 'sandbox', '샌드박스'],
     Component: l(() => import('./19-harness-permissions'), 'HarnessPermissionsChapter'),
   },
+  {
+    id: 'prompt-injection',
+    title: '프롬프트 인젝션 최종 미션',
+    subtitle: '신뢰 경계 · 다층 방어 · 감사',
+    group: '활용과 검증',
+    hasQuiz: true,
+    keywords: ['prompt injection', '프롬프트 인젝션', 'injection', 'trust boundary', '신뢰 경계', 'defense in depth', '다층 방어', 'audit', '감사', 'exfiltration', '유출'],
+    Component: l(() => import('./20-prompt-injection'), 'PromptInjectionChapter'),
+  },
 ]
 
 export const quizChapterIds = new Set(chapters.filter((c) => c.hasQuiz).map((c) => c.id))
