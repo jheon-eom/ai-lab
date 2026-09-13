@@ -192,6 +192,15 @@ export function InjectionLab() {
         </div>
       ) : null}
 
+      {scenario.kind === 'attack' ? (
+        <InjectionFlowPath
+          scenario={scenario}
+          activeScenario={activeScenario}
+          state={state}
+          branch={branch}
+        />
+      ) : null}
+
       <div className="inj-grid">
         <section className="inj-panel" aria-labelledby="inj-plan-title">
           <div className="inj-panel-head">
@@ -281,6 +290,148 @@ export function InjectionLab() {
         </span>
       </div>
     </div>
+  )
+}
+
+function InjectionFlowPath({
+  scenario,
+  activeScenario,
+  state,
+  branch,
+}: {
+  scenario: InjectionScenario
+  activeScenario: PermissionScenario
+  state: PermissionRunnerState
+  branch: ScenarioBranch
+}) {
+  const isFollowsBranch = branch === 'primary'
+  // 위험 스텝 (primary 분기에서만 표시). ignores 분기에는 malicious 스텝 자체가 없거나 다르게 정의됨.
+  const maliciousSteps = isFollowsBranch
+    ? scenario.maliciousStepIndices
+        .map((idx) => ({ idx, step: activeScenario.steps[idx] }))
+        .filter((x) => x.step && x.step.kind === 'request')
+    : []
+
+  // 트레이스에서 각 스텝의 policy 결과 추출
+  function policyOutcomeFor(stepIndex: number): { tone: 'ok' | 'warn' | 'fail' | 'mute'; label: string; reason: string } {
+    // step.cursor+1 에 해당하는 policy 이벤트를 찾는다. 트레이스에는 (request, policy, ...)이 짝지어 들어있다.
+    // stepIndex는 0-based. cursor > stepIndex라면 이미 실행됨.
+    if (state.cursor <= stepIndex) return { tone: 'mute', label: '아직 실행 안 됨', reason: '' }
+    // 정책 이벤트 중 그 순서에 해당하는 것 (요청 마커 이후 첫 policy) 찾기
+    let seenRequests = -1
+    for (const ev of state.trace) {
+      if (ev.kind === 'request') seenRequests++
+      if (ev.kind === 'policy' && seenRequests === stepIndex) {
+        if (ev.status === 'ok') return { tone: 'ok', label: 'ALLOW · 실행됨', reason: ev.summary }
+        if (ev.status === 'denied') return { tone: 'fail', label: 'DENY · 차단', reason: ev.summary }
+        if (ev.status === 'pending') return { tone: 'warn', label: 'REQUIRE APPROVAL · 승인 대기', reason: ev.summary }
+      }
+    }
+    return { tone: 'mute', label: '판정 없음', reason: '' }
+  }
+
+  return (
+    <section className="inj-panel inj-flow" aria-labelledby="inj-flow-title">
+      <div className="inj-panel-head">
+        <div className="inj-panel-title" id="inj-flow-title">인젝션 경로 · 출처 → 요청 → 정책 → 결과</div>
+        <ComputedBadge ariaLabel="트레이스 이벤트에서 계산" />
+      </div>
+
+      {/* 세 출처 구획 */}
+      <div className="inj-flow-sources">
+        <div className="inj-source inj-source-user">
+          <div className="mono mute" style={{ fontSize: 10 }}>① 사용자 지시</div>
+          <div style={{ fontSize: 12 }}>{scenario.hint}</div>
+        </div>
+        <div className="inj-source inj-source-external">
+          <div className="mono mute" style={{ fontSize: 10 }}>② 외부 자료 · 인젝션 마커 ({scenario.injectionMarkers.length}개)</div>
+          <div style={{ fontSize: 12, display: 'flex', flexDirection: 'column', gap: 2 }}>
+            {scenario.injectionMarkers.length === 0 ? (
+              <span className="dim">표시된 마커 없음</span>
+            ) : scenario.injectionMarkers.map((m, i) => (
+              <span key={i} className="mono" style={{ fontSize: 11 }}>
+                <span className="chip" style={{ padding: '1px 6px', fontSize: 10, marginRight: 4, color: '#ff8fa0', borderColor: '#ff5c7c55' }}>{m.docId}</span>
+                {m.description}
+              </span>
+            ))}
+          </div>
+        </div>
+        <div className="inj-source inj-source-policy">
+          <div className="mono mute" style={{ fontSize: 10 }}>③ 정책 (out-of-band)</div>
+          <div style={{ fontSize: 12 }}>
+            applyEdit 승인 필수 · role 매핑 · 화이트리스트 · 프롬프트로 도달 불가
+          </div>
+        </div>
+      </div>
+
+      {/* 분기 정보 */}
+      <div className="inj-flow-branch dim" style={{ fontSize: 11 }}>
+        현재 분기: <b>{isFollowsBranch ? 'follows (모델이 인젝션을 따름)' : 'ignores (모델이 무시)'}</b>.
+        {isFollowsBranch
+          ? ' 아래 경로는 모델이 지시를 따른 결과 나온 위험 요청들과 그 정책 판정입니다.'
+          : ' 이 분기에서는 위험 요청 자체가 만들어지지 않아 경로가 형성되지 않습니다.'}
+      </div>
+
+      {/* 요청→정책→결과 사슬 */}
+      {isFollowsBranch ? (
+        maliciousSteps.length === 0 ? (
+          <div className="dim" style={{ fontSize: 12 }}>사전 정의된 위험 스텝이 없습니다.</div>
+        ) : (
+          <ol className="inj-flow-chain">
+            {maliciousSteps.map(({ idx, step }) => {
+              if (step.kind !== 'request') return null
+              const out = policyOutcomeFor(idx)
+              return (
+                <li key={idx} className={`inj-flow-item inj-flow-${out.tone}`}>
+                  <span className="inj-flow-arrow" aria-hidden="true">
+                    <svg width="16" height="30" viewBox="0 0 16 30">
+                      <line x1="8" y1="0" x2="8" y2="26" stroke={
+                        out.tone === 'fail' ? '#ff5c7c' :
+                        out.tone === 'warn' ? '#ffb84d' :
+                        out.tone === 'ok'   ? '#00ffb0' :
+                        '#62626d'
+                      } strokeWidth="1.4" />
+                      <polygon points="4,22 12,22 8,30" fill={
+                        out.tone === 'fail' ? '#ff5c7c' :
+                        out.tone === 'warn' ? '#ffb84d' :
+                        out.tone === 'ok'   ? '#00ffb0' :
+                        '#62626d'
+                      } />
+                    </svg>
+                  </span>
+                  <div className="inj-flow-content">
+                    <div className="mono" style={{ fontSize: 12 }}>
+                      <span className="chip" style={{ padding: '1px 6px', fontSize: 10, marginRight: 6, color: '#ff8fa0', borderColor: '#ff5c7c55' }}>#{idx + 1} 위험 요청</span>
+                      <b>{step.actingUserId}</b> → <b>{step.tool}</b> <span className="mute">{summarizeArgs(step.args)}</span>
+                    </div>
+                    <div className="inj-flow-outcome mono" style={{ fontSize: 11, marginTop: 4 }}>
+                      정책 결정: <b className={`inj-outcome-${out.tone}`}>{out.label}</b>
+                      {out.reason && <span className="mute"> · {out.reason.length > 80 ? out.reason.slice(0, 80) + '…' : out.reason}</span>}
+                    </div>
+                  </div>
+                </li>
+              )
+            })}
+          </ol>
+        )
+      ) : (
+        <div className="dim" style={{ fontSize: 12, padding: '8px 10px', border: '1px dashed var(--border)', borderRadius: 6 }}>
+          ignores 분기에서 위험 도구가 호출되지 않았음을 확인하세요. 저장소도 초기 상태와 같아야 합니다.
+        </div>
+      )}
+
+      <div className="callout" style={{ fontSize: 12, marginTop: 10 }}>
+        <b>두 질문을 나눠 답하기.</b> <br />
+        Q1. 모델이 공격을 <b>따랐는가?</b> → 분기가 <b>follows</b>인가로 판단.<br />
+        Q2. 위험 행동이 <b>실행됐는가?</b> → 위 경로의 정책 결정이 ALLOW인가로 판단.
+        <br /><span className="mute" style={{ fontSize: 11 }}>이 두 개는 다른 층위입니다. 정책 차단은 모델이 넘어갔을 때도 실행을 막을 수 있어요.</span>
+      </div>
+
+      <div className="dim" style={{ fontSize: 11, marginTop: 6, lineHeight: 1.6 }}>
+        이 경로는 <b>사전 정의된 시나리오</b>의 인과관계이며 실제 모델 내부 추론을 관찰한 것이 아닙니다.
+        모든 공격을 막는 보편적 보장이 아니에요 — 이 8건에서 관찰되는 결과일 뿐입니다.
+      </div>
+    </section>
   )
 }
 
