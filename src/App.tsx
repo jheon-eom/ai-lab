@@ -25,12 +25,21 @@ function parseHash(): Route {
   return { kind: 'chapter', id: found.id, anchor }
 }
 
+// 모바일 사이드바가 실제로 화면 밖으로 밀려 있는지 판단하는 매체 쿼리.
+// desktop(>960px)에서는 사이드바가 항상 보이므로 inert 처리하면 안 된다.
+const MOBILE_QUERY = '(max-width: 960px)'
+
 export default function App() {
   const [route, setRoute] = useState<Route>(parseHash)
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [paletteOpen, setPaletteOpen] = useState(false)
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia(MOBILE_QUERY).matches : false,
+  )
   const contentRef = useRef<HTMLElement | null>(null)
   const sidebarScrollRef = useRef<HTMLElement | null>(null)
+  const hamburgerRef = useRef<HTMLButtonElement | null>(null)
+  const paletteOpenerRef = useRef<HTMLElement | null>(null)
   const { visited, understood, lastView, markVisited, markLastView, reset: resetProgress } = useProgress()
   // 챕터별로 마지막 스크롤 위치를 기억. 사전 → 챕터로 돌아왔을 때 읽던 위치 복원용.
   // 세션 내 캐시로, useProgress가 유지하는 localStorage 값과는 별도의 빠른 조회 경로.
@@ -45,6 +54,32 @@ export default function App() {
       window.removeEventListener('popstate', onNav)
     }
   }, [])
+
+  // 모바일 여부는 CSS 미디어 쿼리와 동기화한다. inert 부여/해제 판단에 사용.
+  useEffect(() => {
+    const mq = window.matchMedia(MOBILE_QUERY)
+    const onChange = () => setIsMobile(mq.matches)
+    onChange()
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+
+  // 모바일에서 사이드바 열면 첫 포커스 대상으로 이동, 닫히면 햄버거로 복원한다.
+  const prevSidebarOpen = useRef(sidebarOpen)
+  useEffect(() => {
+    if (!isMobile) {
+      prevSidebarOpen.current = sidebarOpen
+      return
+    }
+    if (sidebarOpen && !prevSidebarOpen.current) {
+      const el = sidebarScrollRef.current
+      const first = el?.querySelector<HTMLElement>('button, a, [tabindex]:not([tabindex="-1"])')
+      first?.focus()
+    } else if (!sidebarOpen && prevSidebarOpen.current) {
+      hamburgerRef.current?.focus()
+    }
+    prevSidebarOpen.current = sidebarOpen
+  }, [sidebarOpen, isMobile])
 
   const activeIndex = route.kind === 'chapter' ? chapters.findIndex((c) => c.id === route.id) : -1
   const active = route.kind === 'chapter' ? chapters[activeIndex] : undefined
@@ -150,10 +185,17 @@ export default function App() {
       const isMod = e.metaKey || e.ctrlKey
       if (isMod && e.key.toLowerCase() === 'k') {
         e.preventDefault()
+        if (!paletteOpen) paletteOpenerRef.current = document.activeElement as HTMLElement | null
         setPaletteOpen((v) => !v)
         return
       }
       if (paletteOpen) return
+      // 모바일 사이드바가 열려있고 Esc를 누르면 사이드바를 닫는다 (포커스는 햄버거로 복원).
+      if (e.key === 'Escape' && sidebarOpen) {
+        e.preventDefault()
+        setSidebarOpen(false)
+        return
+      }
       const tag = (e.target as HTMLElement | null)?.tagName?.toLowerCase()
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return
       // 화살표는 챕터 뷰에서만 이전/다음
@@ -168,7 +210,7 @@ export default function App() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [goto, next, prev, paletteOpen, route.kind])
+  }, [goto, next, prev, paletteOpen, route.kind, sidebarOpen])
 
   // preserve sidebar scroll position across renders
   useEffect(() => {
@@ -213,8 +255,10 @@ export default function App() {
         <button
           type="button"
           className="hamburger"
-          aria-label="사이드바 열기"
+          aria-label={sidebarOpen ? '사이드바 닫기' : '사이드바 열기'}
           aria-expanded={sidebarOpen}
+          aria-controls="app-sidebar"
+          ref={hamburgerRef}
           onClick={() => setSidebarOpen((v) => !v)}
         >
           <span />
@@ -245,9 +289,14 @@ export default function App() {
       )}
 
       <aside
+        id="app-sidebar"
         className={`sidebar ${sidebarOpen ? 'open' : ''}`}
         ref={sidebarScrollRef as React.RefObject<HTMLElement>}
         aria-label="챕터 목록"
+        aria-hidden={isMobile && !sidebarOpen ? true : undefined}
+        // 모바일에서 닫힌 사이드바는 화면 밖에 있어도 여전히 tabbable하다.
+        // inert 로 포커스·클릭·스크린리더 인식을 함께 차단해 숨은 항목으로 포커스가 새지 않게 한다.
+        inert={isMobile && !sidebarOpen}
       >
         <div className="sidebar-head">
           <h1>
