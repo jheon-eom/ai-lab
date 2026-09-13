@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { chapters } from '../chapters'
 import type { Chapter } from '../chapters'
 import { CATEGORY_LABEL, type GlossaryTerm } from '../glossary/data'
@@ -34,6 +34,9 @@ export function CommandPalette({ onClose, onSelect }: Props) {
   const [composing, setComposing] = useState(false)
   const inputRef = useRef<HTMLInputElement | null>(null)
   const listRef = useRef<HTMLDivElement | null>(null)
+  const paletteRef = useRef<HTMLDivElement | null>(null)
+  // 팔레트가 열릴 때의 포커스 소유자. Esc/선택/외부 닫기 뒤 여기로 복귀시킨다.
+  const openerRef = useRef<HTMLElement | null>(null)
 
   const { results, chapterCount, termCount } = useMemo(() => {
     const query = q.trim().toLowerCase()
@@ -75,35 +78,80 @@ export function CommandPalette({ onClose, onSelect }: Props) {
   }, [q])
 
   useEffect(() => {
+    openerRef.current = (document.activeElement as HTMLElement | null) ?? null
     const raf = requestAnimationFrame(() => inputRef.current?.focus())
-    return () => cancelAnimationFrame(raf)
+    return () => {
+      cancelAnimationFrame(raf)
+      // 언마운트 시 열기 이전 요소로 포커스 복원. 다른 곳으로 이동한 경우엔 그대로 둔다.
+      const opener = openerRef.current
+      const active = document.activeElement as HTMLElement | null
+      if (opener && (active === document.body || active?.closest('.palette'))) {
+        try { opener.focus() } catch { /* ignore */ }
+      }
+    }
   }, [])
+
+  const activate = useCallback(
+    (target: Result | undefined) => {
+      if (!target) return
+      onSelect(target.kind === 'chapter' ? target.chapter.id : `glossary/${target.term.id}`)
+      onClose()
+    },
+    [onSelect, onClose],
+  )
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault()
         onClose()
-      } else if (e.key === 'ArrowDown') {
+        return
+      }
+      if (e.key === 'ArrowDown') {
         e.preventDefault()
         setIdx((i) => (results.length ? (i + 1) % results.length : 0))
-      } else if (e.key === 'ArrowUp') {
+        return
+      }
+      if (e.key === 'ArrowUp') {
         e.preventDefault()
         setIdx((i) => (results.length ? (i - 1 + results.length) % results.length : 0))
-      } else if (e.key === 'Enter') {
-        // 한국어 IME 조합 중에는 Enter를 선택으로 처리하지 않는다 (composition end 이벤트가 먼저 와야 함).
-        // React 이벤트의 nativeEvent.isComposing도 대비.
+        return
+      }
+      if (e.key === 'Enter') {
+        // 한국어 IME 조합 중에는 Enter를 선택으로 처리하지 않는다.
         if (composing || (e as unknown as { isComposing?: boolean }).isComposing) return
+        // 결과 버튼에 이미 포커스가 있으면 브라우저 기본 activation(button click)에 위임한다.
+        // 그래야 Tab으로 이동한 결과와 Enter로 선택되는 결과가 일치한다.
+        const active = document.activeElement as HTMLElement | null
+        if (active?.classList.contains('palette-item')) return
+        // 입력창 또는 팔레트 바깥 요소에 포커스가 있으면 idx로 선택.
         e.preventDefault()
-        const r = results[idx]
-        if (!r) return
-        onSelect(r.kind === 'chapter' ? r.chapter.id : `glossary/${r.term.id}`)
-        onClose()
+        activate(results[idx])
+        return
+      }
+      if (e.key === 'Tab') {
+        // 포커스가 팔레트 바깥으로 새어 나가지 않게 트랩.
+        const root = paletteRef.current
+        if (!root) return
+        const focusable = root.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        )
+        if (focusable.length === 0) return
+        const first = focusable[0]
+        const last = focusable[focusable.length - 1]
+        const active = document.activeElement as HTMLElement | null
+        if (e.shiftKey && (active === first || !root.contains(active))) {
+          e.preventDefault()
+          last.focus()
+        } else if (!e.shiftKey && active === last) {
+          e.preventDefault()
+          first.focus()
+        }
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [results, idx, onSelect, onClose, composing])
+  }, [results, idx, onClose, composing, activate])
 
   useEffect(() => {
     if (!listRef.current) return
@@ -118,6 +166,7 @@ export function CommandPalette({ onClose, onSelect }: Props) {
         role="dialog"
         aria-modal="true"
         aria-label="챕터 · 용어 검색"
+        ref={paletteRef}
         onClick={(e) => e.stopPropagation()}
       >
         <input
@@ -159,6 +208,7 @@ export function CommandPalette({ onClose, onSelect }: Props) {
                   type="button"
                   className={`palette-item ${active ? 'active' : ''}`}
                   onMouseEnter={() => setIdx(i)}
+                  onFocus={() => setIdx(i)}
                   onClick={() => { onSelect(c.id); onClose() }}
                 >
                   <span className="mono mute palette-idx">{String(originalIndex).padStart(2, '0')}</span>
@@ -182,6 +232,7 @@ export function CommandPalette({ onClose, onSelect }: Props) {
                 type="button"
                 className={`palette-item ${active ? 'active' : ''}`}
                 onMouseEnter={() => setIdx(i)}
+                onFocus={() => setIdx(i)}
                 onClick={() => { onSelect(`glossary/${t.id}`); onClose() }}
               >
                 <span className="mono mute palette-idx">🕮</span>
