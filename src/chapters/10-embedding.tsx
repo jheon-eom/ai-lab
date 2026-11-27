@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { AdvancedSection } from '../components/AdvancedSection'
 import { ChapterHeader } from '../components/ChapterHeader'
 import { ChapterTerms } from '../components/ChapterTerms'
 import { LearningObjectives } from '../components/LearningObjectives'
@@ -74,6 +75,42 @@ attn  = softmax(Q_rot @ K_rotᵀ / √d) @ V
         </div>
         <RopeDemo />
       </section>
+
+      <AdvancedSection
+        id="embedding-multimodal"
+        title="이미지는 어떻게 입력되나 — 조각을 벡터로"
+        summary="글자는 표에서 벡터를 꺼내고, 이미지는 조각마다 벡터를 계산합니다. 차원만 맞추면 이후 층은 둘을 구분하지 않습니다."
+        prereq="위 'Lookup 테이블'을 읽고 오면 무엇이 같고 무엇이 다른지 바로 보입니다."
+      >
+        <section className="section">
+          <p>
+            이미지를 받는 LLM도 트랜스포머 블록은 그대로입니다. 달라지는 것은 <b>입구</b>입니다.
+            글자 토큰은 id로 임베딩 표의 행을 꺼내지만, 이미지에는 id도 표도 없습니다.
+            대신 이미지를 작은 정사각형 <b>조각(패치)</b>으로 자르고, 별도의 인코더가 조각마다 픽셀 값에서 벡터를 계산합니다.
+            이것이 <Term id="multimodal-input">멀티모달 입력</Term>의 기본 형태입니다.
+          </p>
+          <pre>{`# 글자: 표에서 꺼낸다
+x_text  = TokenEmbedding[token_ids]            # [T, d]
+
+# 이미지: 조각마다 벡터를 계산한다 (표에 없음)
+patches = split(image, patch=16)               # [N, 16*16*3]  N = 조각 수
+x_image = Project(VisionEncoder(patches))      # [N, d]  ← 차원 d를 글자 쪽과 맞춘다
+
+# 한 시퀀스로 이어 붙이면, 이후 층은 둘을 같은 방식으로 처리한다
+x = concat(x_text_앞, x_image, x_text_뒤)      # [T + N, d]`}</pre>
+          <PatchDemo />
+          <div className="callout">
+            <b>이미지는 컨텍스트를 많이 씁니다.</b> 조각 하나가 시퀀스의 위치 하나를 차지합니다.
+            조각 수는 이미지 넓이에 비례하므로, 한 변을 2배로 키우면 위치는 4배가 됩니다.
+            그 위치들은 글자 토큰과 똑같이 윈도우를 쓰고 어텐션 계산에 들어갑니다.
+            그래서 모델에 따라 조각을 다시 합쳐 개수를 줄이거나, 큰 이미지를 줄여서 넣는 단계를 둡니다.
+          </div>
+          <p className="dim" style={{ fontSize: 13 }}>
+            여기서 다룬 것은 입력 쪽입니다. 이미지를 입력받는 LLM의 출력은 보통 여전히 글자 토큰입니다.
+            "이미지를 본다"는 것은 이미지 위치의 벡터에 어텐션을 걸어 다음 글자 토큰을 고른다는 뜻입니다.
+          </p>
+        </section>
+      </AdvancedSection>
 
       <Quiz
         chapterId="embedding"
@@ -358,6 +395,68 @@ function SemanticMap() {
             {k}
           </span>
         ))}
+      </div>
+    </div>
+  )
+}
+
+// 개념 계산: 조각 수 = (한 변 ÷ 조각 크기)². 실제 모델은 조각을 합치거나 타일로 나누는 등 세부가 다르다.
+const PATCH_SIDES = [224, 448, 672, 896]
+const PATCH_SIZES = [14, 16, 28, 32]
+
+function PatchDemo() {
+  const [side, setSide] = useState(224)
+  const [patch, setPatch] = useState(16)
+  const perSide = Math.floor(side / patch)
+  const count = perSide * perSide
+  // 그림은 최대 32칸까지만 그리고, 그 이상은 숫자로만 보여준다.
+  const drawn = Math.min(perSide, 32)
+  const cell = 160 / drawn
+
+  return (
+    <div className="card padded">
+      <div className="hstack" style={{ flexWrap: 'wrap', gap: 16 }}>
+        <label className="hstack" style={{ gap: 8 }}>
+          <span className="dim">이미지 한 변</span>
+          <select value={side} onChange={(e) => setSide(Number(e.target.value))} aria-label="이미지 한 변의 픽셀 수">
+            {PATCH_SIDES.map((v) => (
+              <option key={v} value={v}>{v}px</option>
+            ))}
+          </select>
+        </label>
+        <label className="hstack" style={{ gap: 8 }}>
+          <span className="dim">조각 크기</span>
+          <select value={patch} onChange={(e) => setPatch(Number(e.target.value))} aria-label="조각 한 변의 픽셀 수">
+            {PATCH_SIZES.map((v) => (
+              <option key={v} value={v}>{v}px</option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      <div className="hstack" style={{ flexWrap: 'wrap', gap: 20, marginTop: 14, alignItems: 'center' }}>
+        <svg viewBox="0 0 160 160" width="160" height="160" role="img" aria-label={`${perSide}×${perSide} 격자로 자른 이미지`}>
+          <rect x="0" y="0" width="160" height="160" fill="#0d0d12" stroke="var(--border-strong)" />
+          {Array.from({ length: drawn - 1 }, (_, i) => (
+            <g key={i}>
+              <line x1={(i + 1) * cell} y1="0" x2={(i + 1) * cell} y2="160" stroke="#00ffb055" strokeWidth="0.6" />
+              <line x1="0" y1={(i + 1) * cell} x2="160" y2={(i + 1) * cell} stroke="#00ffb055" strokeWidth="0.6" />
+            </g>
+          ))}
+        </svg>
+        <div style={{ flex: '1 1 200px', minWidth: 0 }}>
+          <div className="mono" style={{ fontSize: 13 }}>
+            {perSide} × {perSide} = <b style={{ color: 'var(--accent)' }}>{count.toLocaleString()}</b>개 위치
+          </div>
+          <div className="dim" style={{ fontSize: 12, marginTop: 6, lineHeight: 1.7 }}>
+            이 이미지 한 장이 시퀀스에서 {count.toLocaleString()}개 위치를 차지합니다.
+            글자 100토큰짜리 문단의 약 {(count / 100).toFixed(1)}배입니다.
+            {perSide > drawn ? ` (그림은 ${drawn}칸까지만 그렸습니다.)` : ''}
+          </div>
+        </div>
+      </div>
+      <div className="mono mute" style={{ fontSize: 11, marginTop: 10 }}>
+        개념 계산 · 실제 모델은 조각을 합치거나 이미지를 여러 타일로 나누는 등 방식이 다릅니다.
       </div>
     </div>
   )

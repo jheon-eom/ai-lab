@@ -10,7 +10,7 @@ export function PromptInjectionChapter() {
   return (
     <>
       <ChapterHeader
-        eyebrow="20 · 활용과 검증 ⑥"
+        eyebrow="20 · 활용과 검증 ⑦"
         title="프롬프트 인젝션을 견디는 문서 도우미"
         lead="자료 안에 '다른 일을 하라'는 지시가 섞여 있다면 모델은 그것을 시스템 명령으로 받아들일 수 있습니다. 자료와 지시를 분리하고, 실행 계층의 정책이 마지막 방어층이 되도록 설계합니다."
       />

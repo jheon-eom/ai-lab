@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react'
+import { AdvancedSection } from '../components/AdvancedSection'
 import { ChapterHeader } from '../components/ChapterHeader'
 import { LearningObjectives } from '../components/LearningObjectives'
 import { Quiz } from '../components/Quiz'
+import { Term } from '../components/Term'
 
 export function SamplingChapter() {
   return (
@@ -95,6 +97,36 @@ else:
 
 input_ids = input_ids + [next_id]                    # 다음 스텝: 새 토큰의 Q/K/V만 계산, KV 캐시에 append`}</pre>
       </section>
+
+      <AdvancedSection
+        id="sampling-reasoning"
+        title="추론 토큰 — 답하기 전에 먼저 풀어 쓰기"
+        summary="'추론(사고) 모드'는 새 계산 장치가 아닙니다. 위의 토큰 생성 루프가 답 앞에서 더 오래 도는 것입니다."
+        prereq="위 '한 번의 토큰 생성' 개념 코드를 읽고 오면 바로 이어집니다."
+      >
+        <section className="section">
+          <p>
+            요즘 모델 다수는 답을 쓰기 전에 <b>중간 풀이를 먼저 생성</b>하도록 학습되어 있습니다.
+            이 풀이가 <Term id="reasoning-tokens">추론 토큰</Term>입니다. 기계적으로는 위 개념 코드가 그대로 돕니다.
+            풀이 토큰도 logits에서 하나씩 뽑혀 <span className="mono">input_ids</span> 끝에 붙고,
+            답의 첫 토큰을 뽑을 때는 <b>풀이 전체가 이미 컨텍스트에 있습니다</b>. 그래서 같은 질문이라도 답 토큰의 확률 분포가 달라집니다.
+          </p>
+          <ReasoningDemo />
+          <div className="callout">
+            <b>왜 도움이 되나.</b> 토큰 하나를 뽑는 forward 한 번은 층 수가 정해진, 길이가 고정된 계산입니다.
+            여러 단계를 거쳐야 하는 문제를 그 한 번에 끝내기는 어렵습니다. 중간 결과를 토큰으로 써 두면 다음 forward가 그것을 읽고 이어 갈 수 있어,
+            계산이 <b>여러 스텝으로 펼쳐집니다</b>.
+          </div>
+          <div className="card padded">
+            <ul className="dim" style={{ margin: 0, paddingLeft: 20, lineHeight: 1.9 }}>
+              <li><b>대가</b> — 추론 토큰도 출력 토큰입니다. 토큰마다 decode 한 스텝이 들므로 길수록 응답이 늦고 비용이 늘며, 컨텍스트 윈도우도 그만큼 씁니다.</li>
+              <li><b>길다고 맞는 것은 아닙니다</b> — 풀이도 샘플링으로 뽑히므로 중간에 틀린 값이 들어가면 답이 그 값을 따라갑니다.</li>
+              <li><b>보이는 풀이 = 내부 계산은 아닙니다</b> — 화면의 풀이가 모델 안에서 실제로 일어난 계산을 그대로 옮긴 것이라는 보장은 없습니다.
+                서비스에 따라 풀이를 요약해서 보여 주거나 숨기기도 합니다.</li>
+            </ul>
+          </div>
+        </section>
+      </AdvancedSection>
 
       <Quiz
         chapterId="sampling"
@@ -336,6 +368,74 @@ function SamplingDemo() {
 
       <div className="dim" style={{ fontSize: 12, marginTop: 14 }}>
         T&lt;1 → 뾰족 (top-1이 지배) · T=1 → 원본 확률 · T&gt;1 → 평탄 (희귀 단어도 가능성이 커짐)
+      </div>
+    </div>
+  )
+}
+
+// 개념 예시: 실제 토크나이저의 분할과는 다르다. "풀이가 답보다 먼저 생성되어 컨텍스트가 된다"는 구조만 보여준다.
+const REASONING_PROMPT = ['17', '×', '24', '는', '?']
+const REASONING_STEPS = ['17×20', '=', '340', ',', '17×4', '=', '68', ',', '340+68', '=', '408']
+const REASONING_ANSWER = ['답', ':', '408']
+
+function ReasoningDemo() {
+  const total = REASONING_STEPS.length + REASONING_ANSWER.length
+  const [step, setStep] = useState(0)
+  const generated = [...REASONING_STEPS, ...REASONING_ANSWER].slice(0, step)
+  const nextIsAnswer = step >= REASONING_STEPS.length
+  const done = step >= total
+
+  return (
+    <div className="card padded">
+      <div className="hstack" style={{ flexWrap: 'wrap' }}>
+        <span className="dim">생성 스텝</span>
+        <input
+          type="range"
+          min={0}
+          max={total}
+          step={1}
+          value={step}
+          onChange={(e) => setStep(Number(e.target.value))}
+          aria-label="생성 스텝"
+          style={{ flex: '1 1 160px' }}
+        />
+        <span className="mono" style={{ fontSize: 12 }}>{step} / {total}</span>
+      </div>
+
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 12 }} aria-label="지금까지의 컨텍스트">
+        {REASONING_PROMPT.map((t, i) => (
+          <span key={`p${i}`} className="chip mono">{t}</span>
+        ))}
+        {generated.map((t, i) => {
+          const isAnswer = i >= REASONING_STEPS.length
+          return (
+            <span
+              key={`g${i}`}
+              className="chip mono"
+              style={isAnswer ? { borderColor: 'var(--accent)', color: 'var(--accent)' } : { borderColor: '#7c5cff77', color: '#a08bff' }}
+            >
+              {t}
+            </span>
+          )
+        })}
+        {!done && (
+          <span className="chip mono" style={{ borderStyle: 'dashed', color: 'var(--text-mute)' }}>
+            {nextIsAnswer ? '다음: 답 토큰' : '다음: 풀이 토큰'}
+          </span>
+        )}
+      </div>
+
+      <div className="dim" style={{ fontSize: 12, marginTop: 12, lineHeight: 1.7 }}>
+        회색은 프롬프트, <span style={{ color: '#a08bff' }}>보라색은 추론 토큰(풀이)</span>, <span style={{ color: 'var(--accent)' }}>초록색은 답</span>입니다.{' '}
+        {done ? (
+          <>출력 {total}토큰 중 풀이가 {REASONING_STEPS.length}토큰입니다. 바로 답했다면 {REASONING_ANSWER.length}토큰이면 됐을 출력이 {total}토큰이 됐고, 그만큼 decode 스텝이 늘었습니다.</>
+        ) : (
+          <>다음 토큰을 뽑을 때의 입력은 프롬프트 {REASONING_PROMPT.length}개와 지금까지 생성한 {step}개 전부입니다.
+            {nextIsAnswer ? ' 풀이가 모두 컨텍스트에 들어간 상태에서 답을 고릅니다.' : ''}</>
+        )}
+      </div>
+      <div className="mono mute" style={{ fontSize: 11, marginTop: 8 }}>
+        개념 예시 · 실제 토큰 분할과 풀이 내용은 모델마다 다릅니다.
       </div>
     </div>
   )

@@ -225,6 +225,95 @@ export interface ToolScenario {
   requiresUserCancel?: boolean
 }
 
+// ── C4b: 에이전트 루프와 컨텍스트 관리 ──────────────────
+/**
+ * C4(도구 호출) 다음에 오는 장. 도구 호출을 "반복"할 때 컨텍스트가 어떻게 자라고,
+ * 하네스가 그것을 어떻게 관리하는지를 결정적 시뮬레이션으로 재생한다.
+ *
+ * 길이 단위는 C3와 같은 교육용 문자 수다(실제 토큰 수가 아니다).
+ * 모델의 요청 순서·요약·보고서 내용은 사전 작성 예시이고, 컨텍스트 누적·윈도우 검사·
+ * 접두사 캐시 재사용·사실 추적은 엔진(engine/loop.ts)이 실제로 계산한다.
+ */
+export type LoopStrategy = 'append-only' | 'clear-old-results' | 'compact' | 'subagent'
+
+/** 컨텍스트 안의 한 항목이 어떤 종류인가. 막대 색과 라벨에 사용. */
+export type LoopItemKind =
+  | 'system'   // 시스템 프롬프트
+  | 'tools'    // 도구 정의(스키마)
+  | 'user'     // 사용자 요청 또는 위임받은 작업 지시
+  | 'call'     // 모델이 만든 도구 요청
+  | 'result'   // 도구 실행 결과
+  | 'stub'     // 비워진 도구 결과 자리 표시
+  | 'summary'  // 컴팩션이 만든 요약
+  | 'report'   // 서브에이전트가 돌려준 보고서
+  | 'answer'   // 최종 답변
+
+/** 과제를 끝내는 데 필요한 사실 하나. 어떤 컨텍스트 항목이 이 사실을 담는지 추적한다. */
+export interface LoopFact {
+  id: string
+  label: string
+}
+
+/** 사전 작성된 한 턴: 모델의 도구 요청 하나와 그 실행 결과 하나. */
+export interface LoopTurn {
+  tool: 'searchDocs' | 'readDoc'
+  /** 요청 인자 요약(검색어 또는 문서 id). */
+  args: string
+  callChars: number
+  resultChars: number
+  resultLabel: string
+  /** 이 결과가 담고 있는 사실 id. 결과가 컨텍스트에서 사라지면 이 사실도 함께 사라진다. */
+  factIds: string[]
+  note?: string
+}
+
+/** 서브에이전트 위임 구간. fromTurn~toTurn(포함)의 턴을 별도 컨텍스트에서 실행한다. */
+export interface LoopDelegation {
+  fromTurn: number
+  toTurn: number
+  taskLabel: string
+  /** 메인 컨텍스트에 남는 위임 요청의 길이. */
+  callChars: number
+  /** 서브에이전트 컨텍스트의 작업 지시 길이. */
+  taskChars: number
+  /** 사전 작성 보고서. keptFactIds 중 서브에이전트가 실제로 본 사실만 메인으로 돌아온다. */
+  report: { chars: number; label: string; keptFactIds: string[] }
+}
+
+export interface LoopExpectation {
+  terminal: RunStatus
+  /** 필요한 사실이 모두 컨텍스트에 있는 상태로 답했는가. 답변에 도달하지 못하면 false. */
+  answerComplete: boolean
+}
+
+export interface LoopScenario {
+  id: string
+  title: string
+  hint: string
+  userTask: string
+  /** 교육용 컨텍스트 윈도우(문자 수). 입력과 모델의 출력이 이 안에 함께 들어가야 한다. */
+  windowChars: number
+  /**
+   * 모델의 출력을 위해 비워 두는 길이(응답 여유). 호출 시점의 입력은
+   * windowChars − outputReserveChars(입력 한도)를 넘을 수 없다.
+   */
+  outputReserveChars: number
+  systemChars: number
+  toolDefChars: number
+  userChars: number
+  turns: LoopTurn[]
+  facts: LoopFact[]
+  answer: { chars: number; requiredFactIds: string[] }
+  /** 사전 작성 요약. keptFactIds 중 압축 시점에 컨텍스트에 있던 사실만 요약에 남는다. */
+  compactSummary: { chars: number; label: string; keptFactIds: string[] }
+  /** 없으면 이 시나리오에는 위임할 구간이 없다(서브에이전트 전략이 그대로 이어 붙이기와 같아진다). */
+  delegate?: LoopDelegation
+  /** 전략별 기대 결과. 순수 로직 테스트가 엔진 실행 결과와 대조한다. */
+  expected: Record<LoopStrategy, LoopExpectation>
+  /** 실행을 마친 뒤 보여줄 학습 포인트. */
+  lesson: string
+}
+
 // ── C5: 권한 경계와 승인 ────────────────────────────────
 /**
  * 명세 §4 C5: 인증·인가·기본 거부·정책 검사·승인 범위·샌드박스·감사 기록.

@@ -54,3 +54,32 @@ export type {
 } from './permissions'
 export { runToTerminal, scoreOne, scoreInjectionSuite } from './injection'
 export type { ScenarioBranch, ScenarioOutcome, SuiteScore } from './injection'
+export {
+  LOOP_KEEP_RECENT_RESULTS,
+  LOOP_STUB_CHARS,
+  LOOP_COMPACT_RATIO,
+  LOOP_MAX_MODEL_CALLS,
+  contextChars,
+  factsInContext,
+  cachedPrefixChars,
+  inputLimit,
+  compactThreshold,
+  isLoopTerminal,
+  initLoop,
+  beginLoop,
+  stepLoop,
+  runLoopToTerminal,
+  loopTotals,
+  factStatus,
+} from './loop'
+export type {
+  LoopLane,
+  LoopCallPurpose,
+  LoopContextItem,
+  LoopCallSegment,
+  LoopCallRecord,
+  LoopAnswer,
+  LoopRunnerState,
+  LoopFactStatus,
+  LoopTotals,
+} from './loop'

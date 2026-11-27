@@ -10,7 +10,7 @@ export function HarnessPermissionsChapter() {
   return (
     <>
       <ChapterHeader
-        eyebrow="19 · 활용과 검증 ⑤"
+        eyebrow="19 · 활용과 검증 ⑥"
         title="권한 경계와 승인 설계하기"
         lead="모델이 위험한 행동을 제안해도 시스템이 막을 수 있어야 합니다. 프롬프트가 아니라 정책 계층에서 최소 권한·기본 거부·구체적 변경 승인을 강제하는 방법을 설계합니다."
       />

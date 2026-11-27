@@ -13,8 +13,8 @@ mkdirSync(shotsDir, { recursive: true })
 const BASE = process.env.BASE ?? 'http://localhost:5173'
 const CHAPTERS = [
   'intro','transistor','logic-gate','cpu-gpu','memory','matmul','precision',
-  'neuron','training','transformer','tokenizer','embedding','attention','mlp','sampling','full',
-  'prompt-spec','prompt-evaluation','context-design','tool-workflows','harness-permissions','prompt-injection',
+  'neuron','training','transformer','tokenizer','embedding','attention','mlp','sampling','full','local-llm',
+  'prompt-spec','prompt-evaluation','context-design','tool-workflows','agent-loop','harness-permissions','prompt-injection',
 ]
 
 const IGNORE_MSG = [/vite/i, /HMR/i, /React DevTools/i]

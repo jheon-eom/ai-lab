@@ -12,5 +12,6 @@ export {
 } from './eval-cases'
 export { contextQueries, contextQueriesById, scenarioLabel } from './context'
 export { toolSchemas, toolSchemasByName, toolScenarios, toolScenariosById } from './tools'
+export { loopStrategies, loopScenarios, loopScenariosById } from './loop'
 export { defaultPolicy, permissionScenarios, permissionScenariosById } from './permissions'
 export { injectionScenarios, injectionScenariosById } from './injection'

@@ -168,6 +168,15 @@ export const chapters: Chapter[] = [
     keywords: ['pipeline', '통합', 'end-to-end', '전체', 'stack'],
     Component: l(() => import('./14-full-pipeline'), 'FullPipelineChapter'),
   },
+  {
+    id: 'local-llm',
+    title: '로컬 LLM 구축',
+    subtitle: '내 컴퓨터에서 돌리기',
+    group: '통합',
+    hasQuiz: true,
+    keywords: ['local', '로컬', '로컬 LLM', 'Ollama', 'llama.cpp', 'GGUF', 'VRAM', '오프로딩', 'offload', '양자화', 'Q4_K_M', '통합 메모리', 'self-host', '셀프 호스팅', 'open weights', '오픈 소스 모델'],
+    Component: l(() => import('./14b-local-llm'), 'LocalLlmChapter'),
+  },
 
   {
     id: 'prompt-spec',
@@ -204,6 +213,15 @@ export const chapters: Chapter[] = [
     hasQuiz: true,
     keywords: ['tool', '도구', 'workflow', '워크플로', 'agent', '에이전트', 'idempotency', '멱등성', '재시도', 'retry', 'schema'],
     Component: l(() => import('./18-tool-workflows'), 'ToolWorkflowsChapter'),
+  },
+  {
+    id: 'agent-loop',
+    title: '에이전트 루프와 컨텍스트 관리',
+    subtitle: '루프 · 캐시 · 요약 · 위임',
+    group: '활용과 검증',
+    hasQuiz: true,
+    keywords: ['agent loop', '에이전트 루프', 'harness', '하네스', 'context window', '컨텍스트 윈도우', 'compaction', '컴팩션', '요약 압축', 'subagent', '서브에이전트', 'prompt caching', '프롬프트 캐싱', 'MCP'],
+    Component: l(() => import('./18b-agent-loop'), 'AgentLoopChapter'),
   },
   {
     id: 'harness-permissions',

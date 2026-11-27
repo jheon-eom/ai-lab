@@ -466,7 +466,7 @@ export const glossary: GlossaryTerm[] = [
     long:
       '없다면 매 토큰마다 처음부터 모든 위치의 K, V를 다시 계산해야 합니다.\n' +
       '단, 컨텍스트가 길수록 KV 캐시 자체가 커져서 HBM을 많이 씁니다 — 긴 문맥 decode의 병목이 여기서 옵니다.',
-    related: ['attention', 'qkv', 'decode', 'prefill', 'bandwidth'],
+    related: ['attention', 'qkv', 'decode', 'prefill', 'bandwidth', 'prompt-caching'],
     learnIn: [
       { chapterId: 'memory', anchor: 'memory-contents', label: '메모리 계층 · 심화: 세 가지 데이터' },
       'attention',
@@ -586,6 +586,125 @@ export const glossary: GlossaryTerm[] = [
       'Llama·Qwen 등 대부분의 최근 오픈 LLM이 씁니다. 학습 때 본 길이보다 더 긴 컨텍스트로 확장할 때 유리합니다.',
     related: ['attention', 'qkv', 'embedding'],
     learnIn: ['embedding', 'attention'],
+  },
+
+  {
+    id: 'reasoning-tokens',
+    ko: '추론 토큰',
+    en: 'reasoning tokens',
+    aliases: ['thinking tokens', '사고 토큰', 'extended thinking', 'reasoning', 'chain of thought', '생각 과정'],
+    category: 'llm',
+    role: '답을 내기 전에 모델이 먼저 생성하는 중간 풀이. 뒤따르는 답은 이 풀이를 컨텍스트로 읽으면서 만들어진다.',
+    short:
+      '최종 답변 앞에 모델이 스스로 생성하는 중간 풀이 토큰. 별도의 계산 장치가 아니라 같은 다음-토큰 생성으로 만들어지고, 생성된 뒤에는 컨텍스트의 일부가 되어 이후 토큰이 참고한다.',
+    example:
+      '"17 × 24는?"에 바로 답하는 대신 "17 × 20 = 340, 17 × 4 = 68, 합 408"을 먼저 쓰고 나서 "408"이라고 답한다. 앞의 풀이가 컨텍스트에 있으므로 마지막 답의 확률 분포가 달라진다.',
+    long:
+      '추론 토큰도 출력 토큰이다. 길수록 응답이 늦어지고 비용이 늘며 컨텍스트 윈도우를 쓴다. 서비스에 따라 풀이 전체를 보여 주기도 하고, 요약만 보여 주거나 숨기기도 한다.\n' +
+      '풀이가 길다고 답이 맞는 것은 아니다. 또 화면에 보이는 풀이가 모델 내부에서 실제로 일어난 계산을 그대로 옮긴 것이라는 보장도 없다.',
+    misconceptions: [
+      '"추론 모델은 별도의 논리 엔진을 돌린다"가 아니다. 같은 트랜스포머가 같은 방식으로 토큰을 하나씩 뽑는다. 달라진 것은 답 전에 풀이를 쓰도록 학습됐고, 그만큼 토큰을 더 쓴다는 점이다.',
+    ],
+    related: ['sampling', 'decode', 'token', 'context', 'kv-cache'],
+    learnIn: [{ chapterId: 'sampling', anchor: 'sampling-reasoning', label: '로짓과 샘플링 · 심화: 추론 토큰' }],
+  },
+  {
+    id: 'multimodal-input',
+    ko: '멀티모달 입력',
+    en: 'multimodal input',
+    aliases: ['이미지 입력', 'vision', '이미지 토큰', 'image tokens', 'patch embedding', '패치'],
+    category: 'llm',
+    short:
+      '글자가 아닌 입력(이미지 등)을 토큰 임베딩과 같은 크기의 벡터 열로 바꿔 같은 시퀀스에 넣는 방식. 이미지는 작은 조각(패치)으로 잘려 조각마다 벡터 하나가 된다.',
+    example:
+      '이미지 한 장이 시퀀스에서 수백~수천 개의 위치를 차지한다. 그 뒤로는 글자 토큰과 똑같이 어텐션이 섞는다.',
+    long:
+      '글자 토큰은 임베딩 표에서 행을 꺼내지만, 이미지 조각은 표에 없다. 대신 별도의 인코더(또는 사영 층)가 픽셀 값에서 벡터를 계산한다. 결과 벡터의 차원만 맞추면 트랜스포머 블록은 둘을 구분하지 않고 처리한다.\n' +
+      '여기서 말하는 것은 입력 쪽이다. 이미지를 입력받는 LLM의 출력은 보통 여전히 글자 토큰이고, 이미지를 만들어 내는 모델은 출력 방식이 따로 있다.',
+    related: ['embedding', 'token', 'vector', 'dim', 'attention', 'context'],
+    learnIn: [{ chapterId: 'embedding', anchor: 'embedding-multimodal', label: '임베딩 · 심화: 이미지는 어떻게 입력되나' }],
+  },
+
+  {
+    id: 'open-weights',
+    ko: '오픈 가중치 모델',
+    en: 'open-weights model',
+    aliases: ['open weights', '공개 가중치', '오픈 소스 모델', 'open model', '로컬 모델'],
+    category: 'llm',
+    short:
+      '학습이 끝난 가중치 파일을 누구나 내려받을 수 있게 공개한 모델. 파일과 실행 프로그램만 있으면 만든 곳의 서버를 거치지 않고 내 장치에서 돌릴 수 있다.',
+    example:
+      '같은 모델이 원본(fp16)과 여러 양자화 버전으로 함께 올라와 있어, 내 메모리에 맞는 것을 골라 받는다.',
+    long:
+      '가중치가 공개됐다고 해서 아무 용도로나 쓸 수 있는 것은 아니다. 모델마다 사용 조건(라이선스)이 다르므로 상업적 이용이나 재배포 전에 확인해야 한다.\n' +
+      '학습 데이터나 학습 코드까지 공개된 것과는 다른 이야기다. 공개된 것은 학습의 결과물인 숫자들이다.',
+    related: ['weight', 'gguf', 'quantization', 'inference-runtime', 'inference'],
+    learnIn: ['local-llm'],
+  },
+  {
+    id: 'gguf',
+    ko: 'GGUF',
+    en: 'GGUF',
+    aliases: ['gguf 파일', '모델 파일', 'model file'],
+    category: 'llm',
+    short:
+      '로컬 실행에서 널리 쓰는 모델 파일 형식. 가중치(대개 양자화된 것)와 토크나이저, 구성값, 대화 형식을 파일 하나에 담아 실행기가 그 파일만 읽으면 되게 한다.',
+    example:
+      '파일 이름 끝의 Q4_K_M, Q8_0 같은 표기가 양자화 수준이다. 같은 모델이라도 이 표기에 따라 파일 크기가 몇 배씩 다르다.',
+    long:
+      '이름의 숫자가 정확한 비트 수는 아니다. 층마다 다른 비트를 섞어 쓰기 때문에 평균은 조금 높다(예: Q4 계열이 가중치당 약 4.8비트).\n' +
+      '파일 형식은 그릇일 뿐이다. 품질과 속도를 정하는 것은 그 안의 모델과 양자화 수준, 그리고 파일을 돌리는 실행기다.',
+    related: ['open-weights', 'quantization', 'inference-runtime', 'chat-template', 'tokenizer'],
+    learnIn: ['local-llm'],
+  },
+  {
+    id: 'inference-runtime',
+    ko: '추론 런타임',
+    en: 'inference runtime',
+    aliases: ['실행기', '추론 엔진', 'inference engine', 'llama.cpp', 'Ollama', '로컬 서버'],
+    category: 'llm',
+    role: '모델 파일을 읽어 실제 계산을 돌리는 프로그램. 토큰화, 층별 행렬 곱, KV 캐시 관리, 샘플링이 전부 이 안에서 일어난다.',
+    short:
+      '가중치 파일을 메모리에 올리고 입력에서 다음 토큰까지의 계산을 실행하는 프로그램. 보통 내 컴퓨터 안에서만 열리는 HTTP 서버도 함께 띄운다.',
+    example:
+      '실행기에 정해 주는 것: 어느 파일을, 얼마의 컨텍스트 길이로, GPU에 몇 층을 올려, 어느 주소로 열 것인가.',
+    long:
+      '명령줄 도구든 화면이 있는 앱이든 안에서 하는 일은 같다. 차이는 모델 내려받기·설정을 얼마나 대신해 주느냐다.\n' +
+      '같은 모델 파일이라도 실행기와 설정에 따라 속도와 메모리 사용량이 달라지고, 대화 형식을 잘못 적용하면 품질도 달라진다.',
+    related: ['gguf', 'gpu-offload', 'kv-cache', 'chat-template', 'sampling', 'harness'],
+    learnIn: ['local-llm'],
+  },
+  {
+    id: 'gpu-offload',
+    ko: 'GPU 오프로딩',
+    en: 'GPU offloading',
+    aliases: ['offload', '오프로드', 'n-gpu-layers', 'ngl', 'GPU 레이어', '부분 오프로딩'],
+    category: 'hw',
+    short:
+      '모델의 층을 GPU 메모리에 올려 GPU가 계산하게 하는 것. 다 올라가지 않으면 일부 층만 올리고 나머지는 시스템 RAM에서 CPU가 계산한다.',
+    example:
+      '80개 층 중 42개만 GPU에 올리면 동작은 하지만, 토큰마다 나머지 38개 층을 느린 메모리에서 읽어야 해서 전체 속도가 그쪽에 끌려간다.',
+    long:
+      '토큰당 걸리는 시간은 대략 (GPU 쪽 바이트 ÷ GPU 대역폭) + (RAM 쪽 바이트 ÷ RAM 대역폭)이다. RAM 대역폭이 GPU의 십분의 일 수준이면, 절반만 넘겨도 시간의 대부분을 RAM 쪽이 쓴다.\n' +
+      'GPU와 CPU가 한 메모리를 같이 쓰는 장치(통합 메모리)에는 이 구분이 없다. 대신 그 메모리를 운영체제·다른 앱과 나눠 쓴다.',
+    related: ['bandwidth', 'weight', 'kv-cache', 'quantization', 'inference-runtime'],
+    learnIn: ['local-llm', 'memory'],
+  },
+  {
+    id: 'chat-template',
+    ko: '채팅 템플릿',
+    en: 'chat template',
+    aliases: ['대화 형식', 'prompt template', '프롬프트 템플릿', 'chat format'],
+    category: 'llm',
+    short:
+      '역할(시스템·사용자·모델)로 나뉜 대화를 모델이 학습 때 본 한 줄짜리 토큰 열로 바꾸는 규칙. 역할의 시작과 끝을 표시하는 특수 토큰이 여기서 붙는다.',
+    example:
+      '{"role": "user", "content": "안녕"} 이라는 메시지가 "<사용자 시작>안녕<끝><모델 시작>" 같은 토큰 열로 바뀌어 모델에 들어간다. 표시 토큰의 실제 이름은 모델마다 다르다.',
+    long:
+      '모델은 학습 때 본 형식과 다르게 들어온 대화에 약하다. 템플릿이 어긋나면 가중치는 그대로인데 답이 끝나지 않거나 역할을 혼동한다.\n' +
+      '로컬 실행에서는 템플릿이 보통 모델 파일에 들어 있고 실행기가 자동으로 적용한다. 직접 문자열을 이어 붙여 보낼 때 문제가 생기기 쉽다.',
+    related: ['tokenizer', 'token', 'gguf', 'inference-runtime', 'context'],
+    learnIn: ['local-llm', 'tokenizer'],
   },
 
   // ── LLM 활용·검증·하네스 ────────────────────────────────
@@ -711,7 +830,7 @@ export const glossary: GlossaryTerm[] = [
       '모델이 "이 도구를 이런 인자로 실행해달라"고 요청하는 것. 실제 실행은 하네스가 도구 스키마로 인자를 검증한 뒤 수행하며, 도구의 결과가 다시 컨텍스트로 되돌아온다. 모델 응답 텍스트와는 다른 층위다.',
     example:
       '모델이 `readDoc({ docId: "notes-2026-09-10" })` 을 요청 → 하네스가 스키마 검증 → 저장소에서 실제 읽기 → 결과 JSON을 다음 프롬프트에 삽입.',
-    related: ['tool-schema', 'agent-loop', 'idempotency'],
+    related: ['tool-schema', 'agent-loop', 'idempotency', 'harness'],
     learnIn: ['tool-workflows'],
   },
   {
@@ -737,8 +856,8 @@ export const glossary: GlossaryTerm[] = [
       '모델이 도구 호출·결과 관찰·다음 도구 선택을 반복해 목표에 도달하는 실행 방식. 자유도가 높지만 상한과 종료 조건이 없으면 무한 반복·잘못된 편집·자원 소진 위험이 있다. 순서가 뚜렷한 작업은 명시적 워크플로가 더 안전하다.',
     example:
       '"이 저장소에서 취약점을 찾고 고쳐줘" 같은 개방형 목표를 에이전트 루프로 실행할 때는, 최대 도구 호출 수·승인 지점·복구 계획을 미리 정의한다.',
-    related: ['tool-call', 'tool-schema'],
-    learnIn: ['tool-workflows'],
+    related: ['tool-call', 'tool-schema', 'harness', 'compaction', 'subagent'],
+    learnIn: ['tool-workflows', 'agent-loop'],
   },
   {
     id: 'idempotency',
@@ -755,6 +874,93 @@ export const glossary: GlossaryTerm[] = [
       '이 실습에서는 requestId를 사용해 중복 감지를 재현한다. 실제 서비스는 트랜잭션·이벤트 로그·outbox 패턴 등을 조합해 더 넓은 범위의 멱등성을 지원한다.',
     related: ['tool-call', 'tool-schema'],
     learnIn: ['tool-workflows'],
+  },
+  {
+    id: 'harness',
+    ko: '하네스',
+    en: 'harness',
+    aliases: ['agent harness', '에이전트 하네스', 'scaffold', '실행기'],
+    category: 'llm',
+    role: '모델을 둘러싸고 실제 일을 하는 프로그램. 컨텍스트를 조립해 모델을 호출하고, 모델이 요청한 도구를 검증·실행하고, 언제 멈출지 정한다.',
+    short:
+      '모델 바깥에서 루프를 돌리는 프로그램. 모델은 출력 하나를 낼 뿐이고, 무엇을 입력으로 줄지·요청을 실행할지·언제 끝낼지는 하네스가 결정한다.',
+    example:
+      '코딩 에이전트에서 파일을 읽고, 명령을 실행하고, 실행 전에 허락을 묻는 부분은 전부 하네스다. 같은 모델도 하네스가 다르면 다르게 동작할 수 있다.',
+    long:
+      '하네스가 맡는 일은 크게 넷이다. (1) 컨텍스트 조립: 시스템 프롬프트·도구 정의·기록을 이어 붙이고 넘치면 줄인다. (2) 도구 실행: 요청을 스키마로 검증하고 실행해 결과를 되돌린다. (3) 정책: 권한과 승인을 확인한다. (4) 종료와 기록: 상한에 닿으면 멈추고 무슨 일이 있었는지 남긴다.\n' +
+      '프롬프트에 "하지 마"라고 쓰는 것과 달리, 하네스의 검증과 정책은 모델의 협조 없이 강제된다.',
+    misconceptions: [
+      '"에이전트 = 똑똑한 모델"이 아니다. 에이전트는 모델에 하네스(루프·도구·컨텍스트 관리·정책)를 더한 것이다.',
+    ],
+    related: ['agent-loop', 'tool-call', 'tool-schema', 'compaction', 'subagent', 'sandbox', 'approval'],
+    learnIn: ['agent-loop', 'tool-workflows', 'harness-permissions'],
+  },
+  {
+    id: 'prompt-caching',
+    ko: '프롬프트 캐싱',
+    en: 'prompt caching',
+    aliases: ['prefix caching', '접두사 캐시', 'context caching', '캐시 재사용'],
+    category: 'llm',
+    short:
+      '입력의 앞부분이 직전 호출과 글자 그대로 같을 때, 그 구간에 대해 미리 계산해 둔 값을 다시 써서 비용과 지연을 줄이는 방식. 앞부분이 달라지는 지점부터 뒤는 다시 계산한다.',
+    example:
+      '시스템 프롬프트 + 도구 정의 + 지난 기록이 그대로이고 끝에 새 결과만 붙었다면, 새로 처리할 것은 붙은 부분뿐이다. 맨 앞에 현재 시각을 넣으면 매 호출이 전부 새 입력이 된다.',
+    long:
+      '왜 앞부분이어야 하나: 어텐션은 각 토큰이 자기보다 앞의 토큰만 보도록 가려져 있다. 그래서 앞부분이 같으면 그 구간의 계산 결과도 같고, 뒤에 무엇이 붙든 영향을 받지 않는다.\n' +
+      '캐싱은 비용과 지연을 줄일 뿐 컨텍스트 윈도우를 넓히지 않는다. 재사용되는 구간도 윈도우는 그대로 차지한다.',
+    misconceptions: [
+      '캐싱은 답을 저장해 두는 것이 아니다. 같은 입력 앞부분의 중간 계산을 재사용할 뿐이고, 출력은 매번 새로 생성된다.',
+    ],
+    related: ['kv-cache', 'context', 'agent-loop', 'harness', 'compaction'],
+    learnIn: ['agent-loop'],
+  },
+  {
+    id: 'compaction',
+    ko: '요약 압축',
+    en: 'compaction',
+    aliases: ['컴팩션', '컨텍스트 압축', 'context compaction', 'summarization'],
+    category: 'llm',
+    short:
+      '컨텍스트가 윈도우에 가까워지면 지금까지의 기록을 요약으로 바꿔 자리를 만드는 방법. 요약에 담기지 않은 내용은 이후 호출에서 모델이 볼 수 없다.',
+    example:
+      '문서 여러 개를 읽은 기록을 짧은 요약으로 교체한다. "v2에서 PR 크기 권장 완화"만 남고 "400줄·800줄"이 빠지면 수치 비교는 더 이상 할 수 없다.',
+    long:
+      '요약을 쓰는 것도 모델 호출 한 번이므로 비용이 든다. 요약 뒤에는 입력 앞부분이 바뀌므로 그 지점 이후의 캐시도 새로 쌓아야 한다.\n' +
+      '무엇을 반드시 남길지(결정 사항, 정확한 숫자와 이름, 아직 열린 문제)를 요약 지침에 적는 것이 품질을 좌우한다.',
+    related: ['context', 'context-budget', 'agent-loop', 'subagent', 'prompt-caching'],
+    learnIn: ['agent-loop'],
+  },
+  {
+    id: 'subagent',
+    ko: '서브에이전트',
+    en: 'subagent',
+    aliases: ['sub-agent', '하위 에이전트', '위임', 'delegation', 'multi-agent', '멀티 에이전트'],
+    category: 'llm',
+    short:
+      '작업의 일부를 맡아 자기만의 컨텍스트에서 루프를 돌고, 끝나면 보고서만 돌려주는 별도의 에이전트. 탐색하며 읽은 긴 결과가 메인 컨텍스트에 쌓이지 않게 분리하는 것이 목적이다.',
+    example:
+      '메인이 "최근 공지에 리뷰 정책 변경이 있는지 확인해줘"를 위임하면, 서브에이전트가 문서 세 개를 읽고 140자 보고서만 돌려준다. 메인에는 그 세 문서의 원문이 들어오지 않는다.',
+    long:
+      '서브에이전트도 자기 시스템 프롬프트와 도구 정의를 읽으므로 전체 처리량은 대개 늘어난다. 절약이 아니라 분리가 목적이다.\n' +
+      '메인은 보고서에 적힌 것만 안다. 정확한 값이 필요한 작업 자체를 위임하면 보고서가 요점만 담아 값이 빠질 수 있으므로, 무엇을 위임하고 보고서에 무엇을 담게 할지를 지시에 적어야 한다.',
+    related: ['agent-loop', 'harness', 'compaction', 'context'],
+    learnIn: ['agent-loop'],
+  },
+  {
+    id: 'mcp',
+    ko: 'MCP',
+    en: 'Model Context Protocol',
+    aliases: ['model context protocol', '도구 연결 규격', 'MCP 서버'],
+    category: 'llm',
+    short:
+      '모델을 쓰는 프로그램(하네스)과 외부 도구·데이터를 연결하는 방식을 정해 둔 공개 규격. 도구 제공자가 서버를 한 번 만들면 여러 하네스에서 같은 방식으로 붙일 수 있다.',
+    example:
+      '문서 저장소용 서버를 연결하면 그 서버가 제공하는 검색·읽기 도구의 정의가 하네스에 등록되고, 모델이 그 도구를 요청할 수 있게 된다.',
+    long:
+      '규격은 연결 방법을 표준화할 뿐이다. 연결한 도구의 이름·설명·스키마는 여전히 컨텍스트에 들어가므로, 많이 붙일수록 매 호출의 고정 사용량이 늘어난다.\n' +
+      '외부 서버가 돌려준 내용은 지시가 아니라 자료로 다뤄야 한다. 권한과 승인은 연결 방식과 별개로 하네스의 정책이 강제한다.',
+    related: ['harness', 'tool-call', 'tool-schema', 'prompt-injection'],
+    learnIn: ['agent-loop'],
   },
   {
     id: 'least-privilege',
@@ -907,8 +1113,8 @@ export const glossary: GlossaryTerm[] = [
     long:
       '정수 격자에 실수를 "스냅"하는 방식이라 오차가 조금 생깁니다. 얼마나 감내 가능한지가 관건이에요.\n' +
       '학습은 여전히 fp16/bf16이 표준, 로컬 실행·단일 GPU 서빙에서는 INT4/Q4가 인기.',
-    related: ['weight', 'bandwidth', 'inference'],
-    learnIn: ['precision', 'memory'],
+    related: ['weight', 'bandwidth', 'inference', 'gguf', 'gpu-offload'],
+    learnIn: ['precision', 'memory', 'local-llm'],
   },
 ]
 
@@ -922,6 +1128,22 @@ export const glossaryById: Record<string, GlossaryTerm> = Object.fromEntries(
  * 팝오버에서 "이 장에서는" 섹션에 추가로 노출되며, 없으면 해당 섹션이 렌더링되지 않는다.
  */
 export const chapterContext: Record<string, string> = {
+  'local-llm:quantization':
+    '로컬 실행에서는 양자화 수준이 "어느 파일을 받느냐"의 선택입니다. 메모리에 올라가는지와 속도 상한이 여기서 갈립니다.',
+  'local-llm:kv-cache':
+    '컨텍스트 길이를 길게 잡으면 그만큼의 KV 캐시 자리를 미리 잡습니다. 가중치를 양자화로 줄여도 이 몫은 줄지 않습니다.',
+  'local-llm:bandwidth':
+    '내 장치의 메모리 대역폭이 초당 토큰 수의 상한을 정합니다. 전용 GPU·통합 메모리·시스템 RAM의 차이가 여기서 나옵니다.',
+  'agent-loop:kv-cache':
+    '이 장에서는 KV 캐시가 한 호출 안에서만이 아니라 호출과 호출 사이에서도 재사용되는 경우(프롬프트 캐싱)를 다룹니다.',
+  'agent-loop:context':
+    '루프에서는 호출마다 기록이 붙어 컨텍스트가 계속 길어집니다. 윈도우에 닿기 전에 무엇을 줄일지가 이 장의 주제입니다.',
+  'agent-loop:tool-call':
+    '도구 호출 한 번은 요청과 결과 두 항목을 컨텍스트에 추가합니다. 긴 결과일수록 이후 모든 호출의 입력이 길어집니다.',
+  'sampling:reasoning-tokens':
+    '추론 토큰도 이 장의 샘플링 절차로 하나씩 뽑힙니다. 답 앞에 더 많은 토큰을 생성할 뿐 절차는 같습니다.',
+  'embedding:multimodal-input':
+    '글자 토큰은 표에서 행을 꺼내고, 이미지 조각은 인코더가 벡터를 계산합니다. 차원이 같으면 이후 층은 둘을 같은 방식으로 다룹니다.',
   'memory:weight':
     '이 장에서는 이런 가중치 숫자 뭉치를 HBM에서 캐시·레지스터로 실어 나르는 비용이 문제라는 사실을 다룹니다.',
   'memory:activation':

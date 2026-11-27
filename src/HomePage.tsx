@@ -141,7 +141,7 @@ export function HomePage({ lastView, onNavigate }: Props) {
             <div className="home-roadmap-body">
               <div className="home-roadmap-title">통합</div>
               <div className="dim home-roadmap-desc">
-                프롬프트 한 줄이 GPU 사이클로 번역되는 전체 여정
+                프롬프트 한 줄이 GPU 사이클로 번역되는 전체 여정 · 내 컴퓨터에서 직접 돌려 보기(로컬 LLM)
               </div>
             </div>
           </li>
@@ -150,7 +150,7 @@ export function HomePage({ lastView, onNavigate }: Props) {
             <div className="home-roadmap-body">
               <div className="home-roadmap-title">활용과 검증</div>
               <div className="dim home-roadmap-desc">
-                프롬프트를 작업 명세로 만들기 · 평가 세트로 A/B 판단하기 (실전 활용 과정)
+                프롬프트 명세 · 평가와 회귀 · 컨텍스트 설계 · 도구 호출 · 에이전트 루프 · 권한과 승인 · 프롬프트 인젝션 대응
               </div>
             </div>
           </li>

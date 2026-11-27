@@ -4,10 +4,10 @@
 
 챕터는 두 개 과정으로 구성되어 있습니다:
 
-- **원리 · 16장** — 트랜지스터 → 논리 게이트 → CPU/GPU 병렬성 → 메모리 대역폭 → 행렬 곱 → 정밀도 → 뉴런 → 학습(역전파) → 트랜스포머 → 토크나이저 → 임베딩 → 어텐션 → MLP → 샘플링 → 통합 흐름.
-- **활용과 검증 · 6장** — 프롬프트 명세(C1) → 프롬프트 평가와 회귀(C2) → 컨텍스트 설계와 근거(C3) → 도구 호출과 실행 흐름(C4) → 권한 경계와 승인(C5) → 프롬프트 인젝션 최종 미션(C6).
+- **원리 · 17장** — 트랜지스터 → 논리 게이트 → CPU/GPU 병렬성 → 메모리 대역폭 → 행렬 곱 → 정밀도 → 뉴런 → 학습(역전파) → 트랜스포머 → 토크나이저 → 임베딩 → 어텐션 → MLP → 샘플링 → 통합 흐름 → 로컬 LLM 구축.
+- **활용과 검증 · 7장** — 프롬프트 명세(C1) → 프롬프트 평가와 회귀(C2) → 컨텍스트 설계와 근거(C3) → 도구 호출과 실행 흐름(C4) → 에이전트 루프와 컨텍스트 관리(C4b) → 권한 경계와 승인(C5) → 프롬프트 인젝션 최종 미션(C6).
 
-총 **22개 챕터** · 도입 지도(0-intro)를 제외한 **21장에 확인 문제**. 원리 파트는 하드웨어부터 다음 토큰이 어떻게 튀어나오는지까지, 활용 파트는 같은 모델을 실제 팀 문서 도우미로 배치할 때 필요한 프롬프트·평가·컨텍스트·도구·정책·안전 계층을 다룹니다. 활용 파트의 실습은 정적 사이트 안의 결정적 시뮬레이션으로 실제 API 키나 외부 송신 없이 재생됩니다(가짜 키 `DEMO_NOT_A_SECRET`, 수신처 `example.invalid`).
+총 **24개 챕터** · 도입 지도(0-intro)를 제외한 **23장에 확인 문제**. 원리 파트는 하드웨어부터 다음 토큰이 어떻게 튀어나오는지까지, 활용 파트는 같은 모델을 실제 팀 문서 도우미로 배치할 때 필요한 프롬프트·평가·컨텍스트·도구·하네스(루프와 컨텍스트 관리)·정책·안전 계층을 다룹니다. 원리 파트의 심화 섹션에는 추론 토큰(13장)과 이미지 입력(10장)처럼 최근 모델에서 기본이 된 구조를 기존 설명에 이어 붙여 두었습니다. 로컬 LLM 구축 장(14b)은 메모리·정밀도 장의 공식으로 "이 모델이 내 장치에 올라가는가"를 계산하는 실습과, 대표 실행 도구의 명령 예시를 담습니다(이 사이트가 모델을 내려받거나 실행하지는 않습니다). 활용 파트의 실습은 정적 사이트 안의 결정적 시뮬레이션으로 실제 API 키나 외부 송신 없이 재생됩니다(가짜 키 `DEMO_NOT_A_SECRET`, 수신처 `example.invalid`).
 
 ## 시작하기
 
@@ -45,7 +45,7 @@ npm run dev
 - 챕터는 `React.lazy`로 코드 분할, `Suspense`로 로딩
 - 진행 상황은 `localStorage`에 저장
 - 백엔드 없음 — 정적 호스팅으로 배포 가능
-- 진행 상태 두 축: **방문(✓, 스크롤 완료)** 는 전체 챕터(22개) 대비, **이해(★, 확인 문제 통과)** 는 확인 문제가 있는 챕터(21개) 대비로 계산. 두 수치 모두 챕터 레지스트리에서 파생되며 하드코딩된 값이 없습니다.
+- 진행 상태 두 축: **방문(✓, 스크롤 완료)** 는 전체 챕터(24개) 대비, **이해(★, 확인 문제 통과)** 는 확인 문제가 있는 챕터(23개) 대비로 계산. 두 수치 모두 챕터 레지스트리에서 파생되며 하드코딩된 값이 없습니다.
 - 각 챕터 메타(`chapters/index.ts`)에 `hasQuiz`, `keywords`가 있어 ⌘K 검색이 챕터 제목 뿐 아니라 본문 용어(예: `KV 캐시`, `RoPE`, `softmax`, `프롬프트 인젝션`, `멱등성`)로도 매칭됩니다. 사전(`src/glossary/data.ts`)에 등록된 용어는 팔레트와 사전 상세 페이지 양쪽에서 접근할 수 있습니다.
 
 ## 배포
@@ -67,13 +67,14 @@ src/
   App.tsx                  # 레이아웃, 라우팅(hash), 단축키, 진행 추적
   main.tsx                 # 엔트리
   chapters/
-    index.ts               # 챕터 레지스트리 (lazy) · 22장 두 개 과정
-    0-intro.tsx ~ 14-full-pipeline.tsx       # 원리 파트
-    15-prompt-spec.tsx ~ 20-prompt-injection.tsx # 활용과 검증 파트 (C1~C6)
+    index.ts               # 챕터 레지스트리 (lazy) · 24장 두 개 과정
+    0-intro.tsx ~ 14b-local-llm.tsx          # 원리 파트 (14b = 로컬 LLM 구축)
+    15-prompt-spec.tsx ~ 20-prompt-injection.tsx # 활용과 검증 파트 (C1~C6, 18b-agent-loop = C4b)
+  labs/local/              # 로컬 LLM 장의 크기 계산 실습 (engine.ts 순수 계산 · presets.ts 선택지 · LocalSizingLab.tsx)
   labs/applied/            # 활용 파트의 실습 · fixtures · engine · UI
-    types.ts               # 공유 타입 (PromptSpec, ContextQuery, ToolScenario, Policy, InjectionScenario 등)
-    fixtures/              # Nimbus 팀 문서, 평가 사례, 도구 시나리오, 정책, 인젝션 시나리오
-    engine/                # 순수 함수 (평가 집계, 검색·예산·인용, 도구 러너, 정책 평가, 인젝션 점수)
+    types.ts               # 공유 타입 (PromptSpec, ContextQuery, ToolScenario, LoopScenario, Policy, InjectionScenario 등)
+    fixtures/              # Nimbus 팀 문서, 평가 사례, 도구 시나리오, 루프 시나리오, 정책, 인젝션 시나리오
+    engine/                # 순수 함수 (평가 집계, 검색·예산·인용, 도구 러너, 루프·컨텍스트 러너, 정책 평가, 인젝션 점수)
     components/            # EvidenceCard, SourceBadge (사전 작성·실제 계산·시뮬레이션)
     PromptSpecLab.tsx ~ InjectionLab.tsx     # 챕터별 실습 컴포넌트
   components/
@@ -91,14 +92,18 @@ src/
   styles/
     global.css             # 다크 테마 · 반응형 · 인쇄
 tests/
-  smoke.mjs                # Playwright 렌더/콘솔 에러/인터랙션 (22 챕터)
+  smoke.mjs                # Playwright 렌더/콘솔 에러/인터랙션 (24 챕터)
   properties.mjs           # 순수 함수/불변식 검증
   verify-scroll-progress.mjs · verify-understood.mjs · verify-visuals.mjs
   verify-refactor.mjs      # 확인 문제 분모 · 용어 검색 · 심화 접기 · 관련 설명 스크롤
   verify-home.mjs · verify-mobile-audit.mjs · verify-weight-lab.mjs
   verify-glossary.mjs · verify-glossary-data.mjs
   verify-applied-engine.mjs · verify-applied-context.mjs · verify-applied-tools.mjs · verify-applied-permissions.mjs · verify-applied-injection.mjs
+  verify-applied-loop.mjs  # C4b 루프 엔진 순수 로직 (엔진·fixture를 그대로 불러옴, Node 22.18 이상)
   verify-applied-w1.mjs ~ verify-applied-w5.mjs   # 활용 파트 브라우저 회귀
+  verify-applied-w3b.mjs   # C4b 에이전트 루프 실습 · 심화 섹션 브라우저 회귀
+  verify-local-engine.mjs  # 14b 크기 계산 엔진 순수 로직 (엔진·선택지를 그대로 불러옴, Node 22.18 이상)
+  verify-local-llm.mjs     # 14b 로컬 LLM 장 · 계산 실습 브라우저 회귀
 ```
 
 ## 접근성

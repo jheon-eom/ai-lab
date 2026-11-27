@@ -1,6 +1,6 @@
 // Regression coverage for the 2026-09-13 UI audit.
 // Covers the P1/P2 items that shipped in the follow-up:
-//   1) 모바일 본문 가로 넘침: main.scrollWidth <= main.clientWidth + 1 across all 22 chapters at 360 / 390.
+//   1) 모바일 본문 가로 넘침: main.scrollWidth <= main.clientWidth + 1 across all 24 chapters at 360 / 390.
 //   2) CommandPalette Tab 포커스와 Enter 선택 대상이 일치.
 //   3) CommandPalette Esc 후 opener 로 포커스 복원.
 //   4) CommandPalette Shift+Tab 이 팔레트 안에 갇힘.
@@ -14,8 +14,8 @@ const BASE = process.env.BASE ?? 'http://localhost:5173'
 const CHAPTERS = [
   'intro', 'transistor', 'logic-gate', 'cpu-gpu', 'memory', 'matmul', 'precision',
   'neuron', 'training', 'transformer', 'tokenizer', 'embedding', 'attention', 'mlp',
-  'sampling', 'full', 'prompt-spec', 'prompt-evaluation', 'context-design',
-  'tool-workflows', 'harness-permissions', 'prompt-injection',
+  'sampling', 'full', 'local-llm', 'prompt-spec', 'prompt-evaluation', 'context-design',
+  'tool-workflows', 'agent-loop', 'harness-permissions', 'prompt-injection',
 ]
 
 let failed = 0
