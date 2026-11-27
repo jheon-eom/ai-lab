@@ -99,7 +99,7 @@ export function MemoryChapter() {
             review: { label: '피라미드', href: 'memory-pyramid' },
           },
           {
-            q: '16 GB짜리 LLM 가중치를 GPU L2 캐시(수십 MB)에 <b>통째로</b> 담을 수 있을까?',
+            q: '16 GB짜리 LLM 가중치를 GPU L2 캐시(수십 MB)에 통째로 담을 수 있을까?',
             options: ['가능하다', '불가능하다 — 캐시가 수천 배 작아서 조각 단위로만 재사용 가능', '아무 관계 없다', '캐시가 오히려 더 크다'],
             answer: 1,
             explain: 'L2가 수십 MB 수준이라 16 GB는 통째로 못 담아요. 대신 "지금 곱하고 있는 작은 조각"만 잠깐 캐시에 머무를 수 있습니다.',

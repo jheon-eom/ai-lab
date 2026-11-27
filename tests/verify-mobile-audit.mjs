@@ -67,6 +67,8 @@ for (const width of WIDTHS) {
   await page.waitForSelector('.chapter-header h2')
   const tvsiCount = await page.locator('.tvsi').count()
   record(`[${tag}] #training 학습 vs 추론 실습 렌더`, tvsiCount === 1)
+  // 이 콜아웃은 심화 섹션(#training-exposure) 안에 있으므로 먼저 펼친다.
+  await page.locator('#training-exposure .advanced-toggle').click()
   const tfDisclaimer = await page.locator('.callout.warn').filter({ hasText: 'SFT/RLHF는 exposure bias 해소용이 아닙니다' }).count()
   record(`[${tag}] #training SFT/RLHF 오해 방지 콜아웃 노출`, tfDisclaimer >= 1)
 

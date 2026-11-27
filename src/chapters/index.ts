@@ -134,7 +134,7 @@ export const chapters: Chapter[] = [
   {
     id: 'attention',
     title: '③ 어텐션',
-    subtitle: 'Q·Kᵀ / √d',
+    subtitle: '어느 토큰을 볼까',
     group: 'LLM 파이프라인',
     hasQuiz: true,
     keywords: ['attention', '어텐션', 'Q', 'K', 'V', 'query', 'key', 'value', 'multi-head', 'MHA', 'GQA', 'causal mask'],

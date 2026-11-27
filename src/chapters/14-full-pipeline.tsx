@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { AdvancedSection } from '../components/AdvancedSection'
 import { ChapterHeader } from '../components/ChapterHeader'
 import { ChapterTerms } from '../components/ChapterTerms'
 import { LabShortcut } from '../components/LabShortcut'
@@ -18,71 +19,71 @@ const stages: Stage[] = [
   {
     id: 'input',
     title: '프롬프트 입력',
-    where: 'CPU (호스트 메모리)',
-    detail: '"오늘 날씨는" 이라는 UTF-8 바이트 열이 CPU 메모리에 있음.',
+    where: 'CPU (일반 메모리)',
+    detail: '"오늘 날씨는"이라는 글자가 컴퓨터의 일반 메모리에 들어옵니다.',
     color: '#9a9aa8',
   },
   {
     id: 'tokenize',
     title: '① 토크나이저',
     where: 'CPU',
-    detail: '문자열을 BPE 병합 규칙으로 [12034, 5821, 12] 같은 정수 시퀀스로 변환.',
+    detail: '글자를 조각으로 자르고 조각마다 번호를 붙입니다. [12034, 5821, 12] 같은 정수 목록이 됩니다.',
     color: '#7c5cff',
   },
   {
     id: 'copy',
-    title: 'PCIe 전송',
+    title: 'GPU로 전송 (PCIe)',
     where: 'CPU → GPU',
-    detail: '토큰 id 몇 개(수십~수천 바이트)를 GPU HBM으로 복사. 데이터가 작아 이 전송 자체는 보통 병목이 아니고, 실제 병목은 GPU 안에서 시작된다.',
+    detail: '토큰 번호 몇 개(수십~수천 바이트)를 GPU 메모리(HBM)로 복사합니다. 데이터가 아주 작아서 여기는 느려지는 지점이 아닙니다. 느려지는 곳은 GPU 안에 있습니다.',
     color: '#ff8c5a',
   },
   {
     id: 'embed',
-    title: '② 임베딩 lookup',
-    where: 'GPU HBM',
-    detail: '[vocab, d] 임베딩 행렬에서 해당 행들을 뽑아 [seq_len, d] 텐서를 만듦.',
+    title: '② 임베딩: 표에서 꺼내기',
+    where: 'GPU 메모리 (HBM)',
+    detail: '임베딩 표에서 번호에 해당하는 행을 꺼내, 토큰마다 벡터 하나씩을 만듭니다.',
     color: '#ffb84d',
   },
   {
     id: 'attn',
     title: '③ Attention',
-    where: 'GPU Tensor Core',
-    detail: 'Q·Kᵀ / √d → softmax → V. Multi-head 병렬. KV 캐시에 K, V 저장.',
+    where: 'GPU 텐서 코어',
+    detail: '각 토큰이 앞 토큰들과 점수를 매기고(Q·K), 그 비율대로 내용(V)을 섞습니다. 여러 헤드가 동시에 돕니다. 만든 K, V는 KV 캐시에 저장합니다.',
     color: '#00ffb0',
   },
   {
     id: 'ffn',
     title: '④ FFN / MLP',
-    where: 'GPU Tensor Core',
-    detail: '확대(d → 4d) → 활성화 → 축소(4d → d). 이 층이 파라미터의 대부분.',
+    where: 'GPU 텐서 코어',
+    detail: '토큰 벡터를 하나씩 넓게 펼치고, 걸러내고, 다시 접습니다. 파라미터의 대부분이 이 층에 있습니다.',
     color: '#00d4ff',
   },
   {
     id: 'stack',
     title: '× N 블록 반복',
     where: 'GPU',
-    detail: '위 두 서브층을 32~80번 반복. 각 반복마다 HBM에서 가중치를 스트리밍.',
+    detail: '위 두 단계를 32~80번 반복합니다. 반복할 때마다 그 층의 가중치를 GPU 메모리에서 읽어 옵니다.',
     color: '#5bffc9',
   },
   {
     id: 'logits',
-    title: '⑤ 최종 Linear → logits',
+    title: '⑤ 후보 점수 계산 (logits)',
     where: 'GPU',
-    detail: '마지막 은닉 벡터를 vocab 크기(예: 128,000)로 사영. [seq_len, vocab].',
+    detail: '마지막 벡터로 어휘 전체(예: 128,000개)의 토큰마다 점수를 하나씩 냅니다.',
     color: '#ff5c7c',
   },
   {
     id: 'sample',
-    title: 'softmax + 샘플링',
+    title: '확률로 바꿔 하나 뽑기',
     where: 'GPU (또는 CPU)',
-    detail: '마지막 위치의 logits에 temperature → softmax → top-p → 하나 뽑기.',
+    detail: '점수를 temperature로 조절해 확률로 바꾸고(softmax), 상위 후보만 남긴 뒤(top-p) 하나를 뽑습니다.',
     color: '#ffb84d',
   },
   {
     id: 'append',
-    title: '토큰 반환 · KV append · decode 재개',
+    title: '토큰 내보내기 · 다음 토큰으로',
     where: 'CPU + GPU',
-    detail: '뽑힌 토큰 id를 문자로 되돌려 사용자에게 보냄. 시퀀스 끝에 붙이고, 새 토큰 하나의 K/V만 계산해 KV 캐시에 append. Prefill을 다시 하지 않고 decode 스텝만 반복.',
+    detail: '뽑은 토큰 번호를 글자로 되돌려 사용자에게 보냅니다. 그 토큰을 입력 끝에 붙이고, 새 토큰 하나의 K, V만 계산해 KV 캐시에 추가합니다. 앞부분은 다시 계산하지 않고, 이 한 토큰짜리 단계(decode)만 반복합니다.',
     color: '#00ffb0',
   },
 ]
@@ -112,22 +113,28 @@ export function FullPipelineChapter() {
     <>
       <ChapterHeader
         eyebrow="14 · 통합"
-        title="한 토큰이 GPU 사이클로 번역되는 여정"
-        lead="지금까지의 모든 조각을 한 줄로 이어봅시다. '오늘 날씨는' 이라는 4~5개 토큰이 어떻게 '맑음' 이라는 다음 토큰이 되어 돌아오는지."
+        title="프롬프트 하나가 다음 토큰이 되기까지"
+        lead="지금까지의 모든 조각을 한 줄로 이어 봅니다. '오늘 날씨는'이라는 글자가 어떤 단계를 거쳐 '맑음'이라는 다음 토큰이 되어 돌아오는지, 그리고 그 과정에서 시간이 실제로 어디에 쓰이는지를 따라갑니다."
       />
 
       <LearningObjectives items={[
-        '토큰 → 임베딩 → 블록 × N → logits → sample → KV append 의 흐름을 한 예제로 실행해 본다.',
-        'Prefill과 decode의 계산·메모리 특성 차이가 왜 TTFT vs TPOT 지표로 갈리는지 이해한다.',
-        '같은 시퀀스에 대해 KV 캐시 사용/미사용 결과가 (부동소수 오차 이내로) 일치하는 이유를 안다.',
-        '진짜 병목이 PCIe 전송이 아니라 HBM 대역폭·KV 캐시 로드·통신에 있다는 것을 위치별로 지목한다.',
+        '"토큰 → 벡터 → 블록 × N → 후보 점수 → 하나 뽑기 → 붙이고 반복"의 흐름을 한 예제로 직접 실행해 본다.',
+        '프롬프트를 읽는 단계(prefill)와 한 토큰씩 쓰는 단계(decode)가 왜 서로 다르게 느려지는지 설명한다.',
+        'KV 캐시를 쓰든 안 쓰든 결과가 같은 이유를 안다.',
+        '응답이 느려질 때 시간이 실제로 쓰이는 곳(가중치 읽기 · KV 캐시 · 프롬프트 계산)을 짚는다.',
       ]} />
 
       <ChapterTerms ids={['prefill', 'decode', 'kv-cache', 'batch', 'latency']} />
 
       <LabShortcut anchor="tiny-transformer" label="초소형 트랜스포머 실습으로 바로가기" />
 
-      <section className="section">
+      <section id="full-steps" className="section">
+        <h3>열 단계로 보는 한 번의 여정</h3>
+        <p>
+          프롬프트가 들어와서 다음 토큰 하나가 나갈 때까지를 열 단계로 나눴습니다. 재생을 누르거나 단계를 직접 눌러 보세요.
+          단계마다 그 일이 <b>어디서</b>(CPU인지 GPU인지) 일어나는지와 <b>무엇을</b> 하는지가 적혀 있습니다.
+          ①~⑤는 앞의 다섯 장과 같은 번호입니다.
+        </p>
         <div className="hstack">
           <button className={running ? '' : 'primary'} onClick={() => setRunning((r) => !r)}>
             {running ? '⏸ pause' : '▶ 재생'}
@@ -184,12 +191,12 @@ export function FullPipelineChapter() {
       <section id="full-why" className="section">
         <h3>정리: 왜 이런 구조인가</h3>
         <div className="grid-2">
-          <Q q="왜 첫 토큰이 오래 걸리나?" a="Prefill 단계에서 프롬프트 전체 토큰의 K, V를 처음부터 계산해야 함. 여기서는 attention이 O(N²)에 가까워 프롬프트 길이에 민감함." />
-          <Q q="왜 배치가 저렴한가?" a="가중치를 한 번 HBM에서 읽어 여러 시퀀스에 재사용. Decode처럼 memory-bound인 상황에서 처리량이 거의 배수로 증가." />
-          <Q q="왜 GPU가 없으면 느린가?" a="Tensor Core만큼 대량 MAC을 병렬로 실행할 회로가 CPU엔 없음. 곱셈 자체보다 병렬성과 HBM 대역폭이 부족." />
-          <Q q="왜 컨텍스트 늘리면 급격히 느려지나?" a="Prefill의 Q·Kᵀ 연산이 O(N²)로 늘고, decode에서는 스텝마다 커진 KV 캐시를 HBM에서 다시 읽어야 해 memory-bound가 더 심해진다." />
-          <Q q="왜 양자화가 도움 되나?" a="Decode가 HBM 대역폭 병목이라 가중치 바이트 수가 줄면 그만큼 빨리 스트리밍됨. INT4면 fp16 대비 대역폭 부담이 대략 1/4." />
-          <Q q="왜 답이 매번 다를 수 있나?" a="모델 forward 자체는 (같은 하드웨어·같은 순서로 돌리면) 결정적이지만, 실제 답의 다양성은 마지막 sampling 단계의 randomness에서 온다. 서빙에서는 배치 구성이나 커널 스케줄에 따라 미세한 부동소수점 차이가 생겨 완벽한 재현이 어려울 수도 있다." />
+          <Q q="왜 첫 토큰이 오래 걸리나?" a="프롬프트 전체를 한꺼번에 읽는 단계(prefill)에서 모든 토큰의 K, V를 처음부터 계산해야 합니다. 점수를 매길 토큰 쌍의 수가 길이의 제곱으로 늘어나므로 프롬프트 길이에 민감합니다." />
+          <Q q="왜 요청을 묶어서(배치) 처리하면 싸지나?" a="가중치를 메모리에서 한 번 읽어 여러 요청의 계산에 함께 씁니다. 한 토큰씩 쓰는 단계(decode)는 계산보다 메모리 읽기가 속도를 정하므로, 묶는 요청 수만큼 처리량이 거의 그대로 늘어납니다." />
+          <Q q="왜 GPU가 없으면 느린가?" a="CPU에는 텐서 코어처럼 곱하고 더하기를 대량으로 동시에 하는 회로가 없습니다. 곱셈 하나가 느린 것이 아니라, 동시에 할 수 있는 양과 메모리를 읽는 속도(대역폭)가 모자랍니다." />
+          <Q q="왜 컨텍스트를 늘리면 급격히 느려지나?" a="프롬프트를 읽는 단계의 계산이 길이의 제곱으로 늘어납니다. 한 토큰씩 쓰는 단계에서도 커진 KV 캐시를 토큰마다 메모리에서 다시 읽어야 합니다." />
+          <Q q="왜 양자화가 도움 되나?" a="토큰 하나를 만들 때마다 가중치 전체를 메모리에서 읽습니다. 가중치의 바이트 수가 줄면 읽을 양이 그만큼 줄어듭니다. 4비트면 16비트의 약 1/4입니다." />
+          <Q q="왜 답이 매번 다를 수 있나?" a="모델의 계산 자체는 같은 조건이면 같은 점수를 냅니다. 답이 달라지는 것은 마지막에 확률에 따라 하나를 뽑는 단계가 무작위이기 때문입니다. 실제 서비스에서는 요청을 묶는 방식에 따라 소수 계산에 아주 작은 차이가 생겨, 완전히 같은 답을 재현하기 어려울 수도 있습니다." />
         </div>
       </section>
 
@@ -206,50 +213,70 @@ export function FullPipelineChapter() {
       <section id="tiny-transformer" className="section">
         <h3>실제로 돌려보는 초소형 트랜스포머</h3>
         <p>
-          앞의 다이어그램만으로는 감이 안 오죠. 아주 작은 <b>결정적 가중치</b>로 embedding → 1개 attention 블록 → SwiGLU → logits → sample →
-          KV append → 다음 토큰 …을 <b>브라우저에서 실제로 계산</b>해 봅니다. 학습된 모델이 아니라 임의 시드 가중치라 응답은 무의미하지만,
-          <b>흐름과 KV 캐시의 동작</b>은 진짜예요.
+          그림만으로는 감이 잘 오지 않습니다. 아주 작은 트랜스포머를 <b>브라우저에서 실제로 계산</b>해 봅니다.
+          임베딩 → 어텐션 블록 1개 → MLP → 후보 점수 → 하나 뽑기 → KV 캐시에 추가 → 다음 토큰의 순서로 돕니다.
+          학습된 모델이 아니라 임의로 정한 가중치라서 나오는 글은 의미가 없지만, <b>계산의 흐름과 KV 캐시의 동작</b>은 실제와 같습니다.
         </p>
         <TinyModelDemo />
       </section>
 
       <section id="full-prefill-decode" className="section">
         <h3>Prefill vs Decode — 시간·자원 비교</h3>
+        <p>
+          응답 하나는 두 단계로 만들어집니다. <b>Prefill</b>은 프롬프트 전체를 한꺼번에 읽는 단계이고, 첫 토큰이 나올 때까지의 시간(TTFT)을 정합니다.
+          <b> Decode</b>는 그 뒤 토큰을 하나씩 쓰는 단계이고, 토큰 사이의 간격(TPOT)을 정합니다. 두 단계는 서로 다른 이유로 느려집니다.
+        </p>
         <PrefillDecodeCompare />
       </section>
 
       <section id="kv-reuse" className="section">
         <h3>KV 캐시 재사용 · 추가 · 재계산</h3>
         <p>
-          Prefill이 끝나면 각 위치의 <b>K·V 벡터</b>가 슬롯에 저장돼 있습니다. Decode는 새 토큰 하나의 K·V만 <b>추가</b>하고,
-          기존 슬롯은 그대로 <b>재사용</b>합니다. 캐시가 없다면 매 스텝마다 모든 위치의 K·V를 <b>재계산</b>해야 해요.
-          아래에서 셀 단위로 어느 슬롯이 어떤 상태인지 눈으로 확인해 보세요.
+          Prefill이 끝나면 토큰마다의 <b>K, V 벡터</b>가 칸칸이 저장돼 있습니다. Decode는 새 토큰 하나의 K, V만 <b>추가</b>하고,
+          이미 있는 칸은 그대로 <b>다시 씁니다</b>. 앞 토큰은 뒤를 보지 않으므로 새 토큰이 붙어도 앞 토큰의 K, V는 달라지지 않습니다.
+          그래서 캐시를 쓰든 안 쓰든 결과가 같습니다. 캐시가 없다면 토큰을 하나 만들 때마다 모든 칸을 <b>다시 계산</b>해야 합니다.
+          아래에서 어느 칸이 어떤 상태인지 확인해 보세요.
         </p>
         <KvCacheReuseDiagram />
       </section>
 
       <section id="full-bottleneck" className="section">
         <h3>실제 병목은 어디에 있는가</h3>
-        <div className="callout warn">
-          <b>흔한 오해</b>: "CPU→GPU로 토큰 id를 PCIe로 보내는 데서 느려진다."
-          실제로는 토큰 id 텐서는 <b>KB 단위</b>라 PCIe 전송 자체는 대부분의 서빙에서 유의미한 병목이 아닙니다.
-          이 챕터의 다이어그램은 <b>흐름을 눈에 보이게 하려는 목적</b>이지, 각 화살표의 시간 비중을 그대로 반영하지 않습니다.
-        </div>
+        <p>
+          병목은 전체 속도를 정하는 가장 느린 지점입니다. 맨 위의 10단계 그림은 순서를 보여 줄 뿐, 각 단계에 걸리는 시간을 나타내지 않습니다.
+          예를 들어 토큰 번호를 GPU로 보내는 단계는 데이터가 몇 KB뿐이라 거의 시간이 들지 않습니다. 시간은 아래 세 곳에서 쓰입니다.
+        </p>
         <div className="card padded">
           <div style={{ fontWeight: 600, marginBottom: 8 }}>진짜로 시간을 잡아먹는 곳</div>
           <ul className="dim" style={{ margin: 0, paddingLeft: 20, lineHeight: 1.9 }}>
-            <li><b>Decode 단계의 HBM 대역폭</b> — 매 토큰마다 모델 가중치(수십~수백 GB)와 KV 캐시를 HBM에서 다시 읽음.
-              70B fp16 · batch 1 · H100(HBM3, 3.35 TB/s)에서 이론 하한이 이미 <b>수십 ms/token</b> 수준.</li>
-            <li><b>KV 캐시 크기와 대역폭</b> — 컨텍스트가 길어질수록 KV 캐시가 커져 매 스텝 읽어야 할 바이트가 늘어남.
-              긴 컨텍스트에서 후반부로 갈수록 초당 토큰 수가 서서히 줄어드는 주된 원인.</li>
-            <li><b>Prefill의 대량 MatMul</b> — 프롬프트가 길면 이 부분은 compute-bound에 가까워지고, Tensor Core FLOPs가 병목.</li>
+            <li><b>토큰마다 가중치 읽기 (decode)</b> — 토큰 하나를 만들 때마다 모델 가중치(수십~수백 GB) 전체를 GPU 메모리에서 다시 읽습니다.
+              가중치가 140 GB인 70B 모델을 H100 한 대(초당 3.35 TB를 읽음)에서 요청 하나만 처리하면, 읽는 것만으로 토큰당 <b>수십 ms</b>가 듭니다.
+              요청을 여러 개 묶으면 한 번 읽은 가중치를 함께 쓰므로 이 부담이 나뉩니다.</li>
+            <li><b>커지는 KV 캐시 (decode)</b> — 대화가 길어질수록 KV 캐시가 커지고, 토큰마다 읽어야 할 양이 늘어납니다.
+              긴 대화의 뒤쪽으로 갈수록 초당 토큰 수가 조금씩 줄어드는 주된 원인입니다.</li>
+            <li><b>프롬프트 계산 (prefill)</b> — 프롬프트가 길면 큰 행렬 곱이 대량으로 필요합니다.
+              이 단계는 메모리 읽기보다 GPU가 초당 할 수 있는 계산량이 속도를 정합니다.</li>
+          </ul>
+        </div>
+      </section>
+
+      <AdvancedSection
+        id="full-serving"
+        title="여러 대의 GPU와 여러 요청: 서비스 규모의 병목"
+        summary="모델이 GPU 한 대에 들어가지 않을 때, 그리고 길이가 다른 요청이 섞여 들어올 때 생기는 일."
+        prereq="위 세 가지 병목을 읽고 오면 됩니다. 실제 서비스를 운영할 때 필요한 내용입니다."
+      >
+        <section className="section">
+          <ul style={{ color: 'var(--text-dim)', lineHeight: 1.9, paddingLeft: 20, maxWidth: 780 }}>
             <li><b>멀티 GPU 통신</b> — 모델이 한 GPU에 못 들어가면 tensor/pipeline parallel로 나눔. 이때 NVLink/NVSwitch·InfiniBand
               위의 all-reduce/all-gather가 스텝마다 추가됨. 여기가 병목이면 GPU가 놀아도 답이 안 나옴.</li>
             <li><b>배치 구성·스케줄링</b> — 요청마다 프롬프트 길이/생성 길이가 다르면 GPU 활용률이 떨어짐.
               vLLM 등이 <b>continuous batching + PagedAttention</b>으로 이 낭비를 줄이는 이유.</li>
+            <li><b>계산이 한계인 경우와 메모리가 한계인 경우</b> — prefill처럼 계산량이 속도를 정하는 상태를 compute-bound,
+              decode처럼 메모리 읽기가 속도를 정하는 상태를 memory-bound라고 부릅니다. 메모리 계층 장의 Roofline 심화가 이 구분을 다룹니다.</li>
           </ul>
-        </div>
-      </section>
+        </section>
+      </AdvancedSection>
 
       <section className="section">
         <div className="callout">
@@ -276,10 +303,10 @@ export function FullPipelineChapter() {
             review: { label: '실제로 돌려보는 초소형 트랜스포머', href: 'tiny-transformer' },
           },
           {
-            q: '실제 서빙에서 첫 토큰 지연(TTFT)이 유독 큰 이유로 가장 적절한 것은?',
+            q: '실제 서비스에서 첫 토큰이 나올 때까지의 시간(TTFT)이 유독 긴 이유로 가장 적절한 것은?',
             options: [
               'CPU→GPU PCIe로 토큰 id 전송이 오래 걸려서',
-              '프롬프트 전체에 대해 attention을 계산해야 하고 (근사 O(N²)) KV 캐시를 처음 채우기 때문',
+              '프롬프트 전체에 대해 어텐션을 계산해야 하고(길이의 제곱에 비례), KV 캐시를 처음부터 채워야 하기 때문',
               '샘플링 알고리즘이 무겁기 때문',
               'HBM이 없어서',
             ],
@@ -288,10 +315,10 @@ export function FullPipelineChapter() {
             review: { label: 'Prefill vs Decode — 시간·자원 비교', href: 'full-prefill-decode' },
           },
           {
-            q: 'batch를 늘리면 decode 처리량이 크게 개선되는 근본 이유는?',
+            q: '요청을 여러 개 묶으면(batch) decode 처리량이 크게 늘어나는 근본 이유는?',
             options: [
               '텐서 코어 FLOPs를 더 씀',
-              '같은 weight 로드를 여러 시퀀스가 공유해 HBM 부담이 분산됨',
+              '메모리에서 한 번 읽은 가중치를 여러 요청이 함께 써서, 읽기 부담이 나뉘기 때문',
               'KV 캐시가 작아지므로',
               'sampling이 병렬화되므로',
             ],

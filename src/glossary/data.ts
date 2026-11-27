@@ -580,7 +580,7 @@ export const glossary: GlossaryTerm[] = [
     en: 'Rotary Position Embedding',
     aliases: ['rotary', '로프', '로터리'],
     category: 'llm',
-    short: '토큰의 위치 정보를 벡터에 "더하는" 대신, Q와 K를 위치별 각도만큼 <b>회전</b>시켜 넣는 방법.',
+    short: '토큰의 위치 정보를 벡터에 "더하는" 대신, Q와 K를 위치별 각도만큼 회전시켜 넣는 방법.',
     example: '위치 0의 Q는 0° 회전, 위치 5의 Q는 5·θ° 회전 — 두 토큰 Q·K 내적이 자연스럽게 상대 위치에 의존.',
     long:
       'Llama·Qwen 등 대부분의 최근 오픈 LLM이 씁니다. 학습 때 본 길이보다 더 긴 컨텍스트로 확장할 때 유리합니다.',

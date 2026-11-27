@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react'
+import { AdvancedSection } from '../components/AdvancedSection'
 import { ChapterHeader } from '../components/ChapterHeader'
 import { ChapterTerms } from '../components/ChapterTerms'
 import { LearningObjectives } from '../components/LearningObjectives'
 import { Quiz } from '../components/Quiz'
+import { Term } from '../components/Term'
 
 export function PrecisionChapter() {
   return (
@@ -10,21 +12,49 @@ export function PrecisionChapter() {
       <ChapterHeader
         eyebrow="06 · 하드웨어"
         title="정밀도: FP32에서 INT4까지"
-        lead="더 작은 숫자 표현을 쓰면 같은 메모리·같은 대역폭으로 더 많은 파라미터를 다룰 수 있습니다. 대신 오차가 생기죠. 이 균형을 이해하면 왜 로컬·서빙 환경에서 4-bit 양자화가 그렇게 인기가 있는지 보입니다."
+        lead="모델은 숫자 수십억 개입니다. 숫자 하나를 적는 데 칸을 적게 쓰면, 같은 메모리에 더 큰 모델을 올리고 더 빨리 읽을 수 있습니다. 대신 숫자가 조금 부정확해집니다. 이 장은 그 맞바꿈을 다룹니다."
       />
 
       <LearningObjectives items={[
-        'FP32/FP16/BF16/FP8/INT8/INT4의 비트 수와 대략적 트레이드오프(정확도 vs 메모리)를 안다.',
-        '같은 모델을 정밀도만 낮추면 메모리·대역폭이 몇 배로 줄어드는지 감각을 갖는다.',
-        '양자화가 "스케일 s로 실수를 격자에 스냅한다"는 기본 아이디어를 안다.',
+        '숫자 하나를 적는 비트 수가 모델의 크기를 정한다는 것을 계산으로 보인다.',
+        'FP32 · FP16 · FP8 · INT4 같은 이름을 읽고, 비트를 줄이면 무엇을 얻고 무엇을 잃는지 말한다.',
+        '양자화를 "촘촘한 눈금의 값을 듬성듬성한 눈금으로 옮겨 적는 일"로 설명한다.',
         '가중치 하나의 작은 오차가 입력과 곱해지고 더해지면서 출력에서 커지거나 지워질 수 있음을 설명한다.',
-        '왜 학습은 fp16/bf16, 로컬 서빙은 INT4가 흔한지 이유를 말할 수 있다.',
+        '왜 학습은 16비트, 로컬 실행은 4비트가 흔한지 이유를 말한다.',
       ]} />
 
       <ChapterTerms ids={['quantization', 'weight', 'parameter', 'bandwidth']} />
 
+      <section id="precision-why" className="section">
+        <h3>숫자 하나를 몇 칸에 적을까</h3>
+        <p>
+          컴퓨터는 모든 숫자를 0 또는 1이 들어가는 칸에 적습니다. 이 칸 하나가 <b>비트</b>입니다.
+          칸이 많을수록 더 촘촘한 값을 구분해 적을 수 있습니다. 1mm 눈금 자와 1cm 눈금 자의 차이와 같습니다.
+          1cm 자로 재면 3.7cm는 "4cm"라고 적을 수밖에 없습니다. 이 촘촘함의 정도를 <b>정밀도</b>라고 부릅니다.
+        </p>
+        <p>
+          숫자가 몇 개뿐이라면 칸을 넉넉히 써도 됩니다. 그런데 모델은 숫자(<Term id="weight">가중치</Term>)가 수십억 개입니다.
+          그래서 <b>숫자 하나에 쓰는 칸 수가 곧 모델의 크기</b>가 됩니다. 가중치가 700억 개(70B)인 모델로 계산해 보면 이렇습니다.
+        </p>
+        <pre>{`모델 크기 = 가중치 개수 × 비트 수 ÷ 8
+(8비트 = 1바이트)
+
+32비트:  700억 × 32 ÷ 8 = 280 GB
+16비트:  700억 × 16 ÷ 8 = 140 GB
+ 4비트:  700억 ×  4 ÷ 8 =  35 GB`}</pre>
+        <p>
+          메모리 계층 장에서 본 대로, 모델은 메모리에 올라가야 하고 토큰 하나를 만들 때마다 메모리에서 읽어야 합니다.
+          크기가 1/4이 되면 필요한 메모리도, 매번 읽어야 할 양도 1/4이 됩니다. 비트를 줄이려는 이유가 여기에 있습니다.
+        </p>
+      </section>
+
       <section id="precision-formats" className="section">
         <h3>형식 비교</h3>
+        <p>
+          이름은 이렇게 읽습니다. <b>FP</b>(floating point)는 소수점이 있는 수를 적는 방식이고, <b>INT</b>(integer)는 정수만 적는 방식입니다.
+          뒤의 숫자가 비트 수입니다. FP16은 "소수를 16비트로", INT4는 "정수를 4비트로"라는 뜻입니다.
+          4비트로는 0과 1의 조합이 16가지뿐이라, 값을 16단계로만 구분할 수 있습니다.
+        </p>
         <div className="grid-2">
           {formats.map((f) => (
             <div key={f.name} className="card">
@@ -46,32 +76,37 @@ export function PrecisionChapter() {
         </div>
       </section>
 
-      <section id="precision-fp32" className="section">
-        <h3>FP32 이진 뜯어보기</h3>
-        <Fp32Demo />
-      </section>
-
-      <section className="section">
-        <div className="callout warn">
-          <b>"INT4 70B ≈ 35 GB" 는 순수 weight의 이론 하한입니다.</b> 실제 서빙에는 여기에
-          <b> 스케일/zero-point 같은 양자화 메타데이터, KV 캐시, activation, 임시 버퍼, CUDA 컨텍스트</b> 등이 추가로 필요합니다.
-          컨텍스트가 긴 상황에서는 KV 캐시가 weight보다 큰 경우도 흔합니다.
-          그래서 "24GB VRAM에 70B가 딱 들어간다" 같은 계산은 대체로 낙관적이에요.
-        </div>
+      <section id="precision-where" className="section">
+        <h3>어디에 무엇을 쓰나</h3>
         <div className="callout">
-          <b>4-bit가 어디에나 쓰이는 것은 아닙니다.</b> 학습은 여전히 fp16/bf16(그리고 FP8 혼합)이 표준이고,
-          클라우드 대형 모델 서빙은 fp16/bf16 또는 FP8이 많습니다. INT4/Q4는 특히 <b>로컬 실행(llama.cpp 등)과
-          단일-GPU 서빙 최적화</b>에서 널리 쓰이며, 여기서도 KV 캐시나 일부 층은 다른 정밀도로 남겨두는 하이브리드가 흔합니다.
+          <b>4비트가 어디에나 쓰이는 것은 아닙니다.</b> 학습은 16비트(fp16/bf16)가 표준이고, 일부에 8비트(FP8)를 섞어 씁니다.
+          가중치를 아주 조금씩 고쳐 가야 해서 촘촘한 눈금이 필요하기 때문입니다.
+          클라우드의 대형 모델 서비스도 16비트나 8비트가 많습니다. 4비트(INT4, Q4라고도 씁니다)는
+          <b> 내 컴퓨터에서 직접 돌릴 때</b>와 GPU 한 대로 서비스할 때 널리 씁니다.
+        </div>
+        <div className="callout warn">
+          <b>"4비트 70B ≈ 35 GB"는 가중치만 센 최솟값입니다.</b> 실제로 돌리려면 여기에 양자화에 필요한 부가 정보,
+          대화가 길어질수록 커지는 저장소(KV 캐시, 어텐션 장에서 다룹니다), 계산 중간값 같은 것이 더 올라갑니다.
+          대화가 길면 KV 캐시가 가중치보다 커지기도 합니다.
+          그래서 "모델 파일 크기가 메모리보다 작으니 돌아간다"는 계산은 대체로 낙관적입니다.
         </div>
       </section>
 
       <section id="precision-quant" className="section">
-        <h3>양자화 미리보기</h3>
+        <h3>양자화: 촘촘한 눈금에서 듬성듬성한 눈금으로</h3>
         <p>
-          fp16 값을 int8로 <b>스케일링해서 매핑</b>하는 과정입니다. 스케일 s와 zero-point z를 정해 두면
-          <span className="mono"> q = round(x / s) + z</span>. 다시 복원할 땐{' '}
-          <span className="mono">x' = s · (q − z)</span>. x'는 x와 살짝 다릅니다. 이 오차를 감내 가능한 만큼만
-          허용하는 게 양자화의 기술입니다.
+          <Term id="quantization">양자화</Term>는 정밀하게 적힌 값을 눈금 수가 적은 형식으로 옮겨 적는 일입니다. 방법은 이렇습니다.
+        </p>
+        <ol style={{ color: 'var(--text-dim)', lineHeight: 1.9, paddingLeft: 20, maxWidth: 780 }}>
+          <li><b>눈금 간격을 정합니다.</b> 이 간격을 스케일(s)이라고 합니다.</li>
+          <li><b>값마다 가장 가까운 눈금의 번호를 적습니다.</b> 저장되는 것은 이 번호(정수)뿐입니다.</li>
+          <li><b>쓸 때는 번호에 간격을 곱해 되돌립니다.</b> 되돌린 값은 원래 값과 조금 다릅니다. 이 차이가 양자화 오차입니다.</li>
+        </ol>
+        <p>
+          식으로 쓰면 저장할 때 <span className="mono">q = round(x / s) + z</span>, 되돌릴 때{' '}
+          <span className="mono">x' = s · (q − z)</span>입니다. <span className="mono">round</span>는 반올림이고,
+          <span className="mono"> z</span>(zero-point)는 0이 몇 번 눈금에 오는지를 맞추는 값입니다.
+          비트가 적을수록 눈금 수가 줄고, 간격이 넓어지고, 오차가 커집니다. 아래에서 직접 바꿔 보세요.
         </p>
         <QuantGridDemo />
         <QuantDemo />
@@ -81,7 +116,7 @@ export function PrecisionChapter() {
         <h3>가중치의 오차는 출력에서 어떻게 보이나</h3>
         <p>
           위에서 본 것은 값 하나의 오차였습니다. 모델은 그 값을 그대로 쓰지 않고 <b>입력과 곱해서 더합니다</b>.
-          그래서 출력에 나타나는 오차는 <span className="mono">Σ (가중치 오차 × 입력)</span>입니다.
+          그래서 출력에 나타나는 오차는 (가중치 오차 × 입력)을 모두 더한 값입니다.
           가중치 하나하나의 오차는 작아도, 입력이 크면 커지고 여러 항이 같은 방향이면 쌓입니다. 반대 방향이면 서로 지워지기도 합니다.
         </p>
         <QuantErrorDemo />
@@ -92,39 +127,56 @@ export function PrecisionChapter() {
         </div>
       </section>
 
+      <AdvancedSection
+        id="precision-fp32"
+        title="FP32의 32칸은 어떻게 나뉘나: 부호 · 지수 · 가수"
+        summary="소수점이 있는 수를 0과 1로 적는 방법. 값을 넣고 비트가 어떻게 바뀌는지 봅니다."
+        prereq="위 '숫자 하나를 몇 칸에 적을까'를 읽고 오면 충분합니다."
+      >
+        <section className="section">
+          <p>
+            아주 큰 수와 아주 작은 수를 같은 칸 수로 적으려고, 컴퓨터는 과학에서 쓰는 표기법(예: 6.02 × 10²³)과 같은 방식을 씁니다.
+            32칸을 세 부분으로 나눕니다. <b>부호</b> 1칸은 양수인지 음수인지, <b>지수</b> 8칸은 수의 크기 규모(소수점의 위치),
+            <b> 가수</b> 23칸은 유효숫자를 담습니다. 소수점의 위치가 수에 따라 움직여서 floating point(부동소수점)라고 부릅니다.
+            16비트 형식 둘의 차이도 이 나눔에 있습니다. BF16은 지수에 8칸, 가수에 7칸을 써서 fp16보다 표현 범위가 넓고 정밀도는 낮습니다.
+          </p>
+          <Fp32Demo />
+        </section>
+      </AdvancedSection>
+
       <Quiz
         chapterId="precision"
         questions={[
           {
-            q: '70B 파라미터 모델을 FP16으로 저장하면 순수 weight만 약 140 GB입니다. 같은 모델을 INT4로 바꾸면 순수 weight는 몇 GB에 가장 가까운가?',
+            q: '70B 파라미터 모델을 16비트(FP16)로 저장하면 가중치만 약 140 GB입니다. 같은 모델을 4비트(INT4)로 바꾸면 가중치는 몇 GB에 가장 가까운가?',
             options: ['약 17.5 GB', '약 35 GB', '약 70 GB', '약 280 GB'],
             answer: 1,
-            explain: '70B × 0.5 byte/param ≈ 35 GB. 스케일/zero-point 등의 메타데이터로 실제로는 조금 더 커집니다.',
-            review: { label: '형식 비교', href: 'precision-formats' },
+            explain: '700억 × 4비트 ÷ 8 = 35 GB. 비트 수가 1/4이면 크기도 1/4입니다. 양자화에 필요한 부가 정보 때문에 실제로는 조금 더 큽니다.',
+            review: { label: '숫자 하나를 몇 칸에 적을까', href: 'precision-why' },
           },
           {
             q: '양자화(quantization)의 기본 아이디어는?',
             options: [
-              '실수를 완전히 버린다',
-              '실수 x를 스케일 s로 나눠 정수 격자에 매핑한 뒤, 사용할 때 s를 곱해 근사 복원한다',
-              '가중치를 랜덤으로 지운다',
+              '소수를 완전히 버린다',
+              '값을 눈금 간격 s로 나눠 가장 가까운 눈금 번호(정수)로 저장하고, 쓸 때 s를 곱해 근사값으로 되돌린다',
+              '가중치를 무작위로 지운다',
               'GPU를 하나 더 붙인다',
             ],
             answer: 1,
-            explain: 'q = round(x/s) + z. 다시 x\' = s·(q−z)로 복원. 격자 간격 s가 커질수록 오차도 커집니다.',
-            review: { label: '양자화 미리보기', href: 'precision-quant' },
+            explain: '저장할 때 q = round(x/s) + z, 되돌릴 때 x\' = s·(q−z). 눈금 간격 s가 넓을수록 오차도 커집니다.',
+            review: { label: '양자화', href: 'precision-quant' },
           },
           {
-            q: '로컬 실행이나 단일 GPU 서빙에서 INT4/Q4 양자화가 자주 쓰이는 이유로 가장 알맞은 것은?',
+            q: '내 컴퓨터에서 직접 돌리거나 GPU 한 대로 서비스할 때 4비트 양자화가 자주 쓰이는 이유로 가장 알맞은 것은?',
             options: [
               '학습이 빨라져서',
-              '가중치 메모리·HBM 대역폭 요구가 크게 줄어 같은 GPU에 더 큰 모델을 올릴 수 있어서',
+              '가중치가 차지하는 메모리와 읽어야 할 양이 크게 줄어, 같은 장치에 더 큰 모델을 올릴 수 있어서',
               '오차가 없어서',
               '수학이 더 정확해져서',
             ],
             answer: 1,
-            explain: 'INT4로 낮추면 메모리·대역폭이 fp16 대비 1/4 수준이 됩니다. 24GB VRAM에 30B급을 굴리는 요령의 핵심이에요.',
-            review: { label: '양자화 미리보기', href: 'precision-quant' },
+            explain: '4비트로 낮추면 메모리와 읽는 양이 16비트의 1/4 수준이 됩니다. 대신 오차가 생기므로 품질은 직접 확인해야 합니다.',
+            review: { label: '어디에 무엇을 쓰나', href: 'precision-where' },
           },
           {
             q: '같은 4비트 양자화인데, 가중치 행렬에 유난히 큰 값 하나가 섞이자 출력 오차가 크게 늘었습니다. 가장 알맞은 이유는?',
@@ -280,7 +332,7 @@ const formats = [
   {
     name: 'FP32',
     bits: 32,
-    desc: '오래된 학습·과학 계산 표준. 지수 8 + 가수 23.',
+    desc: '과학 계산의 오랜 표준. 가장 정밀하지만 가장 큽니다.',
     range: '±3.4×10³⁸',
     precision: '~7자리 유효숫자',
     model70b: '280 GB',
@@ -288,7 +340,7 @@ const formats = [
   {
     name: 'FP16 / BF16',
     bits: 16,
-    desc: '학습·추론 표준. BF16은 지수 8 + 가수 7 (범위↑ 정밀도↓).',
+    desc: '지금 학습과 추론의 표준. BF16은 정밀도를 조금 내주고 표현 범위를 넓힌 변형입니다.',
     range: '±6.5×10⁴ (fp16) / ±3.4×10³⁸ (bf16)',
     precision: '~3~4자리',
     model70b: '140 GB',
@@ -296,7 +348,7 @@ const formats = [
   {
     name: 'FP8',
     bits: 8,
-    desc: 'H100/H200에서 하드웨어 지원. 학습에도 쓰이기 시작.',
+    desc: '최신 GPU(H100/H200)가 회로 수준에서 지원합니다. 학습에도 쓰이기 시작했습니다.',
     range: '±448 (E4M3)',
     precision: '~2자리',
     model70b: '70 GB',
@@ -304,10 +356,10 @@ const formats = [
   {
     name: 'INT4 (Q4)',
     bits: 4,
-    desc: '로컬/서빙 최적화에서 널리 쓰임. 16개 정수값만 표현.',
+    desc: '내 컴퓨터에서 돌릴 때 널리 씁니다. 값을 16단계로만 구분합니다.',
     range: '−8 ~ 7',
     precision: '정수 16단계',
-    model70b: '~35 GB (weight만·이론값)',
+    model70b: '~35 GB (가중치만 센 값)',
   },
 ]
 

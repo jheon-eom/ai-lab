@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { AdvancedSection } from '../components/AdvancedSection'
 import { ChapterHeader } from '../components/ChapterHeader'
 import { ChapterTerms } from '../components/ChapterTerms'
 import { LabShortcut } from '../components/LabShortcut'
@@ -13,110 +14,47 @@ export function TrainingChapter() {
       <ChapterHeader
         eyebrow="07b · 신경망"
         title="학습: 손실 · 기울기 · 경사하강"
-        lead="추론(inference)은 가중치를 그대로 쓰는 계산이지만, 학습(training)은 그 가중치를 바꿔가는 과정입니다. LLM은 '다음 토큰 맞히기'를 손실로 정의해 수십조 번의 경사하강을 겪습니다."
+        lead="추론은 가중치를 그대로 쓰는 계산이고, 학습은 그 가중치를 고쳐 가는 과정입니다. 방법은 단순합니다. 문제를 풀게 하고, 틀린 만큼 가중치를 조금 고치고, 이것을 셀 수 없이 반복합니다. LLM이 푸는 문제는 '다음 토큰 맞히기' 하나입니다."
       />
 
       <LearningObjectives items={[
-        '학습과 추론의 메모리 부담이 왜 큰 차이를 내는지 (기울기·optimizer state) 설명한다.',
-        '연쇄 법칙으로 손실이 뒤로 흘러 각 가중치의 gradient가 되는 흐름을 손으로 따라간다.',
-        'LLM 학습의 손실이 "다음 토큰의 −log 확률"이라는 걸 이해하고, teacher forcing + causal mask가 왜 필수인지 안다.',
-        '사전학습·지시튜닝·선호정렬의 데이터·손실·산출물 차이를 구분한다.',
+        '학습을 "예측 → 손실 → 기울기 → 가중치 수정"의 반복으로 설명하고, 추론과 무엇이 다른지 말한다.',
+        '손실 · 기울기 · 학습률이 각각 무엇인지, 학습률이 너무 크거나 작으면 어떻게 되는지 설명한다.',
+        '역전파가 왜 필요한지 말한다: 가중치 수십억 개의 기울기를 한 번에 구하기 위해서다.',
+        'LLM의 손실이 "정답 토큰에 준 확률의 −log"임을 알고, 학습 때 뒤 토큰을 가려야 하는 이유를 설명한다.',
+        '사전학습 · 지시 튜닝 · 선호 정렬이 각각 무엇을 보고 무엇을 얻는지 구분한다.',
       ]} />
 
-      <ChapterTerms ids={['loss', 'gradient', 'lr', 'backprop', 'training', 'inference']} />
+      <ChapterTerms ids={['training', 'inference', 'loss', 'gradient', 'lr', 'backprop']} />
 
       <LabShortcut anchor="training-vs-inference" label="학습 vs 추론 실습으로 바로가기" />
 
-      <section id="training-vs-inference" className="section">
-        <h3>학습 vs 추론 — 무엇이 다른가</h3>
+      <section id="training-idea" className="section">
+        <h3>학습이란: 틀린 만큼 조금씩 고치는 일</h3>
         <p>
-          같은 모형·같은 입력으로 <b>추론</b>과 <b>학습</b>이 각각 무엇을 바꾸는지 나란히 확인해 보세요.
-          왼쪽 패널은 입력만 바꿉니다(가중치는 그대로). 오른쪽 패널은 정답 토큰을 지정해 1 스텝을 밀면
-          가중치가 옮겨지고, 결과적으로 정답 확률이 오르며 다른 확률이 내려갑니다.
+          뉴런 장에서 <Term id="weight">가중치</Term>를 음향 믹서의 손잡이에 비유했습니다. 손잡이 배치가 바뀌면 같은 입력에도 다른 결과가 나옵니다.
+          그런데 LLM에는 손잡이가 수십억 개 있어서 사람이 하나씩 맞출 수 없습니다.
+          <Term id="training">학습</Term>은 이 손잡이를 <b>자동으로</b> 맞추는 방법이고, 네 단계를 반복합니다.
         </p>
-        <TrainingVsInferenceLab />
-
-        <div className="grid-2" style={{ marginTop: 24 }}>
-          <div className="card">
-            <div className="chip" style={{ marginBottom: 8 }}>학습 (train)</div>
-            <ul className="dim" style={{ margin: 0, paddingLeft: 18, lineHeight: 1.9, fontSize: 13 }}>
-              <li>forward → <b>손실 계산</b> → backward(기울기) → <b>가중치 업데이트</b></li>
-              <li>backward를 위해 <b>활성값을 저장</b> (activation 메모리 큼)</li>
-              <li>Optimizer state(Adam은 파라미터당 2개 float 추가) 필요 → 모델 크기의 <b>3~4배</b> 메모리</li>
-              <li>배치·시퀀스 길이·데이터 셔플이 결과에 영향</li>
-            </ul>
-          </div>
-          <div className="card">
-            <div className="chip accent" style={{ marginBottom: 8 }}>추론 (inference)</div>
-            <ul className="dim" style={{ margin: 0, paddingLeft: 18, lineHeight: 1.9, fontSize: 13 }}>
-              <li>forward만. 가중치는 <b>고정</b>·읽기 전용</li>
-              <li>활성값은 다음 층으로 흘러가면 <b>버려짐</b> (KV 캐시만 유지)</li>
-              <li>Optimizer state 불필요 → 메모리는 weight + KV + 활성값</li>
-              <li>같은 입력·같은 배치에 대해 결정적 (마지막 sampling만 랜덤)</li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <section id="training-sgd" className="section">
-        <h3>손실 → 기울기 → 경사하강 (수치 데모)</h3>
+        <ol style={{ color: 'var(--text-dim)', lineHeight: 1.9, paddingLeft: 20, maxWidth: 780 }}>
+          <li><b>예측.</b> 지금 가중치로 문제를 풀어 봅니다.</li>
+          <li><b>손실.</b> 정답과 비교해 얼마나 틀렸는지를 숫자 하나로 잽니다. 이 숫자가 <Term id="loss">손실</Term>입니다.</li>
+          <li><b>기울기.</b> 가중치마다 "이것을 어느 쪽으로 돌려야 손실이 줄어드는가"를 알아냅니다. 이 정보가 <Term id="gradient">기울기</Term>입니다.</li>
+          <li><b>가중치 수정.</b> 모든 가중치를 그 방향으로 아주 조금 옮깁니다.</li>
+        </ol>
         <p>
-          가장 단순한 예: <span className="mono">f(w) = (w - 3)²</span>. 여기서 f는 <Term id="loss">손실</Term>이고, 최솟값은 w=3.
-          임의의 시작점에서 <Term id="gradient">기울기</Term> <span className="mono">df/dw = 2(w-3)</span>을
-          따라 조금씩 내려가는 걸 <b>경사하강</b>이라 합니다. <Term id="lr">학습률</Term>이 너무 크면 발산, 너무 작으면 느립니다.
+          한 번 고쳐서는 거의 달라지지 않습니다. 문제를 바꿔 가며 이 네 단계를 수없이 반복하면 손실이 서서히 줄어듭니다.
+          이 장은 네 단계를 하나씩 풀어 봅니다.
         </p>
-        <SGDDemo />
-      </section>
-
-      <section id="training-backprop" className="section">
-        <h3>연쇄 법칙과 역전파 — 아주 작은 신경망</h3>
-        <p>
-          여러 층을 통과한 뒤의 손실을 각 가중치로 미분하려면 <b>연쇄 법칙</b>을 씁니다.
-          한 층씩 손실→입력 방향으로 기울기를 <b>거꾸로 전파</b>하며 각 가중치의 gradient를 얻어요. 이걸 <b>역전파(backpropagation)</b>라 합니다.
-        </p>
-        <BackpropTiny />
-      </section>
-
-      <section id="training-loss" className="section">
-        <h3>LLM의 손실: 다음 토큰 맞히기 · Cross-Entropy</h3>
-        <p>
-          LLM은 문장 <span className="mono">[x₁, x₂, ..., xₙ]</span>에 대해 <b>x_{'{t+1}'}을 x_{'{≤t}'}로부터 예측</b>합니다.
-          입력을 <b>한 칸 shift한 것이 target</b>이고, 모든 위치에서 동시에 손실을 잡습니다 (teacher forcing).
-          각 위치의 손실은 정답 토큰에 준 확률의 <b>−log</b>입니다.
-        </p>
-        <NextTokenLoss />
-        <div className="callout">
-          <b>Teacher forcing</b>: 학습 중에는 매 위치의 입력으로 모델이 방금 뽑은 토큰이 아니라 <b>데이터셋의 정답 토큰</b>을 씁니다.
-          이렇게 하면 causal mask 아래에서 모든 위치의 손실을 <b>한 번의 forward로 병렬 계산</b>할 수 있어 한 스텝이 훨씬 저렴해집니다.
-          각 위치의 손실에 대한 기울기는 <b>정상적으로 역전파</b>되어 그 위치까지의 모든 가중치를 업데이트합니다 — 뒤로 전파가 없다는 뜻이 아니에요.
-          다만 학습 때는 <b>이전 예측 오류가 뒤 입력에 누적</b>되지 않지만 실제 추론에서는 누적되므로 학습·추론 분포 차이(<b>exposure bias</b>)가 생깁니다.
-        </div>
-        <div className="callout warn">
-          <b>SFT/RLHF는 exposure bias 해소용이 아닙니다.</b>
-          <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.75 }}>
-            <li><b>Instruction tuning (SFT)</b>: 사람이 만든 (지시, 답변) 쌍으로 <b>다음 토큰 예측을 계속</b>하되, 손실을 <b>답변 부분에만</b> 걸어 <b>지시를 따르는 습관과 채팅 형식</b>을 학습시킵니다. 여전히 teacher forcing 방식으로 훈련합니다.</li>
-            <li><b>RLHF / DPO</b>: (좋은 답, 나쁜 답) 비교 데이터로 <b>사람 선호에 가까운 응답을 더 자주 만들도록 정렬</b>합니다. 안전성·유용성·톤 같은 사람 판단을 반영하는 것이 목적이고, exposure bias 해소는 부수적 효과에 가깝습니다.</li>
-            <li>노출 편향 자체를 완화하려는 별도 기법(scheduled sampling, minimum-risk training 등)은 존재하지만, 최근 오픈 LLM 학습 파이프라인의 SFT/RLHF와는 목적이 다릅니다.</li>
-          </ul>
-        </div>
-      </section>
-
-      <section id="training-causal-mask" className="section">
-        <h3>Causal mask는 왜 학습에 필수인가</h3>
-        <p>
-          teacher forcing으로 전 위치를 동시에 학습하는데, 만약 attention이 <b>미래 토큰까지 본다면</b> 모델이
-          "다음 토큰이 뭔지 살짝 보고" 답을 맞히게 됩니다. 그러면 학습은 손쉽게 낮은 손실을 내고 <b>추론 시에는 완전히 무너져요</b>.
-          그래서 학습·추론 모두에서 <b>causal mask</b>로 위치 <span className="mono">i</span>는 위치 <span className="mono">≤ i</span>만 보게 합니다.
-        </p>
-        <TeacherForceVsGen />
       </section>
 
       <section id="training-data" className="section">
-        <h3>학습 데이터 — 모델이 읽은 원본</h3>
+        <h3>문제와 정답은 어디서 오나: 학습 데이터</h3>
         <p>
-          다음 토큰 맞히기의 정답표는 <b>사람이 이미 써 놓은 텍스트</b>에서 옵니다.
-          학습 파이프라인에 흘려보내는 이 방대한 텍스트 뭉치를 <b>학습 데이터(training corpus)</b>라 부르고,
-          사람에게 책과 수업 자료가 하는 역할을 LLM에게는 이 텍스트가 합니다.
+          LLM이 푸는 문제는 한 가지입니다. <b>앞의 글을 보고 다음에 올 토큰을 맞히는 것</b>입니다.
+          "오늘 날씨가"까지 보여 주고 다음 토큰을 묻는 식입니다. 이 문제는 정답을 따로 만들 필요가 없습니다.
+          <b> 사람이 이미 써 놓은 글</b>에 다음 토큰이 그대로 있기 때문입니다.
+          학습에 쓰는 이 방대한 글 묶음을 <b>학습 데이터</b>라고 부릅니다. 사람에게 책과 수업 자료가 하는 역할을 LLM에게는 이 글이 합니다.
         </p>
         <div className="grid-2">
           <div className="card">
@@ -145,82 +83,231 @@ export function TrainingChapter() {
         </div>
       </section>
 
+      <section id="training-vs-inference" className="section">
+        <h3>학습 vs 추론 — 무엇이 다른가</h3>
+        <p>
+          같은 모형·같은 입력으로 <b>추론</b>과 <b>학습</b>이 각각 무엇을 바꾸는지 나란히 확인해 보세요.
+          왼쪽 패널은 입력만 바꿉니다(가중치는 그대로). 오른쪽 패널은 정답 토큰을 정해 한 번 학습시키면
+          가중치가 옮겨지고, 그 결과 정답의 확률이 오르고 다른 확률이 내려갑니다.
+        </p>
+        <TrainingVsInferenceLab />
+
+        <div className="grid-2" style={{ marginTop: 24 }}>
+          <div className="card">
+            <div className="chip" style={{ marginBottom: 8 }}>학습</div>
+            <ul className="dim" style={{ margin: 0, paddingLeft: 18, lineHeight: 1.9, fontSize: 13 }}>
+              <li>예측 → <b>손실</b> → 기울기 → <b>가중치 수정</b>을 반복합니다.</li>
+              <li>가중치가 <b>바뀝니다</b>.</li>
+              <li>기울기를 구하려면 중간 계산값을 버리지 못하고 <b>보관</b>해야 해서 메모리가 많이 듭니다.</li>
+            </ul>
+          </div>
+          <div className="card">
+            <div className="chip accent" style={{ marginBottom: 8 }}>추론</div>
+            <ul className="dim" style={{ margin: 0, paddingLeft: 18, lineHeight: 1.9, fontSize: 13 }}>
+              <li>예측만 합니다.</li>
+              <li>가중치는 <b>고정</b>이고 읽기만 합니다.</li>
+              <li>중간 계산값은 다음 층으로 넘기면 <b>버립니다</b>.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="training-sgd" className="section">
+        <h3>손실 → 기울기 → 경사하강</h3>
+        <p>
+          가중치가 하나뿐인 가장 단순한 경우부터 봅니다. 가중치를 w라 하고, <Term id="loss">손실</Term>이
+          <span className="mono"> (w − 3)²</span>이라고 합시다. w가 3일 때 손실이 0으로 가장 작고, 3에서 멀어질수록 커집니다.
+          우리는 답이 3인 것을 알지만 컴퓨터는 모릅니다. 컴퓨터가 쓸 수 있는 것은 <b>지금 서 있는 자리의 경사</b>뿐입니다.
+        </p>
+        <p>
+          <Term id="gradient">기울기</Term>는 "w를 아주 조금 늘리면 손실이 얼마나 늘어나는가"입니다. 그래프에서는 그 지점의 경사입니다.
+          기울기가 양수면 w를 늘릴 때 손실이 커진다는 뜻이므로 w를 <b>줄여야</b> 하고, 음수면 <b>늘려야</b> 합니다.
+          이 예에서 기울기는 <span className="mono">2 × (w − 3)</span>입니다(미분으로 구한 값이고, 여기서는 결과만 쓰면 됩니다).
+        </p>
+        <p>
+          그래서 규칙은 한 줄입니다. <span className="mono">새 w = w − 학습률 × 기울기</span>.
+          안개 낀 산에서 발밑의 경사만 보고 내리막 쪽으로 한 걸음씩 내려가는 것과 같아서 <b>경사하강</b>이라고 부릅니다.
+          <Term id="lr">학습률</Term>은 보폭입니다. 너무 크면 골짜기를 건너뛰어 양쪽을 오가거나 점점 멀어지고, 너무 작으면 한참 걸립니다.
+          아래에서 학습률을 바꿔 보세요.
+        </p>
+        <SGDDemo />
+      </section>
+
+      <section id="training-backprop" className="section">
+        <h3>가중치가 수십억 개일 때: 역전파</h3>
+        <p>
+          실제 모델은 가중치가 수십억 개이고 여러 층으로 쌓여 있습니다. 가중치마다 기울기가 하나씩 필요합니다.
+          가중치를 하나씩 조금 바꿔 보며 손실의 변화를 재는 방법은 계산을 수십억 번 해야 해서 쓸 수 없습니다.
+        </p>
+        <p>
+          <Term id="backprop">역전파</Term>는 이것을 한 번에 해결합니다. 손실에서 출발해 <b>출력 쪽에서 입력 쪽으로 거슬러 올라가며</b>,
+          뒤쪽 층에서 이미 구한 값을 앞쪽 층 계산에 다시 씁니다. 결과가 나빴을 때 책임을 마지막 단계부터 앞 단계로 차례로 나눠 묻는 것과 비슷합니다.
+          수학에서는 이 계산 규칙을 <b>연쇄 법칙</b>이라고 합니다. 여러 단계를 거친 변화의 비율은 각 단계의 비율을 곱한 것과 같다는 규칙입니다.
+        </p>
+        <p>
+          아래는 가중치가 두 개인 아주 작은 신경망입니다. 화면의 <span className="mono">∂L/∂w</span>는
+          "w를 조금 바꾸면 손실 L이 얼마나 바뀌는가", 곧 w의 기울기로 읽으면 됩니다.
+        </p>
+        <BackpropTiny />
+      </section>
+
+      <section id="training-loss" className="section">
+        <h3>LLM의 손실: 정답 토큰에 준 확률</h3>
+        <p>
+          LLM은 다음 토큰을 하나로 찍지 않고, 가능한 모든 토큰에 확률을 나눠 줍니다. 손실은 그중 <b>정답 토큰에 준 확률 p</b>만 봅니다.
+          손실은 <span className="mono">−log p</span>입니다. p가 1이면 0, 0.5면 약 0.69, 0.01이면 약 4.6입니다.
+          정답에 낮은 확률을 줄수록 손실이 가파르게 커집니다. <b>자신 있게 틀릴수록 크게 벌하는</b> 셈입니다.
+          이 손실의 이름이 cross-entropy입니다.
+        </p>
+        <p>
+          문장 하나는 문제 하나가 아니라 <b>여러 문제</b>입니다. "The cat sat"에서는 "The" 다음, "The cat" 다음, "The cat sat" 다음이 각각 문제입니다.
+          학습은 이 문제들의 손실을 한꺼번에 구해 평균을 냅니다.
+        </p>
+        <NextTokenLoss />
+      </section>
+
+      <section id="training-causal-mask" className="section">
+        <h3>답을 미리 못 보게 가린다 (causal mask)</h3>
+        <p>
+          한 문장의 모든 위치를 한꺼번에 채점하려면 문장 전체를 모델에 넣어야 합니다. 그러면 문제가 하나 생깁니다.
+          "The cat" 다음을 맞혀야 하는데, 정답 "sat"이 입력에 이미 들어 있습니다.
+          모델이 뒤 토큰을 볼 수 있다면 <b>답을 보고 베끼는 법</b>만 배웁니다. 학습 중에는 손실이 낮게 나오지만,
+          실제로 글을 쓸 때는 뒤 토큰이 아직 없으므로 완전히 무너집니다.
+        </p>
+        <p>
+          그래서 각 위치가 <b>자기보다 앞의 토큰만</b> 보도록 뒤를 가립니다. 이 가림막이 causal mask이고, 어텐션 장에서 어떻게 계산되는지 다룹니다.
+          아래 실습에서 mask를 끄면 어떤 일이 생기는지, 그리고 학습과 실제 생성에서 입력이 어떻게 다른지 확인해 보세요.
+        </p>
+        <TeacherForceVsGen />
+      </section>
+
       <section id="training-stages" className="section">
-        <h3>사전학습 · 지시튜닝 · 정렬 — 세 단계</h3>
+        <h3>사전학습 · 지시 튜닝 · 선호 정렬 — 단계별 학습</h3>
+        <p>
+          우리가 쓰는 채팅 모델은 한 번의 학습으로 만들어지지 않습니다. 먼저 방대한 글로 언어 자체를 익히고,
+          그다음 질문에 답하는 형식과 사람이 좋다고 여기는 답의 방향을 차례로 익힙니다.
+        </p>
         <div className="grid-2">
           <Stage
             name="사전학습 (pretraining)"
-            what="웹·책·코드 등 대규모 텍스트에서 다음 토큰 예측만으로 학습"
+            what="웹·책·코드 등 방대한 글로 다음 토큰 맞히기만 반복합니다."
             data="수조 토큰"
-            loss="cross-entropy on next-token"
-            outcome="언어·세계 지식이 파라미터에 압축됨. 그러나 채팅 스타일은 아직 없음."
+            loss="다음 토큰 맞히기 (cross-entropy)"
+            outcome="언어와 지식이 파라미터에 스며듦. 아직 질문에 답하는 형식은 모름."
             color="#7c5cff"
           />
           <Stage
-            name="지시튜닝 (SFT · instruction tuning)"
-            what="(지시, 답변) 쌍으로 답변 부분에만 다음-토큰 손실을 걸어 채팅 형식·지시 이행 습관을 학습"
+            name="지시 튜닝 (SFT · instruction tuning)"
+            what="(지시, 답변) 쌍을 보여 주고, 답변 부분만 채점합니다."
             data="수만~수십만 예시"
-            loss="cross-entropy (답변 부분에만)"
-            outcome="user/assistant 형식을 지키고 지시를 따르는 습관. exposure bias 해소가 아니라 지시 이행이 목표."
+            loss="같은 손실을 답변 부분에만"
+            outcome="user/assistant 대화 형식을 지키고 지시를 따르는 습관."
             color="#00ffb0"
           />
           <Stage
             name="선호 정렬 (RLHF · DPO 등)"
-            what="(좋은 답, 나쁜 답) 쌍으로 사람 선호에 맞춰 응답 확률 분포를 이동"
-            data="수만~수십만 pair"
-            loss="preference loss (Bradley-Terry / DPO 등)"
-            outcome="안전성·유용성·톤 같은 사람 판단을 반영. exposure bias 해소가 주 목적은 아님."
+            what="(좋은 답, 나쁜 답) 쌍을 보여 주고, 사람이 더 좋다고 한 쪽을 더 자주 내도록 조정합니다."
+            data="수만~수십만 쌍"
+            loss="두 답을 비교하는 손실"
+            outcome="안전성·유용성·말투 같은 사람의 판단을 반영."
             color="#ffb84d"
           />
           <Stage
-            name="계속학습 (continual · domain adapt)"
-            what="자기 도메인 코퍼스로 마무리 학습·LoRA 등 부분 학습"
-            data="도메인 수억~수십억 토큰"
-            loss="cross-entropy 또는 preference"
-            outcome="도메인 전문성/스타일. 학습 안정성은 세팅에 예민."
+            name="추가 학습 (파인튜닝)"
+            what="특정 분야의 자료로 조금 더 학습합니다. 가중치의 일부만 고치는 방법(LoRA 등)도 씁니다."
+            data="분야 자료 수억~수십억 토큰"
+            loss="위 손실 중 하나"
+            outcome="분야 전문성과 문체. 설정에 따라 결과가 크게 흔들릴 수 있음."
             color="#ff8c5a"
           />
         </div>
       </section>
 
       <section id="training-cost" className="section">
-        <h3>왜 학습은 이렇게 무거운가</h3>
-        <div className="callout warn">
-          <b>메모리 부담 감각</b> (fp16 기준):
-          <ul style={{ margin: '8px 0 0', paddingLeft: 18, lineHeight: 1.8 }}>
-            <li>가중치: params × 2 bytes</li>
-            <li>기울기: params × 2 bytes (모든 파라미터마다 하나씩)</li>
-            <li>Adam optimizer state: params × 8 bytes (fp32 m, v 두 개)</li>
-            <li>활성값(backward 대비 저장): 시퀀스·배치·층 수에 비례해 <b>수십~수백 GB</b></li>
-          </ul>
-          <b>합쳐서 대략 파라미터의 12~20배</b> 메모리가 필요합니다. 그래서 대형 모델 학습은 곧바로 멀티 GPU/노드 · ZeRO/FSDP · activation checkpointing 등의 이야기로 갑니다.
-          추론은 이 부담이 없어요 — 그래서 같은 모델도 <b>학습보다 추론이 훨씬 저렴</b>합니다.
-        </div>
+        <h3>왜 학습은 추론보다 훨씬 무거운가</h3>
+        <ul style={{ color: 'var(--text-dim)', lineHeight: 1.9, paddingLeft: 20, maxWidth: 780 }}>
+          <li><b>기울기도 저장해야 합니다.</b> 가중치마다 기울기가 하나씩 있으므로, 가중치와 같은 개수의 숫자가 더 필요합니다.</li>
+          <li><b>중간 계산값을 버리지 못합니다.</b> 역전파가 거슬러 올라갈 때 각 층의 중간값을 다시 쓰기 때문에, 끝날 때까지 전부 보관합니다.</li>
+          <li><b>반복 횟수가 많습니다.</b> 추론은 질문 하나에 답 하나를 만들면 끝나지만, 학습은 수조 토큰을 여러 번 훑습니다.</li>
+        </ul>
+        <p>
+          그래서 같은 모델이라도 학습에는 추론의 몇 배에서 십수 배의 메모리가 들고, 여러 대의 GPU를 묶어야 합니다.
+          우리가 모델을 쓸 때는 이 부담이 없습니다. 이미 만들어진 가중치를 읽기만 하기 때문입니다.
+        </p>
       </section>
+
+      <AdvancedSection
+        id="training-memory-detail"
+        title="학습 메모리 계산: 기울기 · optimizer state · 활성값"
+        summary="'몇 배에서 십수 배'가 어디서 나오는지 항목별 바이트 수로 따져 봅니다."
+        prereq="정밀도 장(fp16, fp32)과 메모리 계층 장을 보고 오면 숫자가 읽힙니다."
+      >
+        <section className="section">
+          <div className="callout warn">
+            <b>메모리 부담 감각</b> (fp16 기준):
+            <ul style={{ margin: '8px 0 0', paddingLeft: 18, lineHeight: 1.8 }}>
+              <li>가중치: params × 2 bytes</li>
+              <li>기울기: params × 2 bytes (모든 파라미터마다 하나씩)</li>
+              <li>Adam optimizer state: params × 8 bytes (fp32 m, v 두 개). 가중치를 얼마나 옮길지 정하는 데 쓰는, 파라미터마다 따로 기억하는 값입니다.</li>
+              <li>활성값(역전파에 쓰려고 보관): 시퀀스·배치·층 수에 비례해 <b>수십~수백 GB</b></li>
+            </ul>
+            <b>합쳐서 대략 파라미터의 12~20배</b> 메모리가 필요합니다. 그래서 대형 모델 학습은 곧바로 멀티 GPU/노드 · ZeRO/FSDP · activation checkpointing 등의 이야기로 갑니다.
+            추론에 필요한 것은 가중치 + KV 캐시 + 활성값뿐이라, 같은 모델도 <b>학습보다 추론이 훨씬 저렴</b>합니다.
+          </div>
+          <p>
+            결과의 재현성도 다릅니다. 학습은 배치·시퀀스 길이·데이터를 섞는 순서가 결과에 영향을 줍니다.
+            추론의 계산은 같은 입력·같은 배치에서 결정적이고, 마지막에 토큰을 뽑는 단계(sampling)만 무작위입니다.
+          </p>
+        </section>
+      </AdvancedSection>
+
+      <AdvancedSection
+        id="training-exposure"
+        title="Teacher forcing과 exposure bias, 그리고 SFT/RLHF에 대한 오해"
+        summary="학습 때는 원문을, 생성 때는 자기 출력을 입력으로 쓴다는 차이와, 그것이 지시 튜닝·선호 정렬과 무슨 관계인지."
+        prereq="위 'causal mask' 절의 실습(학습 줄 vs 생성 줄)을 해 보고 오면 바로 이어집니다."
+      >
+        <section className="section">
+          <div className="callout">
+            <b>Teacher forcing</b>: 학습 중에는 매 위치의 입력으로 모델이 방금 뽑은 토큰이 아니라 <b>데이터셋의 정답 토큰</b>을 씁니다.
+            이렇게 하면 causal mask 아래에서 모든 위치의 손실을 <b>한 번의 forward로 병렬 계산</b>할 수 있어 한 스텝이 훨씬 저렴해집니다.
+            각 위치의 손실에 대한 기울기는 <b>정상적으로 역전파</b>되어 그 위치까지의 모든 가중치를 업데이트합니다 — 뒤로 전파가 없다는 뜻이 아니에요.
+            다만 학습 때는 <b>이전 예측 오류가 뒤 입력에 누적</b>되지 않지만 실제 추론에서는 누적되므로 학습·추론 분포 차이(<b>exposure bias</b>)가 생깁니다.
+          </div>
+          <div className="callout warn">
+            <b>SFT/RLHF는 exposure bias 해소용이 아닙니다.</b>
+            <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.75 }}>
+              <li><b>Instruction tuning (SFT)</b>: 사람이 만든 (지시, 답변) 쌍으로 <b>다음 토큰 예측을 계속</b>하되, 손실을 <b>답변 부분에만</b> 걸어 <b>지시를 따르는 습관과 채팅 형식</b>을 학습시킵니다. 여전히 teacher forcing 방식으로 훈련합니다.</li>
+              <li><b>RLHF / DPO</b>: (좋은 답, 나쁜 답) 비교 데이터로 <b>사람 선호에 가까운 응답을 더 자주 만들도록 정렬</b>합니다. 안전성·유용성·톤 같은 사람 판단을 반영하는 것이 목적이고, exposure bias 해소는 부수적 효과에 가깝습니다. 손실은 Bradley-Terry 모형이나 DPO 같은 선호 비교 손실을 씁니다.</li>
+              <li>노출 편향 자체를 완화하려는 별도 기법(scheduled sampling, minimum-risk training 등)은 존재하지만, 최근 오픈 LLM 학습 파이프라인의 SFT/RLHF와는 목적이 다릅니다.</li>
+            </ul>
+          </div>
+        </section>
+      </AdvancedSection>
 
       <Quiz
         chapterId="training"
         questions={[
           {
-            q: 'f(w) = (w−3)²에서 시작점 w=7·learning rate=1.0으로 경사하강을 돌리면?',
-            options: ['빠르게 w=3으로 수렴', 'w=−1과 w=7 사이를 진동', '즉시 발산', 'w는 그대로 7'],
+            q: '손실이 (w−3)²이고 기울기가 2(w−3)일 때, w=7에서 학습률 1.0으로 경사하강을 돌리면?',
+            options: ['빠르게 w=3으로 수렴', 'w=−1과 w=7 사이를 오감', '즉시 발산', 'w는 그대로 7'],
             answer: 1,
-            explain: 'df/dw = 2(w−3). w=7 → grad=8 → w ← 7 − 1·8 = −1 → grad=−8 → w ← −1 + 8 = 7. lr=1은 정확히 진동 조건.',
+            explain: '새 w = w − 학습률 × 기울기. w=7 → 기울기 8 → 7 − 8 = −1 → 기울기 −8 → −1 + 8 = 7. 보폭이 너무 커서 골짜기 양쪽을 오갑니다.',
             review: { label: '손실 → 기울기 → 경사하강', href: 'training-sgd' },
           },
           {
-            q: 'LLM 사전학습의 손실이 정답 토큰 확률 p에 대해 −log p인 이유는?',
-            options: ['원래 정보이론적으로 이 형태만 미분 가능', '확신에 차서 틀리는 걸 무겁게 벌해 분포 전체가 좋아지도록', 'softmax 없이 계산할 수 있어서', '확률을 −log로 바꾸면 loss가 항상 0~1'],
+            q: 'LLM의 손실을 정답 토큰의 확률 p에 대해 −log p로 잡으면 어떤 성질이 생기는가?',
+            options: ['p와 상관없이 손실이 일정하다', '정답에 낮은 확률을 줄수록, 곧 자신 있게 틀릴수록 손실이 가파르게 커진다', '정답을 맞히면 손실이 커진다', '손실이 항상 0과 1 사이에 있다'],
             answer: 1,
-            explain: 'p→0이면 −log p→∞. 확신 있는 오답에 큰 gradient가 흐르도록 설계된 cross-entropy의 성질.',
-            review: { label: 'LLM의 손실: 다음 토큰 맞히기', href: 'training-loss' },
+            explain: 'p가 1이면 손실 0, p가 0에 가까워지면 손실이 한없이 커집니다. 자신 있게 틀린 경우에 가중치가 가장 크게 고쳐집니다.',
+            review: { label: 'LLM의 손실: 정답 토큰에 준 확률', href: 'training-loss' },
           },
           {
-            q: 'Causal mask 없이 학습하면 어떻게 되는가?',
-            options: ['수렴이 빨라지고 추론에도 이득', '학습 loss는 낮아 보이지만 추론에서 무너짐 (미래를 커닝)', '기울기가 폭발', '무관 — mask는 추론 시에만 씀'],
+            q: 'causal mask 없이 학습하면 어떻게 되는가?',
+            options: ['학습이 빨라지고 실제 사용에도 이득', '학습 중 손실은 낮아 보이지만, 실제로 글을 쓸 때 무너진다 (답을 보고 베끼는 법만 배움)', '기울기를 구할 수 없게 된다', '상관없다. mask는 추론 때만 쓴다'],
             answer: 1,
-            explain: 'teacher forcing으로 미래 토큰이 입력에 이미 들어 있으므로, mask가 없으면 모델이 답을 살짝 보고 맞히는 편법을 배운다.',
-            review: { label: 'Causal mask는 왜 학습에 필수인가', href: 'training-causal-mask' },
+            explain: '학습 때는 문장 전체가 입력에 들어 있어서, 가리지 않으면 각 위치가 바로 뒤의 정답을 볼 수 있습니다. 실제 생성에서는 뒤 토큰이 아직 없습니다.',
+            review: { label: '답을 미리 못 보게 가린다 (causal mask)', href: 'training-causal-mask' },
           },
         ]}
       />
@@ -237,8 +324,8 @@ function Stage({ name, what, data, loss, outcome, color }: { name: string; what:
       <div className="dim" style={{ fontSize: 13, marginBottom: 10 }}>{what}</div>
       <div className="kv" style={{ gridTemplateColumns: '90px 1fr', fontSize: 12 }}>
         <div>데이터</div><b>{data}</b>
-        <div>손실</div><b className="mono" style={{ fontSize: 11 }}>{loss}</b>
-        <div>산출물</div><b>{outcome}</b>
+        <div>손실</div><b>{loss}</b>
+        <div>얻는 것</div><b>{outcome}</b>
       </div>
     </div>
   )
@@ -297,7 +384,7 @@ function SGDDemo() {
       </div>
 
       <div className="hstack" style={{ marginBottom: 10 }}>
-        <span className="dim">learning rate</span>
+        <span className="dim">학습률</span>
         <input aria-label="학습률" type="range" min="0.02" max="1.1" step="0.02" value={lr} onChange={(e) => setLr(Number(e.target.value))} style={{ width: 240 }} />
         <span className="chip accent">lr = {lr.toFixed(2)}</span>
         {lr > 1 && <span className="chip" style={{ color: 'var(--danger)' }}>발산 가능 (2를 넘으면 확정)</span>}
@@ -985,7 +1072,7 @@ function NextTokenLoss() {
         <div>
           <div style={{ fontSize: 15, fontWeight: 600 }}>한 문장의 학습 손실</div>
           <div className="dim" style={{ fontSize: 13 }}>
-            input = "The cat sat on the mat", target = 같은 문장을 <b>한 칸 shift</b>. 각 위치에서 다음 토큰 확률의 −log가 그 위치 손실입니다.
+            입력은 "The cat sat on the mat", 정답은 같은 문장을 <b>한 칸 앞으로 당긴 것</b>입니다. 각 위치에서 다음 토큰 확률의 −log가 그 위치 손실입니다.
           </div>
         </div>
       </div>

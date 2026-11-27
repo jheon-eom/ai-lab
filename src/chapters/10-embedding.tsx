@@ -12,24 +12,28 @@ export function EmbeddingChapter() {
       <ChapterHeader
         eyebrow="10 · LLM 파이프라인 ②"
         title="임베딩: 정수를 벡터로"
-        lead="토큰 id는 그냥 번호일 뿐 의미가 없습니다. 임베딩 층은 각 id마다 학습된 d차원 벡터(예: 4096차원)를 붙여줍니다. 이 벡터에 '의미'가 담깁니다."
+        lead="토큰 id는 그냥 번호일 뿐, 번호 자체에는 뜻이 없습니다. 임베딩 층은 번호마다 숫자 수천 개짜리 묶음(벡터)을 하나씩 대응시킵니다. 모델은 이 벡터로 계산하고, 토큰의 '의미'도 여기에 담깁니다."
       />
 
       <LearningObjectives items={[
-        '임베딩이 [vocab, d] 크기의 lookup 테이블이며 학습되는 파라미터임을 이해한다.',
+        '임베딩이 "토큰 번호 → 벡터"를 찾아 주는 표이고, 그 표의 숫자가 학습된다는 것을 이해한다.',
         '"의미가 방향에 담긴다"는 직관과, 실제 LLM에서는 문맥에 따라 표현이 계속 바뀐다는 사실을 구분한다.',
-        '순수 lookup만으로는 위치 정보를 담을 수 없어 별도 위치 인코딩이 필요함을 안다.',
-        '(참고) RoPE가 Q·K 회전으로 상대 위치를 넣는 방식임을 이름 수준에서 인식한다.',
+        '표에서 꺼내기만 해서는 토큰의 순서가 담기지 않아, 위치 정보를 따로 넣어야 함을 안다.',
+        '(심화) 요즘 모델이 쓰는 RoPE가 어텐션 안에서 벡터를 회전시켜 위치를 넣는 방식임을 안다.',
       ]} />
 
       <ChapterTerms ids={['embedding', 'token', 'vector', 'dim', 'rope']} />
 
       <section id="embedding-lookup" className="section">
-        <h3>Lookup 테이블</h3>
+        <h3>표에서 꺼내기 (lookup)</h3>
         <p>
-          <Term id="embedding">임베딩</Term> 층은 <b>[vocab, d] 행렬</b>입니다.
-          <Term id="token">토큰</Term> id가 40이면 40번째 <b>행</b>을 꺼내는 것 — 여기서 나오는 <Term id="vector">벡터</Term>가 이후 모든 층의 입력이 됩니다.
-          "행렬 곱"이 아니라 <b>단순 인덱싱</b>이에요. 하지만 이 행렬 자체는 학습됩니다.
+          <Term id="embedding">임베딩</Term> 층은 큰 표 하나입니다. 행은 토큰의 종류 수(vocab)만큼 있고, 행마다 숫자가 d개 적혀 있습니다.
+          이 크기를 <span className="mono">[vocab, d]</span>라고 적습니다. Llama 3 8B라면 약 12만 8천 행에, 행마다 숫자 4,096개입니다.
+        </p>
+        <p>
+          <Term id="token">토큰</Term> id가 40이면 40번째 <b>행</b>을 그대로 꺼냅니다. 곱셈 같은 계산은 없고, 번호로 찾아 꺼내기만 합니다.
+          이렇게 꺼낸 숫자 묶음이 <Term id="vector">벡터</Term>이고, 이후 모든 층의 입력이 됩니다.
+          표에 적힌 숫자는 사람이 정한 것이 아니라 <b>학습으로 정해진 가중치</b>입니다.
         </p>
         <EmbeddingDemo />
       </section>
@@ -37,26 +41,43 @@ export function EmbeddingChapter() {
       <section id="embedding-semantic" className="section">
         <h3>의미가 방향에 담긴다</h3>
         <p>
-          잘 학습된 임베딩에서는 비슷한 의미의 토큰이 <b>가까운 방향</b>에 놓이는 경향이 있습니다.
-          <b> "왕 − 남자 + 여자 ≈ 여왕"</b> 같은 벡터 산수는 word2vec/GloVe 시대의 <b>정적(static) 임베딩</b>에서 유명해진
-          직관용 예시입니다. 실제 LLM에서 d는 4096~12288 정도이며, 우리는 2차원으로 축소해 감만 잡습니다.
+          벡터는 공간 속의 화살표로 생각할 수 있습니다. 숫자가 2개면 종이 위의 화살표이고, 숫자가 4,096개면 4,096차원 공간의 화살표입니다.
+          잘 학습된 임베딩에서는 뜻이 비슷한 토큰의 화살표가 <b>비슷한 방향</b>을 가리키는 경향이 있습니다.
+          <b> "왕 − 남자 + 여자 ≈ 여왕"</b> 같은 벡터 산수는 word2vec/GloVe 같은 초기 임베딩에서 유명해진 직관용 예시입니다.
+          실제 LLM의 d는 4,096~12,288 정도라 그릴 수 없으므로, 아래에서는 2차원으로 줄여 감만 잡습니다.
         </p>
         <SemanticMap />
         <div className="callout">
-          <b>단, 현대 LLM의 표현은 "문맥에 따라 계속 바뀝니다"</b>. 최초 입력 임베딩은 그냥 lookup 결과지만,
-          Transformer 층을 통과할 때마다 <b>self-attention이 주변 토큰의 정보를 섞어</b> 같은 토큰이라도
-          문장마다 다른 벡터로 바뀝니다(<span className="mono">contextual representation</span>).
-          "bank"가 강둑이냐 은행이냐는 <b>주변 토큰과 상호작용해서</b> 결정되는 거죠.
+          <b>단, 현대 LLM의 표현은 "문맥에 따라 계속 바뀝니다"</b>. 표에서 막 꺼낸 벡터는 어느 문장에서나 같습니다.
+          하지만 트랜스포머 블록을 지날 때마다 <b>어텐션이 주변 토큰의 정보를 섞어</b>, 같은 토큰이라도 문장마다 다른 벡터가 됩니다.
+          "배"가 타는 배인지 신체의 배인지는 표에서 정해지지 않고, <b>주변 토큰과 정보를 주고받으면서</b> 정해집니다. 다음 장에서 다룹니다.
         </div>
       </section>
 
       <section id="embedding-position" className="section">
         <h3>+ 위치 정보</h3>
         <p>
-          같은 단어라도 <b>문장에서의 위치</b>에 따라 의미가 다릅니다. "그가 그녀를 좋아한다"와 "그녀가 그를 좋아한다"는
-          토큰이 같아도 위치가 달라요. 그래서 위치 정보를 어딘가에 주입해야 합니다.
-          방식은 크게 두 계열입니다.
+          "dog bites man"과 "man bites dog"는 토큰이 완전히 같고 <b>순서만</b> 다릅니다. 뜻은 정반대입니다.
+          그런데 표에서 꺼낸 벡터에는 "몇 번째 자리인지"가 들어 있지 않습니다. 그래서 위치 정보를 따로 넣어 줘야 합니다.
+          방법은 크게 두 가지입니다.
         </p>
+        <ul style={{ color: 'var(--text-dim)', lineHeight: 1.9, paddingLeft: 20, maxWidth: 780 }}>
+          <li><b>더하기 (예전 방식).</b> 자리마다 정해진 벡터를 하나씩 두고, 토큰 벡터에 그 자리의 벡터를 더합니다.</li>
+          <li>
+            <b>회전시키기 (요즘 방식, <Term id="rope">RoPE</Term>).</b> 입력에는 손대지 않고, 어텐션이 토큰끼리 점수를 매길 때
+            벡터를 자리에 따라 조금씩 회전시킵니다. 그러면 두 토큰이 <b>서로 얼마나 떨어져 있는지</b>가 점수에 반영됩니다.
+            Llama, Qwen 등 대부분의 최신 오픈 LLM이 이 방식을 씁니다.
+          </li>
+        </ul>
+      </section>
+
+      <AdvancedSection
+        id="embedding-rope"
+        title="RoPE: 회전으로 위치를 넣는 방법"
+        summary="두 방식을 코드로 비교하고, 회전 각도가 자리에 따라 어떻게 달라지는지 직접 돌려 봅니다."
+        prereq="어텐션 장(Q, K와 내적)을 보고 오면 무엇을 회전시키는지 보입니다."
+      >
+        <section className="section">
         <pre>{`# ① 예전 방식: 입력 임베딩에 더하기 (sinusoidal / learned absolute)
 x = TokenEmbedding[token_id] + PositionEncoding[position]
 # shape: [d]  (예: [4096])
@@ -74,7 +95,8 @@ attn  = softmax(Q_rot @ K_rotᵀ / √d) @ V
           또 다른 계열입니다.
         </div>
         <RopeDemo />
-      </section>
+        </section>
+      </AdvancedSection>
 
       <AdvancedSection
         id="embedding-multimodal"
@@ -119,20 +141,20 @@ x = concat(x_text_앞, x_image, x_text_뒤)      # [T + N, d]`}</pre>
             q: '임베딩 층에서 실제로 일어나는 연산은?',
             options: [
               '큰 행렬 곱 W·x',
-              '토큰 id를 인덱스로 [vocab, d] 테이블의 한 <b>행</b>을 꺼내는 lookup',
+              '토큰 id를 번호 삼아 [vocab, d] 표의 한 행을 그대로 꺼내기 (lookup)',
               'FFT',
               '정수를 실수로 캐스팅만 한다',
             ],
             answer: 1,
             explain: '임베딩은 lookup 테이블이에요. 곱셈이 아니라 인덱싱. 그 테이블 자체는 학습으로 조정됩니다.',
-            review: { label: 'Lookup 테이블', href: 'embedding-lookup' },
+            review: { label: '표에서 꺼내기 (lookup)', href: 'embedding-lookup' },
           },
           {
             q: '"현대 LLM의 표현은 문맥에 따라 계속 바뀐다"는 문장을 가장 잘 설명하는 것은?',
             options: [
               '토크나이저가 매번 다르게 자른다',
-              '초기 임베딩은 순수 lookup이지만, transformer 층의 self-attention이 주변 토큰 정보를 섞어 문맥별 표현으로 바꾼다',
-              '가중치가 forward마다 재학습된다',
+              '표에서 막 꺼낸 벡터는 늘 같지만, 트랜스포머 블록의 어텐션이 주변 토큰의 정보를 섞어 문장마다 다른 벡터로 바꾼다',
+              '가중치가 입력이 들어올 때마다 다시 학습된다',
               '입력이 매번 랜덤이다',
             ],
             answer: 1,
@@ -143,7 +165,7 @@ x = concat(x_text_앞, x_image, x_text_뒤)      # [T + N, d]`}</pre>
             q: '위치 정보를 넣는 이유로 가장 알맞은 것은?',
             options: [
               '입력을 압축하기 위해',
-              '순수 lookup만으로는 토큰의 순서·위치가 사라져 attention이 순서 없는 집합처럼 보기 때문',
+              '표에서 꺼낸 벡터에는 몇 번째 자리인지가 없어, 그대로 두면 순서가 다른 문장을 구별하지 못하기 때문',
               'GPU 활용도를 높이기 위해',
               '토큰 개수를 줄이기 위해',
             ],

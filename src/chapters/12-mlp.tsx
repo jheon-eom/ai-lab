@@ -1,8 +1,10 @@
 import { useState } from 'react'
+import { AdvancedSection } from '../components/AdvancedSection'
 import { ChapterHeader } from '../components/ChapterHeader'
 import { ChapterTerms } from '../components/ChapterTerms'
 import { LearningObjectives } from '../components/LearningObjectives'
 import { Quiz } from '../components/Quiz'
+import { Term } from '../components/Term'
 
 export function MlpChapter() {
   return (
@@ -10,26 +12,102 @@ export function MlpChapter() {
       <ChapterHeader
         eyebrow="12 · LLM 파이프라인 ④"
         title="MLP / FFN: '이 토큰만 놓고 생각한다'"
-        lead="어텐션이 토큰끼리 정보를 섞었다면, MLP는 각 토큰의 벡터를 독립적으로 크게 늘렸다가 다시 줄이면서 비선형 변환을 겁니다. LLM 파라미터의 대부분이 여기 있어요."
+        lead="어텐션이 토큰끼리 정보를 모았다면, MLP는 그렇게 모인 정보를 토큰 하나씩 따로 가공합니다. 벡터를 넓게 펼쳤다가 다시 접는 단순한 계산인데, LLM 파라미터의 대부분이 여기 있습니다."
       />
 
       <LearningObjectives items={[
-        'FFN이 "확대 → 비선형 → 축소" 두(또는 세) 개의 큰 선형층으로 이루어짐을 안다.',
-        '토큰마다 <b>독립적으로</b> 적용된다는 점을 attention과 대비해 설명한다.',
-        '왜 LLM 파라미터의 절반 이상이 FFN에 몰려 있는지 감각을 얻는다.',
-        'SwiGLU가 gate/up/down 세 행렬 구조라는 이름 수준 개념을 인식한다.',
+        'MLP가 하는 일을 어텐션과 대비해 말한다: 어텐션은 토큰 사이에서 모으고, MLP는 토큰 하나를 놓고 가공한다.',
+        '"펼치기 → 걸러내기 → 접기" 세 단계가 각각 무엇을 하는지 설명한다.',
+        '한 층의 MLP 가중치는 모든 토큰이 함께 쓰지만, 계산은 토큰마다 따로 이뤄진다는 점을 설명한다.',
+        'LLM 파라미터의 대부분이 왜 MLP에 있는지 행렬의 크기로 설명한다.',
+        '(심화) Llama 계열이 쓰는 SwiGLU가 행렬 세 개짜리 구조라는 것을 안다.',
       ]} />
 
-      <ChapterTerms ids={['activation-fn', 'weight', 'dim', 'parameter']} />
+      <ChapterTerms ids={['neuron', 'activation-fn', 'weight', 'vector', 'dim', 'parameter']} />
+
+      <section id="mlp-why" className="section">
+        <h3>어텐션이 모으고, MLP가 가공한다</h3>
+        <p>
+          트랜스포머 블록 하나는 두 부분으로 되어 있습니다. 앞 장의 어텐션은 각 토큰이 <b>다른 토큰의 정보를 가져오는</b> 단계였습니다.
+          이 장의 MLP는 그렇게 정보가 섞인 벡터를 <b>토큰 하나씩 따로</b> 받아, 다음 층이 쓰기 좋은 형태로 바꾸는 단계입니다.
+        </p>
+        <p>
+          회의에 비유하면 어텐션은 다른 사람의 말을 듣는 시간이고, MLP는 각자 자리로 돌아가 들은 내용을 정리하는 시간입니다.
+          정리하는 동안에는 옆 사람과 이야기하지 않습니다. 앞 장의 예로 보면, 어텐션을 지난 "배" 벡터에는 이미 "강에서"의 정보가 섞여 있고,
+          MLP는 그 벡터 하나만 놓고 계산합니다.
+        </p>
+        <div className="callout">
+          <b>이름이 두 개입니다.</b> MLP(Multi-Layer Perceptron)와 FFN(Feed-Forward Network)은 이 맥락에서 같은 것을 가리킵니다.
+          뉴런 장에서 본 "층"을 두 겹 쌓은, 가장 기본적인 신경망입니다.
+          MLP가 구체적으로 무엇을 계산하는지는 어텐션의 헤드처럼 사람이 깔끔하게 이름 붙이기 어렵고, 아직 연구 중인 주제입니다.
+        </div>
+      </section>
 
       <section id="mlp-structure" className="section">
-        <h3>구조: expand → activate → project</h3>
+        <h3>구조: 펼치기 → 걸러내기 → 접기</h3>
+        <p>토큰 벡터 하나가 들어오면 세 단계를 거칩니다.</p>
+        <ol style={{ color: 'var(--text-dim)', lineHeight: 1.9, paddingLeft: 20, maxWidth: 780 }}>
+          <li>
+            <b>펼치기.</b> 벡터에 큰 행렬을 곱해 숫자 개수를 몇 배로 늘립니다. Llama 3 8B는 4,096개를 14,336개로, 약 3.5배로 늘립니다.
+            늘어난 칸 하나하나가 뉴런 장에서 본 <Term id="neuron">뉴런</Term> 하나이고, 각 칸의 값은 "입력에 이런 패턴이 있는가"에 대한 점수입니다.
+          </li>
+          <li>
+            <b>걸러내기.</b> <Term id="activation-fn">활성화 함수</Term>가 점수가 낮은 칸은 0 가까이로 눌러 끄고, 높은 칸은 통과시킵니다.
+            뉴런 장에서 본 대로, 이 단계가 없으면 펼쳤다 접어도 행렬 하나를 곱한 것과 다르지 않습니다.
+          </li>
+          <li>
+            <b>접기.</b> 또 다른 큰 행렬을 곱해 원래 숫자 개수로 되돌립니다. 켜져 있던 칸들이 결과 벡터에 각자의 몫을 보탭니다.
+          </li>
+        </ol>
+        <ExpandContractVisual />
         <p>
-          두 개의 선형층과 그 사이의 활성화 함수. 원 트랜스포머 논문 기준으로는 은닉 차원을 <b>d의 4배</b>로 늘리는 것이
-          기본형이었지만, 최근 Llama 계열은 <b>SwiGLU</b>라는 변형을 쓰고 <b>intermediate size가 항상 4d인 것도 아닙니다</b>.
-          모델마다 파라미터 수/성능 균형을 맞추려고 다르게 잡습니다 (예: Llama 3 8B는 d=4096, intermediate=14336 → 약 3.5d).
+          넓게 펼치는 이유는 <b>확인할 수 있는 패턴의 수</b>를 늘리기 위해서입니다. 칸이 14,336개면 한 층에서 14,336가지 패턴을 따로 점검할 수 있습니다.
+          그리고 MLP의 결과는 입력 벡터를 대체하지 않고 <b>입력에 더해집니다</b>. 원래 정보는 남고, MLP가 계산한 것이 그 위에 얹힙니다.
         </p>
-        <pre>{`# 원조 트랜스포머 FFN (bias 있는 경우)
+        <p>
+          교과서의 기본형은 행렬이 두 개입니다(펼치기 하나, 접기 하나). Llama 계열은 펼치는 행렬을 두 개 두는 변형을 써서 모두 세 개이고,
+          아래 심화에서 다룹니다.
+        </p>
+      </section>
+
+      <section id="mlp-token-independence" className="section">
+        <h3>가중치는 함께 쓰고, 계산은 따로 한다</h3>
+        <p>
+          MLP는 문장 안의 토큰 벡터를 <b>하나씩 따로</b> 통과시킵니다. 그런데 토큰마다 MLP가 따로 있는 것은 아닙니다.
+          한 층에는 MLP가 하나뿐이고, 모든 토큰이 <b>같은 <Term id="weight">가중치</Term></b>를 지나갑니다.
+          그래서 토큰 하나의 입력을 바꾸면 그 토큰의 출력만 바뀌고, 가중치를 조금 바꾸면 <b>모든 토큰의 출력이 함께</b> 바뀝니다.
+          아래에서 두 경우를 직접 확인해 보세요.
+        </p>
+        <MlpTokenIndependence />
+      </section>
+
+      <section id="mlp-params" className="section">
+        <h3>파라미터 대부분이 여기 있는 이유</h3>
+        <p>
+          행렬에 든 숫자의 개수는 <b>입력 숫자 개수 × 출력 숫자 개수</b>입니다. Llama 3 8B에서 펼치는 행렬 하나는
+          4,096 × 14,336 ≈ <b>5,900만 개</b>입니다. MLP에는 이런 행렬이 세 개라 한 층에 약 <b>1억 7,600만 개</b>가 들어갑니다.
+          같은 층의 어텐션 행렬들은 넓게 펼치지 않으므로 다 합쳐도 약 4,200만 개입니다. MLP가 4배쯤 큽니다.
+        </p>
+        <BlockParamBreakdown />
+        <div className="callout">
+          이 블록이 모델에 따라 32번에서 100번 넘게 쌓입니다. 그래서 "LLM의 <Term id="parameter">파라미터</Term>는 대부분 MLP에 있다"가 됩니다.
+          모델 파일의 크기도, 토큰 하나를 만들 때 메모리에서 읽어야 하는 양도 대부분 여기서 나옵니다.
+        </div>
+      </section>
+
+      <AdvancedSection
+        id="mlp-swiglu"
+        title="실제 구조: SwiGLU와 세 개의 행렬"
+        summary="Llama 계열이 쓰는 변형. 펼치는 행렬을 둘로 나눠, 한쪽이 다른 쪽을 얼마나 통과시킬지 정합니다."
+        prereq="위 '펼치기 → 걸러내기 → 접기'를 읽고 오면 무엇이 달라졌는지 바로 보입니다."
+      >
+        <section className="section">
+          <p>
+            원 트랜스포머 논문은 숫자 개수를 <b>d의 4배</b>로 펼치는 것이 기본형이었습니다. 최근 Llama 계열은 <b>SwiGLU</b>라는 변형을 쓰고,
+            펼친 폭(intermediate size)도 항상 4d는 아닙니다. 모델마다 파라미터 수와 성능의 균형에 맞춰 다르게 잡습니다
+            (예: Llama 3 8B는 d=4096, intermediate=14336 → 약 3.5d).
+          </p>
+          <pre>{`# 원조 트랜스포머 FFN (bias 있는 경우)
 h = σ(x @ W1 + b1)   # [d]  → [k·d]   (확장, k는 모델별. 예전엔 4)
 y = h @ W2 + b2      # [k·d] → [d]    (축소)
 
@@ -38,72 +116,103 @@ gate = x @ W_gate    # [d] → [k·d]
 up   = x @ W_up      # [d] → [k·d]
 h    = SiLU(gate) * up            # element-wise (Gated Linear Unit)
 y    = h @ W_down    # [k·d] → [d]`}</pre>
-        <div className="callout">
-          SwiGLU는 <b>세 개의 큰 행렬</b>(<span className="mono">W_gate, W_up, W_down</span>)로 구성됩니다.
-          같은 파라미터 예산을 유지하려고 <b>intermediate size를 살짝 줄여</b> 잡는 경우가 많고(예: 4d 대신 ~2.7d~3.5d 정도),
-          그래서 파라미터 배분 표에서 FFN 항목이 <span className="mono">3 · k · d²</span> 형태로 계산됩니다.
-        </div>
-        <SwiGluDiagram />
-      </section>
+          <div className="callout">
+            SwiGLU는 <b>세 개의 큰 행렬</b>(<span className="mono">W_gate, W_up, W_down</span>)로 구성됩니다.
+            같은 파라미터 예산을 유지하려고 <b>intermediate size를 살짝 줄여</b> 잡는 경우가 많고(예: 4d 대신 ~2.7d~3.5d 정도),
+            그래서 파라미터 배분 표에서 FFN 항목이 <span className="mono">3 · k · d²</span> 형태로 계산됩니다.
+          </div>
+          <SwiGluDiagram />
+        </section>
+      </AdvancedSection>
 
-      <section id="mlp-token-independence" className="section">
-        <h3>토큰 독립 처리 · 공유 가중치</h3>
-        <p>
-          MLP는 시퀀스의 각 토큰 벡터를 <b>독립적으로</b> 통과시킵니다. 그런데 세 토큰이 통과하는 MLP는 모두 <b>같은 가중치</b>예요.
-          하나의 토큰 벡터를 바꿔도 다른 토큰의 출력은 그대로지만, 공유 가중치를 조금 바꾸면 <b>모든 토큰의 출력이 함께</b> 바뀝니다.
-        </p>
-        <MlpTokenIndependence />
-      </section>
-
-      <section id="mlp-params" className="section">
-        <h3>파라미터 대부분이 여기 있는 이유</h3>
-        <BlockParamBreakdown />
-        <div className="callout">
-          <b>FFN이 attention의 ~4배</b> 크기입니다. GQA로 KV 사영이 줄었고 SwiGLU로 FFN 행렬이 세 개(gate/up/down)로 늘어난 결과예요.
-          이 블록이 32~80~126번 쌓이니 "LLM 무게는 대부분 FFN"이 됩니다.
-        </div>
-      </section>
-
-      <section id="mlp-inference" className="section">
-        <h3>추론 시 물리적으로 무슨 일이?</h3>
-        <p>
-          d=4096, intermediate=14336(Llama 3 8B 기준), 배치 1이면 <b>SwiGLU MLP 한 번은 세 개의 큰 MatMul</b>입니다
-          — <span className="mono">x @ W_gate</span>, <span className="mono">x @ W_up</span>,
-          그리고 <span className="mono">h @ W_down</span>. 이 가중치를 HBM에서 텐서 코어로 스트리밍하면서 곱합니다.
-          이 부분이 앞서 배운 <b>HBM 대역폭 병목</b>과 <b>텐서 코어의 존재 이유</b>가 만나는 지점이에요.
-        </p>
-      </section>
+      <AdvancedSection
+        id="mlp-inference"
+        title="추론할 때 하드웨어에서 일어나는 일"
+        summary="MLP 한 번은 큰 행렬 곱 세 번입니다. 메모리 장과 행렬 곱 장의 내용이 여기서 만납니다."
+        prereq="메모리 계층 · 행렬 곱 장을 보고 오면 용어가 익숙합니다."
+      >
+        <section className="section">
+          <p>
+            d=4096, intermediate=14336(Llama 3 8B 기준), 배치 1이면 <b>SwiGLU MLP 한 번은 세 개의 큰 행렬 곱</b>입니다
+            — <span className="mono">x @ W_gate</span>, <span className="mono">x @ W_up</span>,
+            그리고 <span className="mono">h @ W_down</span>. 이 가중치를 HBM에서 텐서 코어로 흘려보내면서 곱합니다.
+            앞서 배운 <b>HBM 대역폭 병목</b>과 <b>텐서 코어의 존재 이유</b>가 만나는 지점입니다.
+          </p>
+        </section>
+      </AdvancedSection>
 
       <Quiz
         chapterId="mlp"
         questions={[
           {
-            q: 'FFN(MLP)의 계산은 시퀀스 안의 다른 토큰과 <b>어떻게</b> 상호작용하는가?',
+            q: 'MLP(FFN)의 계산은 문장 안의 다른 토큰과 어떻게 상호작용하는가?',
             options: [
               '모든 토큰이 서로를 참조한다',
-              '토큰마다 독립적으로 같은 W_gate/W_up/W_down 행렬을 통과할 뿐, 다른 토큰의 정보는 섞지 않는다',
+              '토큰마다 따로, 같은 가중치를 통과할 뿐 다른 토큰의 정보는 섞지 않는다',
               '앞 토큰만 참조한다',
               '뒤 토큰만 참조한다',
             ],
             answer: 1,
-            explain: '토큰 사이 정보를 섞는 건 attention의 몫이에요. FFN은 각 토큰 벡터를 독립적으로 확장·비선형·축소합니다.',
-            review: { label: '구조', href: 'mlp-structure' },
+            explain: '토큰 사이의 정보를 섞는 것은 어텐션의 몫입니다. MLP는 각 토큰 벡터를 따로 펼치고, 걸러내고, 접습니다.',
+            review: { label: '가중치는 함께 쓰고, 계산은 따로 한다', href: 'mlp-token-independence' },
           },
           {
-            q: '전체 파라미터에서 FFN이 가장 큰 비중을 차지하는 이유로 가장 알맞은 것은?',
+            q: '전체 파라미터에서 MLP가 가장 큰 비중을 차지하는 이유로 가장 알맞은 것은?',
             options: [
               '어텐션에 학습 파라미터가 아예 없어서',
-              'intermediate 차원이 d의 여러 배가 되고 SwiGLU는 그런 큰 행렬이 세 개라 3·k·d² 규모로 커지기 때문',
-              'FFN이 무한 반복돼서',
+              '벡터를 몇 배로 펼치는 큰 행렬이 여러 개(Llama 계열은 세 개) 있기 때문',
+              'MLP가 무한 반복돼서',
               '이름이 길어서',
             ],
             answer: 1,
-            explain: 'Attention의 QKVO 파라미터(~4d²)에 비해 FFN(SwiGLU)은 3·k·d²로 훨씬 큽니다. 이 블록이 층 수만큼 쌓이니 FFN이 지배적이죠.',
-            review: { label: '파라미터 대부분이 여기', href: 'mlp-params' },
+            explain: '행렬의 크기는 입력 개수 × 출력 개수입니다. Llama 3 8B에서 MLP는 4,096 × 14,336짜리 행렬 세 개(약 1억 7,600만), 어텐션은 다 합쳐 약 4,200만입니다. 이 블록이 층 수만큼 쌓입니다.',
+            review: { label: '파라미터 대부분이 여기 있는 이유', href: 'mlp-params' },
           },
         ]}
       />
     </>
+  )
+}
+
+// 펼치기 → 걸러내기 → 접기를 칸 수로 보여 주는 정적 그림. 8칸 → 28칸은 Llama 3 8B의 실제 비율(약 3.5배)이다.
+// 어느 칸이 꺼지는지는 설명용으로 정한 무늬다.
+const EC_NARROW = 8
+const EC_WIDE = 28
+const EC_OFF = new Set([1, 2, 5, 7, 8, 11, 12, 13, 16, 18, 19, 22, 24, 25, 27])
+
+function ExpandContractVisual() {
+  const cell = (on: boolean, color: string, key: number) => (
+    <span
+      key={key}
+      style={{
+        width: 12, height: 18, borderRadius: 3, flex: '0 0 auto',
+        background: on ? color : '#1a1a20',
+        border: `1px solid ${on ? color : '#2a2a33'}`,
+        opacity: on ? 0.85 : 1,
+      }}
+    />
+  )
+  const row = (label: string, note: string, cells: React.ReactNode) => (
+    <div style={{ display: 'grid', gap: 4 }}>
+      <div style={{ fontSize: 13 }}>
+        <b>{label}</b> <span className="dim">{note}</span>
+      </div>
+      <div style={{ display: 'flex', gap: 3, flexWrap: 'wrap' }}>{cells}</div>
+    </div>
+  )
+  return (
+    <div className="card padded" style={{ margin: '16px 0' }}>
+      <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 4 }}>벡터의 폭이 어떻게 바뀌나</div>
+      <div className="dim" style={{ fontSize: 13, marginBottom: 14 }}>
+        칸 하나를 숫자 512개로 보면 Llama 3 8B의 실제 비율입니다. 어느 칸이 꺼지는지는 설명용으로 정한 무늬이고, 실제로는 입력마다 달라집니다.
+      </div>
+      <div style={{ display: 'grid', gap: 14 }}>
+        {row('입력', '· 숫자 4,096개', Array.from({ length: EC_NARROW }, (_, i) => cell(true, '#7c5cff', i)))}
+        {row('① 펼치기', '· 14,336개. 칸마다 패턴 하나의 점수', Array.from({ length: EC_WIDE }, (_, i) => cell(true, '#00ffb0', i)))}
+        {row('② 걸러내기', '· 점수가 낮은 칸은 꺼짐', Array.from({ length: EC_WIDE }, (_, i) => cell(!EC_OFF.has(i), '#00ffb0', i)))}
+        {row('③ 접기', '· 다시 4,096개. 입력에 더해짐', Array.from({ length: EC_NARROW }, (_, i) => cell(true, '#ffb84d', i)))}
+      </div>
+    </div>
   )
 }
 
@@ -180,14 +289,14 @@ function MlpTokenIndependence() {
         <div>
           <div style={{ fontSize: 15, fontWeight: 600 }}>토큰별 독립 통과 · 공유 가중치</div>
           <div className="dim" style={{ fontSize: 13 }}>
-            세 토큰이 각각 다른 색 줄로 <b>같은 SwiGLU 미니 모형</b>을 통과합니다. d=4, hidden=6 (교육용 축소).
+            세 토큰이 각각 다른 색 줄로 <b>같은 작은 MLP</b>를 통과합니다. 입력 숫자 4개, 펼친 폭 6칸 (교육용 축소).
           </div>
         </div>
       </div>
 
       <div className="callout" style={{ fontSize: 12, marginBottom: 10 }}>
-        <b>교육용 축소 모형입니다.</b> 실제 LLM은 d≈4096, hidden≈14336, 토큰 수백~수만 개.
-        여기 슬라이더는 <b>실제 SwiGLU 순전파</b>를 브라우저에서 그대로 실행합니다 — 다만 가중치와 차원만 손으로 정한 값입니다.
+        <b>교육용 축소 모형입니다.</b> 실제 LLM은 입력 숫자 약 4,096개, 펼친 폭 약 14,336칸, 토큰 수백~수만 개입니다.
+        아래 슬라이더는 <b>실제 MLP 계산</b>(심화에서 다루는 SwiGLU 구조)을 브라우저에서 그대로 실행합니다. 가중치와 크기만 손으로 정한 값입니다.
       </div>
 
       {/* 세 토큰 각각의 흐름 */}
@@ -207,7 +316,7 @@ function MlpTokenIndependence() {
             >
               <span className="mono" style={{ color: rowColor, fontSize: 11, marginRight: 6 }}>T{ti + 1}</span>
               <MiniVector values={x} label="입력 x" color={rowColor} />
-              <span className="mono mute" style={{ fontSize: 12, margin: '0 4px' }}>→ 공유 SwiGLU →</span>
+              <span className="mono mute" style={{ fontSize: 12, margin: '0 4px' }}>→ 같은 MLP →</span>
               <MiniVector values={y} label="출력 y" color={rowColor} />
             </button>
           )
@@ -217,7 +326,7 @@ function MlpTokenIndependence() {
       <div className="grid-2" style={{ gap: 12, marginTop: 12 }}>
         <div className="card padded" style={{ padding: '10px 12px' }}>
           <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>
-            선택된 토큰 T{selectedToken + 1}의 입력 차원 하나만 바꿔 보세요
+            선택된 토큰 T{selectedToken + 1}의 입력 숫자 하나만 바꿔 보세요
           </div>
           <div className="hstack" style={{ gap: 4, marginBottom: 6, flexWrap: 'wrap' }}>
             {tokens[selectedToken].map((_, d) => (
@@ -253,7 +362,7 @@ function MlpTokenIndependence() {
         </div>
 
         <div className="card padded" style={{ padding: '10px 12px' }}>
-          <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>공유 가중치 스케일 (W_down 전체에 +값 적용)</div>
+          <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>함께 쓰는 가중치 바꾸기 (접는 행렬 전체에 같은 값을 더함)</div>
           <div className="hstack">
             <span className="mono dim" style={{ fontSize: 11, width: 40 }}>Δw</span>
             <input
@@ -283,7 +392,7 @@ function MlpTokenIndependence() {
       </div>
 
       <div className="dim" style={{ fontSize: 12, marginTop: 8, lineHeight: 1.7 }}>
-        Q1. 토큰마다 다른 MLP를 학습하는가? → <b>아니오. 한 층의 W_gate·W_up·W_down은 모든 토큰이 공유</b>합니다.<br />
+        Q1. 토큰마다 다른 MLP를 학습하는가? → <b>아니오. 한 층의 MLP 행렬은 모든 토큰이 함께 씁니다.</b><br />
         Q2. 토큰 하나를 바꿨을 때 어느 출력이 직접 영향을 받는가? → <b>그 토큰의 출력뿐</b>입니다 (MLP 층만 놓고 볼 때).
       </div>
     </div>

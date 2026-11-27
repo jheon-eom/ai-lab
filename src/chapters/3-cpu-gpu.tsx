@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { AdvancedSection } from '../components/AdvancedSection'
 import { ChapterHeader } from '../components/ChapterHeader'
 import { ChapterTerms } from '../components/ChapterTerms'
 import { LearningObjectives } from '../components/LearningObjectives'
@@ -10,117 +11,183 @@ export function CpuGpuChapter() {
       <ChapterHeader
         eyebrow="03 · 하드웨어"
         title="CPU와 GPU: 왜 AI는 GPU를 원하는가"
-        lead="CPU는 소수 정예 프로세서로 복잡한 로직을, GPU는 수만 개의 단순한 코어로 같은 연산을 병렬로 처리합니다. 신경망은 곱셈-덧셈이 대부분이라 후자가 압도적으로 유리합니다."
+        lead="CPU는 무엇이든 처리하는 뛰어난 일꾼 몇 명이고, GPU는 단순한 일만 하는 일꾼 수천 명입니다. 신경망 계산은 같은 곱셈과 덧셈을 엄청나게 많이 반복하는 일이라, 일꾼이 많은 쪽이 훨씬 유리합니다."
       />
 
       <LearningObjectives items={[
-        'CPU와 GPU의 설계 철학(소수 정예 vs 대규모 병렬)의 차이를 한 문장으로 말한다.',
-        '왜 "같은 연산을 다른 데이터에 반복"하는 신경망이 GPU와 잘 맞는지 설명한다.',
-        'SIMT/warp의 개념과, branch divergence·memory coalescing이 왜 GPU 성능을 좌우하는지 감각을 얻는다.',
+        'CPU와 GPU의 설계 차이(뛰어난 코어 몇 개 vs 단순한 코어 수천 개)를 한 문장으로 말한다.',
+        '어떤 일이 "나눠서 동시에 할 수 있는 일"인지 구분하고, 신경망 계산이 왜 그런 일인지 설명한다.',
+        '스펙 표의 코어 수와 FLOPS가 무엇을 뜻하는지 읽고, 그 숫자가 최댓값이라는 점을 안다.',
+        '(심화) GPU가 스레드를 32개씩 묶어 실행하는 방식과, 그 때문에 느려지는 두 가지 경우를 안다.',
       ]} />
 
       <ChapterTerms ids={['latency', 'bandwidth', 'batch']} />
 
+      <section id="cpu-gpu-design" className="section">
+        <h3>일꾼 몇 명 vs 일꾼 수천 명</h3>
+        <p>
+          앞 장에서 게이트를 쌓아 덧셈기와 곱셈기를 만들었습니다. 이런 회로를 모아 계산을 실제로 수행하는 장치 하나를 <b>코어</b>라고 부릅니다.
+          CPU와 GPU는 둘 다 코어의 묶음이고, 다른 점은 <b>어떤 코어를 몇 개 넣었느냐</b>입니다.
+        </p>
+        <div className="grid-2">
+          <div className="card">
+            <div className="chip" style={{ marginBottom: 8 }}>CPU · 뛰어난 코어 몇 개</div>
+            <div className="dim" style={{ fontSize: 13 }}>
+              코어가 10개 안팎입니다. 하나하나가 빠르고, 조건에 따라 다음에 할 일이 계속 달라지는 복잡한 작업을 잘 처리합니다.
+              운영체제나 웹 브라우저처럼 이것저것 판단할 것이 많은 프로그램이 여기에 맞습니다.
+            </div>
+          </div>
+          <div className="card">
+            <div className="chip" style={{ marginBottom: 8 }}>GPU · 단순한 코어 수천 개</div>
+            <div className="dim" style={{ fontSize: 13 }}>
+              코어가 수천에서 수만 개입니다. 하나하나는 단순하지만, 같은 계산을 한꺼번에 처리합니다.
+              원래는 화면의 픽셀 수백만 개의 색을 동시에 계산하려고 만든 장치입니다(Graphics Processing Unit).
+            </div>
+          </div>
+        </div>
+        <p style={{ marginTop: 14 }}>
+          어려운 문제 하나는 전문가 한 명이 푸는 것이 빠릅니다. 쉬운 곱셈 문제 1만 개는 1만 명이 하나씩 나눠 푸는 것이 빠릅니다.
+          CPU는 앞의 경우에, GPU는 뒤의 경우에 맞춰 만든 장치입니다.
+        </p>
+      </section>
+
       <section id="cpu-gpu-parallel" className="section">
         <h3>같은 일을 하는 두 방식</h3>
         <p>
-          아래 시뮬레이션은 4×4 픽셀 그리드에 같은 함수를 적용합니다.
-          CPU는 순서대로(1픽셀/틱), GPU는 한 번에(16픽셀/틱) 처리합니다.
+          아래 시뮬레이션은 가로세로 4칸, 모두 16개의 픽셀에 같은 계산을 적용합니다.
+          CPU는 한 박자(틱)에 한 칸씩 순서대로, GPU는 한 박자에 16칸을 한꺼번에 처리합니다.
+          이렇게 여러 계산을 동시에 하는 것을 <b>병렬 처리</b>라고 합니다.
         </p>
         <ParallelismDemo />
       </section>
 
+      <section id="cpu-gpu-why-nn" className="section">
+        <h3>신경망은 왜 GPU에 맞는가</h3>
+        <p>
+          일을 나눠서 동시에 하려면 조건이 하나 있습니다. <b>각 조각이 다른 조각의 결과를 기다리지 않아야 합니다.</b>
+          위 시뮬레이션의 픽셀이 그렇습니다. 3번 칸의 색을 계산하는 데 2번 칸의 결과가 필요하지 않습니다.
+        </p>
+        <p>
+          신경망 계산도 같은 종류의 일입니다. 뒤에서 자세히 보겠지만, LLM이 답을 만들 때 하는 일의 대부분은
+          <b> 숫자 두 개를 곱해서 더하는 계산</b>을 수십억 번 반복하는 것입니다. 곱셈 하나하나는 다른 곱셈의 결과를 기다리지 않습니다.
+          그래서 코어가 많을수록 그만큼 한꺼번에 처리할 수 있습니다.
+        </p>
+        <p>
+          반대로 "앞 단계의 결과를 봐야 다음에 무엇을 할지 정해지는" 일은 나눌 수 없습니다. 이런 일은 코어가 아무리 많아도 빨라지지 않고,
+          코어 하나가 빠른 CPU가 유리합니다. 그래서 실제 컴퓨터는 둘을 함께 씁니다.
+          CPU가 전체 진행을 맡고, 양이 많은 반복 계산만 GPU에 넘깁니다.
+        </p>
+      </section>
+
       <section id="cpu-gpu-numbers" className="section">
-        <h3>수치 비교 (러프하게)</h3>
+        <h3>숫자로 보면 (대략)</h3>
+        <p>
+          계산 장치의 성능은 흔히 <b>FLOPS</b>로 나타냅니다. 1초에 할 수 있는 소수 계산(곱셈이나 덧셈)의 횟수입니다.
+          앞에 붙는 G는 10억, T는 1조입니다. 1,000 GFLOPS는 초당 1조 번, 989 TFLOPS는 초당 989조 번입니다.
+        </p>
         <div className="grid-2">
           <Chip
             title="Apple M4 Pro (CPU)"
             rows={[
-              ['코어 수', '10~14 (performance/efficiency)'],
-              ['클럭', '~4.5 GHz'],
-              ['SIMD/AMX FP32 GFLOPS', '~1,000 (per-core SIMD/AMX 지원 시 그 이상 가능)'],
-              ['특화', '복잡한 분기·낮은 레이턴시·단발 처리'],
+              ['코어 수', '10~14'],
+              ['초당 계산 횟수', '~1,000 GFLOPS (약 1조 번)'],
+              ['잘하는 일', '조건에 따라 갈라지는 복잡한 일, 빠른 응답'],
             ]}
           />
           <Chip
             title="NVIDIA H100 SXM (GPU)"
             rows={[
-              ['SM 수', '132'],
-              ['CUDA 코어', '16,896'],
-              ['FP16 Tensor TFLOPS (dense)', '~989.5'],
-              ['FP16 Tensor TFLOPS (2:4 sparse)', '~1,979'],
-              ['특화', '동일 연산의 초대량 병렬'],
+              ['코어 수', '16,896'],
+              ['초당 계산 횟수', '~989 TFLOPS (약 989조 번)'],
+              ['잘하는 일', '같은 계산의 초대량 동시 처리'],
             ]}
           />
         </div>
         <div className="callout warn">
-          <b>표의 숫자는 제조사 스펙 시트 기준의 peak 값입니다.</b>
-          같은 "TFLOPS"라도 <b>dense vs sparse</b>, <b>fp16 vs fp8/fp4</b>, <b>tensor core vs 일반 CUDA core</b>에 따라
-          크게 달라지고, 실제 커널이 이 값에 도달하는 경우는 잘 조율된 대형 MatMul 정도예요. Attention·norm·small-batch decode에서는
-          이보다 훨씬 낮게 나옵니다. "대략 1,000배 이상 차이"는 <b>이상적 조건의 상한 비교</b> 정도로 받아들여 주세요.
+          <b>표의 숫자는 제조사가 밝힌 최댓값입니다.</b> 가장 잘 맞는 작업(크기가 큰 행렬 곱)을 이상적인 조건에서 돌릴 때의 값이고,
+          실제 작업에서는 이보다 낮게 나옵니다. "약 1,000배 차이"는 <b>상한끼리의 비교</b>로 받아들이세요.
+          GPU 쪽 숫자는 일반 코어가 아니라 AI 계산 전용 회로(텐서 코어)를 기준으로 한 값이고, 이 회로는 행렬 곱 장에서 다룹니다.
         </div>
       </section>
 
-      <section id="cpu-gpu-simt" className="section">
-        <h3>SIMT: 한 명령을 여러 스레드가</h3>
-        <p>
-          GPU의 실행 모델은 <b>SIMT</b>(Single Instruction, Multiple Threads)입니다. 하나의 명령(예: <span className="mono">a = b + c</span>)이 발행되면,
-          <b> 32개 스레드(NVIDIA warp)</b>가 각자 다른 데이터로 동시에 실행합니다.
-          이것이 행렬 곱과 잘 맞물립니다. 행렬 곱은 <b>같은 명령을 다른 데이터에</b> 적용하는 대표 예시니까요.
-        </p>
-        <div className="callout warn">
-          <b>SIMT가 못 견디는 두 가지</b>
-          <ul style={{ margin: '8px 0 0', paddingLeft: 18, lineHeight: 1.8 }}>
-            <li><b>Branch divergence</b>: 같은 warp 안의 스레드들이 서로 다른 <span className="mono">if</span> 분기를 타면,
-              GPU는 분기를 <b>순차 실행</b>합니다. 32 스레드가 다 다른 길을 타면 사실상 병렬성이 사라져요.
-              그래서 GPU 커널은 데이터 종속 분기를 최대한 피하도록 짭니다.</li>
-            <li><b>Memory coalescing</b>: 같은 warp의 스레드들이 <b>연속된 메모리 주소</b>를 읽으면 HBM 트랜잭션 하나로 묶여 최대 대역폭이 나옵니다.
-              반대로 스레드들이 흩어진 주소를 읽으면 트랜잭션이 여러 번 쪼개져 실효 대역폭이 급락합니다.
-              LLM 커널이 텐서 레이아웃과 stride에 예민한 이유가 여기 있어요.</li>
-          </ul>
-        </div>
-        <WarpDivergenceDemo />
-        <CoalescingDemo />
-      </section>
+      <AdvancedSection
+        id="cpu-gpu-simt"
+        title="GPU 안쪽: 스레드 32개가 한 명령을 함께 실행한다 (SIMT)"
+        summary="GPU가 수만 개의 계산을 실제로 어떻게 묶어 돌리는지, 그리고 그 방식 때문에 느려지는 두 가지 경우."
+        prereq="GPU용 코드를 직접 다룰 때 필요한 내용입니다. 메모리 계층 장을 보고 오면 대역폭 이야기가 잘 읽힙니다."
+      >
+        <section className="section">
+          <p>
+            GPU의 실행 모델은 <b>SIMT</b>(Single Instruction, Multiple Threads)입니다. 스레드는 실행 흐름 하나를 가리키는 말입니다.
+            하나의 명령(예: <span className="mono">a = b + c</span>)이 내려지면, <b>스레드 32개의 묶음(NVIDIA는 warp라고 부릅니다)</b>이
+            각자 다른 데이터로 그 명령을 동시에 실행합니다.
+            행렬 곱은 <b>같은 명령을 다른 데이터에</b> 적용하는 대표적인 일이라 이 방식과 잘 맞습니다.
+          </p>
+          <div className="callout warn">
+            <b>SIMT가 못 견디는 두 가지</b>
+            <ul style={{ margin: '8px 0 0', paddingLeft: 18, lineHeight: 1.8 }}>
+              <li><b>Branch divergence (분기 갈림)</b>: 같은 warp 안의 스레드들이 서로 다른 <span className="mono">if</span> 분기를 타면,
+                GPU는 분기를 <b>하나씩 차례로</b> 실행합니다. 32개 스레드가 모두 다른 길을 타면 사실상 병렬성이 사라집니다.
+                그래서 GPU에서 도는 함수(커널)는 데이터에 따라 갈라지는 분기를 최대한 피하도록 짭니다.</li>
+              <li><b>Memory coalescing (메모리 접근 묶기)</b>: 같은 warp의 스레드들이 <b>연속된 메모리 주소</b>를 읽으면
+                GPU 메모리(HBM)에 보내는 읽기 요청 하나로 묶여 최대 대역폭이 나옵니다.
+                반대로 흩어진 주소를 읽으면 요청이 여러 번으로 쪼개져 실제 대역폭이 크게 떨어집니다.
+                LLM용 커널이 데이터를 메모리에 어떤 순서로 놓는지에 예민한 이유입니다.</li>
+            </ul>
+          </div>
+          <WarpDivergenceDemo />
+          <CoalescingDemo />
+        </section>
+        <section className="section">
+          <h4>스펙 표를 더 정확히 읽기</h4>
+          <p>
+            H100의 코어 16,896개는 <b>SM(Streaming Multiprocessor)</b>이라는 단위 132개에 나뉘어 들어 있습니다.
+            위 표의 ~989 TFLOPS는 fp16 정밀도, 텐서 코어, 0이 거의 없는 행렬(dense) 기준입니다.
+            같은 "TFLOPS"라도 <b>dense vs sparse</b>(절반이 0인 2:4 sparse 행렬이면 ~1,979), <b>fp16 vs fp8/fp4</b>,
+            <b> 텐서 코어 vs 일반 CUDA 코어</b>에 따라 크게 달라집니다.
+            실제 커널이 이 값에 가까이 가는 것은 잘 조율된 대형 행렬 곱 정도이고, attention · norm · 작은 배치의 decode에서는 훨씬 낮게 나옵니다.
+          </p>
+        </section>
+      </AdvancedSection>
 
       <Quiz
         chapterId="cpu-gpu"
         questions={[
           {
-            q: '"CPU와 GPU"의 설계 철학 차이로 가장 알맞은 것은?',
+            q: '"CPU와 GPU"의 설계 차이로 가장 알맞은 것은?',
             options: [
               'CPU는 병렬, GPU는 순차 처리',
-              'CPU는 소수 정예 코어로 복잡한 분기를, GPU는 대규모 병렬로 같은 연산 반복을 잘 처리',
+              'CPU는 뛰어난 코어 몇 개로 복잡한 분기를, GPU는 단순한 코어 수천 개로 같은 계산의 반복을 잘 처리',
               '둘 다 같은 구조',
               'GPU는 정수만, CPU는 실수만 처리',
             ],
             answer: 1,
-            explain: 'CPU는 강력한 코어 몇 개(복잡·저지연에 강함), GPU는 단순한 코어를 수만 개(같은 연산 병렬에 강함). 신경망은 후자에 맞아요.',
-            review: { label: '같은 일을 하는 두 방식', href: 'cpu-gpu-parallel' },
+            explain: 'CPU는 강력한 코어 몇 개(복잡한 일, 빠른 응답에 강함), GPU는 단순한 코어 수천~수만 개(같은 계산의 동시 처리에 강함)입니다. 신경망은 후자에 맞습니다.',
+            review: { label: '일꾼 몇 명 vs 일꾼 수천 명', href: 'cpu-gpu-design' },
           },
           {
-            q: 'GPU의 warp 안에서 스레드들이 서로 다른 if 분기를 타면 어떤 일이 벌어지는가?',
+            q: '다음 중 GPU로 나눠 처리하기에 가장 알맞은 일은?',
             options: [
-              '문제 없이 병렬 실행',
-              '분기를 순차 실행해 병렬성이 떨어짐 (branch divergence)',
-              '스레드가 죽음',
-              'CPU가 대신 처리',
+              '앞 단계의 결과를 봐야 다음 단계가 정해지는 일',
+              '서로 결과를 기다릴 필요가 없는 같은 계산을 수백만 번 하는 일',
+              '딱 한 번만 하면 되는 아주 복잡한 판단',
+              '사용자의 입력을 기다리는 일',
             ],
             answer: 1,
-            explain: '같은 warp의 32 스레드는 같은 명령을 실행해요. 다른 분기를 타면 각 분기를 순차 실행해 병렬성이 사라집니다.',
-            review: { label: 'SIMT', href: 'cpu-gpu-simt' },
+            explain: '나눠서 동시에 하려면 각 조각이 다른 조각의 결과를 기다리지 않아야 합니다. 신경망의 곱셈·덧셈이 그런 일입니다.',
+            review: { label: '신경망은 왜 GPU에 맞는가', href: 'cpu-gpu-why-nn' },
           },
           {
-            q: 'Memory coalescing이 잘 되는 접근 패턴은?',
+            q: 'H100의 "약 989 TFLOPS"라는 숫자는 어떻게 받아들여야 하는가?',
             options: [
-              '32개 스레드가 무작위 주소를 읽는 경우',
-              '32개 스레드가 연속된 32개 주소를 읽는 경우 → 하나의 HBM 트랜잭션으로 묶임',
-              '스레드 하나만 읽는 경우',
-              '모든 스레드가 같은 값만 씀',
+              '어떤 작업에서든 항상 나오는 속도',
+              '가장 잘 맞는 작업을 이상적인 조건에서 돌릴 때의 최댓값이고, 실제 작업에서는 더 낮다',
+              'CPU보다 느리다는 뜻',
+              '메모리 용량을 나타내는 숫자',
             ],
             answer: 1,
-            explain: '연속된 주소를 읽으면 트랜잭션이 하나로 묶여 실효 대역폭이 최대가 됩니다. LLM 커널이 stride/레이아웃에 예민한 이유예요.',
-            review: { label: 'SIMT', href: 'cpu-gpu-simt' },
+            explain: 'FLOPS는 초당 계산 횟수이고, 스펙 표의 값은 제조사가 밝힌 최댓값입니다. "약 1,000배"는 상한끼리의 비교입니다.',
+            review: { label: '숫자로 보면 (대략)', href: 'cpu-gpu-numbers' },
           },
         ]}
       />
@@ -182,7 +249,7 @@ function ParallelismDemo() {
       </div>
 
       <div className="dim" style={{ fontSize: 13, marginTop: 12 }}>
-        CPU는 한 틱에 1픽셀씩 순차, GPU는 첫 틱에 16픽셀을 한꺼번에. 실제 GPU는 이것을 <b>수만 개 코어</b>로 확장한 것입니다.
+        CPU는 한 박자(틱)에 1픽셀씩 차례로, GPU는 첫 박자에 16픽셀을 한꺼번에. 실제 GPU는 이것을 <b>수만 개 코어</b>로 확장한 것입니다.
       </div>
     </div>
   )

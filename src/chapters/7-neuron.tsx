@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { AdvancedSection } from '../components/AdvancedSection'
 import { ChapterHeader } from '../components/ChapterHeader'
 import { ChapterTerms } from '../components/ChapterTerms'
 import { LabShortcut } from '../components/LabShortcut'
@@ -13,28 +14,63 @@ export function NeuronChapter() {
     <>
       <ChapterHeader
         eyebrow="07 · 신경망"
-        title="뉴런 한 개: y = σ(Wx + b)"
-        lead="여기서부터는 하드웨어가 아니라 그 위에서 돌아가는 수학입니다. 뉴런 하나는 입력에 가중치를 곱해 더하고, 비선형 함수를 통과시킨 결과입니다. 이게 다예요."
+        title="뉴런 한 개: 곱하고, 더하고, 걸러낸다"
+        lead="여기서부터는 하드웨어가 아니라 그 위에서 돌아가는 계산입니다. 뉴런 하나는 입력 숫자들에 가중치를 곱해 더하고, 그 합을 함수 하나에 통과시킵니다. 신경망은 이 작은 계산을 엄청나게 많이 쌓은 것입니다."
       />
 
       <LearningObjectives items={[
-        '뉴런 하나의 정의 y = σ(Wx + b)에서 W, x, b, σ의 역할을 각각 설명한다.',
-        '층을 쌓을 때 비선형 함수(σ)가 없으면 왜 표현력이 늘어나지 않는지 말할 수 있다.',
-        '여러 뉴런을 한 층으로 묶으면 그것이 곧 행렬 곱임을 이해한다.',
-        '4장의 "가중치"와 이 챕터의 W가 같은 대상임을 인식한다.',
+        '뉴런 하나의 계산을 세 단계(곱하기 → 더하기 → 걸러내기)로 설명하고, 식 y = σ(Wx + b)의 각 기호와 연결한다.',
+        '같은 가중치에 입력을 바꾸는 것(추론)과, 가중치 자체를 바꾸는 것(학습)의 차이를 말한다.',
+        '층 사이에 활성화 함수가 없으면 층을 쌓아도 소용이 없는 이유를 설명한다.',
+        '뉴런 여러 개를 한 층으로 묶으면 그것이 곧 행렬 곱임을 이해한다.',
+        '메모리 계층 장의 "가중치"와 이 장의 W가 같은 대상임을 안다.',
       ]} />
 
       <ChapterTerms ids={['neuron', 'weight', 'bias', 'activation-fn', 'activation', 'training', 'inference', 'vector']} />
 
       <LabShortcut anchor="weight-lab" label="가중치 실습으로 바로가기" />
 
+      <section id="neuron-what" className="section">
+        <h3>뉴런 하나가 하는 일</h3>
+        <p>
+          <Term id="neuron">뉴런</Term>은 숫자 몇 개를 받아 숫자 하나를 내놓는 작은 계산입니다. 이름은 뇌의 신경세포에서 빌렸지만, 하는 일은 산수 세 단계입니다.
+        </p>
+        <ol style={{ color: 'var(--text-dim)', lineHeight: 1.9, paddingLeft: 20, maxWidth: 780 }}>
+          <li><b>곱하기.</b> 입력마다 정해진 숫자를 곱합니다. 이 숫자가 <Term id="weight">가중치</Term>입니다. 가중치가 크면 그 입력을 크게 반영하고, 0에 가까우면 거의 무시하고, 음수면 반대로 반영합니다.</li>
+          <li><b>더하기.</b> 곱한 결과를 모두 더하고, 숫자 하나를 더 더합니다. 이 숫자가 <Term id="bias">편향</Term>입니다. 입력과 상관없이 합계를 올리거나 내리는 기본값입니다.</li>
+          <li><b>걸러내기.</b> 합계를 <Term id="activation-fn">활성화 함수</Term>에 넣습니다. 가장 단순한 것(ReLU)은 "음수면 0, 양수면 그대로"입니다. 이렇게 나온 숫자가 뉴런의 출력입니다.</li>
+        </ol>
+        <p>
+          "우산을 챙길까"를 정하는 뉴런을 만든다고 해 봅시다. 입력은 비 올 확률 0.8과 바람 세기 0.3입니다.
+          비가 훨씬 중요하니 가중치는 2.0과 0.5로, 웬만하면 안 챙기도록 편향은 −1로 둡니다.
+        </p>
+        <pre>{`곱하기:   0.8 × 2.0 = 1.6
+          0.3 × 0.5 = 0.15
+더하기:   1.6 + 0.15 + (−1) = 0.75
+걸러내기: 양수이므로 0.75 그대로 출력`}</pre>
+        <p>
+          이것을 한 줄로 쓴 것이 <span className="mono">y = σ(Wx + b)</span>입니다.
+          <span className="mono"> x</span>는 입력들, <span className="mono">W</span>는 가중치들, <span className="mono">b</span>는 편향,
+          <span className="mono"> σ</span>(시그마)는 활성화 함수, <span className="mono">y</span>는 출력입니다.
+          실제 모델에서는 가중치와 편향을 사람이 정하지 않고 학습으로 찾습니다. 다음 장에서 다룹니다.
+        </p>
+      </section>
+
+      <section id="neuron-demo" className="section">
+        <h3>직접 계산해 보기 · 뉴런 한 개</h3>
+        <p>
+          입력과 가중치, 편향을 움직여 보세요. 가중치 하나를 음수로 바꾸면 그 입력이 커질 때 출력이 어떻게 됩니까?
+        </p>
+        <NeuronDemo />
+      </section>
+
       <section id="weight-flow" className="section">
         <h3>문장에서 확률까지 · 가중치는 어디에 있나</h3>
         <p>
-          LLM은 다음과 같은 여섯 단계를 거쳐 답을 만듭니다. <Term id="weight">가중치</Term>는 사람이 보이지 않는 04단계
-          "여러 층의 계산" 안에 자리 잡고, 그 조합이 다음 토큰 후보의 점수와 확률에 영향을 줍니다.
-          한 곡을 연주하는 음향 믹서를 떠올려 보면 편합니다 — 입력은 신호, 가중치는 손잡이 배치, 확률은 마지막에 흘러나오는 소리에 해당합니다.
-          단, 실제 가중치에는 사람이 이해할 수 있는 기능명("보컬", "저음")이 하나씩 붙어 있지 않고, 음수도 얼마든지 가능합니다.
+          LLM은 다음과 같은 여섯 단계를 거쳐 답을 만듭니다. <Term id="weight">가중치</Term>는 사람 눈에 보이지 않는 04단계
+          "여러 층의 계산" 안에 있고, 그 조합이 다음 토큰 후보의 점수와 확률을 정합니다.
+          음향 믹서를 떠올리면 편합니다. 입력은 들어오는 신호, 가중치는 손잡이들의 배치, 확률은 마지막에 나오는 소리입니다.
+          다만 실제 가중치에는 "보컬", "저음"처럼 사람이 알아볼 이름이 붙어 있지 않고, 음수도 얼마든지 있습니다.
         </p>
         <FlowDiagram />
       </section>
@@ -42,78 +78,99 @@ export function NeuronChapter() {
       <section id="weight-lab" className="section">
         <h3>바꾸면 무엇이 달라지는가 · 입력 vs 가중치 실습</h3>
         <p>
-          <b>같은 가중치</b>에서 입력만 바꾸면 <Term id="activation">활성값</Term>과 확률이 매번 새로 만들어집니다 —
-          이것이 <Term id="inference">추론</Term>의 축소판이에요. <b>같은 입력</b>에서 가중치를 옮기면 확률 분포 자체가
-          달라집니다 — <Term id="training">학습</Term>은 이 조작을 자동으로 반복하는 과정입니다. 두 가지를 번갈아 확인해 보세요.
+          <b>같은 가중치</b>에서 입력만 바꾸면 중간 계산값(<Term id="activation">활성값</Term>)과 확률이 매번 새로 만들어집니다.
+          이것이 <Term id="inference">추론</Term>의 축소판입니다. <b>같은 입력</b>에서 가중치를 옮기면 확률 분포 자체가 달라집니다.
+          <Term id="training">학습</Term>은 이 조작을 자동으로 반복하는 과정입니다. 두 가지를 번갈아 확인해 보세요.
         </p>
         <WeightLab />
       </section>
 
-      <section id="neuron-demo" className="section">
-        <h3>인터랙티브 뉴런 (한 개의 계산 자세히)</h3>
-        <NeuronDemo />
-      </section>
-
       <section id="neuron-nonlinear" className="section">
-        <h3>왜 비선형?</h3>
+        <h3>왜 활성화 함수가 필요한가</h3>
         <p>
-          여기서 <span className="mono">W</span>가 바로 4장에서 말한 <Term id="weight">가중치</Term>이고, <span className="mono">b</span>는 <Term id="bias">편향</Term>이에요.
-          <span className="mono"> Wx + b</span>만 계속 쌓으면 결국 <span className="mono">W'x + b'</span>
-          로 압축됩니다. 층을 쌓아도 표현력이 안 늘어요. <Term id="activation-fn">활성화 함수</Term>(σ)가 사이사이 끼어야
-          <b> 층수가 의미</b>를 갖습니다. LLM에서는 주로 <b>SiLU / GELU</b>를 씁니다.
-          σ를 통과해 다음 층으로 넘어가는 결과 숫자는 <Term id="activation">활성값</Term>이라 부르고, 이 둘은 이름이 비슷하지만 다른 대상이에요.
+          세 번째 단계인 걸러내기를 빼면 어떻게 될까요. 곱하고 더하기만 하는 층은 몇 개를 쌓아도 <b>한 층과 같아집니다.</b>
+          어떤 수에 2를 곱한 뒤 3을 곱하는 것은 처음부터 6을 곱하는 것과 같기 때문입니다.
+          식으로는 <span className="mono">Wx + b</span>를 계속 겹쳐도 결국 <span className="mono">W'x + b'</span> 하나로 줄어듭니다.
+        </p>
+        <p>
+          <Term id="activation-fn">활성화 함수</Term>는 그래프가 중간에 꺾이거나 휘는 함수입니다. 이것이 층 사이에 끼어 있어야 층을 쌓을수록
+          더 복잡한 모양을 만들 수 있습니다. 이런 성질을 <b>비선형</b>이라고 부릅니다. LLM에서는 주로 <b>SiLU / GELU</b>라는 부드럽게 휘는 함수를 씁니다.
         </p>
         <ActivationCurves />
+        <p>
+          아래는 직선 하나로는 절대 나눌 수 없는 점들을 나누는 예입니다. 활성화 함수가 있는 층을 한 겹 더하면 나눌 수 있게 됩니다.
+        </p>
         <XorDecisionBoundary />
+        <div className="callout">
+          <b>이름이 비슷한 두 가지.</b> <Term id="activation-fn">활성화 함수</Term>는 계산 규칙이고,
+          <Term id="activation">활성값</Term>은 그 함수를 통과해 다음 층으로 넘어가는 결과 숫자입니다.
+          가중치는 학습이 끝나면 고정되지만, 활성값은 입력이 들어올 때마다 새로 만들어집니다.
+        </div>
       </section>
 
       <section id="neuron-layer" className="section">
-        <h3>층 하나</h3>
+        <h3>뉴런을 묶으면 층, 층은 행렬 곱</h3>
         <p>
-          뉴런을 여러 개 쌓으면 층이 됩니다. 층은 결국 <b>행렬 곱</b>입니다. 그래서 5장에서 배운 MAC이
-          바로 여기에 쓰입니다.
+          같은 입력을 받는 뉴런 여러 개를 나란히 놓은 것이 <b>층</b>입니다. 뉴런마다 가중치가 다르므로 같은 입력에서 서로 다른 것을 봅니다.
+          뉴런 하나의 가중치를 한 줄로 적고, 그 줄들을 위아래로 쌓으면 표 하나가 됩니다. 이 표가 행렬 <span className="mono">W</span>입니다.
+          그러면 층 전체의 계산이 <b>행렬 곱 한 번</b>이 됩니다. 한 줄로 쓰면 <span className="mono">h = σ(W @ x + b)</span>이고,
+          <span className="mono"> @</span>는 행렬 곱입니다.
         </p>
         <NetworkDiagram />
-        <pre>{`# 일반적인 fully-connected layer (교과서 형태)
+        <p>
+          행렬 곱 장에서 본 "곱하고 더하기"(MAC)가 바로 여기에 쓰입니다. 신경망이 GPU를 필요로 하는 이유도,
+          메모리 계층 장에서 말한 "모델이 담고 있는 숫자들"의 정체도 이 <span className="mono">W</span>입니다.
+        </p>
+      </section>
+
+      <AdvancedSection
+        id="neuron-code"
+        title="코드로 보는 층 · 실제 LLM의 MLP는 조금 다르다"
+        summary="교과서 형태의 층을 코드로 옮기고, 최근 LLM이 쓰는 변형(SwiGLU)을 짧게 소개합니다."
+        prereq="위 '층은 행렬 곱'을 읽고 오면 됩니다. 자세한 구조는 MLP 장에서 다룹니다."
+      >
+        <section className="section">
+          <pre>{`# 일반적인 fully-connected layer (교과서 형태)
 h = σ(W @ x + b)     # W: [out, in],  x: [in],  h: [out]
 
 # 교과서에 자주 나오는 MLP: 확장 → 활성화 → 축소
 h1 = σ(W1 @ x + b1)  # 확장 (in → k·in,  k는 모델별. 예전엔 4)
 h2 = W2 @ h1 + b2    # 축소 (k·in → in)`}</pre>
-        <div className="callout">
-          <b>실제 LLM MLP는 조금 다릅니다.</b> Llama, Mistral, Qwen 같은 최근 오픈 LLM은 대체로 <b>bias 없는 SwiGLU</b>를 씁니다.
-          두 개의 확장 행렬(<span className="mono">W_gate</span>, <span className="mono">W_up</span>)을 곱해 하나는 SiLU를 통과시키고 다른 하나와 곱한 뒤,
-          <span className="mono"> W_down</span>으로 다시 축소하는 세 행렬 구조예요.
-          <b> bias 파라미터는 아예 없습니다</b>(성능·안정성상 크게 중요하지 않아서 뺀 경우가 많습니다). 자세한 구조는 12장에서.
-        </div>
-      </section>
+          <div className="callout">
+            <b>실제 LLM MLP는 조금 다릅니다.</b> Llama, Mistral, Qwen 같은 최근 오픈 LLM은 대체로 <b>bias 없는 SwiGLU</b>를 씁니다.
+            두 개의 확장 행렬(<span className="mono">W_gate</span>, <span className="mono">W_up</span>)을 곱해 하나는 SiLU를 통과시키고 다른 하나와 곱한 뒤,
+            <span className="mono"> W_down</span>으로 다시 축소하는 세 행렬 구조예요.
+            <b> bias 파라미터는 아예 없습니다</b>(성능·안정성상 크게 중요하지 않아서 뺀 경우가 많습니다). 자세한 구조는 MLP 장에서 다룹니다.
+          </div>
+        </section>
+      </AdvancedSection>
 
       <Quiz
         chapterId="neuron"
         questions={[
           {
-            q: '뉴런 하나의 수식 y = σ(Wx + b)에서 W와 b의 역할을 가장 정확하게 설명한 것은?',
+            q: '뉴런 하나의 식 y = σ(Wx + b)에서 W와 b의 역할을 가장 정확하게 설명한 것은?',
             options: [
               'W는 입력, b는 출력',
-              'W(가중치)는 각 입력의 중요도, b(바이어스)는 편이(offset). 둘 다 학습으로 조정되는 파라미터',
+              'W(가중치)는 각 입력을 얼마나 크게 반영할지, b(편향)는 합계에 더하는 기본값. 둘 다 학습으로 조정되는 파라미터',
               'W와 b는 항상 0',
               'W는 데이터의 이름, b는 데이터의 값',
             ],
             answer: 1,
-            explain: 'W는 학습 파라미터로 각 입력의 가중치, b는 활성 임계를 밀어주는 바이어스입니다. 4장에서 "메모리에 사는 가중치"가 바로 이 W들이에요.',
-            review: { label: '인터랙티브 뉴런', href: 'neuron-demo' },
+            explain: 'W는 입력마다 곱하는 가중치, b는 합계에 더해 뉴런이 켜지는 기준을 옮기는 편향입니다. 메모리 계층 장에서 "메모리에 사는 가중치"가 바로 이 W들이에요.',
+            review: { label: '뉴런 하나가 하는 일', href: 'neuron-what' },
           },
           {
             q: '층을 여러 개 쌓기만 하고 사이에 비선형(σ)이 없으면?',
             options: [
               '표현력이 층 수만큼 늘어난다',
-              '결국 하나의 행렬 곱 W\'x + b\'로 압축되어 층 수의 의미가 없어진다',
+              '결국 한 번 곱하고 더한 것(W\'x + b\')과 같아져 층 수의 의미가 없어진다',
               'GPU가 못 돌린다',
               '메모리를 반만 쓴다',
             ],
             answer: 1,
-            explain: '선형 변환들의 합성은 다시 선형이라, ReLU/GELU/SiLU 같은 비선형이 사이사이 있어야 층 수가 실제 표현력이 됩니다.',
-            review: { label: '왜 비선형', href: 'neuron-nonlinear' },
+            explain: '곱하고 더하기를 여러 번 이어 붙여도 결과는 곱하고 더하기 한 번과 같습니다. ReLU/GELU/SiLU 같은 활성화 함수가 사이사이 있어야 층을 쌓는 의미가 생깁니다.',
+            review: { label: '왜 활성화 함수가 필요한가', href: 'neuron-nonlinear' },
           },
           {
             q: '여러 개의 뉴런을 한 층으로 묶는다는 것은 실제 계산에서 무엇과 같은가?',
@@ -124,8 +181,8 @@ h2 = W2 @ h1 + b2    # 축소 (k·in → in)`}</pre>
               'GPU를 통해 화면에 픽셀을 그리는 것',
             ],
             answer: 1,
-            explain: '한 층의 모든 뉴런은 같은 입력을 다른 W_row로 곱해 나온 결과입니다. 그래서 GPU의 행렬 곱 회로가 이걸 그대로 처리합니다.',
-            review: { label: '층 하나', href: 'neuron-layer' },
+            explain: '한 층의 뉴런들은 같은 입력을 받고 가중치만 서로 다릅니다. 뉴런마다의 가중치를 한 줄씩 쌓으면 행렬 W가 되고, 층 전체가 행렬 곱 한 번이 됩니다. 그래서 GPU의 행렬 곱 회로가 이것을 그대로 처리합니다.',
+            review: { label: '뉴런을 묶으면 층, 층은 행렬 곱', href: 'neuron-layer' },
           },
           {
             q: '사용자가 챗봇에 새 질문을 입력했습니다. 일반적인 추론 중에 무엇이 바뀔까요?',

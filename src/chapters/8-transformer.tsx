@@ -11,56 +11,78 @@ export function TransformerChapter() {
       <ChapterHeader
         eyebrow="08 · 신경망"
         title="트랜스포머: LLM의 뼈대"
-        lead="GPT는 결국 같은 블록(Transformer Block)을 수십 번 쌓은 구조입니다. 각 블록은 '문맥을 섞는 부분(Attention)'과 '단어별로 생각하는 부분(FFN)' 두 개로 되어 있어요."
+        lead="GPT 같은 LLM은 같은 블록(Transformer Block)을 수십 번 쌓은 구조입니다. 블록 하나는 '다른 토큰의 정보를 가져오는 부분(Attention)'과 '토큰 하나를 놓고 가공하는 부분(FFN)' 두 개로 되어 있습니다. 이 장은 전체 지도이고, 각 부분은 이어지는 다섯 장에서 하나씩 다룹니다."
       />
 
       <LearningObjectives items={[
-        '트랜스포머의 한 블록이 Attention과 FFN(MLP) 두 서브층으로 이루어짐을 말할 수 있다.',
-        '"입력 → 임베딩 → (Attention + FFN) × N → 로짓 → 샘플링" 전체 흐름을 그림 없이도 나열할 수 있다.',
-        '같은 블록을 여러 번 쌓았을 때 "층 수 × 헤드 수 × 은닉 차원"이 모델 크기 감각에 어떻게 반영되는지 안다.',
+        '트랜스포머의 한 블록이 Attention과 FFN(MLP) 두 부분으로 이루어짐을 말할 수 있다.',
+        '"글자 → 토큰 번호 → 벡터 → 블록 × N → 후보 점수 → 하나 뽑기"의 전체 흐름을 그림 없이도 나열할 수 있다.',
+        '층 수와 벡터 크기(d)가 커지면 모델 크기가 어떻게 커지는지 감을 잡는다.',
         '(심화) residual · LayerNorm이 왜 필요한지, 텐서 shape이 어떻게 이동하는지 이해한다.',
       ]} />
 
       <ChapterTerms ids={['attention', 'activation-fn', 'parameter', 'tensor', 'dim']} />
 
       <section id="transformer-diagram" className="section">
-        <h3>1) 블록 다이어그램</h3>
+        <h3>1) 전체 흐름과 블록 다이어그램</h3>
+        <p>
+          LLM이 하는 일은 하나입니다. <b>지금까지의 글을 받아, 다음에 올 토큰 하나를 고르는 것</b>입니다.
+          긴 답변은 이 일을 반복해서 만듭니다. 한 번의 과정은 다음과 같고, 아래 그림이 이것을 위에서 아래로 그린 것입니다.
+        </p>
+        <ol style={{ color: 'var(--text-dim)', lineHeight: 1.9, paddingLeft: 20, maxWidth: 780 }}>
+          <li><b>글을 토큰으로 자르고 번호를 붙입니다.</b> 토큰은 단어나 단어 조각입니다. (① 토크나이저 장)</li>
+          <li><b>번호마다 벡터를 꺼냅니다.</b> 벡터는 숫자 수천 개의 묶음이고, 이후의 계산은 모두 이 숫자들로 합니다. (② 임베딩 장)</li>
+          <li><b>벡터들이 블록을 차례로 통과합니다.</b> 블록마다 어텐션이 다른 토큰의 정보를 가져오고, FFN이 그것을 가공합니다. (③ 어텐션 · ④ MLP 장)</li>
+          <li><b>마지막 벡터로 모든 후보 토큰에 점수를 매기고, 하나를 뽑습니다.</b> (⑤ 로짓과 샘플링 장)</li>
+          <li><b>뽑은 토큰을 글 끝에 붙이고 1번으로 돌아갑니다.</b></li>
+        </ol>
+        <p>
+          그림의 LayerNorm과 residual은 블록을 깊게 쌓아도 계산이 안정되게 돕는 장치입니다. 지금은 넘어가도 되고, 아래 심화에서 다룹니다.
+        </p>
         <div className="card padded">
           <TransformerDiagram />
         </div>
       </section>
 
       <section id="transformer-sublayers" className="section">
-        <h3>2) 두 개의 서브층</h3>
+        <h3>2) 블록 안의 두 부분</h3>
         <div className="grid-2">
           <div className="card">
             <div className="chip accent" style={{ marginBottom: 8 }}>Attention</div>
             <div style={{ fontWeight: 600, marginBottom: 6 }}>토큰끼리 정보 섞기</div>
             <div className="dim" style={{ fontSize: 13 }}>
-              W_Q, W_K, W_V는 <b>학습으로 고정</b>되지만, 여기서 얻은 Q·K 내적으로 만든
-              <b> attention 점수는 입력 문장마다 매번 새로 계산</b>됩니다. 그래서 같은 모델도 문장이 바뀌면
-              보는 곳이 통째로 바뀌어요.
+              각 토큰이 앞에 있는 다른 토큰들을 둘러보고, 도움이 되는 정보를 가져옵니다.
+              "그것"이 무엇을 가리키는지처럼 문맥에 달린 것을 여기서 해결합니다.
+              누구를 얼마나 볼지는 저장된 값이 아니라 <b>문장이 들어올 때마다 새로 계산</b>됩니다.
             </div>
           </div>
           <div className="card">
             <div className="chip" style={{ marginBottom: 8 }}>FFN (MLP)</div>
             <div style={{ fontWeight: 600, marginBottom: 6 }}>토큰별로 생각하기</div>
             <div className="dim" style={{ fontSize: 13 }}>
-              각 토큰의 벡터를 독립적으로 확대/비선형/축소합니다.
-              사실상 LLM 파라미터의 <b>대부분(2/3 안팎)</b>이 여기에 있어요.
+              어텐션이 모아 준 정보를 토큰 하나씩 따로 가공합니다. 벡터를 넓게 펼쳤다가 다시 접는 계산입니다.
+              LLM 파라미터의 <b>대부분(2/3 안팎)</b>이 여기에 있습니다.
             </div>
           </div>
         </div>
         <div className="callout">
           <b>"Context window"와 "attention"은 같은 말이 아닙니다.</b>
-          <b> 컨텍스트 윈도우</b>는 모델이 <b>한 번에 볼 수 있는 최대 토큰 수</b>(예: 8k, 128k)로,
-          위치 인코딩과 학습 데이터가 정한 <b>상한</b>입니다. <b>Attention</b>은 그 윈도우 안의 토큰들을 <b>매 스텝
-          동적으로 섞는 연산</b>이에요. attention이 윈도우를 만드는 게 아니라, 윈도우 안에서 attention이 돌아갑니다.
+          <b> 컨텍스트 윈도우</b>는 모델이 <b>한 번에 볼 수 있는 최대 토큰 수</b>(예: 8천, 12만 8천)로,
+          모델을 만들 때 정해지는 <b>상한</b>입니다. <b>Attention</b>은 그 윈도우 안에 들어온 토큰들 사이에서
+          <b> 정보를 주고받는 계산</b>입니다. attention이 윈도우를 만드는 것이 아니라, 윈도우 안에서 attention이 돌아갑니다.
         </div>
       </section>
 
       <section id="transformer-scale" className="section">
         <h3>3) 스케일 감각</h3>
+        <p>
+          카드의 숫자는 이렇게 읽습니다. <b>층 수</b>는 블록을 몇 번 쌓았는지, <b>벡터 크기 d</b>는 토큰 하나를 나타내는 벡터에 숫자가 몇 개 들었는지,
+          <b> 어텐션 헤드</b>는 한 블록에서 어텐션을 몇 벌 동시에 돌리는지입니다. 오른쪽 위는 파라미터(가중치) 수로, M은 백만, B는 10억입니다.
+        </p>
+        <p>
+          블록 하나의 파라미터 수는 대략 d × d에 비례합니다. 그래서 d가 2배면 블록 하나가 4배가 되고, 거기에 층 수가 곱해집니다.
+          모델 크기를 키우는 것은 주로 이 두 숫자입니다.
+        </p>
         <div className="grid-2">
           <ModelCard name="GPT-2 Small" layers={12} d={768} heads={12} params="124M" />
           <ModelCard name="GPT-3 175B" layers={96} d={12288} heads={96} params="175B" />
@@ -82,7 +104,7 @@ export function TransformerChapter() {
             ],
             answer: 1,
             explain: '한 블록은 문맥을 섞는 Attention과, 토큰별 비선형 변환을 하는 FFN(MLP)로 구성돼요.',
-            review: { label: '블록 다이어그램', href: 'transformer-diagram' },
+            review: { label: '전체 흐름과 블록 다이어그램', href: 'transformer-diagram' },
           },
           {
             q: '"attention"과 "컨텍스트 윈도우"의 관계로 가장 알맞은 것은?',
@@ -94,13 +116,13 @@ export function TransformerChapter() {
             ],
             answer: 2,
             explain: '윈도우는 상한, attention은 그 상한 안에서 매 스텝 정보를 섞는 연산입니다.',
-            review: { label: '두 개의 서브층', href: 'transformer-sublayers' },
+            review: { label: '블록 안의 두 부분', href: 'transformer-sublayers' },
           },
           {
-            q: 'Llama 3 70B(층 수 80, d_model 8192, 헤드 64)와 GPT-3 175B(층 96, d 12288, 헤드 96)를 비교했을 때, 파라미터 수 차이(약 2.5배)에 가장 크게 기여하는 축은?',
+            q: 'Llama 3 70B(층 수 80, d_model 8192, 헤드 64)와 GPT-3 175B(층 96, d 12288, 헤드 96)를 비교했을 때, 파라미터 수 차이(약 2.5배)를 만드는 가장 큰 요인은?',
             options: [
               '토크나이저 크기',
-              '층 수와 은닉 차원 d의 곱셈적 증가',
+              '층 수와 벡터 크기 d가 함께 커진 것 (블록 하나는 d × d에 비례하고, 거기에 층 수가 곱해짐)',
               '학습 데이터의 언어 종류',
               '어텐션 헤드 수 하나만',
             ],
@@ -260,7 +282,7 @@ function ModelCard({ name, layers, d, heads, params }: { name: string; layers: n
       <div className="kv" style={{ marginTop: 10 }}>
         <div>층 수</div>
         <b>{layers}</b>
-        <div>은닉 차원 d</div>
+        <div>벡터 크기 d</div>
         <b>{d.toLocaleString()}</b>
         <div>어텐션 헤드</div>
         <b>{heads}</b>
@@ -284,24 +306,26 @@ function TransformerDiagram() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'center', padding: '10px 0' }}>
-      <div style={{ ...boxStyle, borderColor: '#7c5cff', color: '#a08bff' }}>Input: token ids</div>
+      <div style={{ ...boxStyle, borderColor: '#7c5cff', color: '#a08bff' }}>입력: 토큰 번호들 (token ids)</div>
       {arrow}
-      <div style={{ ...boxStyle }}>Embedding · +position</div>
+      <div style={{ ...boxStyle }}>임베딩: 번호 → 벡터 · 위치 정보 추가</div>
       {arrow}
 
       <div style={{ border: '1px dashed var(--accent-dim)', borderRadius: 14, padding: 16, display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'center' }}>
-        <div className="mono dim" style={{ fontSize: 11 }}>× N layers</div>
-        <div style={{ ...boxStyle, borderColor: 'var(--accent-dim)' }}>LayerNorm → <b>Attention</b> → residual +</div>
+        <div className="mono dim" style={{ fontSize: 11 }}>이 블록을 N번 반복</div>
+        <div style={{ ...boxStyle, borderColor: 'var(--accent-dim)' }}>LayerNorm → <b>Attention</b> → residual +
+          <div className="dim" style={{ fontSize: 12, marginTop: 2 }}>다른 토큰의 정보 가져오기</div></div>
         {arrow}
-        <div style={{ ...boxStyle, borderColor: 'var(--accent-dim)' }}>LayerNorm → <b>FFN (MLP)</b> → residual +</div>
+        <div style={{ ...boxStyle, borderColor: 'var(--accent-dim)' }}>LayerNorm → <b>FFN (MLP)</b> → residual +
+          <div className="dim" style={{ fontSize: 12, marginTop: 2 }}>토큰 하나씩 따로 가공하기</div></div>
       </div>
 
       {arrow}
       <div style={{ ...boxStyle }}>Final LayerNorm</div>
       {arrow}
-      <div style={{ ...boxStyle }}>Linear → vocab logits</div>
+      <div style={{ ...boxStyle }}>모든 후보 토큰의 점수 계산 (logits)</div>
       {arrow}
-      <div style={{ ...boxStyle, borderColor: 'var(--accent)', color: 'var(--accent)' }}>softmax → sample next token</div>
+      <div style={{ ...boxStyle, borderColor: 'var(--accent)', color: 'var(--accent)' }}>점수를 확률로 바꿔 다음 토큰 하나 뽑기</div>
     </div>
   )
 }
