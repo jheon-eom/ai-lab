@@ -149,62 +149,64 @@ function TransistorDemo() {
         </button>
       </div>
 
-      <svg viewBox="0 0 520 220" style={{ width: '100%', height: 220, marginTop: 20 }}>
-        <defs>
-          <linearGradient id="wire" x1="0" x2="1">
-            <stop offset="0" stopColor={on ? '#00ffb0' : '#333'} />
-            <stop offset="1" stopColor={on ? '#00ffb0' : '#333'} />
-          </linearGradient>
-        </defs>
-        {/* silicon */}
-        <rect x="60" y="140" width="400" height="40" fill="#0f0f14" stroke="#25252d" />
-        <text x="260" y="200" textAnchor="middle" fill="#62626d" fontSize="11" fontFamily="ui-monospace">
-          p-type substrate
-        </text>
-
-        {/* source */}
-        <rect x="90" y="120" width="80" height="30" fill="#1a2a26" stroke="#2e5c4a" />
-        <text x="130" y="112" textAnchor="middle" fill="#9a9aa8" fontSize="12">Source</text>
-
-        {/* drain */}
-        <rect x="350" y="120" width="80" height="30" fill="#1a2a26" stroke="#2e5c4a" />
-        <text x="390" y="112" textAnchor="middle" fill="#9a9aa8" fontSize="12">Drain</text>
-
-        {/* oxide + gate */}
-        <rect x="180" y="115" width="160" height="8" fill="#332" />
-        <rect x="200" y="80" width="120" height="30" fill={on ? '#0d3a2c' : '#1c1c22'} stroke={on ? '#00ffb0' : '#2a2a33'} />
-        <text x="260" y="70" textAnchor="middle" fill="#9a9aa8" fontSize="12">Gate</text>
-
-        {/* channel */}
-        <rect
-          x="180"
-          y="128"
-          width="160"
-          height="4"
-          fill={on ? '#00ffb0' : '#222'}
-          opacity={on ? 1 : 0.3}
-        />
-
-        {/* electrons */}
-        {on &&
-          [0, 1, 2, 3, 4, 5].map((i) => (
-            <circle key={i} r="3" fill="#00ffb0">
-              <animate
-                attributeName="cx"
-                from="170"
-                to="360"
-                dur={`${1.2 + i * 0.1}s`}
-                begin={`${i * 0.15}s`}
-                repeatCount="indefinite"
-              />
-              <animate attributeName="cy" values="130;131;129;130" dur="0.4s" repeatCount="indefinite" />
-            </circle>
-          ))}
-
-        {/* labels */}
-        <text x="20" y="135" fill="#62626d" fontSize="11">V+</text>
-        <text x="480" y="135" fill="#62626d" fontSize="11">GND</text>
-      </svg>
+      <div className="hscroll-inner diagram-scroll">
+        <svg role="img" aria-label="MOSFET 단면도: 소스·게이트·드레인과 게이트 전압에 따라 열리는 채널" viewBox="0 0 520 220" style={{ minWidth: 440, width: '100%', height: 220, marginTop: 20 }}>
+          <defs>
+            <linearGradient id="wire" x1="0" x2="1">
+              <stop offset="0" stopColor={on ? '#00ffb0' : '#333'} />
+              <stop offset="1" stopColor={on ? '#00ffb0' : '#333'} />
+            </linearGradient>
+          </defs>
+          {/* silicon */}
+          <rect x="60" y="140" width="400" height="40" fill="#0f0f14" stroke="#25252d" />
+          <text x="260" y="200" textAnchor="middle" fill="#85858f" fontSize="11" fontFamily="ui-monospace">
+            p-type substrate
+          </text>
+  
+          {/* source */}
+          <rect x="90" y="120" width="80" height="30" fill="#1a2a26" stroke="#2e5c4a" />
+          <text x="130" y="112" textAnchor="middle" fill="#9a9aa8" fontSize="12">Source</text>
+  
+          {/* drain */}
+          <rect x="350" y="120" width="80" height="30" fill="#1a2a26" stroke="#2e5c4a" />
+          <text x="390" y="112" textAnchor="middle" fill="#9a9aa8" fontSize="12">Drain</text>
+  
+          {/* oxide + gate */}
+          <rect x="180" y="115" width="160" height="8" fill="#332" />
+          <rect x="200" y="80" width="120" height="30" fill={on ? '#0d3a2c' : '#1c1c22'} stroke={on ? '#00ffb0' : '#2a2a33'} />
+          <text x="260" y="70" textAnchor="middle" fill="#9a9aa8" fontSize="12">Gate</text>
+  
+          {/* channel */}
+          <rect
+            x="180"
+            y="128"
+            width="160"
+            height="4"
+            fill={on ? '#00ffb0' : '#222'}
+            opacity={on ? 1 : 0.3}
+          />
+  
+          {/* electrons */}
+          {on &&
+            [0, 1, 2, 3, 4, 5].map((i) => (
+              <circle key={i} r="3" fill="#00ffb0">
+                <animate
+                  attributeName="cx"
+                  from="170"
+                  to="360"
+                  dur={`${1.2 + i * 0.1}s`}
+                  begin={`${i * 0.15}s`}
+                  repeatCount="indefinite"
+                />
+                <animate attributeName="cy" values="130;131;129;130" dur="0.4s" repeatCount="indefinite" />
+              </circle>
+            ))}
+  
+          {/* labels */}
+          <text x="20" y="135" fill="#85858f" fontSize="11">V+</text>
+          <text x="480" y="135" fill="#85858f" fontSize="11">GND</text>
+        </svg>
+      </div>
 
       <div className="hstack" style={{ marginTop: 6 }}>
         <span className="chip">state</span>
@@ -266,7 +268,7 @@ function ScaleComparison() {
                 position: 'absolute',
                 top: 26,
                 transform: 'translateX(-50%)',
-                fontSize: 10,
+                fontSize: 11,
                 whiteSpace: 'nowrap',
               }}
             >

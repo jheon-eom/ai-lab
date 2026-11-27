@@ -58,7 +58,7 @@ export function TrainingChapter() {
         </div>
       </section>
 
-      <section className="section">
+      <section id="training-sgd" className="section">
         <h3>손실 → 기울기 → 경사하강 (수치 데모)</h3>
         <p>
           가장 단순한 예: <span className="mono">f(w) = (w - 3)²</span>. 여기서 f는 <Term id="loss">손실</Term>이고, 최솟값은 w=3.
@@ -68,7 +68,7 @@ export function TrainingChapter() {
         <SGDDemo />
       </section>
 
-      <section className="section">
+      <section id="training-backprop" className="section">
         <h3>연쇄 법칙과 역전파 — 아주 작은 신경망</h3>
         <p>
           여러 층을 통과한 뒤의 손실을 각 가중치로 미분하려면 <b>연쇄 법칙</b>을 씁니다.
@@ -77,7 +77,7 @@ export function TrainingChapter() {
         <BackpropTiny />
       </section>
 
-      <section className="section">
+      <section id="training-loss" className="section">
         <h3>LLM의 손실: 다음 토큰 맞히기 · Cross-Entropy</h3>
         <p>
           LLM은 문장 <span className="mono">[x₁, x₂, ..., xₙ]</span>에 대해 <b>x_{'{t+1}'}을 x_{'{≤t}'}로부터 예측</b>합니다.
@@ -101,7 +101,7 @@ export function TrainingChapter() {
         </div>
       </section>
 
-      <section className="section">
+      <section id="training-causal-mask" className="section">
         <h3>Causal mask는 왜 학습에 필수인가</h3>
         <p>
           teacher forcing으로 전 위치를 동시에 학습하는데, 만약 attention이 <b>미래 토큰까지 본다면</b> 모델이
@@ -111,7 +111,7 @@ export function TrainingChapter() {
         <TeacherForceVsGen />
       </section>
 
-      <section className="section">
+      <section id="training-data" className="section">
         <h3>학습 데이터 — 모델이 읽은 원본</h3>
         <p>
           다음 토큰 맞히기의 정답표는 <b>사람이 이미 써 놓은 텍스트</b>에서 옵니다.
@@ -145,7 +145,7 @@ export function TrainingChapter() {
         </div>
       </section>
 
-      <section className="section">
+      <section id="training-stages" className="section">
         <h3>사전학습 · 지시튜닝 · 정렬 — 세 단계</h3>
         <div className="grid-2">
           <Stage
@@ -183,7 +183,7 @@ export function TrainingChapter() {
         </div>
       </section>
 
-      <section className="section">
+      <section id="training-cost" className="section">
         <h3>왜 학습은 이렇게 무거운가</h3>
         <div className="callout warn">
           <b>메모리 부담 감각</b> (fp16 기준):
@@ -206,18 +206,21 @@ export function TrainingChapter() {
             options: ['빠르게 w=3으로 수렴', 'w=−1과 w=7 사이를 진동', '즉시 발산', 'w는 그대로 7'],
             answer: 1,
             explain: 'df/dw = 2(w−3). w=7 → grad=8 → w ← 7 − 1·8 = −1 → grad=−8 → w ← −1 + 8 = 7. lr=1은 정확히 진동 조건.',
+            review: { label: '손실 → 기울기 → 경사하강', href: 'training-sgd' },
           },
           {
             q: 'LLM 사전학습의 손실이 정답 토큰 확률 p에 대해 −log p인 이유는?',
             options: ['원래 정보이론적으로 이 형태만 미분 가능', '확신에 차서 틀리는 걸 무겁게 벌해 분포 전체가 좋아지도록', 'softmax 없이 계산할 수 있어서', '확률을 −log로 바꾸면 loss가 항상 0~1'],
             answer: 1,
             explain: 'p→0이면 −log p→∞. 확신 있는 오답에 큰 gradient가 흐르도록 설계된 cross-entropy의 성질.',
+            review: { label: 'LLM의 손실: 다음 토큰 맞히기', href: 'training-loss' },
           },
           {
             q: 'Causal mask 없이 학습하면 어떻게 되는가?',
             options: ['수렴이 빨라지고 추론에도 이득', '학습 loss는 낮아 보이지만 추론에서 무너짐 (미래를 커닝)', '기울기가 폭발', '무관 — mask는 추론 시에만 씀'],
             answer: 1,
             explain: 'teacher forcing으로 미래 토큰이 입력에 이미 들어 있으므로, mask가 없으면 모델이 답을 살짝 보고 맞히는 편법을 배운다.',
+            review: { label: 'Causal mask는 왜 학습에 필수인가', href: 'training-causal-mask' },
           },
         ]}
       />
@@ -295,32 +298,34 @@ function SGDDemo() {
 
       <div className="hstack" style={{ marginBottom: 10 }}>
         <span className="dim">learning rate</span>
-        <input type="range" min="0.02" max="1.1" step="0.02" value={lr} onChange={(e) => setLr(Number(e.target.value))} style={{ width: 240 }} />
+        <input aria-label="학습률" type="range" min="0.02" max="1.1" step="0.02" value={lr} onChange={(e) => setLr(Number(e.target.value))} style={{ width: 240 }} />
         <span className="chip accent">lr = {lr.toFixed(2)}</span>
         {lr > 1 && <span className="chip" style={{ color: 'var(--danger)' }}>발산 가능 (2를 넘으면 확정)</span>}
       </div>
 
-      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', maxWidth: 720 }}>
-        <line x1={padL} y1={H - padB} x2={W - padR} y2={H - padB} stroke="#2a2a33" />
-        <line x1={toX(3)} y1={padT} x2={toX(3)} y2={H - padB} stroke="#7c5cff44" strokeDasharray="3 4" />
-        <text x={toX(3) + 4} y={padT + 12} fill="#a08bff" fontSize="10" fontFamily="ui-monospace">min at w=3</text>
-        <path d={curve} fill="none" stroke="#00ffb0" strokeWidth="2" />
-        {history.map((h, i) => (
-          <g key={i}>
-            <circle cx={toX(h)} cy={toY(f(h))} r={i === history.length - 1 ? 6 : 3} fill={i === history.length - 1 ? '#ffb84d' : '#5bffc9'} />
-            {i > 0 && (
-              <line
-                x1={toX(history[i - 1])} y1={toY(f(history[i - 1]))}
-                x2={toX(h)} y2={toY(f(h))}
-                stroke="#5bffc966" strokeWidth="1"
-              />
-            )}
-          </g>
-        ))}
-        {/* axis labels */}
-        <text x={W - padR - 4} y={H - padB + 14} fill="#62626d" fontSize="10" textAnchor="end" fontFamily="ui-monospace">w</text>
-        <text x={padL + 4} y={padT + 10} fill="#62626d" fontSize="10" fontFamily="ui-monospace">loss</text>
-      </svg>
+      <div className="hscroll-inner diagram-scroll">
+        <svg role="img" aria-label="손실 곡선 위에서 가중치가 최솟값 쪽으로 이동하는 경로" viewBox={`0 0 ${W} ${H}`} style={{ minWidth: 540, width: '100%', maxWidth: 720 }}>
+          <line x1={padL} y1={H - padB} x2={W - padR} y2={H - padB} stroke="#2a2a33" />
+          <line x1={toX(3)} y1={padT} x2={toX(3)} y2={H - padB} stroke="#7c5cff44" strokeDasharray="3 4" />
+          <text x={toX(3) + 4} y={padT + 12} fill="#a08bff" fontSize="10" fontFamily="ui-monospace">min at w=3</text>
+          <path d={curve} fill="none" stroke="#00ffb0" strokeWidth="2" />
+          {history.map((h, i) => (
+            <g key={i}>
+              <circle cx={toX(h)} cy={toY(f(h))} r={i === history.length - 1 ? 6 : 3} fill={i === history.length - 1 ? '#ffb84d' : '#5bffc9'} />
+              {i > 0 && (
+                <line
+                  x1={toX(history[i - 1])} y1={toY(f(history[i - 1]))}
+                  x2={toX(h)} y2={toY(f(h))}
+                  stroke="#5bffc966" strokeWidth="1"
+                />
+              )}
+            </g>
+          ))}
+          {/* axis labels */}
+          <text x={W - padR - 4} y={H - padB + 14} fill="#85858f" fontSize="10" textAnchor="end" fontFamily="ui-monospace">w</text>
+          <text x={padL + 4} y={padT + 10} fill="#85858f" fontSize="10" fontFamily="ui-monospace">loss</text>
+        </svg>
+      </div>
 
       <div className="hstack" style={{ marginTop: 10 }}>
         <span className="chip">step {history.length - 1}</span>
@@ -467,7 +472,7 @@ function BackpropTiny() {
     if (updated) return 'var(--warn)'
     if (kind === 'loss') return 'var(--accent)'
     if (kind === 'weight') return '#a08bff'
-    if (kind === 'const') return '#62626d'
+    if (kind === 'const') return '#85858f'
     return 'var(--border-strong)'
   }
 
@@ -508,130 +513,132 @@ function BackpropTiny() {
 
       {/* SVG 계산 그래프 */}
       <div className="backprop-graph" role="figure" aria-label="계산 그래프">
-        <svg viewBox="0 0 720 260" width="100%" style={{ maxWidth: 760, display: 'block' }}>
-          <defs>
-            <marker id="arr-fwd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-              <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)" />
-            </marker>
-            <marker id="arr-fwd-dim" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M0,0 L10,5 L0,10 z" fill="#00ffb066" />
-            </marker>
-            <marker id="arr-bwd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-              <path d="M0,0 L10,5 L0,10 z" fill="#a08bff" />
-            </marker>
-            <marker id="arr-bwd-dim" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M0,0 L10,5 L0,10 z" fill="#7c5cff" />
-            </marker>
-          </defs>
-
-          {/* 배경 가이드 */}
-          <text x={10} y={16} fill="#62626d" fontSize="10" fontFamily="ui-monospace">forward →</text>
-          <text x={10} y={252} fill="#62626d" fontSize="10" fontFamily="ui-monospace">← backward</text>
-
-          {/* 입력 에지 (세로) */}
-          {inputEdges.map((e) => {
-            const st = edgeState(e.fwdIdx, e.bwdIdx)
-            const isBwd = st === 'bwdActive' || st === 'bwdDone'
-            const marker = isBwd
-              ? (st === 'bwdActive' ? 'url(#arr-bwd)' : 'url(#arr-bwd-dim)')
-              : (st === 'fwdActive' ? 'url(#arr-fwd)' : st === 'fwdDone' ? 'url(#arr-fwd-dim)' : undefined)
-            const y1 = e.from.cy + 22
-            const y2 = e.to.cy
-            return (
-              <g key={e.key}>
-                <line
-                  x1={e.from.cx} y1={isBwd ? y2 : y1}
-                  x2={e.to.cx}   y2={isBwd ? y1 : y2}
-                  stroke={strokeFor(st)} strokeWidth={widthFor(st)}
-                  strokeDasharray={e.isWeight ? '4 4' : '2 3'}
-                  markerEnd={marker}
-                />
-                {e.label && (st === 'bwdActive' || st === 'bwdDone') && (
+        <div className="hscroll-inner diagram-scroll">
+          <svg viewBox="0 0 720 260" width="100%" style={{ minWidth: 600, maxWidth: 760, display: 'block' }}>
+            <defs>
+              <marker id="arr-fwd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)" />
+              </marker>
+              <marker id="arr-fwd-dim" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 z" fill="#00ffb066" />
+              </marker>
+              <marker id="arr-bwd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 z" fill="#a08bff" />
+              </marker>
+              <marker id="arr-bwd-dim" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 z" fill="#7c5cff" />
+              </marker>
+            </defs>
+  
+            {/* 배경 가이드 */}
+            <text x={10} y={16} fill="#85858f" fontSize="10" fontFamily="ui-monospace">forward →</text>
+            <text x={10} y={252} fill="#85858f" fontSize="10" fontFamily="ui-monospace">← backward</text>
+  
+            {/* 입력 에지 (세로) */}
+            {inputEdges.map((e) => {
+              const st = edgeState(e.fwdIdx, e.bwdIdx)
+              const isBwd = st === 'bwdActive' || st === 'bwdDone'
+              const marker = isBwd
+                ? (st === 'bwdActive' ? 'url(#arr-bwd)' : 'url(#arr-bwd-dim)')
+                : (st === 'fwdActive' ? 'url(#arr-fwd)' : st === 'fwdDone' ? 'url(#arr-fwd-dim)' : undefined)
+              const y1 = e.from.cy + 22
+              const y2 = e.to.cy
+              return (
+                <g key={e.key}>
+                  <line
+                    x1={e.from.cx} y1={isBwd ? y2 : y1}
+                    x2={e.to.cx}   y2={isBwd ? y1 : y2}
+                    stroke={strokeFor(st)} strokeWidth={widthFor(st)}
+                    strokeDasharray={e.isWeight ? '4 4' : '2 3'}
+                    markerEnd={marker}
+                  />
+                  {e.label && (st === 'bwdActive' || st === 'bwdDone') && (
+                    <text
+                      x={e.from.cx + 8} y={(y1 + y2) / 2 + 4}
+                      fill={st === 'bwdActive' ? '#c8b8ff' : '#a08bff'}
+                      fontSize="10" fontFamily="ui-monospace"
+                    >
+                      {e.label}
+                    </text>
+                  )}
+                </g>
+              )
+            })}
+  
+            {/* 메인 에지 (수평) */}
+            {mainEdges.map((e) => {
+              const st = edgeState(e.fwdIdx, e.bwdIdx)
+              const isBwd = st === 'bwdActive' || st === 'bwdDone'
+              const marker = isBwd
+                ? (st === 'bwdActive' ? 'url(#arr-bwd)' : 'url(#arr-bwd-dim)')
+                : (st === 'fwdActive' ? 'url(#arr-fwd)' : st === 'fwdDone' ? 'url(#arr-fwd-dim)' : undefined)
+              const x1 = e.from.cx + e.from.r
+              const x2 = e.to.cx - e.to.r
+              const yl = 170
+              return (
+                <g key={e.key}>
+                  <line
+                    x1={isBwd ? x2 : x1} y1={yl}
+                    x2={isBwd ? x1 : x2} y2={yl}
+                    stroke={strokeFor(st)} strokeWidth={widthFor(st)}
+                    markerEnd={marker}
+                  />
+                  {/* op 라벨 (에지 위) */}
                   <text
-                    x={e.from.cx + 8} y={(y1 + y2) / 2 + 4}
-                    fill={st === 'bwdActive' ? '#c8b8ff' : '#a08bff'}
-                    fontSize="10" fontFamily="ui-monospace"
+                    x={(x1 + x2) / 2} y={yl - 12}
+                    fill={st === 'fwdActive' ? 'var(--accent)' : st === 'fwdDone' ? '#00ffb0aa' : '#85858f'}
+                    fontSize="11" fontFamily="ui-monospace" textAnchor="middle"
                   >
-                    {e.label}
+                    {e.op}
+                  </text>
+                  {/* 순전파 값 (에지 위, op 아래) */}
+                  {(st === 'fwdActive' || st === 'fwdDone' || st === 'bwdActive' || st === 'bwdDone') && (
+                    <text
+                      x={(x1 + x2) / 2} y={yl - 2}
+                      fill={st === 'fwdActive' ? 'var(--accent)' : '#00ffb088'}
+                      fontSize="10" fontFamily="ui-monospace" textAnchor="middle"
+                    >
+                      {e.fwdVal}
+                    </text>
+                  )}
+                  {/* 역전파 값 (에지 아래) */}
+                  {e.bwdVal && (st === 'bwdActive' || st === 'bwdDone') && (
+                    <text
+                      x={(x1 + x2) / 2} y={yl + 20}
+                      fill={st === 'bwdActive' ? '#c8b8ff' : '#a08bff'}
+                      fontSize="10" fontFamily="ui-monospace" textAnchor="middle"
+                    >
+                      {e.bwdVal}
+                    </text>
+                  )}
+                </g>
+              )
+            })}
+  
+            {/* 노드 렌더 */}
+            {([
+              ['input', N.x, false, x.toFixed(2)],
+              ['inter', N.zh, false, zh.toFixed(2)],
+              ['inter', N.h, false, h.toFixed(2)],
+              ['inter', N.yp, false, y.toFixed(2)],
+              ['loss', N.L, false, loss.toFixed(3)],
+              ['weight', N.w1, gStep === 10, w1.toFixed(2)],
+              ['weight', N.w2, gStep === 10, w2.toFixed(2)],
+              ['const', N.t, false, target.toFixed(2)],
+            ] as const).map(([kind, n, upd, val], idx) => (
+              <g key={idx}>
+                <circle cx={n.cx} cy={n.cy} r={n.r} fill={nodeFill(kind, upd)} stroke={nodeStroke(kind, upd)} strokeWidth={1.5} />
+                <text x={n.cx} y={n.cy - 2} fill="var(--text)" fontSize="12" fontFamily="ui-monospace" textAnchor="middle">{n.label}</text>
+                <text x={n.cx} y={n.cy + 12} fill="var(--text-dim)" fontSize="10" fontFamily="ui-monospace" textAnchor="middle">{val}</text>
+                {upd && (
+                  <text x={n.cx} y={n.cy + n.r + 12} fill="var(--warn)" fontSize="10" fontFamily="ui-monospace" textAnchor="middle">
+                    → {kind === 'weight' && n === N.w1 ? nextW1.toFixed(3) : kind === 'weight' && n === N.w2 ? nextW2.toFixed(3) : val}
                   </text>
                 )}
               </g>
-            )
-          })}
-
-          {/* 메인 에지 (수평) */}
-          {mainEdges.map((e) => {
-            const st = edgeState(e.fwdIdx, e.bwdIdx)
-            const isBwd = st === 'bwdActive' || st === 'bwdDone'
-            const marker = isBwd
-              ? (st === 'bwdActive' ? 'url(#arr-bwd)' : 'url(#arr-bwd-dim)')
-              : (st === 'fwdActive' ? 'url(#arr-fwd)' : st === 'fwdDone' ? 'url(#arr-fwd-dim)' : undefined)
-            const x1 = e.from.cx + e.from.r
-            const x2 = e.to.cx - e.to.r
-            const yl = 170
-            return (
-              <g key={e.key}>
-                <line
-                  x1={isBwd ? x2 : x1} y1={yl}
-                  x2={isBwd ? x1 : x2} y2={yl}
-                  stroke={strokeFor(st)} strokeWidth={widthFor(st)}
-                  markerEnd={marker}
-                />
-                {/* op 라벨 (에지 위) */}
-                <text
-                  x={(x1 + x2) / 2} y={yl - 12}
-                  fill={st === 'fwdActive' ? 'var(--accent)' : st === 'fwdDone' ? '#00ffb0aa' : '#62626d'}
-                  fontSize="11" fontFamily="ui-monospace" textAnchor="middle"
-                >
-                  {e.op}
-                </text>
-                {/* 순전파 값 (에지 위, op 아래) */}
-                {(st === 'fwdActive' || st === 'fwdDone' || st === 'bwdActive' || st === 'bwdDone') && (
-                  <text
-                    x={(x1 + x2) / 2} y={yl - 2}
-                    fill={st === 'fwdActive' ? 'var(--accent)' : '#00ffb088'}
-                    fontSize="10" fontFamily="ui-monospace" textAnchor="middle"
-                  >
-                    {e.fwdVal}
-                  </text>
-                )}
-                {/* 역전파 값 (에지 아래) */}
-                {e.bwdVal && (st === 'bwdActive' || st === 'bwdDone') && (
-                  <text
-                    x={(x1 + x2) / 2} y={yl + 20}
-                    fill={st === 'bwdActive' ? '#c8b8ff' : '#a08bff'}
-                    fontSize="10" fontFamily="ui-monospace" textAnchor="middle"
-                  >
-                    {e.bwdVal}
-                  </text>
-                )}
-              </g>
-            )
-          })}
-
-          {/* 노드 렌더 */}
-          {([
-            ['input', N.x, false, x.toFixed(2)],
-            ['inter', N.zh, false, zh.toFixed(2)],
-            ['inter', N.h, false, h.toFixed(2)],
-            ['inter', N.yp, false, y.toFixed(2)],
-            ['loss', N.L, false, loss.toFixed(3)],
-            ['weight', N.w1, gStep === 10, w1.toFixed(2)],
-            ['weight', N.w2, gStep === 10, w2.toFixed(2)],
-            ['const', N.t, false, target.toFixed(2)],
-          ] as const).map(([kind, n, upd, val], idx) => (
-            <g key={idx}>
-              <circle cx={n.cx} cy={n.cy} r={n.r} fill={nodeFill(kind, upd)} stroke={nodeStroke(kind, upd)} strokeWidth={1.5} />
-              <text x={n.cx} y={n.cy - 2} fill="var(--text)" fontSize="12" fontFamily="ui-monospace" textAnchor="middle">{n.label}</text>
-              <text x={n.cx} y={n.cy + 12} fill="var(--text-dim)" fontSize="10" fontFamily="ui-monospace" textAnchor="middle">{val}</text>
-              {upd && (
-                <text x={n.cx} y={n.cy + n.r + 12} fill="var(--warn)" fontSize="10" fontFamily="ui-monospace" textAnchor="middle">
-                  → {kind === 'weight' && n === N.w1 ? nextW1.toFixed(3) : kind === 'weight' && n === N.w2 ? nextW2.toFixed(3) : val}
-                </text>
-              )}
-            </g>
-          ))}
-        </svg>
+            ))}
+          </svg>
+        </div>
       </div>
 
       {/* 현재 단계 설명 */}
@@ -695,7 +702,7 @@ function SliderRow({ label, val, onChange, min, max, step }: { label: string; va
   return (
     <div className="hstack" style={{ marginBottom: 6 }}>
       <span className="mono dim" style={{ width: 60, fontSize: 12 }}>{label}</span>
-      <input type="range" min={min} max={max} step={step} value={val} onChange={(e) => onChange(Number(e.target.value))} style={{ width: 160 }} />
+      <input aria-label={label} type="range" min={min} max={max} step={step} value={val} onChange={(e) => onChange(Number(e.target.value))} style={{ width: 160 }} />
       <span className="mono" style={{ width: 60, fontSize: 12 }}>{val.toFixed(2)}</span>
     </div>
   )
@@ -779,7 +786,7 @@ function TeacherForceVsGen() {
               aria-label={`위치 ${i}: 입력 ${tok}`}
             >
               <div className="mono" style={{ fontWeight: active ? 700 : 400 }}>{tok}</div>
-              <div className="mono mute" style={{ fontSize: 10 }}>pos {i}</div>
+              <div className="mono mute" style={{ fontSize: 11 }}>pos {i}</div>
             </button>
           )
         })}
@@ -810,14 +817,14 @@ function TeacherForceVsGen() {
           </div>
         ))}
       </div>
-      <div className="mute mono" style={{ fontSize: 10, textAlign: 'right', marginBottom: 4 }}>
+      <div className="mute mono" style={{ fontSize: 11, textAlign: 'right', marginBottom: 4 }}>
         위치별 손실 (예시 값)
       </div>
 
       {/* mask 상태 요약 */}
       <div className="mono" style={{ fontSize: 11, marginTop: 8, padding: '8px 10px', background: '#0a0a0f', borderRadius: 6, borderLeft: `3px solid ${maskOn ? 'var(--accent)' : 'var(--danger)'}` }}>
         위치 {pos}에서 볼 수 있는 과거 입력: {tfInputs.slice(0, pos + 1).map((t, i) => (
-          <span key={i} className="chip" style={{ padding: '1px 6px', fontSize: 10, marginRight: 3 }}>{t}</span>
+          <span key={i} className="chip" style={{ padding: '1px 6px', fontSize: 11, marginRight: 3 }}>{t}</span>
         ))}
         <br />
         가려진 미래 입력: {tfInputs.slice(pos + 1).map((t, i) => {
@@ -828,7 +835,7 @@ function TeacherForceVsGen() {
               key={i}
               className="chip"
               style={{
-                padding: '1px 6px', fontSize: 10, marginRight: 3,
+                padding: '1px 6px', fontSize: 11, marginRight: 3,
                 color: maskOn ? 'var(--text-mute)' : isLeak ? 'var(--danger)' : 'var(--text-dim)',
                 borderColor: isLeak ? 'var(--danger)' : 'var(--border)',
                 textDecoration: maskOn ? 'line-through' : 'none',
@@ -864,7 +871,7 @@ function TeacherForceVsGen() {
               }}
             >
               <div className="mono" style={{ color: inputFromFlip ? 'var(--danger)' : 'var(--text)' }}>{g.input}</div>
-              <div className="mono mute" style={{ fontSize: 10 }}>pos {i}</div>
+              <div className="mono mute" style={{ fontSize: 11 }}>pos {i}</div>
             </div>
           )
         })}

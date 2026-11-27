@@ -128,6 +128,8 @@ await page.keyboard.press('Escape')
 await page.setViewportSize({ width: 390, height: 900 })
 await page.goto(`${BASE}/#intro`, { waitUntil: 'networkidle' })
 await page.waitForSelector('.chapter-header')
+// 화면 폭이 바뀐 것을 앱이 반영해 사이드바를 inert로 만들 때까지 기다린다(반영 전에 Tab을 누르면 결과가 타이밍에 좌우된다).
+await page.waitForFunction(() => document.querySelector('.sidebar')?.hasAttribute('inert'), null, { timeout: 3000 }).catch(() => {})
 await page.locator('.hamburger').focus()
 await page.keyboard.press('Tab')
 await page.keyboard.press('Tab')

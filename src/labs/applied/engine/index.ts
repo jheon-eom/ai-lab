@@ -1,7 +1,7 @@
 export { summarizeEval, compareByCase, cellState } from './eval'
 export type { CaseComparison } from './eval'
-export { buildPromptPreview, specChecklist } from './prompt'
-export type { SpecChecklist } from './prompt'
+export { buildPromptPreview, buildPromptSegments, specChecklist } from './prompt'
+export type { SpecChecklist, PromptSegment, PromptSegmentKey } from './prompt'
 export {
   runKeywordSearch,
   packWithinBudget,

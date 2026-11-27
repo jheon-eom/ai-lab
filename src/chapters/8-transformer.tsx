@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { AdvancedSection } from '../components/AdvancedSection'
 import { ChapterHeader } from '../components/ChapterHeader'
+import { ChapterTerms } from '../components/ChapterTerms'
 import { LearningObjectives } from '../components/LearningObjectives'
 import { Quiz } from '../components/Quiz'
 
@@ -19,6 +20,8 @@ export function TransformerChapter() {
         '같은 블록을 여러 번 쌓았을 때 "층 수 × 헤드 수 × 은닉 차원"이 모델 크기 감각에 어떻게 반영되는지 안다.',
         '(심화) residual · LayerNorm이 왜 필요한지, 텐서 shape이 어떻게 이동하는지 이해한다.',
       ]} />
+
+      <ChapterTerms ids={['attention', 'activation-fn', 'parameter', 'tensor', 'dim']} />
 
       <section id="transformer-diagram" className="section">
         <h3>1) 블록 다이어그램</h3>
@@ -152,84 +155,86 @@ function ResidualDiagram() {
         기울기가 서브층을 우회해서 흐를 수 있어 깊은 스택도 학습이 가능해져요.
       </div>
 
-      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', maxWidth: 800 }}>
-        <defs>
-          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
-            <path d="M0,0 L10,5 L0,10 z" fill="#9a9aa8" />
-          </marker>
-          <marker id="arrowAccent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
-            <path d="M0,0 L10,5 L0,10 z" fill="#00ffb0" />
-          </marker>
-        </defs>
-
-        {/* input */}
-        <rect x={W / 2 - 60} y={16} width={120} height={30} rx={6} fill="#0d0d12" stroke="#7c5cff" />
-        <text x={W / 2} y={36} textAnchor="middle" fill="#a08bff" fontSize="12">x</text>
-
-        {/* main vertical */}
-        <line x1={W / 2} y1={46} x2={W / 2} y2={80} stroke="#9a9aa8" strokeWidth="1.5" markerEnd="url(#arrow)" />
-
-        {/* fork point */}
-        <circle cx={W / 2} cy={82} r="4" fill="#9a9aa8" />
-
-        {/* skip connection (right side, curved) */}
-        <path
-          d={`M ${W / 2} 82 C ${W - 60} 82, ${W - 60} 180, ${W / 2 + 66} 190`}
-          fill="none" stroke="#00ffb0" strokeWidth="2" strokeDasharray="6 4"
-          markerEnd="url(#arrowAccent)"
-        />
-        <text x={W - 100} y={130} fill="#00ffb0" fontSize="11" fontFamily="ui-monospace">
-          skip (identity)
-        </text>
-        <text x={W - 100} y={144} fill="#00ffb0" fontSize="11" fontFamily="ui-monospace">
-          → x 그대로
-        </text>
-
-        {/* left path: LayerNorm → Attention */}
-        <line x1={W / 2} y1={82} x2={W / 2} y2={100} stroke="#9a9aa8" strokeWidth="1.5" />
-        <rect x={W / 2 - 90} y={100} width={180} height={30} rx={6} fill="#0d0d12" stroke="#2a2a33" />
-        <text x={W / 2} y={120} textAnchor="middle" fill="#e8e8ee" fontSize="12">
-          LayerNorm / RMSNorm
-        </text>
-
-        <line x1={W / 2} y1={130} x2={W / 2} y2={150} stroke="#9a9aa8" strokeWidth="1.5" markerEnd="url(#arrow)" />
-
-        <rect x={W / 2 - 90} y={150} width={180} height={34} rx={6} fill="#0d1512" stroke="#00ffb0" />
-        <text x={W / 2} y={172} textAnchor="middle" fill="#00ffb0" fontSize="13" fontWeight="700">
-          Attention
-        </text>
-
-        {/* add */}
-        <line x1={W / 2} y1={184} x2={W / 2} y2={200} stroke="#9a9aa8" strokeWidth="1.5" />
-        <circle cx={W / 2} cy={210} r="14" fill="#0d0d12" stroke="#00ffb0" strokeWidth="2" />
-        <text x={W / 2} y={215} textAnchor="middle" fill="#00ffb0" fontSize="18" fontWeight="700">+</text>
-
-        {/* -> second block */}
-        <line x1={W / 2} y1={224} x2={W / 2} y2={240} stroke="#9a9aa8" strokeWidth="1.5" markerEnd="url(#arrow)" />
-
-        {/* fork 2 */}
-        <circle cx={W / 2} cy={242} r="4" fill="#9a9aa8" />
-        <path
-          d={`M ${W / 2} 242 C 60 242, 60 320, ${W / 2 - 66} 320`}
-          fill="none" stroke="#00ffb0" strokeWidth="2" strokeDasharray="6 4"
-          markerEnd="url(#arrowAccent)"
-        />
-        <text x={40} y={286} fill="#00ffb0" fontSize="11" fontFamily="ui-monospace">
-          skip
-        </text>
-
-        {/* second sub-layer: FFN */}
-        <line x1={W / 2} y1={242} x2={W / 2} y2={260} stroke="#9a9aa8" strokeWidth="1.5" />
-        <rect x={W / 2 - 90} y={260} width={180} height={30} rx={6} fill="#0d0d12" stroke="#2a2a33" />
-        <text x={W / 2} y={280} textAnchor="middle" fill="#e8e8ee" fontSize="12">
-          LayerNorm / RMSNorm
-        </text>
-        <line x1={W / 2} y1={290} x2={W / 2} y2={306} stroke="#9a9aa8" strokeWidth="1.5" markerEnd="url(#arrow)" />
-        <rect x={W / 2 - 90} y={306} width={180} height={30} rx={6} fill="#101018" stroke="#7c5cff" />
-        <text x={W / 2} y={326} textAnchor="middle" fill="#a08bff" fontSize="13" fontWeight="700">
-          FFN (MLP)
-        </text>
-      </svg>
+      <div className="hscroll-inner diagram-scroll">
+        <svg role="img" aria-label="잔차 연결: 서브층의 출력을 원래 입력에 더하는 경로" viewBox={`0 0 ${W} ${H}`} style={{ minWidth: 600, width: '100%', maxWidth: 800 }}>
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+              <path d="M0,0 L10,5 L0,10 z" fill="#9a9aa8" />
+            </marker>
+            <marker id="arrowAccent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+              <path d="M0,0 L10,5 L0,10 z" fill="#00ffb0" />
+            </marker>
+          </defs>
+  
+          {/* input */}
+          <rect x={W / 2 - 60} y={16} width={120} height={30} rx={6} fill="#0d0d12" stroke="#7c5cff" />
+          <text x={W / 2} y={36} textAnchor="middle" fill="#a08bff" fontSize="12">x</text>
+  
+          {/* main vertical */}
+          <line x1={W / 2} y1={46} x2={W / 2} y2={80} stroke="#9a9aa8" strokeWidth="1.5" markerEnd="url(#arrow)" />
+  
+          {/* fork point */}
+          <circle cx={W / 2} cy={82} r="4" fill="#9a9aa8" />
+  
+          {/* skip connection (right side, curved) */}
+          <path
+            d={`M ${W / 2} 82 C ${W - 60} 82, ${W - 60} 180, ${W / 2 + 66} 190`}
+            fill="none" stroke="#00ffb0" strokeWidth="2" strokeDasharray="6 4"
+            markerEnd="url(#arrowAccent)"
+          />
+          <text x={W - 100} y={130} fill="#00ffb0" fontSize="11" fontFamily="ui-monospace">
+            skip (identity)
+          </text>
+          <text x={W - 100} y={144} fill="#00ffb0" fontSize="11" fontFamily="ui-monospace">
+            → x 그대로
+          </text>
+  
+          {/* left path: LayerNorm → Attention */}
+          <line x1={W / 2} y1={82} x2={W / 2} y2={100} stroke="#9a9aa8" strokeWidth="1.5" />
+          <rect x={W / 2 - 90} y={100} width={180} height={30} rx={6} fill="#0d0d12" stroke="#2a2a33" />
+          <text x={W / 2} y={120} textAnchor="middle" fill="#e8e8ee" fontSize="12">
+            LayerNorm / RMSNorm
+          </text>
+  
+          <line x1={W / 2} y1={130} x2={W / 2} y2={150} stroke="#9a9aa8" strokeWidth="1.5" markerEnd="url(#arrow)" />
+  
+          <rect x={W / 2 - 90} y={150} width={180} height={34} rx={6} fill="#0d1512" stroke="#00ffb0" />
+          <text x={W / 2} y={172} textAnchor="middle" fill="#00ffb0" fontSize="13" fontWeight="700">
+            Attention
+          </text>
+  
+          {/* add */}
+          <line x1={W / 2} y1={184} x2={W / 2} y2={200} stroke="#9a9aa8" strokeWidth="1.5" />
+          <circle cx={W / 2} cy={210} r="14" fill="#0d0d12" stroke="#00ffb0" strokeWidth="2" />
+          <text x={W / 2} y={215} textAnchor="middle" fill="#00ffb0" fontSize="18" fontWeight="700">+</text>
+  
+          {/* -> second block */}
+          <line x1={W / 2} y1={224} x2={W / 2} y2={240} stroke="#9a9aa8" strokeWidth="1.5" markerEnd="url(#arrow)" />
+  
+          {/* fork 2 */}
+          <circle cx={W / 2} cy={242} r="4" fill="#9a9aa8" />
+          <path
+            d={`M ${W / 2} 242 C 60 242, 60 320, ${W / 2 - 66} 320`}
+            fill="none" stroke="#00ffb0" strokeWidth="2" strokeDasharray="6 4"
+            markerEnd="url(#arrowAccent)"
+          />
+          <text x={40} y={286} fill="#00ffb0" fontSize="11" fontFamily="ui-monospace">
+            skip
+          </text>
+  
+          {/* second sub-layer: FFN */}
+          <line x1={W / 2} y1={242} x2={W / 2} y2={260} stroke="#9a9aa8" strokeWidth="1.5" />
+          <rect x={W / 2 - 90} y={260} width={180} height={30} rx={6} fill="#0d0d12" stroke="#2a2a33" />
+          <text x={W / 2} y={280} textAnchor="middle" fill="#e8e8ee" fontSize="12">
+            LayerNorm / RMSNorm
+          </text>
+          <line x1={W / 2} y1={290} x2={W / 2} y2={306} stroke="#9a9aa8" strokeWidth="1.5" markerEnd="url(#arrow)" />
+          <rect x={W / 2 - 90} y={306} width={180} height={30} rx={6} fill="#101018" stroke="#7c5cff" />
+          <text x={W / 2} y={326} textAnchor="middle" fill="#a08bff" fontSize="13" fontWeight="700">
+            FFN (MLP)
+          </text>
+        </svg>
+      </div>
 
       <div className="hstack" style={{ marginTop: 12 }}>
         <span className="chip">y = x + Attention(Norm(x))</span>
@@ -356,7 +361,7 @@ function NormDemo() {
 
       <div className="hstack" style={{ marginBottom: 10 }}>
         <span className="dim mono" style={{ fontSize: 12 }}>vector (comma):</span>
-        <input type="text" value={rawText} onChange={(e) => setRawText(e.target.value)} style={{ flex: 1, minWidth: 260 }} />
+        <input aria-label="정규화할 벡터 (쉼표로 구분)" type="text" value={rawText} onChange={(e) => setRawText(e.target.value)} style={{ flex: 1, minWidth: 260 }} />
       </div>
 
       <div className="grid-2" style={{ gap: 20 }}>
@@ -370,7 +375,7 @@ function NormDemo() {
           <div style={{ display: 'grid', gridTemplateColumns: '30px 1fr 60px', gap: 4, marginBottom: 8 }}>
             {parsed.map((_, i) => (
               <div key={`ln-${i}`} style={{ display: 'contents' }}>
-                <div className="mono mute" style={{ fontSize: 10 }}>x{i}</div>
+                <div className="mono mute" style={{ fontSize: 11 }}>x{i}</div>
                 {bar(layerNormed.out[i] ?? 0, '#00ffb0')}
                 <div className="mono" style={{ fontSize: 11, textAlign: 'right', color: 'var(--accent)' }}>
                   {(layerNormed.out[i] ?? 0).toFixed(2)}
@@ -389,7 +394,7 @@ function NormDemo() {
           <div style={{ display: 'grid', gridTemplateColumns: '30px 1fr 60px', gap: 4, marginBottom: 8 }}>
             {parsed.map((_, i) => (
               <div key={`rms-${i}`} style={{ display: 'contents' }}>
-                <div className="mono mute" style={{ fontSize: 10 }}>x{i}</div>
+                <div className="mono mute" style={{ fontSize: 11 }}>x{i}</div>
                 {bar(rmsNormed.out[i] ?? 0, '#7c5cff')}
                 <div className="mono" style={{ fontSize: 11, textAlign: 'right', color: '#a08bff' }}>
                   {(rmsNormed.out[i] ?? 0).toFixed(2)}
@@ -405,12 +410,12 @@ function NormDemo() {
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: '30px 1fr 1fr 1fr', gap: 4 }}>
         <div />
-        <div className="mono mute" style={{ fontSize: 10, textAlign: 'center' }}>x (원 입력)</div>
-        <div className="mono mute" style={{ fontSize: 10, textAlign: 'center' }}>subnet 출력</div>
-        <div className="mono mute" style={{ fontSize: 10, textAlign: 'center' }}>residual 후</div>
+        <div className="mono mute" style={{ fontSize: 11, textAlign: 'center' }}>x (원 입력)</div>
+        <div className="mono mute" style={{ fontSize: 11, textAlign: 'center' }}>subnet 출력</div>
+        <div className="mono mute" style={{ fontSize: 11, textAlign: 'center' }}>residual 후</div>
         {parsed.map((_, i) => (
           <div key={`res-${i}`} style={{ display: 'contents' }}>
-            <div className="mono mute" style={{ fontSize: 10 }}>x{i}</div>
+            <div className="mono mute" style={{ fontSize: 11 }}>x{i}</div>
             {bar(residualIn[i] ?? 0, '#ffb84d')}
             {bar(residualDelta[i] ?? 0, '#7c5cff')}
             {bar(residualOut[i] ?? 0, '#00ffb0')}
@@ -476,7 +481,8 @@ function TensorShapeTracker() {
         </div>
       </div>
 
-      <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: 18, fontSize: 13 }}>
+<div className="hscroll-inner">
+            <table style={{ width: '100%', minWidth: 460, borderCollapse: 'collapse', marginTop: 18, fontSize: 13 }}>
         <thead>
           <tr style={{ color: 'var(--text-mute)', textAlign: 'left' }}>
             <th style={cellHead}>단계</th>
@@ -496,6 +502,7 @@ function TensorShapeTracker() {
           ))}
         </tbody>
       </table>
+      </div>
     </div>
   )
 }
@@ -507,7 +514,7 @@ function SliderRow({ label, val, onChange, min, max, step }: { label: string; va
   return (
     <div className="hstack" style={{ marginBottom: 6 }}>
       <span className="mono dim" style={{ width: 80, fontSize: 12 }}>{label}</span>
-      <input type="range" min={min} max={max} step={step} value={val} onChange={(e) => onChange(Number(e.target.value))} style={{ width: 180 }} />
+      <input aria-label={label} type="range" min={min} max={max} step={step} value={val} onChange={(e) => onChange(Number(e.target.value))} style={{ width: 180 }} />
       <span className="mono" style={{ width: 40, fontSize: 12 }}>{val}</span>
     </div>
   )

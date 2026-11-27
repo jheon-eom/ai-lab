@@ -58,48 +58,50 @@ export function LogicGateChapter() {
             </div>
           </div>
 
-          <svg viewBox="0 0 500 220" style={{ width: '100%', height: 220, marginTop: 24 }}>
-            <line x1="20" y1="70" x2="180" y2="70" stroke={a ? '#00ffb0' : '#333'} strokeWidth="2" />
-            <line x1="20" y1="150" x2="180" y2="150" stroke={b ? '#00ffb0' : '#333'} strokeWidth="2" />
-            <line x1="330" y1="110" x2="480" y2="110" stroke={y ? '#00ffb0' : '#333'} strokeWidth="2" />
-
-            <rect x="180" y="50" width="150" height="120" rx="14" fill="#0d0d12" stroke="#2a2a33" />
-            <text x="255" y="115" textAnchor="middle" fill="#e8e8ee" fontSize="20" fontWeight="700">
-              {g}
-            </text>
-
-            <text x="20" y="60" fill="#9a9aa8" fontSize="12">A = {a}</text>
-            <text x="20" y="170" fill="#9a9aa8" fontSize="12">B = {b}</text>
-            <text x="480" y="100" fill={y ? '#00ffb0' : '#9a9aa8'} fontSize="12" textAnchor="end">
-              Y = {y}
-            </text>
-
-            {/* electrons */}
-            {a
-              ? [0, 1, 2].map((i) => (
-                  <circle key={`a${i}`} r="3" fill="#00ffb0">
-                    <animate attributeName="cx" from="20" to="180" dur="1s" begin={`${i * 0.3}s`} repeatCount="indefinite" />
-                    <animate attributeName="cy" from="70" to="70" dur="1s" begin={`${i * 0.3}s`} repeatCount="indefinite" />
-                  </circle>
-                ))
-              : null}
-            {b
-              ? [0, 1, 2].map((i) => (
-                  <circle key={`b${i}`} r="3" fill="#00ffb0">
-                    <animate attributeName="cx" from="20" to="180" dur="1s" begin={`${i * 0.3}s`} repeatCount="indefinite" />
-                    <animate attributeName="cy" from="150" to="150" dur="1s" begin={`${i * 0.3}s`} repeatCount="indefinite" />
-                  </circle>
-                ))
-              : null}
-            {y
-              ? [0, 1, 2].map((i) => (
-                  <circle key={`y${i}`} r="3" fill="#00ffb0">
-                    <animate attributeName="cx" from="330" to="480" dur="1s" begin={`${i * 0.3}s`} repeatCount="indefinite" />
-                    <animate attributeName="cy" from="110" to="110" dur="1s" begin={`${i * 0.3}s`} repeatCount="indefinite" />
-                  </circle>
-                ))
-              : null}
-          </svg>
+          <div className="hscroll-inner diagram-scroll">
+            <svg role="img" aria-label="논리 게이트: 입력 A, B와 그 출력" viewBox="0 0 500 220" style={{ minWidth: 420, width: '100%', height: 220, marginTop: 24 }}>
+              <line x1="20" y1="70" x2="180" y2="70" stroke={a ? '#00ffb0' : '#333'} strokeWidth="2" />
+              <line x1="20" y1="150" x2="180" y2="150" stroke={b ? '#00ffb0' : '#333'} strokeWidth="2" />
+              <line x1="330" y1="110" x2="480" y2="110" stroke={y ? '#00ffb0' : '#333'} strokeWidth="2" />
+  
+              <rect x="180" y="50" width="150" height="120" rx="14" fill="#0d0d12" stroke="#2a2a33" />
+              <text x="255" y="115" textAnchor="middle" fill="#e8e8ee" fontSize="20" fontWeight="700">
+                {g}
+              </text>
+  
+              <text x="20" y="60" fill="#9a9aa8" fontSize="12">A = {a}</text>
+              <text x="20" y="170" fill="#9a9aa8" fontSize="12">B = {b}</text>
+              <text x="480" y="100" fill={y ? '#00ffb0' : '#9a9aa8'} fontSize="12" textAnchor="end">
+                Y = {y}
+              </text>
+  
+              {/* electrons */}
+              {a
+                ? [0, 1, 2].map((i) => (
+                    <circle key={`a${i}`} r="3" fill="#00ffb0">
+                      <animate attributeName="cx" from="20" to="180" dur="1s" begin={`${i * 0.3}s`} repeatCount="indefinite" />
+                      <animate attributeName="cy" from="70" to="70" dur="1s" begin={`${i * 0.3}s`} repeatCount="indefinite" />
+                    </circle>
+                  ))
+                : null}
+              {b
+                ? [0, 1, 2].map((i) => (
+                    <circle key={`b${i}`} r="3" fill="#00ffb0">
+                      <animate attributeName="cx" from="20" to="180" dur="1s" begin={`${i * 0.3}s`} repeatCount="indefinite" />
+                      <animate attributeName="cy" from="150" to="150" dur="1s" begin={`${i * 0.3}s`} repeatCount="indefinite" />
+                    </circle>
+                  ))
+                : null}
+              {y
+                ? [0, 1, 2].map((i) => (
+                    <circle key={`y${i}`} r="3" fill="#00ffb0">
+                      <animate attributeName="cx" from="330" to="480" dur="1s" begin={`${i * 0.3}s`} repeatCount="indefinite" />
+                      <animate attributeName="cy" from="110" to="110" dur="1s" begin={`${i * 0.3}s`} repeatCount="indefinite" />
+                    </circle>
+                  ))
+                : null}
+            </svg>
+          </div>
 
           <div className="hstack" style={{ marginTop: 10 }}>
             <button className={a ? 'primary' : ''} onClick={() => setA((v) => (v ? 0 : 1))}>
@@ -244,43 +246,45 @@ function HalfAdderDemo() {
         </div>
       </div>
 
-      <svg viewBox="0 0 560 240" style={{ width: '100%', height: 240, marginTop: 16 }}>
-        {/* input A */}
-        <text x="20" y="55" fill="#9a9aa8" fontSize="12">A = {a}</text>
-        <line x1="40" y1="70" x2="180" y2="70" stroke={wireColor(a)} strokeWidth="2" />
-        <line x1="120" y1="70" x2="120" y2="180" stroke={wireColor(a)} strokeWidth="2" />
-        <line x1="120" y1="180" x2="180" y2="180" stroke={wireColor(a)} strokeWidth="2" />
-
-        {/* input B */}
-        <text x="20" y="115" fill="#9a9aa8" fontSize="12">B = {b}</text>
-        <line x1="40" y1="130" x2="180" y2="130" stroke={wireColor(b)} strokeWidth="2" />
-        <line x1="150" y1="130" x2="150" y2="200" stroke={wireColor(b)} strokeWidth="2" />
-        <line x1="150" y1="200" x2="180" y2="200" stroke={wireColor(b)} strokeWidth="2" />
-
-        {/* XOR gate */}
-        <rect x="180" y="65" width="120" height="60" rx="8" fill="#0d0d12" stroke="#7c5cff" />
-        <text x="240" y="102" textAnchor="middle" fill="#a08bff" fontSize="16" fontWeight="700">
-          XOR
-        </text>
-
-        {/* AND gate */}
-        <rect x="180" y="170" width="120" height="50" rx="8" fill="#0d0d12" stroke="#00ffb0" />
-        <text x="240" y="202" textAnchor="middle" fill="#00ffb0" fontSize="16" fontWeight="700">
-          AND
-        </text>
-
-        {/* output Sum */}
-        <line x1="300" y1="95" x2="500" y2="95" stroke={wireColor(sum)} strokeWidth="2" />
-        <text x="510" y="99" fill={sum ? '#00ffb0' : '#9a9aa8'} fontSize="13" fontWeight="600">
-          Sum = {sum}
-        </text>
-
-        {/* output Carry */}
-        <line x1="300" y1="195" x2="500" y2="195" stroke={wireColor(carry)} strokeWidth="2" />
-        <text x="510" y="199" fill={carry ? '#00ffb0' : '#9a9aa8'} fontSize="13" fontWeight="600">
-          Carry = {carry}
-        </text>
-      </svg>
+      <div className="hscroll-inner diagram-scroll">
+        <svg role="img" aria-label="반가산기: 입력 A, B에서 합과 자리올림이 나오는 회로" viewBox="0 0 560 240" style={{ minWidth: 470, width: '100%', height: 240, marginTop: 16 }}>
+          {/* input A */}
+          <text x="20" y="55" fill="#9a9aa8" fontSize="12">A = {a}</text>
+          <line x1="40" y1="70" x2="180" y2="70" stroke={wireColor(a)} strokeWidth="2" />
+          <line x1="120" y1="70" x2="120" y2="180" stroke={wireColor(a)} strokeWidth="2" />
+          <line x1="120" y1="180" x2="180" y2="180" stroke={wireColor(a)} strokeWidth="2" />
+  
+          {/* input B */}
+          <text x="20" y="115" fill="#9a9aa8" fontSize="12">B = {b}</text>
+          <line x1="40" y1="130" x2="180" y2="130" stroke={wireColor(b)} strokeWidth="2" />
+          <line x1="150" y1="130" x2="150" y2="200" stroke={wireColor(b)} strokeWidth="2" />
+          <line x1="150" y1="200" x2="180" y2="200" stroke={wireColor(b)} strokeWidth="2" />
+  
+          {/* XOR gate */}
+          <rect x="180" y="65" width="120" height="60" rx="8" fill="#0d0d12" stroke="#7c5cff" />
+          <text x="240" y="102" textAnchor="middle" fill="#a08bff" fontSize="16" fontWeight="700">
+            XOR
+          </text>
+  
+          {/* AND gate */}
+          <rect x="180" y="170" width="120" height="50" rx="8" fill="#0d0d12" stroke="#00ffb0" />
+          <text x="240" y="202" textAnchor="middle" fill="#00ffb0" fontSize="16" fontWeight="700">
+            AND
+          </text>
+  
+          {/* output Sum */}
+          <line x1="300" y1="95" x2="500" y2="95" stroke={wireColor(sum)} strokeWidth="2" />
+          <text x="510" y="99" fill={sum ? '#00ffb0' : '#9a9aa8'} fontSize="13" fontWeight="600">
+            Sum = {sum}
+          </text>
+  
+          {/* output Carry */}
+          <line x1="300" y1="195" x2="500" y2="195" stroke={wireColor(carry)} strokeWidth="2" />
+          <text x="510" y="199" fill={carry ? '#00ffb0' : '#9a9aa8'} fontSize="13" fontWeight="600">
+            Carry = {carry}
+          </text>
+        </svg>
+      </div>
 
       <div className="hstack" style={{ marginTop: 8 }}>
         <span className="chip">{a} + {b} = {(carry << 1) | sum} (2진수 {carry}{sum})</span>
@@ -341,7 +345,7 @@ function RippleAdderDemo() {
       <div className="hstack" style={{ gap: 20, alignItems: 'flex-start' }}>
         <div>
           <div className="dim mono" style={{ fontSize: 11, marginBottom: 6 }}>A = {a}</div>
-          <input
+          <input aria-label="A 값 (0~15)"
             type="range" min="0" max="15" value={a}
             onChange={(e) => setA(Number(e.target.value))}
             style={{ width: 140 }}
@@ -349,7 +353,7 @@ function RippleAdderDemo() {
         </div>
         <div>
           <div className="dim mono" style={{ fontSize: 11, marginBottom: 6 }}>B = {b}</div>
-          <input
+          <input aria-label="B 값 (0~15)"
             type="range" min="0" max="15" value={b}
             onChange={(e) => setB(Number(e.target.value))}
             style={{ width: 140 }}

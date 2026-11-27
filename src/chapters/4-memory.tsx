@@ -285,7 +285,7 @@ function MemoryBreakdownExample() {
     { label: '모델 가중치', gb: weightsGB, color: '#00ffb0' },
     { label: 'KV 캐시', gb: kvGB, color: '#7c5cff' },
     { label: '활성값', gb: actGB, color: '#ffb84d' },
-    { label: 'CUDA/버퍼', gb: overheadGB, color: '#62626d' },
+    { label: 'CUDA/버퍼', gb: overheadGB, color: '#85858f' },
   ]
 
   return (
@@ -400,85 +400,87 @@ function WeightStreamingFlow() {
         </div>
       </div>
 
-      <svg viewBox="0 0 720 260" style={{ width: '100%', maxWidth: 800 }}>
-        <defs>
-          <marker id="ma" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
-            <path d="M0,0 L10,5 L0,10 z" fill="#00ffb0" />
-          </marker>
-        </defs>
-
-        {/* HBM box */}
-        <rect x={20} y={40} width={200} height={180} rx={10} fill="#050505" stroke="#ffb84d" strokeWidth={1.5} />
-        <text x={120} y={30} textAnchor="middle" fill="#ffb84d" fontSize="12" fontFamily="ui-monospace">HBM · 80 GB</text>
-
-        {/* 32 layer weight blocks */}
-        <text x={120} y={58} textAnchor="middle" fill="#62626d" fontSize="10" fontFamily="ui-monospace">Layer 0 ... 31 weights (16 GB)</text>
-        {Array.from({ length: totalLayers }, (_, i) => {
-          const col = i % 8
-          const row = Math.floor(i / 8)
-          const x = 30 + col * 22
-          const y = 70 + row * 18
-          const isRead = i <= tick
-          const isCurrent = i === currentLayer
-          return (
-            <g key={i}>
-              <rect
-                x={x} y={y} width={18} height={14} rx={3}
-                fill={isCurrent ? '#00ffb0' : isRead ? '#0d3a2c' : '#141419'}
-                stroke={isCurrent ? '#00ffb0' : isRead ? '#00ffb055' : '#2a2a33'}
-              />
-              <text x={x + 9} y={y + 10} textAnchor="middle" fontSize="7" fill={isCurrent ? '#001' : '#62626d'} fontFamily="ui-monospace">
-                L{i}
-              </text>
-            </g>
-          )
-        })}
-
-        {/* KV cache below in HBM */}
-        <rect x={30} y={170} width={180} height={38} rx={4} fill="#7c5cff22" stroke="#7c5cff77" />
-        <text x={120} y={186} textAnchor="middle" fill="#a08bff" fontSize="10" fontFamily="ui-monospace">KV cache</text>
-        <text x={120} y={200} textAnchor="middle" fill="#62626d" fontSize="9" fontFamily="ui-monospace">(read every step too)</text>
-
-        {/* arrow to L2/L1 */}
-        <line x1={230} y1={130} x2={310} y2={130} stroke="#00ffb0" strokeWidth={2} markerEnd="url(#ma)" strokeDasharray="4 4">
-          <animate attributeName="stroke-dashoffset" from="0" to="16" dur="1s" repeatCount="indefinite" />
-        </line>
-        <text x={270} y={122} textAnchor="middle" fill="#00ffb0" fontSize="10" fontFamily="ui-monospace">stream tile</text>
-
-        {/* L2/L1 cache */}
-        <rect x={320} y={90} width={140} height={80} rx={10} fill="#050505" stroke="#7c5cff" strokeWidth={1.5} />
-        <text x={390} y={82} textAnchor="middle" fill="#a08bff" fontSize="12" fontFamily="ui-monospace">L2/L1 · few MB</text>
-        <rect x={340} y={110} width={100} height={40} rx={4} fill="#00ffb022" stroke="#00ffb0" />
-        <text x={390} y={128} textAnchor="middle" fill="#00ffb0" fontSize="10" fontFamily="ui-monospace">
-          W tile (L{currentLayer})
-        </text>
-        <text x={390} y={142} textAnchor="middle" fill="#62626d" fontSize="9" fontFamily="ui-monospace">
-          128×128 · ~32 KB
-        </text>
-
-        {/* arrow to Tensor Core */}
-        <line x1={470} y1={130} x2={550} y2={130} stroke="#00ffb0" strokeWidth={2} markerEnd="url(#ma)" />
-        <text x={510} y={122} textAnchor="middle" fill="#00ffb0" fontSize="10" fontFamily="ui-monospace">MMA</text>
-
-        {/* Tensor Core */}
-        <rect x={560} y={90} width={140} height={80} rx={10} fill="#0d1512" stroke="#00ffb0" strokeWidth={1.5} />
-        <text x={630} y={82} textAnchor="middle" fill="#00ffb0" fontSize="12" fontFamily="ui-monospace">Tensor Core</text>
-        <text x={630} y={128} textAnchor="middle" fill="#00ffb0" fontSize="18" fontWeight="700">× 곱셈</text>
-        <text x={630} y={148} textAnchor="middle" fill="#62626d" fontSize="9" fontFamily="ui-monospace">
-          결과만 남기고 W 폐기
-        </text>
-
-        {/* status */}
-        <text x={20} y={244} fill="#9a9aa8" fontSize="11" fontFamily="ui-monospace">
-          층 {currentLayer + 1} / {totalLayers}
-        </text>
-        <text x={200} y={244} fill="#00ffb0" fontSize="11" fontFamily="ui-monospace">
-          누적 HBM 읽기: {cumulativeGB} GB
-        </text>
-        <text x={420} y={244} fill="#ffb84d" fontSize="11" fontFamily="ui-monospace">
-          H100 3.35 TB/s → 이론 하한 ≈ {((tick + 1) * (16 / 32) / 3350 * 1000).toFixed(1)} ms
-        </text>
-      </svg>
+      <div className="hscroll-inner diagram-scroll">
+        <svg role="img" aria-label="가중치 스트리밍: HBM의 가중치와 KV 캐시가 캐시를 거쳐 연산기로 흐르는 경로" viewBox="0 0 720 260" style={{ minWidth: 600, width: '100%', maxWidth: 800 }}>
+          <defs>
+            <marker id="ma" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+              <path d="M0,0 L10,5 L0,10 z" fill="#00ffb0" />
+            </marker>
+          </defs>
+  
+          {/* HBM box */}
+          <rect x={20} y={40} width={200} height={180} rx={10} fill="#050505" stroke="#ffb84d" strokeWidth={1.5} />
+          <text x={120} y={30} textAnchor="middle" fill="#ffb84d" fontSize="12" fontFamily="ui-monospace">HBM · 80 GB</text>
+  
+          {/* 32 layer weight blocks */}
+          <text x={120} y={58} textAnchor="middle" fill="#85858f" fontSize="10" fontFamily="ui-monospace">Layer 0 ... 31 weights (16 GB)</text>
+          {Array.from({ length: totalLayers }, (_, i) => {
+            const col = i % 8
+            const row = Math.floor(i / 8)
+            const x = 30 + col * 22
+            const y = 70 + row * 18
+            const isRead = i <= tick
+            const isCurrent = i === currentLayer
+            return (
+              <g key={i}>
+                <rect
+                  x={x} y={y} width={18} height={14} rx={3}
+                  fill={isCurrent ? '#00ffb0' : isRead ? '#0d3a2c' : '#141419'}
+                  stroke={isCurrent ? '#00ffb0' : isRead ? '#00ffb055' : '#2a2a33'}
+                />
+                <text x={x + 9} y={y + 10} textAnchor="middle" fontSize="7" fill={isCurrent ? '#001' : '#85858f'} fontFamily="ui-monospace">
+                  L{i}
+                </text>
+              </g>
+            )
+          })}
+  
+          {/* KV cache below in HBM */}
+          <rect x={30} y={170} width={180} height={38} rx={4} fill="#7c5cff22" stroke="#7c5cff77" />
+          <text x={120} y={186} textAnchor="middle" fill="#a08bff" fontSize="10" fontFamily="ui-monospace">KV cache</text>
+          <text x={120} y={200} textAnchor="middle" fill="#85858f" fontSize="9" fontFamily="ui-monospace">(read every step too)</text>
+  
+          {/* arrow to L2/L1 */}
+          <line x1={230} y1={130} x2={310} y2={130} stroke="#00ffb0" strokeWidth={2} markerEnd="url(#ma)" strokeDasharray="4 4">
+            <animate attributeName="stroke-dashoffset" from="0" to="16" dur="1s" repeatCount="indefinite" />
+          </line>
+          <text x={270} y={122} textAnchor="middle" fill="#00ffb0" fontSize="10" fontFamily="ui-monospace">stream tile</text>
+  
+          {/* L2/L1 cache */}
+          <rect x={320} y={90} width={140} height={80} rx={10} fill="#050505" stroke="#7c5cff" strokeWidth={1.5} />
+          <text x={390} y={82} textAnchor="middle" fill="#a08bff" fontSize="12" fontFamily="ui-monospace">L2/L1 · few MB</text>
+          <rect x={340} y={110} width={100} height={40} rx={4} fill="#00ffb022" stroke="#00ffb0" />
+          <text x={390} y={128} textAnchor="middle" fill="#00ffb0" fontSize="10" fontFamily="ui-monospace">
+            W tile (L{currentLayer})
+          </text>
+          <text x={390} y={142} textAnchor="middle" fill="#85858f" fontSize="9" fontFamily="ui-monospace">
+            128×128 · ~32 KB
+          </text>
+  
+          {/* arrow to Tensor Core */}
+          <line x1={470} y1={130} x2={550} y2={130} stroke="#00ffb0" strokeWidth={2} markerEnd="url(#ma)" />
+          <text x={510} y={122} textAnchor="middle" fill="#00ffb0" fontSize="10" fontFamily="ui-monospace">MMA</text>
+  
+          {/* Tensor Core */}
+          <rect x={560} y={90} width={140} height={80} rx={10} fill="#0d1512" stroke="#00ffb0" strokeWidth={1.5} />
+          <text x={630} y={82} textAnchor="middle" fill="#00ffb0" fontSize="12" fontFamily="ui-monospace">Tensor Core</text>
+          <text x={630} y={128} textAnchor="middle" fill="#00ffb0" fontSize="18" fontWeight="700">× 곱셈</text>
+          <text x={630} y={148} textAnchor="middle" fill="#85858f" fontSize="9" fontFamily="ui-monospace">
+            결과만 남기고 W 폐기
+          </text>
+  
+          {/* status */}
+          <text x={20} y={244} fill="#9a9aa8" fontSize="11" fontFamily="ui-monospace">
+            층 {currentLayer + 1} / {totalLayers}
+          </text>
+          <text x={200} y={244} fill="#00ffb0" fontSize="11" fontFamily="ui-monospace">
+            누적 HBM 읽기: {cumulativeGB} GB
+          </text>
+          <text x={420} y={244} fill="#ffb84d" fontSize="11" fontFamily="ui-monospace">
+            H100 3.35 TB/s → 이론 하한 ≈ {((tick + 1) * (16 / 32) / 3350 * 1000).toFixed(1)} ms
+          </text>
+        </svg>
+      </div>
 
       <div className="dim" style={{ fontSize: 12, marginTop: 10 }}>
         핵심: batch=1 decode에서는 한 스텝 안에서 각 층의 W가 사실상 1회만 쓰이고, 다음 토큰 스텝에서 <b>다시 HBM에서 읽어야</b> 합니다.
@@ -574,7 +576,7 @@ function MemoryBudgetCalc() {
     { label: '양자화 메타', gib: breakdown.metaGiB, color: '#5bffc9' },
     { label: 'KV 캐시', gib: breakdown.kvGiB, color: '#7c5cff' },
     { label: '활성값', gib: breakdown.actGiB, color: '#ffb84d' },
-    { label: 'CUDA/버퍼', gib: breakdown.overheadGiB, color: '#62626d' },
+    { label: 'CUDA/버퍼', gib: breakdown.overheadGiB, color: '#85858f' },
   ]
 
   const marginPct = (g: number) => ((g - totalGiB) / g) * 100
@@ -611,12 +613,12 @@ function MemoryBudgetCalc() {
 
         <div>
           <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>컨텍스트 길이: {ctx.toLocaleString()} tokens</div>
-          <input type="range" min="512" max="131072" step="512" value={ctx} onChange={(e) => setCtx(Number(e.target.value))} style={{ width: '100%' }} />
+          <input aria-label="컨텍스트 길이(토큰)" type="range" min="512" max="131072" step="512" value={ctx} onChange={(e) => setCtx(Number(e.target.value))} style={{ width: '100%' }} />
 
           <div className="mono dim" style={{ fontSize: 11, marginTop: 14, marginBottom: 6 }}>배치 크기: {batch}</div>
-          <input type="range" min="1" max="64" value={batch} onChange={(e) => setBatch(Number(e.target.value))} style={{ width: '100%' }} />
+          <input aria-label="배치 크기" type="range" min="1" max="64" value={batch} onChange={(e) => setBatch(Number(e.target.value))} style={{ width: '100%' }} />
 
-          <div className="mono mute" style={{ fontSize: 10, marginTop: 14 }}>
+          <div className="mono mute" style={{ fontSize: 11, marginTop: 14 }}>
             모델 config: d={model.dModel}, Q_heads={model.qHeads}, KV_heads={model.kvHeads}, head_dim={model.headDim}, FFN={model.intermediate}, vocab={model.vocab}
           </div>
         </div>
@@ -655,8 +657,8 @@ function MemoryBudgetCalc() {
               position: 'absolute',
               top: -18,
               left: -30,
-              fontSize: 10,
-              color: totalGiB > g.gib ? '#ff5c7c' : '#62626d',
+              fontSize: 11,
+              color: totalGiB > g.gib ? '#ff5c7c' : '#85858f',
               whiteSpace: 'nowrap',
             }}>
               {g.gib}GiB
@@ -759,97 +761,99 @@ function RooflinePlot() {
       <div className="mono dim" style={{ fontSize: 11, marginBottom: 10 }}>
         H100 SXM · fp16 · dense · Roofline (log-log)
       </div>
-      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', maxWidth: 800 }}>
-        {/* grid */}
-        {[-2, -1, 0, 1, 2, 3, 4].map((lx) => (
-          <g key={`gx${lx}`}>
-            <line x1={toX(lx)} y1={padT} x2={toX(lx)} y2={H - padB} stroke="#141419" />
-            <text x={toX(lx)} y={H - padB + 14} textAnchor="middle" fill="#62626d" fontSize="10" fontFamily="ui-monospace">
-              {lx < 0 ? `${Math.pow(10, lx).toFixed(2)}` : `${Math.pow(10, lx)}`}
-            </text>
-          </g>
-        ))}
-        {[0, 1, 2, 3].map((ly) => (
-          <g key={`gy${ly}`}>
-            <line x1={padL} y1={toY(ly)} x2={W - padR} y2={toY(ly)} stroke="#141419" />
-            <text x={padL - 8} y={toY(ly) + 3} textAnchor="end" fill="#62626d" fontSize="10" fontFamily="ui-monospace">
-              {Math.pow(10, ly).toLocaleString()}
-            </text>
-          </g>
-        ))}
-
-        {/* axes */}
-        <line x1={padL} y1={H - padB} x2={W - padR} y2={H - padB} stroke="#2a2a33" />
-        <line x1={padL} y1={padT} x2={padL} y2={H - padB} stroke="#2a2a33" />
-
-        {/* memory-bound shaded */}
-        <path
-          d={`M${toX(xMin)} ${toY(yMin)} L${toX(Math.log10(knee))} ${toY(Math.log10(peak))} L${toX(xMin)} ${toY(Math.log10(peak))} Z`}
-          fill="#ffb84d10"
-        />
-
-        {/* roofline */}
-        <path d={roofPath} fill="none" stroke="#00ffb0" strokeWidth="2.5" />
-
-        {/* knee — 라벨은 knee 점 왼쪽 위 대각으로 빼서 COMPUTE BOUND 라벨과 겹치지 않게 */}
-        <circle cx={toX(Math.log10(knee))} cy={toY(Math.log10(peak))} r="4" fill="#00ffb0" />
-        <text
-          x={toX(Math.log10(knee)) - 10}
-          y={toY(Math.log10(peak)) - 10}
-          textAnchor="end"
-          fill="#00ffb0"
-          fontSize="11"
-          fontFamily="ui-monospace"
-        >
-          knee ≈ {knee.toFixed(0)} FLOP/byte
-        </text>
-
-        {/* labels: bandwidth region — MEMORY는 좌하단 음영 위, COMPUTE는 우상단 안전 지대 */}
-        <text x={toX(-1.6)} y={toY(1.4)} fill="#ffb84d" fontSize="11" fontFamily="ui-monospace">
-          MEMORY BOUND
-        </text>
-        <text
-          x={W - padR - 6}
-          y={padT + 14}
-          textAnchor="end"
-          fill="#00ffb0"
-          fontSize="11"
-          fontFamily="ui-monospace"
-        >
-          COMPUTE BOUND
-        </text>
-
-        {/* kernels */}
-        {kernels.map((k) => {
-          const cx = toX(Math.log10(k.ai))
-          const cy = toY(Math.log10(k.achieved))
-          const dx = k.labelDx ?? 8
-          const dy = k.labelDy ?? -6
-          return (
-            <g key={k.name}>
-              <circle cx={cx} cy={cy} r="5" fill={k.color} stroke="#000" strokeWidth="1" />
-              <text x={cx + dx} y={cy + dy} textAnchor={k.anchor ?? 'start'} fill={k.color} fontSize="11">
-                {k.name}
+      <div className="hscroll-inner diagram-scroll">
+        <svg role="img" aria-label="Roofline 그래프: 연산 강도에 따른 처리량 상한" viewBox={`0 0 ${W} ${H}`} style={{ minWidth: 540, width: '100%', maxWidth: 800 }}>
+          {/* grid */}
+          {[-2, -1, 0, 1, 2, 3, 4].map((lx) => (
+            <g key={`gx${lx}`}>
+              <line x1={toX(lx)} y1={padT} x2={toX(lx)} y2={H - padB} stroke="#141419" />
+              <text x={toX(lx)} y={H - padB + 14} textAnchor="middle" fill="#85858f" fontSize="10" fontFamily="ui-monospace">
+                {lx < 0 ? `${Math.pow(10, lx).toFixed(2)}` : `${Math.pow(10, lx)}`}
               </text>
             </g>
-          )
-        })}
-
-        {/* axis labels */}
-        <text x={(W + padL) / 2} y={H - 8} textAnchor="middle" fill="#9a9aa8" fontSize="12">
-          Arithmetic Intensity (FLOP / byte)
-        </text>
-        <text
-          x={-H / 2}
-          y={16}
-          transform={`rotate(-90)`}
-          textAnchor="middle"
-          fill="#9a9aa8"
-          fontSize="12"
-        >
-          Attained TFLOPS
-        </text>
-      </svg>
+          ))}
+          {[0, 1, 2, 3].map((ly) => (
+            <g key={`gy${ly}`}>
+              <line x1={padL} y1={toY(ly)} x2={W - padR} y2={toY(ly)} stroke="#141419" />
+              <text x={padL - 8} y={toY(ly) + 3} textAnchor="end" fill="#85858f" fontSize="10" fontFamily="ui-monospace">
+                {Math.pow(10, ly).toLocaleString()}
+              </text>
+            </g>
+          ))}
+  
+          {/* axes */}
+          <line x1={padL} y1={H - padB} x2={W - padR} y2={H - padB} stroke="#2a2a33" />
+          <line x1={padL} y1={padT} x2={padL} y2={H - padB} stroke="#2a2a33" />
+  
+          {/* memory-bound shaded */}
+          <path
+            d={`M${toX(xMin)} ${toY(yMin)} L${toX(Math.log10(knee))} ${toY(Math.log10(peak))} L${toX(xMin)} ${toY(Math.log10(peak))} Z`}
+            fill="#ffb84d10"
+          />
+  
+          {/* roofline */}
+          <path d={roofPath} fill="none" stroke="#00ffb0" strokeWidth="2.5" />
+  
+          {/* knee — 라벨은 knee 점 왼쪽 위 대각으로 빼서 COMPUTE BOUND 라벨과 겹치지 않게 */}
+          <circle cx={toX(Math.log10(knee))} cy={toY(Math.log10(peak))} r="4" fill="#00ffb0" />
+          <text
+            x={toX(Math.log10(knee)) - 10}
+            y={toY(Math.log10(peak)) - 10}
+            textAnchor="end"
+            fill="#00ffb0"
+            fontSize="11"
+            fontFamily="ui-monospace"
+          >
+            knee ≈ {knee.toFixed(0)} FLOP/byte
+          </text>
+  
+          {/* labels: bandwidth region — MEMORY는 좌하단 음영 위, COMPUTE는 우상단 안전 지대 */}
+          <text x={toX(-1.6)} y={toY(1.4)} fill="#ffb84d" fontSize="11" fontFamily="ui-monospace">
+            MEMORY BOUND
+          </text>
+          <text
+            x={W - padR - 6}
+            y={padT + 14}
+            textAnchor="end"
+            fill="#00ffb0"
+            fontSize="11"
+            fontFamily="ui-monospace"
+          >
+            COMPUTE BOUND
+          </text>
+  
+          {/* kernels */}
+          {kernels.map((k) => {
+            const cx = toX(Math.log10(k.ai))
+            const cy = toY(Math.log10(k.achieved))
+            const dx = k.labelDx ?? 8
+            const dy = k.labelDy ?? -6
+            return (
+              <g key={k.name}>
+                <circle cx={cx} cy={cy} r="5" fill={k.color} stroke="#000" strokeWidth="1" />
+                <text x={cx + dx} y={cy + dy} textAnchor={k.anchor ?? 'start'} fill={k.color} fontSize="11">
+                  {k.name}
+                </text>
+              </g>
+            )
+          })}
+  
+          {/* axis labels */}
+          <text x={(W + padL) / 2} y={H - 8} textAnchor="middle" fill="#9a9aa8" fontSize="12">
+            Arithmetic Intensity (FLOP / byte)
+          </text>
+          <text
+            x={-H / 2}
+            y={16}
+            transform={`rotate(-90)`}
+            textAnchor="middle"
+            fill="#9a9aa8"
+            fontSize="12"
+          >
+            Attained TFLOPS
+          </text>
+        </svg>
+      </div>
 
       <div className="hstack" style={{ marginTop: 10 }}>
         {kernels.map((k) => (

@@ -182,7 +182,7 @@ function RopeDemo() {
 
       <div className="hstack" style={{ marginBottom: 16 }}>
         <span className="dim">token position</span>
-        <input
+        <input aria-label="토큰 위치"
           type="range"
           min="0"
           max={maxPos}
@@ -242,7 +242,7 @@ function RopeDemo() {
                   <line x1={cx} y1={cy} x2={rx} y2={ry} stroke={p.color} strokeWidth="2.5" />
                   <circle cx={rx} cy={ry} r={5} fill={p.color} />
 
-                  <text x={cx + 4} y={cy - 4} fill="#62626d" fontSize="10" fontFamily="ui-monospace">0</text>
+                  <text x={cx + 4} y={cy - 4} fill="#85858f" fontSize="10" fontFamily="ui-monospace">0</text>
                 </svg>
 
                 <div className="mono" style={{ fontSize: 12, color: 'var(--text-dim)' }}>
@@ -300,7 +300,7 @@ function EmbeddingDemo() {
     <div className="card padded">
       <div className="hstack">
         <span className="dim">token id</span>
-        <input
+        <input aria-label="토큰 id"
           type="range"
           min="0"
           max={V - 1}
@@ -308,7 +308,7 @@ function EmbeddingDemo() {
           onChange={(e) => setId(Number(e.target.value))}
           style={{ width: 240 }}
         />
-        <input
+        <input aria-label="토큰 id 직접 입력"
           type="number"
           value={id}
           min="0"
@@ -372,23 +372,25 @@ function SemanticMap() {
 
   return (
     <div className="card">
-      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', maxWidth: 720 }}>
-        <line x1={0} y1={H / 2} x2={W} y2={H / 2} stroke="#151519" />
-        <line x1={W / 2} y1={0} x2={W / 2} y2={H} stroke="#151519" />
-
-        {/* king - man + woman = queen arrow */}
-        <line x1={toX(-1)} y1={toY(-2.4)} x2={toX(1.2)} y2={toY(-2.6)} stroke="#7c5cff55" strokeDasharray="4 4" />
-        <line x1={toX(-1.3)} y1={toY(-1.2)} x2={toX(1.1)} y2={toY(-1.3)} stroke="#ff5c7c55" strokeDasharray="4 4" />
-
-        {words.map((w) => (
-          <g key={w.w}>
-            <circle cx={toX(w.x)} cy={toY(w.y)} r={6} fill={colors[w.cat]} />
-            <text x={toX(w.x) + 10} y={toY(w.y) + 4} fill="var(--text)" fontSize="12">
-              {w.w}
-            </text>
-          </g>
-        ))}
-      </svg>
+      <div className="hscroll-inner diagram-scroll">
+        <svg role="img" aria-label="2차원으로 줄인 임베딩 지도: 비슷한 의미의 토큰이 가까이 놓임" viewBox={`0 0 ${W} ${H}`} style={{ minWidth: 510, width: '100%', maxWidth: 720 }}>
+          <line x1={0} y1={H / 2} x2={W} y2={H / 2} stroke="#151519" />
+          <line x1={W / 2} y1={0} x2={W / 2} y2={H} stroke="#151519" />
+  
+          {/* king - man + woman = queen arrow */}
+          <line x1={toX(-1)} y1={toY(-2.4)} x2={toX(1.2)} y2={toY(-2.6)} stroke="#7c5cff55" strokeDasharray="4 4" />
+          <line x1={toX(-1.3)} y1={toY(-1.2)} x2={toX(1.1)} y2={toY(-1.3)} stroke="#ff5c7c55" strokeDasharray="4 4" />
+  
+          {words.map((w) => (
+            <g key={w.w}>
+              <circle cx={toX(w.x)} cy={toY(w.y)} r={6} fill={colors[w.cat]} />
+              <text x={toX(w.x) + 10} y={toY(w.y) + 4} fill="var(--text)" fontSize="12">
+                {w.w}
+              </text>
+            </g>
+          ))}
+        </svg>
+      </div>
       <div className="hstack" style={{ padding: 12 }}>
         {Object.entries(colors).map(([k, c]) => (
           <span key={k} className="chip" style={{ color: c, borderColor: c + '55' }}>

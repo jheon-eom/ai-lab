@@ -50,7 +50,7 @@ out    = out.transpose(1, 2).reshape(B, T_q, d_model) @ W_O`}</pre>
         <ExactAttentionDemo />
       </section>
 
-      <section className="section">
+      <section id="attn-heatmap" className="section">
         <h3>어텐션 히트맵</h3>
         <p>
           문장의 각 토큰이 다른 토큰에게 얼마나 주의를 기울이는지 시각화합니다.
@@ -64,7 +64,7 @@ out    = out.transpose(1, 2).reshape(B, T_q, d_model) @ W_O`}</pre>
         <AttentionHeatmap />
       </section>
 
-      <section className="section">
+      <section id="attn-multihead" className="section">
         <h3>Multi-Head: 여러 관점</h3>
         <p>
           한 세트의 Q/K/V만 쓰면 시각이 하나뿐입니다. 그래서 <b>여러 헤드</b>를 병렬로 돌립니다.
@@ -80,7 +80,7 @@ out    = out.transpose(1, 2).reshape(B, T_q, d_model) @ W_O`}</pre>
         </div>
       </section>
 
-      <section className="section">
+      <section id="attn-complexity" className="section">
         <h3>왜 컨텍스트가 길수록 느린가</h3>
         <p>
           Prefill 단계에서 <span className="mono">Q·Kᵀ</span>는 이론적으로 <b>토큰 수의 제곱</b>에 비례합니다.
@@ -115,12 +115,14 @@ out    = out.transpose(1, 2).reshape(B, T_q, d_model) @ W_O`}</pre>
             ],
             answer: 1,
             explain: 'W_Q, W_K, W_V는 학습으로 고정. 그 W들과 입력 x의 행렬곱으로 Q, K, V가 매 forward마다 새로 만들어진다.',
+            review: { label: '세 가지 벡터: Q, K, V', href: 'attn-exact' },
           },
           {
             q: 'Llama 3 70B는 Q_heads=64, KV_heads=8, head_dim=128. 같은 컨텍스트에서 MHA(64,64) 대비 KV 캐시 크기 비율은?',
             options: ['같음', '1/2', '1/4', '1/8'],
             answer: 3,
             explain: 'KV 캐시 크기는 kv_heads에 비례. 64 → 8이면 정확히 1/8.',
+            review: { label: 'Multi-Head: 여러 관점', href: 'attn-multihead' },
           },
           {
             q: 'Causal masking은 softmax의 어느 시점에 적용하는가?',
@@ -132,6 +134,7 @@ out    = out.transpose(1, 2).reshape(B, T_q, d_model) @ W_O`}</pre>
             ],
             answer: 0,
             explain: 'softmax 이전에 −inf로 채워야 exp(-inf)=0이 되어 결과가 정확히 0이 된다. 사후 곱하기는 나머지 확률 합이 1이 아니게 됨.',
+            review: { label: '세 가지 벡터: Q, K, V · mask 실습', href: 'attn-exact' },
           },
         ]}
       />
@@ -178,9 +181,9 @@ function MultiHeadDiagram() {
               <div key={i} className="mha-head-card">
                 <div className="mono mute mha-head-label">head {i}</div>
                 <div style={{ height: 12, background: color, borderRadius: 3, marginBottom: 3 }} />
-                <div className="mono mute mha-head-label" style={{ fontSize: 9 }}>Q</div>
+                <div className="mono mute mha-head-label" style={{ fontSize: 11 }}>Q</div>
                 <div style={{ height: 12, background: kvColor, borderRadius: 3, marginTop: 6, opacity: mode === 'gqa' ? 0.6 : 1 }} />
-                <div className="mono mute mha-head-label" style={{ fontSize: 9 }}>K/V{mode === 'gqa' ? ` (grp ${kvGroup})` : ''}</div>
+                <div className="mono mute mha-head-label" style={{ fontSize: 11 }}>K/V{mode === 'gqa' ? ` (grp ${kvGroup})` : ''}</div>
               </div>
             )
           })}
@@ -290,7 +293,7 @@ function ExactAttentionDemo() {
             const display = Number.isFinite(val) ? val.toFixed(2) : '−∞'
             if (editable) {
               return (
-                <input
+                <input aria-label={`${i + 1}행 ${j + 1}열 값`}
                   key={`${i}-${j}`}
                   type="number"
                   step="0.1"
@@ -581,53 +584,55 @@ function ComplexityChart() {
         Prefill은 시퀀스 길이 N에 대해 <b>O(N²)</b>, Decode는 한 스텝당 <b>O(N)</b>. 컨텍스트 4배 → prefill 16배, decode 4배.
       </div>
 
-      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', maxWidth: 780 }}>
-        {/* grid */}
-        {[0, 4, 8, 12, 16].map((n) => (
-          <g key={n}>
-            <line x1={toX(n)} y1={padT} x2={toX(n)} y2={H - padB} stroke="#141419" />
-            <text x={toX(n)} y={H - padB + 14} textAnchor="middle" fill="#62626d" fontSize="10" fontFamily="ui-monospace">{n}k</text>
-          </g>
-        ))}
-
-        <line x1={padL} y1={H - padB} x2={W - padR} y2={H - padB} stroke="#2a2a33" />
-        <line x1={padL} y1={padT} x2={padL} y2={H - padB} stroke="#2a2a33" />
-
-        {/* decode line */}
-        <path d={decodePath} fill="none" stroke="#00ffb0" strokeWidth="2.5" />
-        <text x={toX(maxN) - 10} y={toY(decode(maxN)) - 10} fill="#00ffb0" fontSize="12" textAnchor="end">
-          Decode · O(N)
-        </text>
-
-        {/* prefill curve */}
-        <path d={prefillPath} fill="none" stroke="#ff5c7c" strokeWidth="2.5" />
-        <text x={toX(maxN) - 10} y={toY(prefill(maxN)) + 16} fill="#ff5c7c" fontSize="12" textAnchor="end">
-          Prefill · O(N²)
-        </text>
-
-        {/* markers */}
-        {[4, 8, 16].map((n) => (
-          <g key={`m${n}`}>
-            <circle cx={toX(n)} cy={toY(prefill(n))} r="4" fill="#ff5c7c" />
-            <circle cx={toX(n)} cy={toY(decode(n))} r="4" fill="#00ffb0" />
-          </g>
-        ))}
-
-        {/* axis labels */}
-        <text x={(W + padL) / 2} y={H - 8} textAnchor="middle" fill="#9a9aa8" fontSize="12">
-          context length N (tokens, in 1000s)
-        </text>
-        <text
-          x={-H / 2}
-          y={16}
-          transform="rotate(-90)"
-          textAnchor="middle"
-          fill="#9a9aa8"
-          fontSize="12"
-        >
-          relative work
-        </text>
-      </svg>
+      <div className="hscroll-inner diagram-scroll">
+        <svg role="img" aria-label="시퀀스 길이에 따라 어텐션 계산량이 늘어나는 그래프" viewBox={`0 0 ${W} ${H}`} style={{ minWidth: 540, width: '100%', maxWidth: 780 }}>
+          {/* grid */}
+          {[0, 4, 8, 12, 16].map((n) => (
+            <g key={n}>
+              <line x1={toX(n)} y1={padT} x2={toX(n)} y2={H - padB} stroke="#141419" />
+              <text x={toX(n)} y={H - padB + 14} textAnchor="middle" fill="#85858f" fontSize="10" fontFamily="ui-monospace">{n}k</text>
+            </g>
+          ))}
+  
+          <line x1={padL} y1={H - padB} x2={W - padR} y2={H - padB} stroke="#2a2a33" />
+          <line x1={padL} y1={padT} x2={padL} y2={H - padB} stroke="#2a2a33" />
+  
+          {/* decode line */}
+          <path d={decodePath} fill="none" stroke="#00ffb0" strokeWidth="2.5" />
+          <text x={toX(maxN) - 10} y={toY(decode(maxN)) - 10} fill="#00ffb0" fontSize="12" textAnchor="end">
+            Decode · O(N)
+          </text>
+  
+          {/* prefill curve */}
+          <path d={prefillPath} fill="none" stroke="#ff5c7c" strokeWidth="2.5" />
+          <text x={toX(maxN) - 10} y={toY(prefill(maxN)) + 16} fill="#ff5c7c" fontSize="12" textAnchor="end">
+            Prefill · O(N²)
+          </text>
+  
+          {/* markers */}
+          {[4, 8, 16].map((n) => (
+            <g key={`m${n}`}>
+              <circle cx={toX(n)} cy={toY(prefill(n))} r="4" fill="#ff5c7c" />
+              <circle cx={toX(n)} cy={toY(decode(n))} r="4" fill="#00ffb0" />
+            </g>
+          ))}
+  
+          {/* axis labels */}
+          <text x={(W + padL) / 2} y={H - 8} textAnchor="middle" fill="#9a9aa8" fontSize="12">
+            context length N (tokens, in 1000s)
+          </text>
+          <text
+            x={-H / 2}
+            y={16}
+            transform="rotate(-90)"
+            textAnchor="middle"
+            fill="#9a9aa8"
+            fontSize="12"
+          >
+            relative work
+          </text>
+        </svg>
+      </div>
 
       <div className="hstack" style={{ marginTop: 10 }}>
         <span className="chip" style={{ color: '#ff5c7c', borderColor: '#ff5c7c55' }}>
@@ -676,7 +681,7 @@ function AttentionHeatmap() {
 
   return (
     <div className="card padded">
-      <input
+      <input aria-label="어텐션을 계산할 문장 (공백으로 토큰 구분)"
         type="text"
         value={sentence}
         onChange={(e) => setSentence(e.target.value)}
@@ -711,7 +716,7 @@ function AttentionHeatmap() {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    fontSize: 10,
+                    fontSize: 11,
                     color: val > 0.5 ? '#001' : 'var(--text-dim)',
                     fontFamily: 'var(--mono)',
                   }}

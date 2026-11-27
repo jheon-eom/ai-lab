@@ -255,7 +255,7 @@ export function ToolWorkflowLab() {
                 <article key={id} className={`tool-doc${changed ? ' tool-doc-changed' : ''}`}>
                   <header className="tool-doc-head">
                     <span className="mono tool-doc-id">{id}</span>
-                    <span className="mono mute" style={{ fontSize: 10 }}>
+                    <span className="mono mute" style={{ fontSize: 11 }}>
                       v{initialVersion} → v{doc.version}{changed ? ' · 수정됨' : ' · 원본 유지'}
                     </span>
                   </header>
@@ -350,7 +350,7 @@ function ToolSequenceDiagram({ trace, pendingActor }: { trace: TraceEvent[]; pen
         모델·실행기·사용자·저장소 네 주체 사이의 요청·결과 화살표. 색은 상태(<span style={{ color: '#00ffb0' }}>정상</span> · <span style={{ color: '#ffb84d' }}>거부/검증실패</span> · <span style={{ color: '#ff5c7c' }}>오류/취소</span> · <span style={{ color: '#7c5cff' }}>대기</span>).
       </div>
       <div style={{ overflowX: 'auto' }}>
-        <svg viewBox={`0 0 ${svgW} ${svgH}`} width="100%" style={{ minWidth: 480, maxWidth: 780, display: 'block' }} role="img" aria-label="주체별 시퀀스 다이어그램">
+        <svg viewBox={`0 0 ${svgW} ${svgH}`} width="100%" style={{ minWidth: 620, maxWidth: 780, display: 'block' }} role="img" aria-label="주체별 시퀀스 다이어그램">
           <defs>
             <marker id="tool-arr-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
               <path d="M0,0 L10,5 L0,10 z" fill="#00ffb0" />

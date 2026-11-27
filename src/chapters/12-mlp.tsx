@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ChapterHeader } from '../components/ChapterHeader'
+import { ChapterTerms } from '../components/ChapterTerms'
 import { LearningObjectives } from '../components/LearningObjectives'
 import { Quiz } from '../components/Quiz'
 
@@ -18,6 +19,8 @@ export function MlpChapter() {
         '왜 LLM 파라미터의 절반 이상이 FFN에 몰려 있는지 감각을 얻는다.',
         'SwiGLU가 gate/up/down 세 행렬 구조라는 이름 수준 개념을 인식한다.',
       ]} />
+
+      <ChapterTerms ids={['activation-fn', 'weight', 'dim', 'parameter']} />
 
       <section id="mlp-structure" className="section">
         <h3>구조: expand → activate → project</h3>
@@ -291,7 +294,7 @@ function MiniVector({ values, label, color }: { values: number[]; label: string;
   const maxAbs = Math.max(0.5, ...values.map((v) => Math.abs(v)))
   return (
     <span className="mlp-mini-vec" title={label}>
-      <span className="mono mute" style={{ fontSize: 9, marginRight: 4 }}>{label}</span>
+      <span className="mono mute" style={{ fontSize: 11, marginRight: 4 }}>{label}</span>
       {values.map((v, i) => (
         <span
           key={i}
@@ -340,104 +343,106 @@ function SwiGluDiagram() {
         마지막 W_down으로 다시 원래 차원으로 <b>축소</b>합니다.
       </div>
 
-      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', maxWidth: 800 }}>
-        <defs>
-          <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-            <path d="M0,0 L10,5 L0,10 z" fill="#9a9aa8" />
-          </marker>
-        </defs>
-
-        {/* input x */}
-        <rect x={xIn} y={yMid - boxH / 2} width={boxW} height={boxH} rx={6} fill="#0d0d12" stroke="#7c5cff" />
-        <text x={xIn + boxW / 2} y={yMid + 4} textAnchor="middle" fill="#a08bff" fontSize="13" fontWeight="600">
-          x
-        </text>
-        <text x={xIn + boxW / 2} y={yMid + 20} textAnchor="middle" fill="#62626d" fontSize="10" fontFamily="ui-monospace">
-          [d = 4096]
-        </text>
-
-        {/* split lines */}
-        <line x1={xIn + boxW} y1={yMid} x2={xW - 5} y2={yGate} stroke="#9a9aa8" markerEnd="url(#arr)" />
-        <line x1={xIn + boxW} y1={yMid} x2={xW - 5} y2={yUp} stroke="#9a9aa8" markerEnd="url(#arr)" />
-
-        {/* W_gate */}
-        <rect x={xW} y={yGate - boxH / 2} width={boxW} height={boxH} rx={6} fill="#0d1512" stroke="#00ffb0" />
-        <text x={xW + boxW / 2} y={yGate + 4} textAnchor="middle" fill="#00ffb0" fontSize="13" fontWeight="600">
-          W_gate
-        </text>
-        <text x={xW + boxW / 2} y={yGate + 20} textAnchor="middle" fill="#62626d" fontSize="10" fontFamily="ui-monospace">
-          [d → 14336]
-        </text>
-
-        {/* W_up */}
-        <rect x={xW} y={yUp - boxH / 2} width={boxW} height={boxH} rx={6} fill="#0d1512" stroke="#00ffb0" />
-        <text x={xW + boxW / 2} y={yUp + 4} textAnchor="middle" fill="#00ffb0" fontSize="13" fontWeight="600">
-          W_up
-        </text>
-        <text x={xW + boxW / 2} y={yUp + 20} textAnchor="middle" fill="#62626d" fontSize="10" fontFamily="ui-monospace">
-          [d → 14336]
-        </text>
-
-        {/* SiLU */}
-        <line x1={xW + boxW} y1={yGate} x2={xMid - 60 - 5} y2={yGate} stroke="#9a9aa8" markerEnd="url(#arr)" />
-        <rect x={xMid - 60} y={yGate - 18} width={60} height={36} rx={6} fill="#101018" stroke="#ffb84d" />
-        <text x={xMid - 30} y={yGate + 5} textAnchor="middle" fill="#ffb84d" fontSize="12" fontWeight="600">
-          SiLU
-        </text>
-
-        {/* into multiplication */}
-        <line x1={xMid} y1={yGate} x2={xMid + 30} y2={yMul - 10} stroke="#9a9aa8" markerEnd="url(#arr)" />
-        <line x1={xW + boxW} y1={yUp} x2={xMid + 30} y2={yMul + 10} stroke="#9a9aa8" markerEnd="url(#arr)" />
-
-        {/* multiplication ⊙ */}
-        <circle cx={xMid + 50} cy={yMul} r={18} fill="#0d0d12" stroke="#ff5c7c" strokeWidth="2" />
-        <text x={xMid + 50} y={yMul + 6} textAnchor="middle" fill="#ff5c7c" fontSize="18" fontWeight="700">⊙</text>
-        <text x={xMid + 50} y={yMul + 40} textAnchor="middle" fill="#ff5c7c" fontSize="10" fontFamily="ui-monospace">
-          elementwise
-        </text>
-
-        {/* h */}
-        <line x1={xMid + 68} y1={yMul} x2={xDown - 5} y2={yMul} stroke="#9a9aa8" markerEnd="url(#arr)" />
-
-        {/* W_down */}
-        <rect x={xDown} y={yMid - boxH / 2} width={boxW} height={boxH} rx={6} fill="#0d1512" stroke="#00ffb0" />
-        <text x={xDown + boxW / 2} y={yMid + 4} textAnchor="middle" fill="#00ffb0" fontSize="13" fontWeight="600">
-          W_down
-        </text>
-        <text x={xDown + boxW / 2} y={yMid + 20} textAnchor="middle" fill="#62626d" fontSize="10" fontFamily="ui-monospace">
-          [14336 → d]
-        </text>
-
-        {/* output y */}
-        <line x1={xDown + boxW} y1={yMid} x2={xOut - 5} y2={yMid} stroke="#9a9aa8" markerEnd="url(#arr)" />
-        <rect x={xOut} y={yMid - boxH / 2} width={38} height={boxH} rx={6} fill="#0d0d12" stroke="#7c5cff" />
-        <text x={xOut + 19} y={yMid + 5} textAnchor="middle" fill="#a08bff" fontSize="13" fontWeight="600">
-          y
-        </text>
-
-        {/* Bottom summary sizes */}
-        <text x={xMid + 50} y={H - 100} textAnchor="middle" fill="#62626d" fontSize="10" fontFamily="ui-monospace">
-          중간 폭 [14336]
-        </text>
-
-        {/* Activation curve inset */}
-        <g transform={`translate(${xMid - 90}, ${H - 90})`}>
-          <text x={0} y={-4} fill="#62626d" fontSize="10" fontFamily="ui-monospace">SiLU: x · sigmoid(x)</text>
-          <rect x={0} y={0} width={180} height={70} fill="#050505" stroke="#141419" rx={6} />
-          <line x1={0} y1={50} x2={180} y2={50} stroke="#1c1c22" />
-          <line x1={90} y1={0} x2={90} y2={70} stroke="#1c1c22" />
-          <path
-            d={Array.from({ length: 60 }, (_, i) => {
-              const x = -4 + (i / 59) * 8
-              const y = x / (1 + Math.exp(-x))
-              const px = 90 + x * 20
-              const py = 50 - y * 20
-              return `${i === 0 ? 'M' : 'L'}${px.toFixed(1)} ${py.toFixed(1)}`
-            }).join(' ')}
-            fill="none" stroke="#ffb84d" strokeWidth="1.5"
-          />
-        </g>
-      </svg>
+      <div className="hscroll-inner diagram-scroll">
+        <svg role="img" aria-label="SwiGLU FFN 흐름: gate와 up 사영을 곱한 뒤 down 사영으로 되돌림" viewBox={`0 0 ${W} ${H}`} style={{ minWidth: 600, width: '100%', maxWidth: 800 }}>
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M0,0 L10,5 L0,10 z" fill="#9a9aa8" />
+            </marker>
+          </defs>
+  
+          {/* input x */}
+          <rect x={xIn} y={yMid - boxH / 2} width={boxW} height={boxH} rx={6} fill="#0d0d12" stroke="#7c5cff" />
+          <text x={xIn + boxW / 2} y={yMid + 4} textAnchor="middle" fill="#a08bff" fontSize="13" fontWeight="600">
+            x
+          </text>
+          <text x={xIn + boxW / 2} y={yMid + 20} textAnchor="middle" fill="#85858f" fontSize="10" fontFamily="ui-monospace">
+            [d = 4096]
+          </text>
+  
+          {/* split lines */}
+          <line x1={xIn + boxW} y1={yMid} x2={xW - 5} y2={yGate} stroke="#9a9aa8" markerEnd="url(#arr)" />
+          <line x1={xIn + boxW} y1={yMid} x2={xW - 5} y2={yUp} stroke="#9a9aa8" markerEnd="url(#arr)" />
+  
+          {/* W_gate */}
+          <rect x={xW} y={yGate - boxH / 2} width={boxW} height={boxH} rx={6} fill="#0d1512" stroke="#00ffb0" />
+          <text x={xW + boxW / 2} y={yGate + 4} textAnchor="middle" fill="#00ffb0" fontSize="13" fontWeight="600">
+            W_gate
+          </text>
+          <text x={xW + boxW / 2} y={yGate + 20} textAnchor="middle" fill="#85858f" fontSize="10" fontFamily="ui-monospace">
+            [d → 14336]
+          </text>
+  
+          {/* W_up */}
+          <rect x={xW} y={yUp - boxH / 2} width={boxW} height={boxH} rx={6} fill="#0d1512" stroke="#00ffb0" />
+          <text x={xW + boxW / 2} y={yUp + 4} textAnchor="middle" fill="#00ffb0" fontSize="13" fontWeight="600">
+            W_up
+          </text>
+          <text x={xW + boxW / 2} y={yUp + 20} textAnchor="middle" fill="#85858f" fontSize="10" fontFamily="ui-monospace">
+            [d → 14336]
+          </text>
+  
+          {/* SiLU */}
+          <line x1={xW + boxW} y1={yGate} x2={xMid - 60 - 5} y2={yGate} stroke="#9a9aa8" markerEnd="url(#arr)" />
+          <rect x={xMid - 60} y={yGate - 18} width={60} height={36} rx={6} fill="#101018" stroke="#ffb84d" />
+          <text x={xMid - 30} y={yGate + 5} textAnchor="middle" fill="#ffb84d" fontSize="12" fontWeight="600">
+            SiLU
+          </text>
+  
+          {/* into multiplication */}
+          <line x1={xMid} y1={yGate} x2={xMid + 30} y2={yMul - 10} stroke="#9a9aa8" markerEnd="url(#arr)" />
+          <line x1={xW + boxW} y1={yUp} x2={xMid + 30} y2={yMul + 10} stroke="#9a9aa8" markerEnd="url(#arr)" />
+  
+          {/* multiplication ⊙ */}
+          <circle cx={xMid + 50} cy={yMul} r={18} fill="#0d0d12" stroke="#ff5c7c" strokeWidth="2" />
+          <text x={xMid + 50} y={yMul + 6} textAnchor="middle" fill="#ff5c7c" fontSize="18" fontWeight="700">⊙</text>
+          <text x={xMid + 50} y={yMul + 40} textAnchor="middle" fill="#ff5c7c" fontSize="10" fontFamily="ui-monospace">
+            elementwise
+          </text>
+  
+          {/* h */}
+          <line x1={xMid + 68} y1={yMul} x2={xDown - 5} y2={yMul} stroke="#9a9aa8" markerEnd="url(#arr)" />
+  
+          {/* W_down */}
+          <rect x={xDown} y={yMid - boxH / 2} width={boxW} height={boxH} rx={6} fill="#0d1512" stroke="#00ffb0" />
+          <text x={xDown + boxW / 2} y={yMid + 4} textAnchor="middle" fill="#00ffb0" fontSize="13" fontWeight="600">
+            W_down
+          </text>
+          <text x={xDown + boxW / 2} y={yMid + 20} textAnchor="middle" fill="#85858f" fontSize="10" fontFamily="ui-monospace">
+            [14336 → d]
+          </text>
+  
+          {/* output y */}
+          <line x1={xDown + boxW} y1={yMid} x2={xOut - 5} y2={yMid} stroke="#9a9aa8" markerEnd="url(#arr)" />
+          <rect x={xOut} y={yMid - boxH / 2} width={38} height={boxH} rx={6} fill="#0d0d12" stroke="#7c5cff" />
+          <text x={xOut + 19} y={yMid + 5} textAnchor="middle" fill="#a08bff" fontSize="13" fontWeight="600">
+            y
+          </text>
+  
+          {/* Bottom summary sizes */}
+          <text x={xMid + 50} y={H - 100} textAnchor="middle" fill="#85858f" fontSize="10" fontFamily="ui-monospace">
+            중간 폭 [14336]
+          </text>
+  
+          {/* Activation curve inset */}
+          <g transform={`translate(${xMid - 90}, ${H - 90})`}>
+            <text x={0} y={-4} fill="#85858f" fontSize="10" fontFamily="ui-monospace">SiLU: x · sigmoid(x)</text>
+            <rect x={0} y={0} width={180} height={70} fill="#050505" stroke="#141419" rx={6} />
+            <line x1={0} y1={50} x2={180} y2={50} stroke="#1c1c22" />
+            <line x1={90} y1={0} x2={90} y2={70} stroke="#1c1c22" />
+            <path
+              d={Array.from({ length: 60 }, (_, i) => {
+                const x = -4 + (i / 59) * 8
+                const y = x / (1 + Math.exp(-x))
+                const px = 90 + x * 20
+                const py = 50 - y * 20
+                return `${i === 0 ? 'M' : 'L'}${px.toFixed(1)} ${py.toFixed(1)}`
+              }).join(' ')}
+              fill="none" stroke="#ffb84d" strokeWidth="1.5"
+            />
+          </g>
+        </svg>
+      </div>
 
       <pre style={{ marginTop: 12 }}>{`gate = x @ W_gate         # [d] → [14336]
 up   = x @ W_up            # [d] → [14336]

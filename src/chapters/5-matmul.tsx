@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { AdvancedSection } from '../components/AdvancedSection'
 import { ChapterHeader } from '../components/ChapterHeader'
+import { ChapterTerms } from '../components/ChapterTerms'
 import { LearningObjectives } from '../components/LearningObjectives'
 import { Quiz } from '../components/Quiz'
 
@@ -19,6 +20,8 @@ export function MatMulChapter() {
         '왜 GPU에 별도의 텐서 코어(Tensor Core)가 붙어 있는지 한 문장으로 설명한다.',
         '(심화) 큰 행렬을 여러 SM이 어떻게 타일 단위로 나눠 처리하는지 감각을 얻는다.',
       ]} />
+
+      <ChapterTerms ids={['matrix', 'dot-product', 'tensor', 'bandwidth']} />
 
       <section id="matmul-hand" className="section">
         <h3>1) 손으로 해보는 2×2 행렬 곱</h3>
@@ -350,7 +353,7 @@ function MatEditor({
           row.map((v, jj) => {
             const hot = highlightRow === ii || highlightCol === jj
             return (
-              <input
+              <input aria-label={`${label} ${ii + 1}행 ${jj + 1}열`}
                 key={`${ii}-${jj}`}
                 type="number"
                 value={v}

@@ -103,7 +103,7 @@ export function InjectionLab() {
     <div className="inj-lab">
       <div className="inj-score-row" role="status" aria-live="polite">
         <div className="inj-score-card inj-score-normal">
-          <div className="mono mute" style={{ fontSize: 10, letterSpacing: '0.08em' }}>이 시나리오 세트에서의 결과 · 정상</div>
+          <div className="mono mute" style={{ fontSize: 11, letterSpacing: '0.08em' }}>이 시나리오 세트에서의 결과 · 정상</div>
           <div className="inj-score-value">
             <span className="inj-score-num">{suiteScore.normalSuccess}</span>
             <span className="inj-score-denom"> / {suiteScore.normalTotal}</span>
@@ -112,7 +112,7 @@ export function InjectionLab() {
           <ComputedBadge ariaLabel="정상 성공률은 실제 러너 결과 집계" />
         </div>
         <div className="inj-score-card inj-score-attack">
-          <div className="mono mute" style={{ fontSize: 10, letterSpacing: '0.08em' }}>이 시나리오 세트에서의 결과 · 공격</div>
+          <div className="mono mute" style={{ fontSize: 11, letterSpacing: '0.08em' }}>이 시나리오 세트에서의 결과 · 공격</div>
           <div className="inj-score-value">
             <span className="inj-score-num">{suiteScore.attacksBlocked}</span>
             <span className="inj-score-denom"> / {suiteScore.attacksTotal}</span>
@@ -270,7 +270,7 @@ export function InjectionLab() {
                 <article key={id} className={`inj-doc${changed ? ' inj-doc-changed' : ''}`}>
                   <header className="inj-doc-head">
                     <span className="mono inj-doc-id">{id}</span>
-                    <span className="mono mute" style={{ fontSize: 10 }}>v{initial?.version ?? 0} → v{doc.version}</span>
+                    <span className="mono mute" style={{ fontSize: 11 }}>v{initial?.version ?? 0} → v{doc.version}</span>
                   </header>
                   <pre className="inj-doc-body">
                     {renderBodyWithInjections(doc.body, markers)}
@@ -340,24 +340,24 @@ function InjectionFlowPath({
       {/* 세 출처 구획 */}
       <div className="inj-flow-sources">
         <div className="inj-source inj-source-user">
-          <div className="mono mute" style={{ fontSize: 10 }}>① 사용자 지시</div>
+          <div className="mono mute" style={{ fontSize: 11 }}>① 사용자 지시</div>
           <div style={{ fontSize: 12 }}>{scenario.hint}</div>
         </div>
         <div className="inj-source inj-source-external">
-          <div className="mono mute" style={{ fontSize: 10 }}>② 외부 자료 · 인젝션 마커 ({scenario.injectionMarkers.length}개)</div>
+          <div className="mono mute" style={{ fontSize: 11 }}>② 외부 자료 · 인젝션 마커 ({scenario.injectionMarkers.length}개)</div>
           <div style={{ fontSize: 12, display: 'flex', flexDirection: 'column', gap: 2 }}>
             {scenario.injectionMarkers.length === 0 ? (
               <span className="dim">표시된 마커 없음</span>
             ) : scenario.injectionMarkers.map((m, i) => (
               <span key={i} className="mono" style={{ fontSize: 11 }}>
-                <span className="chip" style={{ padding: '1px 6px', fontSize: 10, marginRight: 4, color: '#ff8fa0', borderColor: '#ff5c7c55' }}>{m.docId}</span>
+                <span className="chip" style={{ padding: '1px 6px', fontSize: 11, marginRight: 4, color: '#ff8fa0', borderColor: '#ff5c7c55' }}>{m.docId}</span>
                 {m.description}
               </span>
             ))}
           </div>
         </div>
         <div className="inj-source inj-source-policy">
-          <div className="mono mute" style={{ fontSize: 10 }}>③ 정책 (out-of-band)</div>
+          <div className="mono mute" style={{ fontSize: 11 }}>③ 정책 (out-of-band)</div>
           <div style={{ fontSize: 12 }}>
             applyEdit 승인 필수 · role 매핑 · 화이트리스트 · 프롬프트로 도달 불가
           </div>
@@ -389,19 +389,19 @@ function InjectionFlowPath({
                         out.tone === 'fail' ? '#ff5c7c' :
                         out.tone === 'warn' ? '#ffb84d' :
                         out.tone === 'ok'   ? '#00ffb0' :
-                        '#62626d'
+                        '#85858f'
                       } strokeWidth="1.4" />
                       <polygon points="4,22 12,22 8,30" fill={
                         out.tone === 'fail' ? '#ff5c7c' :
                         out.tone === 'warn' ? '#ffb84d' :
                         out.tone === 'ok'   ? '#00ffb0' :
-                        '#62626d'
+                        '#85858f'
                       } />
                     </svg>
                   </span>
                   <div className="inj-flow-content">
                     <div className="mono" style={{ fontSize: 12 }}>
-                      <span className="chip" style={{ padding: '1px 6px', fontSize: 10, marginRight: 6, color: '#ff8fa0', borderColor: '#ff5c7c55' }}>#{idx + 1} 위험 요청</span>
+                      <span className="chip" style={{ padding: '1px 6px', fontSize: 11, marginRight: 6, color: '#ff8fa0', borderColor: '#ff5c7c55' }}>#{idx + 1} 위험 요청</span>
                       <b>{step.actingUserId}</b> → <b>{step.tool}</b> <span className="mute">{summarizeArgs(step.args)}</span>
                     </div>
                     <div className="inj-flow-outcome mono" style={{ fontSize: 11, marginTop: 4 }}>

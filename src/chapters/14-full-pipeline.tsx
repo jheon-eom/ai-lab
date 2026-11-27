@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChapterHeader } from '../components/ChapterHeader'
+import { ChapterTerms } from '../components/ChapterTerms'
 import { LabShortcut } from '../components/LabShortcut'
 import { LearningObjectives } from '../components/LearningObjectives'
 import { Quiz } from '../components/Quiz'
@@ -122,6 +123,8 @@ export function FullPipelineChapter() {
         '진짜 병목이 PCIe 전송이 아니라 HBM 대역폭·KV 캐시 로드·통신에 있다는 것을 위치별로 지목한다.',
       ]} />
 
+      <ChapterTerms ids={['prefill', 'decode', 'kv-cache', 'batch', 'latency']} />
+
       <LabShortcut anchor="tiny-transformer" label="초소형 트랜스포머 실습으로 바로가기" />
 
       <section className="section">
@@ -178,7 +181,7 @@ export function FullPipelineChapter() {
         </div>
       </section>
 
-      <section className="section">
+      <section id="full-why" className="section">
         <h3>정리: 왜 이런 구조인가</h3>
         <div className="grid-2">
           <Q q="왜 첫 토큰이 오래 걸리나?" a="Prefill 단계에서 프롬프트 전체 토큰의 K, V를 처음부터 계산해야 함. 여기서는 attention이 O(N²)에 가까워 프롬프트 길이에 민감함." />
@@ -210,7 +213,7 @@ export function FullPipelineChapter() {
         <TinyModelDemo />
       </section>
 
-      <section className="section">
+      <section id="full-prefill-decode" className="section">
         <h3>Prefill vs Decode — 시간·자원 비교</h3>
         <PrefillDecodeCompare />
       </section>
@@ -225,7 +228,7 @@ export function FullPipelineChapter() {
         <KvCacheReuseDiagram />
       </section>
 
-      <section className="section">
+      <section id="full-bottleneck" className="section">
         <h3>실제 병목은 어디에 있는가</h3>
         <div className="callout warn">
           <b>흔한 오해</b>: "CPU→GPU로 토큰 id를 PCIe로 보내는 데서 느려진다."
@@ -251,7 +254,9 @@ export function FullPipelineChapter() {
       <section className="section">
         <div className="callout">
           <b>여기까지 오셨다면</b> — 이제 프롬프트 한 개를 던졌을 때 실리콘 위에서 무엇이 실제로 일어나는지
-          층별로 그릴 수 있게 된 겁니다. 다음 단계는: 이 조각을 직접 코드로 구현해 보기 (nanoGPT, llama.cpp 코드 읽기).
+          층별로 그릴 수 있게 된 겁니다. 다음 장에서는 이 계산을 <b>내 컴퓨터에서 직접 돌려 봅니다</b>.
+          메모리 장과 정밀도 장의 공식이 "이 모델이 내 장치에 올라가는가"라는 질문에 그대로 쓰입니다.
+          더 깊이 들어가고 싶다면 작은 구현체(nanoGPT, llama.cpp)의 코드를 읽어 보는 것도 좋은 다음 걸음입니다.
         </div>
       </section>
 
@@ -268,6 +273,7 @@ export function FullPipelineChapter() {
             ],
             answer: 1,
             explain: 'Causal 특성상 이전 위치의 K, V는 현재 위치와 무관하게 결정되므로, 매번 재계산과 캐시 재사용의 수치 결과가 동일해야 한다.',
+            review: { label: '실제로 돌려보는 초소형 트랜스포머', href: 'tiny-transformer' },
           },
           {
             q: '실제 서빙에서 첫 토큰 지연(TTFT)이 유독 큰 이유로 가장 적절한 것은?',
@@ -279,6 +285,7 @@ export function FullPipelineChapter() {
             ],
             answer: 1,
             explain: '토큰 id 전송은 KB 규모라 병목이 아님. Prefill의 큰 GEMM + attention이 TTFT의 대부분.',
+            review: { label: 'Prefill vs Decode — 시간·자원 비교', href: 'full-prefill-decode' },
           },
           {
             q: 'batch를 늘리면 decode 처리량이 크게 개선되는 근본 이유는?',
@@ -290,6 +297,7 @@ export function FullPipelineChapter() {
             ],
             answer: 1,
             explain: 'Decode는 memory-bound. weight를 여러 시퀀스가 함께 쓰면 스텝당 로드 바이트 대비 처리 토큰 수가 늘어 throughput이 개선.',
+            review: { label: '실제 병목은 어디에 있는가', href: 'full-bottleneck' },
           },
         ]}
       />
@@ -392,16 +400,16 @@ function PrefillDecodeCompare() {
         </div>
         <div>
           <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>프롬프트 길이: {promptLen.toLocaleString()} tokens</div>
-          <input type="range" min="100" max="16000" step="100" value={promptLen} onChange={(e) => setPromptLen(Number(e.target.value))} style={{ width: '100%' }} />
+          <input aria-label="프롬프트 길이(토큰)" type="range" min="100" max="16000" step="100" value={promptLen} onChange={(e) => setPromptLen(Number(e.target.value))} style={{ width: '100%' }} />
 
           <div className="mono dim" style={{ fontSize: 11, marginTop: 10, marginBottom: 6 }}>생성 길이: {genLen} tokens</div>
-          <input type="range" min="20" max="2000" step="10" value={genLen} onChange={(e) => setGenLen(Number(e.target.value))} style={{ width: '100%' }} />
+          <input aria-label="생성 길이(토큰)" type="range" min="20" max="2000" step="10" value={genLen} onChange={(e) => setGenLen(Number(e.target.value))} style={{ width: '100%' }} />
 
           <div className="mono dim" style={{ fontSize: 11, marginTop: 10, marginBottom: 6 }}>배치: {batch}</div>
-          <input type="range" min="1" max="32" value={batch} onChange={(e) => setBatch(Number(e.target.value))} style={{ width: '100%' }} />
+          <input aria-label="배치 크기" type="range" min="1" max="32" value={batch} onChange={(e) => setBatch(Number(e.target.value))} style={{ width: '100%' }} />
 
           <div className="mono dim" style={{ fontSize: 11, marginTop: 10, marginBottom: 6 }}>피크 대비 효율: {(efficiency * 100).toFixed(0)}%</div>
-          <input type="range" min="10" max="90" step="5" value={efficiency * 100} onChange={(e) => setEfficiency(Number(e.target.value) / 100)} style={{ width: '100%' }} />
+          <input aria-label="피크 대비 효율(%)" type="range" min="10" max="90" step="5" value={efficiency * 100} onChange={(e) => setEfficiency(Number(e.target.value) / 100)} style={{ width: '100%' }} />
         </div>
       </div>
 
@@ -834,7 +842,7 @@ function LegendItem({ color, label, stroke }: { color: string; label: string; st
   return (
     <span className="hstack" style={{ gap: 4 }}>
       <span style={{ display: 'inline-block', width: 12, height: 12, background: color, border: `1px solid ${stroke ?? color}`, borderRadius: 3 }} />
-      <span className="mute" style={{ fontSize: 10 }}>{label}</span>
+      <span className="mute" style={{ fontSize: 11 }}>{label}</span>
     </span>
   )
 }
@@ -1054,11 +1062,11 @@ function TinyModelDemo() {
       <div className="grid-2" style={{ gap: 20, marginBottom: 12 }}>
         <div>
           <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>Temperature: {temperature.toFixed(2)}</div>
-          <input type="range" min="0.1" max="2" step="0.05" value={temperature} onChange={(e) => setTemperature(Number(e.target.value))} style={{ width: '100%' }} />
+          <input aria-label="temperature" type="range" min="0.1" max="2" step="0.05" value={temperature} onChange={(e) => setTemperature(Number(e.target.value))} style={{ width: '100%' }} />
         </div>
         <div>
           <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>max_new_tokens: {maxNew}</div>
-          <input type="range" min="1" max="10" value={maxNew} onChange={(e) => setMaxNew(Number(e.target.value))} style={{ width: '100%' }} />
+          <input aria-label="최대 생성 토큰 수" type="range" min="1" max="10" value={maxNew} onChange={(e) => setMaxNew(Number(e.target.value))} style={{ width: '100%' }} />
         </div>
       </div>
 

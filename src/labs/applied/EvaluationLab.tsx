@@ -7,6 +7,7 @@ import {
   caseKindLabel,
 } from './fixtures'
 import { summarizeEval, compareByCase, cellState } from './engine'
+import type { CaseComparison } from './engine'
 import type { CaseSet, PrewrittenOutput } from './types'
 import { PrewrittenBadge, ComputedBadge } from './components'
 
@@ -19,6 +20,26 @@ import { PrewrittenBadge, ComputedBadge } from './components'
 
 type Mode = 'idle' | 'dev' | 'holdout'
 type ExpandedCases = Record<string, boolean>
+
+/** A에서 B로 바꿨을 때 사례 하나에 일어난 일. 합계가 아니라 사례 단위로 봐야 회귀가 보인다. */
+type Change = 'improved' | 'regressed' | 'both-pass' | 'both-fail'
+type ChangeFilter = Change | 'all'
+
+const CHANGE_META: Record<Change, { label: string; glyph: string; hint: string }> = {
+  improved: { label: '개선', glyph: '↑', hint: 'A는 실패, B는 통과' },
+  regressed: { label: '회귀', glyph: '↓', hint: 'A는 통과, B는 실패' },
+  'both-pass': { label: '둘 다 통과', glyph: '✓', hint: '바꿔도 그대로 통과' },
+  'both-fail': { label: '둘 다 실패', glyph: '✗', hint: '바꿔도 그대로 실패' },
+}
+const CHANGE_ORDER: Change[] = ['improved', 'regressed', 'both-pass', 'both-fail']
+
+function changeOf(row: CaseComparison): Change {
+  const a = cellState(row.a) === 'pass'
+  const b = cellState(row.b) === 'pass'
+  if (row.regression || (a && !b)) return 'regressed'
+  if (!a && b) return 'improved'
+  return a ? 'both-pass' : 'both-fail'
+}
 
 const FORMAT_REQUIRED_FIELDS = ['decisions', 'owners', 'deadline']
 
@@ -47,6 +68,7 @@ function checkFormat(o: PrewrittenOutput): { validJson: boolean; hasAllFields: b
 export function EvaluationLab() {
   const [mode, setMode] = useState<Mode>('idle')
   const [expanded, setExpanded] = useState<ExpandedCases>({})
+  const [changeFilter, setChangeFilter] = useState<ChangeFilter>('all')
 
   const setForMode: CaseSet | null = mode === 'idle' ? null : mode
 
@@ -68,9 +90,27 @@ export function EvaluationLab() {
     return compareByCase(casesInSet, prewrittenOutputs)
   }, [casesInSet, setForMode])
 
+  const changeCounts = useMemo(() => {
+    const counts: Record<Change, number> = { improved: 0, regressed: 0, 'both-pass': 0, 'both-fail': 0 }
+    for (const row of comparison) counts[changeOf(row)]++
+    return counts
+  }, [comparison])
+  const visibleRows = useMemo(
+    () => (changeFilter === 'all' ? comparison : comparison.filter((row) => changeOf(row) === changeFilter)),
+    [comparison, changeFilter],
+  )
+  const passA = changeCounts['both-pass'] + changeCounts.regressed
+  const passB = changeCounts['both-pass'] + changeCounts.improved
+
+  // 세트를 바꾸거나 초기화하면 필터도 처음으로 돌린다.
+  const runMode = (next: Mode) => {
+    setMode(next)
+    setChangeFilter('all')
+  }
   const reset = () => {
     setMode('idle')
     setExpanded({})
+    setChangeFilter('all')
   }
   const toggleExpanded = (id: string) => {
     setExpanded((prev) => ({ ...prev, [id]: !prev[id] }))
@@ -85,14 +125,14 @@ export function EvaluationLab() {
         <button
           type="button"
           className={mode === 'dev' ? 'primary' : ''}
-          onClick={() => setMode('dev')}
+          onClick={() => runMode('dev')}
         >
           ▶ 개발 세트 실행 · 8건
         </button>
         <button
           type="button"
           className={mode === 'holdout' ? 'primary' : ''}
-          onClick={() => setMode('holdout')}
+          onClick={() => runMode('holdout')}
         >
           ▶ 검증(holdout) 세트 확인 · 4건
         </button>
@@ -131,8 +171,50 @@ export function EvaluationLab() {
             <SummaryCard summary={summaries.B} label="B · 과장된 프롬프트" tone="b" />
           </div>
 
+          <div className="eval-change" role="group" aria-label="A에서 B로 바꿨을 때 사례별 변화">
+            <div className="eval-change-head">
+              <span className="eval-change-title">A → B로 바꾸면 사례마다 무슨 일이 생기나</span>
+              <ComputedBadge ariaLabel="사례별 변화 묶음은 실제 코드로 집계" />
+            </div>
+            <div className="eval-change-bar" aria-hidden="true">
+              {CHANGE_ORDER.filter((c) => changeCounts[c] > 0).map((c) => (
+                <span key={c} className={`eval-change-seg eval-change-${c}`} style={{ flexGrow: changeCounts[c] }} />
+              ))}
+            </div>
+            <div className="eval-change-chips" role="radiogroup" aria-label="변화 종류로 사례 걸러 보기">
+              <button
+                type="button"
+                role="radio"
+                aria-checked={changeFilter === 'all'}
+                className={`eval-change-chip${changeFilter === 'all' ? ' active' : ''}`}
+                onClick={() => setChangeFilter('all')}
+              >
+                전체 <b>{comparison.length}</b>
+              </button>
+              {CHANGE_ORDER.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  role="radio"
+                  aria-checked={changeFilter === c}
+                  className={`eval-change-chip eval-change-chip-${c}${changeFilter === c ? ' active' : ''}`}
+                  onClick={() => setChangeFilter(c)}
+                  title={CHANGE_META[c].hint}
+                >
+                  <span aria-hidden="true">{CHANGE_META[c].glyph}</span> {CHANGE_META[c].label} <b>{changeCounts[c]}</b>
+                </button>
+              ))}
+            </div>
+            <div className="dim eval-change-note">
+              통과 수는 A {passA}건 → B {passB}건입니다. 합계만 보면 {passB > passA ? 'B가 낫지만' : passB < passA ? 'B가 나쁘지만' : '같지만'},
+              그 안에서 <b>{changeCounts.improved}건</b>이 새로 통과했고 <b>{changeCounts.regressed}건</b>은 통과하던 것이 실패로 바뀌었습니다.
+              {changeCounts.regressed > 0 ? ' 회귀를 눌러 어떤 사례인지 먼저 확인하세요.' : ''}
+            </div>
+          </div>
+
           <div className="mono mute" style={{ fontSize: 11 }}>
             사례 × A/B 채점 매트릭스 · pass / fail / format-fail / regression
+            {changeFilter !== 'all' ? ` · "${CHANGE_META[changeFilter].label}" ${visibleRows.length}건만 표시 중` : ''}
           </div>
           <div className="eval-matrix-wrapper">
             <table className="eval-matrix" role="table" aria-label="사례별 A/B 채점 매트릭스">
@@ -145,7 +227,14 @@ export function EvaluationLab() {
                 </tr>
               </thead>
               <tbody>
-                {comparison.map((row) => {
+                {visibleRows.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="dim" style={{ fontSize: 12 }}>
+                      이 세트에는 해당하는 사례가 없습니다.
+                    </td>
+                  </tr>
+                ) : null}
+                {visibleRows.map((row) => {
                   const c = evalCasesById[row.caseId]
                   const aState = cellState(row.a)
                   const bState = cellState(row.b)

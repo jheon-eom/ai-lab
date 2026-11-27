@@ -272,7 +272,7 @@ export function PermissionLab() {
                 <article key={id} className={`perm-doc${changed ? ' perm-doc-changed' : ''}`}>
                   <header className="perm-doc-head">
                     <span className="mono perm-doc-id">{id}</span>
-                    <span className="mono mute" style={{ fontSize: 10 }}>
+                    <span className="mono mute" style={{ fontSize: 11 }}>
                       v{initial?.version ?? 0} → v{doc.version}
                     </span>
                   </header>
@@ -346,7 +346,7 @@ function outcomeColor(o: PolicyCheck['outcome']): string {
   switch (o) {
     case 'passed': return '#00ffb0'
     case 'failed': return '#ff5c7c'
-    case 'not-checked': return '#62626d'
+    case 'not-checked': return '#85858f'
   }
 }
 function outcomeIcon(o: PolicyCheck['outcome']): string {

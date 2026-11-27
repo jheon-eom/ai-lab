@@ -244,7 +244,7 @@ function Row({ label, val, onChange }: { label: string; val: number; onChange: (
   return (
     <div className="hstack" style={{ marginBottom: 6 }}>
       <span className="mono dim" style={{ width: 24, fontSize: 12 }}>{label}</span>
-      <input
+      <input aria-label={`${label} 값`}
         type="range"
         min="-1"
         max="1"
@@ -337,7 +337,7 @@ function NetworkDiagram() {
 
         {/* labels */}
         {layers.map((_, li) => (
-          <text key={`lb-${li}`} x={colX(li)} y={H - 6} fill="#62626d" fontSize="10" textAnchor="middle" fontFamily="ui-monospace">
+          <text key={`lb-${li}`} x={colX(li)} y={H - 6} fill="#85858f" fontSize="10" textAnchor="middle" fontFamily="ui-monospace">
             {layerLabels[li].split('\n').map((line, k) => (
               <tspan key={k} x={colX(li)} dy={k === 0 ? 0 : 11}>{line}</tspan>
             ))}
@@ -441,8 +441,8 @@ function XorDecisionBoundary() {
           {/* 축 */}
           <line x1={10} y1={270} x2={270} y2={270} stroke="#2a2a33" />
           <line x1={10} y1={10} x2={10} y2={270} stroke="#2a2a33" />
-          <text x={140} y={278} fill="#62626d" fontSize="9" textAnchor="middle" fontFamily="ui-monospace">x₁</text>
-          <text x={6} y={140} fill="#62626d" fontSize="9" textAnchor="end" fontFamily="ui-monospace">x₂</text>
+          <text x={140} y={278} fill="#85858f" fontSize="9" textAnchor="middle" fontFamily="ui-monospace">x₁</text>
+          <text x={6} y={140} fill="#85858f" fontSize="9" textAnchor="end" fontFamily="ui-monospace">x₂</text>
           {/* XOR 4점 */}
           {pts.map((p, i) => {
             const cx = 10 + p.x1 * 260

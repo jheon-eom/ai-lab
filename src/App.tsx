@@ -6,6 +6,7 @@ import { HomePage } from './HomePage'
 import { useProgress } from './hooks/useProgress'
 import { ChapterIdContext } from './glossary/ChapterContext'
 import { GlossaryPage } from './glossary/GlossaryPage'
+import { SectionNav } from './components/SectionNav'
 
 type Route =
   | { kind: 'home' }
@@ -411,6 +412,7 @@ export default function App() {
         tabIndex={-1}
       >
         <div className="content-inner">
+          {route.kind === 'chapter' && active ? <SectionNav scrollerRef={contentRef} chapterId={active.id} /> : null}
           <ErrorBoundary
             key={
               route.kind === 'home'

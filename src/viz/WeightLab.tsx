@@ -292,6 +292,7 @@ function NetworkView({
   }
 
   return (
+    <div className="hscroll-inner diagram-scroll weight-lab-net-wrap">
     <svg
       className="weight-lab-net"
       viewBox={`0 0 ${W} ${H}`}
@@ -306,7 +307,7 @@ function NetworkView({
       <text x={(xCol + hCol) / 2} y={190} fill="#a08bff" fontSize="10" textAnchor="middle" fontFamily="ui-monospace, monospace">
         ← 가중치 W₁ (사용자 조작) →
       </text>
-      <text x={(hCol + yCol) / 2} y={190} fill="#62626d" fontSize="10" textAnchor="middle" fontFamily="ui-monospace, monospace">
+      <text x={(hCol + yCol) / 2} y={190} fill="#85858f" fontSize="10" textAnchor="middle" fontFamily="ui-monospace, monospace">
         ← 가중치 W₂ (고정) →
       </text>
 
@@ -423,5 +424,6 @@ function NetworkView({
         <text x={W - 45} y={H - 5} fill="#e8e8ee" fontSize="9" fontFamily="ui-monospace, monospace">음수 (점선)</text>
       </g>
     </svg>
+    </div>
   )
 }

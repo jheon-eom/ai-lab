@@ -7,7 +7,8 @@ import {
   evalCases,
   prewrittenByKey,
 } from './fixtures'
-import { buildPromptPreview, specChecklist } from './engine'
+import { buildPromptSegments, specChecklist } from './engine'
+import type { PromptSegmentKey } from './engine'
 import { PrewrittenBadge, ComputedBadge, EvidenceCard } from './components'
 import type { PromptSpec } from './types'
 
@@ -32,6 +33,8 @@ export function PromptSpecLab() {
   const [spec, setSpec] = useState<PromptSpec>(() => cloneSpec(baselinesById.A.spec))
   const [activeBaseline, setActiveBaseline] = useState<'A' | 'B' | 'custom'>('A')
   const [copyState, setCopyState] = useState<CopyState>({ status: 'idle' })
+  // 지금 보고 있는 명세 필드. 미리보기에서 이 필드가 만든 구간을 강조한다.
+  const [activeField, setActiveField] = useState<PromptSegmentKey | null>(null)
 
   const startingDoc = docsById[STARTING_DOC_ID]
   const startingCase = useMemo(() => evalCases.find((c) => c.id === STARTING_CASE_ID)!, [])
@@ -44,7 +47,9 @@ export function PromptSpecLab() {
       .join('\n')
   }, [])
 
-  const preview = useMemo(() => buildPromptPreview(spec, docsSummary), [spec, docsSummary])
+  const segments = useMemo(() => buildPromptSegments(spec, docsSummary), [spec, docsSummary])
+  // 복사되는 문자열은 화면에 보이는 구간을 그대로 이어 붙인 것이다.
+  const preview = useMemo(() => segments.map((seg) => seg.text).join('\n\n'), [segments])
   const checklist = useMemo(() => specChecklist(spec), [spec])
 
   const setBaseline = useCallback((id: 'A' | 'B') => {
@@ -120,6 +125,8 @@ export function PromptSpecLab() {
           hint="이번 요청으로 무엇을 만들 것인지 한 문장. 산출물의 대상 독자도 함께."
           value={spec.goal}
           onChange={(v) => updateField('goal', v)}
+          active={activeField === 'goal'}
+          onFocus={() => setActiveField('goal')}
         />
         <SpecField
           field="input"
@@ -127,6 +134,8 @@ export function PromptSpecLab() {
           hint="모델이 어떤 자료를 볼지. 문서 id 목록이나 안내 문구. 자료 이외의 지식은 쓰지 말라는 지시도 여기에."
           value={spec.input}
           onChange={(v) => updateField('input', v)}
+          active={activeField === 'input'}
+          onFocus={() => setActiveField('input')}
         />
         <SpecField
           field="constraints"
@@ -134,6 +143,8 @@ export function PromptSpecLab() {
           hint="형식(JSON, 마크다운)·톤·금지사항. 지켜야 할 것과 하지 말아야 할 것을 짧게."
           value={spec.constraints}
           onChange={(v) => updateField('constraints', v)}
+          active={activeField === 'constraints'}
+          onFocus={() => setActiveField('constraints')}
         />
         <SpecField
           field="completion"
@@ -141,6 +152,8 @@ export function PromptSpecLab() {
           hint="이 결과가 있으면 '완료'라고 볼 수 있는지. 필수 필드나 자릿수 등을 명시."
           value={spec.completion}
           onChange={(v) => updateField('completion', v)}
+          active={activeField === 'completion'}
+          onFocus={() => setActiveField('completion')}
         />
         <SpecField
           field="uncertainty"
@@ -148,6 +161,8 @@ export function PromptSpecLab() {
           hint="자료가 부족하거나 상충할 때 어떻게 대응할지. '지어내지 말고 확인 불가로 표시' 같은 방침."
           value={spec.uncertainty}
           onChange={(v) => updateField('uncertainty', v)}
+          active={activeField === 'uncertainty'}
+          onFocus={() => setActiveField('uncertainty')}
         />
 
         <div className="hstack">
@@ -156,6 +171,8 @@ export function PromptSpecLab() {
             <select
               value={spec.fewShotCount}
               aria-label="few-shot 예시 개수"
+              id="spec-fewShotCount"
+              onFocus={() => setActiveField('fewShotCount')}
               onChange={(e) => {
                 const n = Number(e.target.value)
                 if (n === 0 || n === 1 || n === 2 || n === 3) {
@@ -207,7 +224,30 @@ export function PromptSpecLab() {
             </button>
           </div>
         </div>
-        <pre className="prompt-spec-preview-body">{preview}</pre>
+        <pre className="prompt-spec-preview-body">
+          {segments.map((seg, i) => (
+            <span key={seg.key}>
+              {i > 0 ? '\n\n' : null}
+              <span
+                className={`prompt-seg${activeField === seg.key ? ' active' : ''}`}
+                data-field={seg.key}
+                title="눌러서 이 구간을 만든 필드로 이동"
+                onClick={() => {
+                  setActiveField(seg.key)
+                  document.getElementById(`spec-${seg.key}`)?.focus()
+                }}
+              >
+                {seg.text}
+              </span>
+            </span>
+          ))}
+        </pre>
+        <div className="dim prompt-seg-hint">
+          왼쪽 필드를 고르면 그 내용이 들어간 구간이 강조됩니다. 구간을 누르면 그 구간을 만든 필드로 이동합니다.
+          {activeField && !segments.some((seg) => seg.key === activeField)
+            ? ' 지금 고른 필드는 비어 있어 프롬프트에 구간이 없습니다.'
+            : ''}
+        </div>
         <div className={copyState.status === 'fail' ? 'prompt-spec-copied-error' : 'prompt-spec-copied'}>
           {copyState.status === 'ok' ? '✓ 클립보드로 복사했습니다.' : null}
           {copyState.status === 'fail' ? `⚠ ${copyState.message}` : null}
@@ -269,21 +309,27 @@ function SpecField({
   hint,
   value,
   onChange,
+  active,
+  onFocus,
 }: {
   field: keyof PromptSpec
   label: string
   hint: string
   value: string
   onChange: (v: string) => void
+  /** 미리보기에서 이 필드의 구간이 강조되고 있는가. */
+  active: boolean
+  onFocus: () => void
 }) {
   const id = `spec-${field}`
   return (
-    <div className="prompt-spec-field">
+    <div className={`prompt-spec-field${active ? ' active' : ''}`}>
       <label htmlFor={id}>{label}</label>
       <textarea
         id={id}
         value={value}
         onChange={(e) => onChange(e.target.value)}
+        onFocus={onFocus}
         spellCheck={false}
       />
       <div className="prompt-spec-field-hint">{hint}</div>

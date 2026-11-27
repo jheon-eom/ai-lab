@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChapterHeader } from '../components/ChapterHeader'
+import { ChapterTerms } from '../components/ChapterTerms'
 import { LearningObjectives } from '../components/LearningObjectives'
 import { Quiz } from '../components/Quiz'
 
@@ -17,6 +18,8 @@ export function CpuGpuChapter() {
         '왜 "같은 연산을 다른 데이터에 반복"하는 신경망이 GPU와 잘 맞는지 설명한다.',
         'SIMT/warp의 개념과, branch divergence·memory coalescing이 왜 GPU 성능을 좌우하는지 감각을 얻는다.',
       ]} />
+
+      <ChapterTerms ids={['latency', 'bandwidth', 'batch']} />
 
       <section id="cpu-gpu-parallel" className="section">
         <h3>같은 일을 하는 두 방식</h3>

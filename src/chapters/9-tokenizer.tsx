@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { ChapterHeader } from '../components/ChapterHeader'
+import { ChapterTerms } from '../components/ChapterTerms'
 import { LearningObjectives } from '../components/LearningObjectives'
 import { Quiz } from '../components/Quiz'
 
@@ -18,6 +19,8 @@ export function TokenizerChapter() {
         '"토큰 = 문자"가 아니라는 사실을 알고, 언어·기호에 따라 토큰 수가 달라지는 이유를 설명한다.',
         'BOS/EOS·chat template 같은 특수 토큰이 왜 필요한지 감각을 갖는다.',
       ]} />
+
+      <ChapterTerms ids={['token', 'tokenizer', 'chat-template', 'context']} />
 
       <section id="tokenizer-bpe" className="section">
         <h3>Byte-Pair Encoding(BPE) 감 잡기</h3>
@@ -323,7 +326,7 @@ function TokenizeDemo() {
 
   return (
     <div className="card padded">
-      <textarea
+      <textarea aria-label="토큰화할 문장"
         rows={3}
         value={text}
         onChange={(e) => setText(e.target.value)}
@@ -441,7 +444,7 @@ function BpeLearnVsApply() {
       <div className="grid-2" style={{ gap: 20 }}>
         <div>
           <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>학습 코퍼스</div>
-          <textarea
+          <textarea aria-label="BPE 학습 코퍼스"
             rows={2}
             value={corpus}
             onChange={(e) => setCorpus(e.target.value)}
@@ -449,7 +452,7 @@ function BpeLearnVsApply() {
           />
           <div className="hstack" style={{ marginTop: 8 }}>
             <span className="dim">merges 수</span>
-            <input type="range" min={0} max={10} value={numMerges} onChange={(e) => setNumMerges(Number(e.target.value))} style={{ width: 140 }} />
+            <input aria-label="병합 횟수" type="range" min={0} max={10} value={numMerges} onChange={(e) => setNumMerges(Number(e.target.value))} style={{ width: 140 }} />
             <span className="chip accent mono">{numMerges}</span>
           </div>
           <div className="mono dim" style={{ fontSize: 11, marginTop: 10, marginBottom: 6 }}>학습된 merge rank (우선순위)</div>
@@ -470,7 +473,7 @@ function BpeLearnVsApply() {
 
         <div>
           <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>새 입력 문자열</div>
-          <input type="text" value={inputText} onChange={(e) => setInputText(e.target.value)} style={{ width: '100%' }} />
+          <input aria-label="학습된 규칙을 적용할 새 문자열" type="text" value={inputText} onChange={(e) => setInputText(e.target.value)} style={{ width: '100%' }} />
           <div className="mono dim" style={{ fontSize: 11, marginTop: 10, marginBottom: 6 }}>
             학습된 규칙을 <b>순서대로 적용</b>한 결과 · 학습은 안 일어남 (rank는 고정)
           </div>
@@ -570,12 +573,12 @@ function SpecialTokensDemo() {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
         {msgs.map((m, i) => (
           <div key={i} className="hstack" style={{ alignItems: 'flex-start' }}>
-            <select value={m.role} onChange={(e) => updateMsg(i, 'role', e.target.value)} style={{ width: 120 }}>
+            <select aria-label={`메시지 ${i + 1} 역할`} value={m.role} onChange={(e) => updateMsg(i, 'role', e.target.value)} style={{ width: 120 }}>
               <option value="system">system</option>
               <option value="user">user</option>
               <option value="assistant">assistant</option>
             </select>
-            <input type="text" value={m.content} onChange={(e) => updateMsg(i, 'content', e.target.value)} style={{ flex: 1 }} />
+            <input aria-label={`메시지 ${i + 1} 내용`} type="text" value={m.content} onChange={(e) => updateMsg(i, 'content', e.target.value)} style={{ flex: 1 }} />
             <button onClick={() => setMsgs(msgs.filter((_, k) => k !== i))} title="삭제">×</button>
           </div>
         ))}

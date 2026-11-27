@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { AdvancedSection } from '../components/AdvancedSection'
 import { ChapterHeader } from '../components/ChapterHeader'
+import { ChapterTerms } from '../components/ChapterTerms'
 import { LearningObjectives } from '../components/LearningObjectives'
 import { Quiz } from '../components/Quiz'
 import { Term } from '../components/Term'
@@ -21,7 +22,9 @@ export function SamplingChapter() {
         '결정성(재현성)이 forward가 아니라 sampling에서 오는 것과 같은 결과를 얻기 위한 조건을 나열한다.',
       ]} />
 
-      <section className="section">
+      <ChapterTerms ids={['logits', 'softmax', 'temperature', 'sampling', 'reasoning-tokens']} />
+
+      <section id="sampling-softmax" className="section">
         <h3>softmax + temperature</h3>
         <p>
           <span className="mono">softmax(logits / T)</span>. 온도 T가 낮을수록 <b>확신에 찬(뾰족한)</b> 분포,
@@ -30,7 +33,7 @@ export function SamplingChapter() {
         <SamplingDemo />
       </section>
 
-      <section className="section">
+      <section id="sampling-greedy" className="section">
         <h3>탐욕 vs 샘플링</h3>
         <div className="grid-2">
           <div className="card">
@@ -55,7 +58,7 @@ export function SamplingChapter() {
         </div>
       </section>
 
-      <section className="section">
+      <section id="sampling-topk-topp" className="section">
         <h3>Top-p, Top-k, 그리고 실전 파라미터</h3>
         <p>
           랜덤성을 다루는 도구는 temperature 하나가 아닙니다. 서빙 API가 보통 함께 제공하는 파라미터들:
@@ -74,7 +77,7 @@ export function SamplingChapter() {
         <TopKPDemo />
       </section>
 
-      <section className="section">
+      <section id="sampling-determinism" className="section">
         <h3>왜 같은 프롬프트인데 답이 매번 다른가</h3>
         <p>
           모델 forward는 (같은 하드웨어·같은 배치 구성이면) 대체로 결정적입니다. 같은 입력에 거의 같은 logits를 냅니다.
@@ -141,6 +144,7 @@ input_ids = input_ids + [next_id]                    # 다음 스텝: 새 토큰
             ],
             answer: 1,
             explain: '0 나눗셈을 피하려고 서빙 라이브러리는 T=0을 greedy(argmax)로 특수 처리한다.',
+            review: { label: '탐욕 vs 샘플링 · 구현 노트', href: 'sampling-greedy' },
           },
           {
             q: 'top-p 필터 이후 재정규화(probs/probs.sum())를 안 하면?',
@@ -152,6 +156,7 @@ input_ids = input_ids + [next_id]                    # 다음 스텝: 새 토큰
             ],
             answer: 1,
             explain: '누적확률 p까지만 남기고 자르면 합이 <=1. 재정규화해서 합=1로 맞춰야 표준 sampling이 성립.',
+            review: { label: '한 번의 토큰 생성 · 개념 코드', href: 'sampling-determinism' },
           },
           {
             q: 'repetition penalty를 top-p 이후에 걸면 생기는 문제는?',
@@ -163,6 +168,7 @@ input_ids = input_ids + [next_id]                    # 다음 스텝: 새 토큰
             ],
             answer: 1,
             explain: 'penalty는 logits 단계에서 걸어야 후보 컷오프까지 함께 반영된다. 순서가 뒤바뀌면 이미 잘린 반복 후보에 대한 벌이 무의미해짐.',
+            review: { label: '한 번의 토큰 생성 · 개념 코드', href: 'sampling-determinism' },
           },
         ]}
       />
@@ -232,13 +238,13 @@ function TopKPDemo() {
         {mode === 'topk' ? (
           <>
             <span className="dim">k =</span>
-            <input type="range" min="1" max="8" value={k} onChange={(e) => setK(Number(e.target.value))} style={{ width: 180 }} />
+            <input aria-label="top-k의 k" type="range" min="1" max="8" value={k} onChange={(e) => setK(Number(e.target.value))} style={{ width: 180 }} />
             <span className="chip accent">k = {k}</span>
           </>
         ) : (
           <>
             <span className="dim">p =</span>
-            <input type="range" min="0.1" max="1" step="0.05" value={p} onChange={(e) => setP(Number(e.target.value))} style={{ width: 180 }} />
+            <input aria-label="top-p의 p" type="range" min="0.1" max="1" step="0.05" value={p} onChange={(e) => setP(Number(e.target.value))} style={{ width: 180 }} />
             <span className="chip accent">p = {p.toFixed(2)}</span>
           </>
         )}
@@ -324,7 +330,7 @@ function SamplingDemo() {
     <div className="card padded">
       <div className="hstack">
         <span className="dim">Temperature</span>
-        <input
+        <input aria-label="temperature"
           type="range"
           min="0.05"
           max="3"

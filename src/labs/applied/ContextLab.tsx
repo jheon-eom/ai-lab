@@ -389,7 +389,7 @@ export function ContextLab() {
               <button
                 type="button"
                 className="ghost"
-                style={{ marginLeft: 8, fontSize: 10, padding: '1px 6px' }}
+                style={{ marginLeft: 8, fontSize: 11, padding: '1px 6px' }}
                 onClick={clearFocus}
               >
                 포커스 해제

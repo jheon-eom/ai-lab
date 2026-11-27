@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { ChapterHeader } from '../components/ChapterHeader'
+import { ChapterTerms } from '../components/ChapterTerms'
 import { LearningObjectives } from '../components/LearningObjectives'
 import { Quiz } from '../components/Quiz'
 
@@ -16,8 +17,11 @@ export function PrecisionChapter() {
         'FP32/FP16/BF16/FP8/INT8/INT4의 비트 수와 대략적 트레이드오프(정확도 vs 메모리)를 안다.',
         '같은 모델을 정밀도만 낮추면 메모리·대역폭이 몇 배로 줄어드는지 감각을 갖는다.',
         '양자화가 "스케일 s로 실수를 격자에 스냅한다"는 기본 아이디어를 안다.',
+        '가중치 하나의 작은 오차가 입력과 곱해지고 더해지면서 출력에서 커지거나 지워질 수 있음을 설명한다.',
         '왜 학습은 fp16/bf16, 로컬 서빙은 INT4가 흔한지 이유를 말할 수 있다.',
       ]} />
+
+      <ChapterTerms ids={['quantization', 'weight', 'parameter', 'bandwidth']} />
 
       <section id="precision-formats" className="section">
         <h3>형식 비교</h3>
@@ -73,6 +77,21 @@ export function PrecisionChapter() {
         <QuantDemo />
       </section>
 
+      <section id="precision-propagation" className="section">
+        <h3>가중치의 오차는 출력에서 어떻게 보이나</h3>
+        <p>
+          위에서 본 것은 값 하나의 오차였습니다. 모델은 그 값을 그대로 쓰지 않고 <b>입력과 곱해서 더합니다</b>.
+          그래서 출력에 나타나는 오차는 <span className="mono">Σ (가중치 오차 × 입력)</span>입니다.
+          가중치 하나하나의 오차는 작아도, 입력이 크면 커지고 여러 항이 같은 방향이면 쌓입니다. 반대 방향이면 서로 지워지기도 합니다.
+        </p>
+        <QuantErrorDemo />
+        <div className="callout">
+          <b>튀는 가중치 하나가 나머지를 망칩니다.</b> 눈금 간격(scale)은 가장 큰 값에 맞춰 정해집니다.
+          큰 값 하나가 섞이면 눈금이 듬성듬성해져, 작은 가중치 대부분이 0 근처의 몇 칸에 몰립니다.
+          그래서 실제 양자화는 행렬 전체가 아니라 작은 묶음마다 눈금을 따로 잡고, 중요한 층에는 비트를 더 줍니다.
+        </div>
+      </section>
+
       <Quiz
         chapterId="precision"
         questions={[
@@ -106,6 +125,18 @@ export function PrecisionChapter() {
             answer: 1,
             explain: 'INT4로 낮추면 메모리·대역폭이 fp16 대비 1/4 수준이 됩니다. 24GB VRAM에 30B급을 굴리는 요령의 핵심이에요.',
             review: { label: '양자화 미리보기', href: 'precision-quant' },
+          },
+          {
+            q: '같은 4비트 양자화인데, 가중치 행렬에 유난히 큰 값 하나가 섞이자 출력 오차가 크게 늘었습니다. 가장 알맞은 이유는?',
+            options: [
+              '큰 값은 양자화할 수 없어서 0으로 바뀌기 때문',
+              '눈금 간격이 가장 큰 값에 맞춰 넓어져, 나머지 작은 가중치들이 거칠게 표현되기 때문',
+              '비트 수가 자동으로 줄어들기 때문',
+              '입력 벡터가 함께 양자화되기 때문',
+            ],
+            answer: 1,
+            explain: '눈금 간격은 가장 큰 절댓값을 기준으로 정해집니다. 큰 값 하나 때문에 간격이 넓어지면 작은 가중치 여러 개가 같은 눈금이나 0으로 뭉개지고, 그 오차가 입력과 곱해져 출력에 쌓입니다. 그래서 실제로는 작은 묶음마다 눈금을 따로 잡습니다.',
+            review: { label: '가중치의 오차는 출력에서 어떻게 보이나', href: 'precision-propagation' },
           },
         ]}
       />
@@ -163,66 +194,68 @@ function QuantGridDemo() {
         </div>
       </div>
 
-      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', maxWidth: 780 }}>
-        {/* grid lines for quant levels */}
-        {gridValues.map((g) => (
-          <line
-            key={`gh${g}`}
-            x1={padL} y1={toY(g)}
-            x2={W - padR} y2={toY(g)}
-            stroke="#7c5cff33"
-            strokeDasharray="2 3"
-          />
-        ))}
-
-        {/* axes */}
-        <line x1={padL} y1={toY(0)} x2={W - padR} y2={toY(0)} stroke="#2a2a33" />
-        <line x1={toX(0)} y1={padT} x2={toX(0)} y2={H - padB} stroke="#2a2a33" />
-
-        {/* identity line (original x) */}
-        <line
-          x1={toX(-range)} y1={toY(-range)}
-          x2={toX(range)} y2={toY(range)}
-          stroke="#00ffb055" strokeWidth="1.5"
-        />
-
-        {/* quantized step function */}
-        {gridValues.map((g, i) => {
-          const half = scale / 2
-          const x0 = Math.max(-range, g - half)
-          const x1 = Math.min(range, g + half)
-          return (
+      <div className="hscroll-inner diagram-scroll">
+        <svg role="img" aria-label="양자화 격자: 실수 값이 가장 가까운 격자점으로 옮겨지는 모습" viewBox={`0 0 ${W} ${H}`} style={{ minWidth: 540, width: '100%', maxWidth: 780 }}>
+          {/* grid lines for quant levels */}
+          {gridValues.map((g) => (
             <line
-              key={`step${i}`}
-              x1={toX(x0)} y1={toY(g)}
-              x2={toX(x1)} y2={toY(g)}
-              stroke="#00ffb0"
-              strokeWidth="2.5"
+              key={`gh${g}`}
+              x1={padL} y1={toY(g)}
+              x2={W - padR} y2={toY(g)}
+              stroke="#7c5cff33"
+              strokeDasharray="2 3"
             />
-          )
-        })}
-
-        {/* error segments */}
-        {points.filter((_, i) => i % 3 === 0).map((p, i) => (
+          ))}
+  
+          {/* axes */}
+          <line x1={padL} y1={toY(0)} x2={W - padR} y2={toY(0)} stroke="#2a2a33" />
+          <line x1={toX(0)} y1={padT} x2={toX(0)} y2={H - padB} stroke="#2a2a33" />
+  
+          {/* identity line (original x) */}
           <line
-            key={`err${i}`}
-            x1={toX(p.x)} y1={toY(p.x)}
-            x2={toX(p.x)} y2={toY(p.q)}
-            stroke="#ff5c7c" strokeWidth="1" opacity="0.7"
+            x1={toX(-range)} y1={toY(-range)}
+            x2={toX(range)} y2={toY(range)}
+            stroke="#00ffb055" strokeWidth="1.5"
           />
-        ))}
-
-        {/* axis labels */}
-        <text x={W - padR - 6} y={toY(0) - 6} fill="#62626d" fontSize="10" textAnchor="end" fontFamily="ui-monospace">x</text>
-        <text x={toX(0) + 6} y={padT + 12} fill="#62626d" fontSize="10" fontFamily="ui-monospace">quant(x)</text>
-
-        <text x={toX(range)} y={H - padB + 14} fill="#62626d" fontSize="10" textAnchor="middle" fontFamily="ui-monospace">
-          +{range}
-        </text>
-        <text x={toX(-range)} y={H - padB + 14} fill="#62626d" fontSize="10" textAnchor="middle" fontFamily="ui-monospace">
-          −{range}
-        </text>
-      </svg>
+  
+          {/* quantized step function */}
+          {gridValues.map((g, i) => {
+            const half = scale / 2
+            const x0 = Math.max(-range, g - half)
+            const x1 = Math.min(range, g + half)
+            return (
+              <line
+                key={`step${i}`}
+                x1={toX(x0)} y1={toY(g)}
+                x2={toX(x1)} y2={toY(g)}
+                stroke="#00ffb0"
+                strokeWidth="2.5"
+              />
+            )
+          })}
+  
+          {/* error segments */}
+          {points.filter((_, i) => i % 3 === 0).map((p, i) => (
+            <line
+              key={`err${i}`}
+              x1={toX(p.x)} y1={toY(p.x)}
+              x2={toX(p.x)} y2={toY(p.q)}
+              stroke="#ff5c7c" strokeWidth="1" opacity="0.7"
+            />
+          ))}
+  
+          {/* axis labels */}
+          <text x={W - padR - 6} y={toY(0) - 6} fill="#85858f" fontSize="10" textAnchor="end" fontFamily="ui-monospace">x</text>
+          <text x={toX(0) + 6} y={padT + 12} fill="#85858f" fontSize="10" fontFamily="ui-monospace">quant(x)</text>
+  
+          <text x={toX(range)} y={H - padB + 14} fill="#85858f" fontSize="10" textAnchor="middle" fontFamily="ui-monospace">
+            +{range}
+          </text>
+          <text x={toX(-range)} y={H - padB + 14} fill="#85858f" fontSize="10" textAnchor="middle" fontFamily="ui-monospace">
+            −{range}
+          </text>
+        </svg>
+      </div>
 
       <div className="hstack" style={{ marginTop: 10 }}>
         <span className="chip">레벨 수: {levels}</span>
@@ -295,7 +328,7 @@ function Fp32Demo() {
     <div className="card padded">
       <div className="hstack" style={{ marginBottom: 14 }}>
         <span className="dim mono" style={{ fontSize: 12 }}>value</span>
-        <input
+        <input aria-label="변환할 실수 값"
           type="number"
           value={val}
           step="0.1"
@@ -380,3 +413,146 @@ function QuantDemo() {
 }
 
 const cell: React.CSSProperties = { padding: '6px 10px', borderBottom: '1px solid var(--border)' }
+
+// 작은 행렬 곱에서 가중치 양자화 오차가 출력으로 전달되는 모습. 모델 품질 점수가 아니라 수치 오차만 보여준다.
+const QE_W: number[][] = [
+  [0.82, -0.31, 0.07, 0.55],
+  [-0.64, 0.12, 0.91, -0.08],
+  [0.23, -0.77, -0.45, 0.36],
+]
+const QE_OUTLIER = { row: 1, col: 2, value: 6 }
+const QE_INPUTS: { id: string; label: string; x: number[] }[] = [
+  { id: 'small', label: '작은 입력', x: [0.2, -0.1, 0.3, 0.1] },
+  { id: 'ones', label: '모두 1', x: [1, 1, 1, 1] },
+  { id: 'large', label: '큰 입력', x: [3, -2, 4, 1] },
+]
+const QE_BITS = [8, 6, 4, 3, 2]
+
+function QuantErrorDemo() {
+  const [bits, setBits] = useState(4)
+  const [inputId, setInputId] = useState('ones')
+  const [outlier, setOutlier] = useState(false)
+
+  const x = QE_INPUTS.find((i) => i.id === inputId)!.x
+  const W = QE_W.map((row, r) => row.map((v, c) => (outlier && r === QE_OUTLIER.row && c === QE_OUTLIER.col ? QE_OUTLIER.value : v)))
+  // 대칭 균일 양자화: 가장 큰 절댓값이 가장 바깥 눈금에 오도록 간격을 정한다.
+  const maxAbs = Math.max(...W.flat().map(Math.abs))
+  const levels = 2 ** (bits - 1) - 1
+  const scale = maxAbs / levels
+  const Wq = W.map((row) => row.map((v) => Math.max(-levels, Math.min(levels, Math.round(v / scale))) * scale))
+
+  const y = W.map((row) => row.reduce((a, w, i) => a + w * x[i], 0))
+  const yq = Wq.map((row) => row.reduce((a, w, i) => a + w * x[i], 0))
+  const errs = y.map((v, i) => yq[i] - v)
+  const maxErr = Math.max(...errs.map(Math.abs))
+  const axis = Math.max(...y.map(Math.abs), ...yq.map(Math.abs), 0.001)
+  const zeroed = W.flat().filter((v, i) => v !== 0 && Wq.flat()[i] === 0).length
+
+  return (
+    <div className="card padded quant-err">
+      <div className="hstack" style={{ flexWrap: 'wrap', gap: 14 }}>
+        <div className="hstack" role="radiogroup" aria-label="가중치 비트 수">
+          <span className="dim">비트</span>
+          {QE_BITS.map((b) => (
+            <button key={b} type="button" role="radio" aria-checked={bits === b} className={bits === b ? 'primary' : ''} onClick={() => setBits(b)}>
+              {b}
+            </button>
+          ))}
+        </div>
+        <div className="hstack" role="radiogroup" aria-label="입력 벡터">
+          <span className="dim">입력 x</span>
+          {QE_INPUTS.map((i) => (
+            <button key={i.id} type="button" role="radio" aria-checked={inputId === i.id} className={inputId === i.id ? 'primary' : ''} onClick={() => setInputId(i.id)}>
+              {i.label}
+            </button>
+          ))}
+        </div>
+        <label className="hstack" style={{ cursor: 'pointer' }}>
+          <input type="checkbox" checked={outlier} onChange={(e) => setOutlier(e.target.checked)} />
+          <span className="dim">튀는 가중치 하나 넣기 (6.0)</span>
+        </label>
+      </div>
+
+      <div className="hstack" style={{ flexWrap: 'wrap', marginTop: 12 }}>
+        <span className="chip">눈금 간격 {scale.toFixed(3)}</span>
+        <span className="chip">가중치 하나의 최대 오차 {(scale / 2).toFixed(3)}</span>
+        <span className="chip" style={zeroed > 0 ? { color: 'var(--warn)', borderColor: '#ffb84d55' } : undefined}>
+          0으로 뭉개진 가중치 {zeroed} / {W.flat().length}
+        </span>
+      </div>
+
+      <div className="quant-err-grid">
+        <div>
+          <div className="mono dim quant-err-label">가중치 W (위: 원본 · 아래: 양자화 후)</div>
+          <div className="quant-err-matrix" role="table" aria-label="가중치 행렬: 원본과 양자화 후 값">
+            {W.map((row, r) => (
+              <div key={r} className="quant-err-row" role="row">
+                {row.map((v, c) => {
+                  const dw = Wq[r][c] - v
+                  // 칸의 붉은 정도 = 이 가중치 오차가 최대 오차(간격의 절반)에 얼마나 가까운가
+                  const heat = Math.min(1, Math.abs(dw) / (scale / 2 || 1))
+                  return (
+                    <div
+                      key={c}
+                      className="quant-err-cell"
+                      role="cell"
+                      style={{ backgroundColor: `rgba(255, 92, 124, ${(heat * 0.35).toFixed(2)})` }}
+                      title={`원본 ${v.toFixed(2)} · 양자화 후 ${Wq[r][c].toFixed(3)} · 오차 ${dw.toFixed(3)}`}
+                    >
+                      <span className="mono">{v.toFixed(2)}</span>
+                      <span className="mono quant-err-q">{Wq[r][c].toFixed(2)}</span>
+                    </div>
+                  )
+                })}
+              </div>
+            ))}
+          </div>
+          <div className="mono dim quant-err-label" style={{ marginTop: 8 }}>
+            x = [{x.join(', ')}]
+          </div>
+        </div>
+
+        <div>
+          <div className="mono dim quant-err-label">출력 y = W · x</div>
+          <table className="quant-err-out">
+            <thead>
+              <tr>
+                <th scope="col">행</th>
+                <th scope="col">원본</th>
+                <th scope="col">양자화 후</th>
+                <th scope="col">오차</th>
+                <th scope="col" aria-hidden="true" />
+              </tr>
+            </thead>
+            <tbody className="mono">
+              {y.map((v, i) => (
+                <tr key={i}>
+                  <th scope="row">y{i + 1}</th>
+                  <td>{v.toFixed(3)}</td>
+                  <td>{yq[i].toFixed(3)}</td>
+                  <td style={{ color: Math.abs(errs[i]) > 0.5 ? 'var(--danger)' : Math.abs(errs[i]) > 0.1 ? 'var(--warn)' : 'var(--text-dim)' }}>
+                    {errs[i] >= 0 ? '+' : ''}
+                    {errs[i].toFixed(3)}
+                  </td>
+                  <td className="quant-err-bars" aria-hidden="true">
+                    <span className="quant-err-bar orig" style={{ width: `${(Math.abs(v) / axis) * 100}%` }} />
+                    <span className="quant-err-bar quant" style={{ width: `${(Math.abs(yq[i]) / axis) * 100}%` }} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div className="dim" style={{ fontSize: 12, marginTop: 8, lineHeight: 1.7 }}>
+            출력 오차의 최댓값은 <b className="mono">{maxErr.toFixed(3)}</b>입니다.
+            가중치 하나의 오차 한계({(scale / 2).toFixed(3)})보다{' '}
+            {maxErr > scale / 2 ? '큽니다. 입력과 곱해지고 여러 항이 더해졌기 때문입니다.' : '작습니다. 입력이 작거나 오차끼리 서로 지워졌기 때문입니다.'}
+          </div>
+        </div>
+      </div>
+
+      <div className="mono mute" style={{ fontSize: 11, marginTop: 10 }}>
+        막대: 위 = 원본, 아래 = 양자화 후 (절댓값 기준). 작은 행렬 곱의 수치 오차이며, 실제 모델의 답변 품질을 잰 것이 아닙니다.
+      </div>
+    </div>
+  )
+}
