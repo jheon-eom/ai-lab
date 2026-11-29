@@ -1,3 +1,4 @@
+import { HarnessBridge } from '../components/HarnessBridge'
 import { ChapterHeader } from '../components/ChapterHeader'
 import { ChapterTerms } from '../components/ChapterTerms'
 import { LabShortcut } from '../components/LabShortcut'
@@ -12,8 +13,12 @@ export function ToolWorkflowsChapter() {
       <ChapterHeader
         eyebrow="18 · 활용과 검증 ④"
         title="도구 호출과 실행 흐름 만들기"
-        lead="'수정했습니다'라는 응답이 실제 수정된 것인지 시스템이 확인할 수 있어야 합니다. 도구 스키마·검증·재시도·멱등성·종료 조건을 명시적으로 다뤄, 요청 생성과 실행 결과를 분리해 봅니다."
+        lead="AI가 “수정했어요”라고 말하는 것과 실제 문서가 바뀐 것은 다를 수 있어요. 요청을 확인하고, 도구를 실행하고, 실패했을 때 다시 시도하거나 멈추는 과정을 살펴봅니다."
       />
+
+      <HarnessBridge focus="tools" />
+
+      <LabShortcut anchor="tool-workflow-lab" label="도구 실행 실습으로 바로가기" />
 
       <LearningObjectives
         items={[
@@ -25,10 +30,8 @@ export function ToolWorkflowsChapter() {
 
       <ChapterTerms ids={['tool-call', 'tool-schema', 'agent-loop', 'idempotency']} />
 
-      <LabShortcut anchor="tool-workflow-lab" label="도구 실행 실습으로 바로가기" />
-
       <section id="tool-workflows-intro" className="section">
-        <h3>요청과 실행은 다른 층위다</h3>
+        <h2>요청과 실행은 다른 층위다</h2>
         <p>
           채팅 화면에서 "파일을 수정했습니다"라는 문장이 나오면 사람에게는 완료된 것처럼 보입니다.
           하지만 이 문장은 <b>모델의 텍스트</b>일 뿐이고, 실제 저장소의 상태 변화는 <b>도구 실행 결과</b>가
@@ -54,7 +57,7 @@ export function ToolWorkflowsChapter() {
       </section>
 
       <section id="tool-workflow-lab" className="section">
-        <h3>실습 · 6개 시나리오로 실행 흐름 재생</h3>
+        <h2>실습 · 6개 시나리오로 실행 흐름 재생</h2>
         <p>
           모델 요청 시퀀스와 문서 저장소는 <b>사전 작성 예시</b>지만, 검증·실행·상태 전이는
           브라우저에서 <b>실제 코드</b>로 재생합니다. 한 스텝씩 진행하거나 자동 재생을 눌러 흐름을 관찰하고,
@@ -69,7 +72,7 @@ export function ToolWorkflowsChapter() {
       </section>
 
       <section id="tool-workflows-limits" className="section">
-        <h3>실패 사례와 한계</h3>
+        <h2>실패 사례와 한계</h2>
         <div className="callout warn">
           <b>흔한 오해.</b>
           <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.75 }}>

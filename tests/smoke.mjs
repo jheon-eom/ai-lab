@@ -2,7 +2,7 @@
 // Launches Chromium, visits every chapter via hash routing, and reports console errors + screenshots.
 
 import { chromium } from 'playwright'
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, resolve } from 'node:path'
 
@@ -11,11 +11,7 @@ const shotsDir = resolve(__dirname, 'screenshots')
 mkdirSync(shotsDir, { recursive: true })
 
 const BASE = process.env.BASE ?? 'http://localhost:5173'
-const CHAPTERS = [
-  'intro','transistor','logic-gate','cpu-gpu','memory','matmul','precision',
-  'neuron','training','transformer','tokenizer','embedding','attention','mlp','sampling','full','local-llm',
-  'prompt-spec','prompt-evaluation','context-design','tool-workflows','agent-loop','harness-permissions','prompt-injection',
-]
+const CHAPTERS = [...readFileSync(resolve(__dirname, '../src/chapters/index.ts'), 'utf8').matchAll(/id: '([^']+)'/g)].map(m => m[1])
 
 const IGNORE_MSG = [/vite/i, /HMR/i, /React DevTools/i]
 
@@ -44,8 +40,8 @@ async function testChapter(id, i) {
   const before = consoleErrors.length + pageErrors.length
   await page.goto(url, { waitUntil: 'networkidle' })
   // wait for chapter header (Suspense resolved)
-  const okHeader = await page.locator('.chapter-header h2').first().waitFor({ timeout: 5000 }).then(() => true).catch(() => false)
-  const title = okHeader ? await page.locator('.chapter-header h2').first().textContent() : null
+  const okHeader = await page.locator('.chapter-header h1').first().waitFor({ timeout: 5000 }).then(() => true).catch(() => false)
+  const title = okHeader ? await page.locator('.chapter-header h1').first().textContent() : null
   const activeNav = await page.locator('.nav-item.active .nav-title').first().textContent().catch(() => null)
   const errs = consoleErrors.length + pageErrors.length - before
 

@@ -1,3 +1,4 @@
+import { useScrollableRegions } from './hooks/useScrollableRegions'
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { chapters, quizChapterIds } from './chapters'
 import { CommandPalette } from './components/CommandPalette'
@@ -7,6 +8,10 @@ import { useProgress } from './hooks/useProgress'
 import { ChapterIdContext } from './glossary/ChapterContext'
 import { GlossaryPage } from './glossary/GlossaryPage'
 import { SectionNav } from './components/SectionNav'
+import { ChapterCheckpoint } from './components/ChapterCheckpoint'
+import { ProgressReset } from './components/ProgressReset'
+import { ReadingToolbar } from './components/ReadingToolbar'
+import { useReadingSize } from './hooks/useReadingSize'
 
 type Route =
   | { kind: 'home' }
@@ -31,6 +36,7 @@ function parseHash(): Route {
 const MOBILE_QUERY = '(max-width: 960px)'
 
 export default function App() {
+  const readingSize = useReadingSize()
   const [route, setRoute] = useState<Route>(parseHash)
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [paletteOpen, setPaletteOpen] = useState(false)
@@ -38,9 +44,18 @@ export default function App() {
     typeof window !== 'undefined' ? window.matchMedia(MOBILE_QUERY).matches : false,
   )
   const contentRef = useRef<HTMLElement | null>(null)
-  const sidebarScrollRef = useRef<HTMLElement | null>(null)
+  useScrollableRegions(contentRef)
+  const sidebarScrollRef = useRef<HTMLDivElement | null>(null)
   const hamburgerRef = useRef<HTMLButtonElement | null>(null)
   const paletteOpenerRef = useRef<HTMLElement | null>(null)
+  const openPalette = useCallback(() => {
+    paletteOpenerRef.current = document.activeElement as HTMLElement | null
+    setPaletteOpen(true)
+  }, [])
+  const closePalette = useCallback(() => {
+    setPaletteOpen(false)
+    requestAnimationFrame(() => paletteOpenerRef.current?.focus())
+  }, [])
   const { visited, understood, lastView, markVisited, markLastView, reset: resetProgress } = useProgress()
   // 챕터별로 마지막 스크롤 위치를 기억. 사전 → 챕터로 돌아왔을 때 읽던 위치 복원용.
   // 세션 내 캐시로, useProgress가 유지하는 localStorage 값과는 별도의 빠른 조회 경로.
@@ -96,11 +111,13 @@ export default function App() {
   useEffect(() => {
     const el = contentRef.current
     if (!el) return
+    let cancelled = false
     if (route.kind === 'chapter') {
       const anchor = route.anchor
       if (anchor) {
         // Suspense 로딩이 끝난 뒤 앵커로 스크롤. 앵커가 심화 섹션 내부면 그 섹션이 자체적으로 펼침.
         const tryScroll = (attempt: number) => {
+          if (cancelled) return
           const target = document.getElementById(anchor)
           if (target) {
             target.scrollIntoView({ block: 'start', behavior: 'instant' as ScrollBehavior })
@@ -120,6 +137,7 @@ export default function App() {
         } else {
           // Suspense 로 lazy 로드된 챕터가 아직 짧을 수 있으므로, 콘텐츠 높이가 충분히 자라거나 한도까지 반복 시도.
           const tryRestore = (attempt: number) => {
+            if (cancelled) return
             const maxScrollable = el.scrollHeight - el.clientHeight
             if (maxScrollable >= target - 4 || attempt >= 20) {
               el.scrollTo({ top: Math.min(target, Math.max(0, maxScrollable)), behavior: 'instant' as ScrollBehavior })
@@ -134,6 +152,7 @@ export default function App() {
       // 사전·홈 페이지는 항상 맨 위에서 시작
       el.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
     }
+    return () => { cancelled = true }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route.kind, scrollKey, scrollAnchor])
 
@@ -186,8 +205,8 @@ export default function App() {
       const isMod = e.metaKey || e.ctrlKey
       if (isMod && e.key.toLowerCase() === 'k') {
         e.preventDefault()
-        if (!paletteOpen) paletteOpenerRef.current = document.activeElement as HTMLElement | null
-        setPaletteOpen((v) => !v)
+        if (paletteOpen) closePalette()
+        else openPalette()
         return
       }
       if (paletteOpen) return
@@ -197,8 +216,19 @@ export default function App() {
         setSidebarOpen(false)
         return
       }
+      if (sidebarOpen && isMobile) {
+        if (e.key === 'Tab') {
+          const nodes = Array.from(sidebarScrollRef.current?.querySelectorAll<HTMLElement>('button, summary, a, input') ?? []).filter(el => el.getClientRects().length && !el.hasAttribute('disabled'))
+          const first = nodes[0], last = nodes[nodes.length - 1]
+          if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus() }
+          if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus() }
+        }
+        return
+      }
       const tag = (e.target as HTMLElement | null)?.tagName?.toLowerCase()
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return
+      if ((e.target as HTMLElement | null)?.closest('[contenteditable="true"], [role="slider"], [role="tablist"], [role="radiogroup"]')) return
+      if ((e.target as HTMLElement | null)?.closest('.hscroll-inner, [data-scroll-region]')) return
       // 화살표는 챕터 뷰에서만 이전/다음
       if (route.kind !== 'chapter') return
       if (e.key === 'ArrowRight' && next) {
@@ -211,7 +241,7 @@ export default function App() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [goto, next, prev, paletteOpen, route.kind, sidebarOpen])
+  }, [goto, next, prev, paletteOpen, route.kind, sidebarOpen, isMobile, openPalette, closePalette])
 
   // preserve sidebar scroll position across renders
   useEffect(() => {
@@ -251,8 +281,9 @@ export default function App() {
   const activeId = route.kind === 'chapter' ? route.id : undefined
 
   return (
-    <div className={`app ${sidebarOpen ? 'sidebar-open' : ''}`}>
-      <header className="top-bar" role="banner">
+    <div className={`app ${isHome ? 'is-home' : 'is-learning'} ${sidebarOpen ? 'sidebar-open' : ''}`}>
+      <a className="skip-link" href="#main" hidden={paletteOpen || (isMobile && sidebarOpen)} onClick={e => { e.preventDefault(); contentRef.current?.focus() }}>본문으로 바로가기</a>
+      <header className="top-bar" role="banner" inert={paletteOpen || (isMobile && sidebarOpen)}>
         <button
           type="button"
           className="hamburger"
@@ -279,9 +310,9 @@ export default function App() {
           type="button"
           className="ghost search-btn"
           aria-label="챕터 · 용어 검색"
-          onClick={() => setPaletteOpen(true)}
+          onClick={openPalette}
         >
-          <span aria-hidden="true">⌘K</span>
+          <span aria-hidden="true">검색</span>
         </button>
       </header>
 
@@ -289,18 +320,21 @@ export default function App() {
         <div className="sidebar-backdrop" onClick={() => setSidebarOpen(false)} aria-hidden="true" />
       )}
 
-      <aside
+      <div
         id="app-sidebar"
         className={`sidebar ${sidebarOpen ? 'open' : ''}`}
-        ref={sidebarScrollRef as React.RefObject<HTMLElement>}
+        ref={sidebarScrollRef}
+        role={isMobile && sidebarOpen && !paletteOpen ? 'dialog' : 'complementary'}
+        aria-modal={isMobile && sidebarOpen && !paletteOpen ? true : undefined}
         aria-label="챕터 목록"
         aria-hidden={isMobile && !sidebarOpen ? true : undefined}
         // 모바일에서 닫힌 사이드바는 화면 밖에 있어도 여전히 tabbable하다.
         // inert 로 포커스·클릭·스크린리더 인식을 함께 차단해 숨은 항목으로 포커스가 새지 않게 한다.
-        inert={isMobile && !sidebarOpen}
+        inert={paletteOpen || (isMobile && !sidebarOpen)}
       >
+        <button type="button" className="sidebar-close" onClick={() => setSidebarOpen(false)} aria-label="학습 메뉴 닫기">닫기 ×</button>
         <div className="sidebar-head">
-          <h1>
+          <div className="sidebar-brand">
             <button
               type="button"
               className={`sidebar-home-btn${isHome ? ' active' : ''}`}
@@ -311,48 +345,41 @@ export default function App() {
               <span className="dot" aria-hidden="true" />
               AI Lab
             </button>
-            <span className="sub">v0.1</span>
-          </h1>
+            <span className="sub">배움의 공간</span>
+          </div>
           <div className="dim sidebar-intro">
-            전자에서 토큰까지, LLM을 하드웨어부터 이해하기.
+            작은 원리부터, AI를 이해하는 여정.
           </div>
 
+          <div className="palette-open-control">
           <button
             type="button"
             className="ghost palette-open-btn"
-            onClick={() => setPaletteOpen(true)}
+            onClick={openPalette}
             aria-label="챕터 · 용어 검색 열기"
           >
             <span>챕터 · 용어 검색</span>
-            <span className="mono mute" style={{ fontSize: 11 }}>⌘K</span>
           </button>
+          <span className="palette-shortcut mono mute" aria-hidden="true">⌘K</span>
+          </div>
 
-          <div className="progress" aria-label={`방문 ${progressPct}% · 이해 ${understoodPct}%`}>
+          <div className="progress" role="group" aria-label={`방문 ${progressPct}% · 이해 ${understoodPct}%`}>
             <div className="progress-bar">
               <div className="progress-fill" style={{ width: `${progressPct}%` }} />
               <div className="progress-fill-understood" style={{ width: `${understoodPct}%` }} />
             </div>
             <div className="progress-meta">
-              <span className="mono">
-                방문 {visited.size} / {chapters.length} · ★ {understoodQuizCount} / {quizChapterIds.size}
-              </span>
-              <button
-                type="button"
-                className="ghost progress-reset"
-                onClick={resetProgress}
-                aria-label="진행 초기화"
-                title="진행 초기화"
-              >
-                reset
-              </button>
+              <span>읽은 장 <strong>{visited.size} / {chapters.length}</strong></span>
+              <span>이해한 장 <strong>{understoodQuizCount} / {quizChapterIds.size}</strong></span>
             </div>
+            <ProgressReset onReset={() => { scrollMemory.current = {}; resetProgress() }} />
           </div>
         </div>
 
         <nav aria-label="챕터">
           {groups.map((g) => (
-            <div className="group" key={g.name}>
-              <div className="group-title">{g.name}</div>
+            <details className="group" key={g.name} open={isHome ? undefined : (g.items.some(c => c.id === activeId) || undefined)}>
+              <summary className="group-title">{g.name}<span>{g.items.length}</span></summary>
               {g.items.map((c) => {
                 const idx = chapters.indexOf(c)
                 const isActive = activeId === c.id
@@ -383,7 +410,7 @@ export default function App() {
                   </button>
                 )
               })}
-            </div>
+            </details>
           ))}
 
           {/* 사전은 진행률·챕터 그룹과 분리해서 별도 진입점으로 노출 */}
@@ -403,16 +430,19 @@ export default function App() {
             </button>
           </div>
         </nav>
-      </aside>
+      </div>
 
       <main
-        className="content"
+        className={`content${readingSize.large ? ' reading-large' : ''}`}
         ref={contentRef as React.RefObject<HTMLElement>}
+        inert={paletteOpen || (isMobile && sidebarOpen)}
         id="main"
+        aria-labelledby={isHome ? 'home-title' : 'page-title'}
         tabIndex={-1}
       >
         <div className="content-inner">
           {route.kind === 'chapter' && active ? <SectionNav scrollerRef={contentRef} chapterId={active.id} /> : null}
+          {active && <ReadingToolbar group={active.group} large={readingSize.large} onToggle={readingSize.toggle} onHome={() => goto('home')} />}
           <ErrorBoundary
             key={
               route.kind === 'home'
@@ -430,10 +460,11 @@ export default function App() {
               }
             >
               {route.kind === 'home' ? (
-                <HomePage lastView={lastView} onNavigate={goto} />
+                <HomePage lastView={lastView} onNavigate={goto} understood={understood} />
               ) : route.kind === 'chapter' && active ? (
                 <ChapterIdContext.Provider value={active.id}>
                   <active.Component />
+                  {active.hasQuiz && <ChapterCheckpoint passed={understood.has(active.id)} chapterId={active.id} onNavigate={goto} />}
                 </ChapterIdContext.Provider>
               ) : (
                 <GlossaryPage activeTermId={route.kind === 'glossary' ? route.termId : undefined} />
@@ -475,7 +506,7 @@ export default function App() {
         </div>
       </main>
 
-      {paletteOpen && <CommandPalette onClose={() => setPaletteOpen(false)} onSelect={(hash) => goto(hash)} />}
+      {paletteOpen && <CommandPalette onClose={closePalette} onSelect={(hash) => { goto(hash); paletteOpenerRef.current = contentRef.current }} />}
     </div>
   )
 }

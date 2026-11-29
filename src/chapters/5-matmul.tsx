@@ -1,3 +1,4 @@
+import { LabShortcut } from '../components/LabShortcut'
 import { useMemo, useState } from 'react'
 import { AdvancedSection } from '../components/AdvancedSection'
 import { ChapterHeader } from '../components/ChapterHeader'
@@ -14,6 +15,8 @@ export function MatMulChapter() {
         lead="LLM이 하는 계산의 대부분은 결국 '숫자 곱하고 더하기'입니다. 이 챕터에서는 손으로 2×2 곱셈부터 해보고, 왜 GPU에는 이 계산 전용 회로가 따로 붙어있는지까지 봅니다."
       />
 
+      <LabShortcut anchor="matmul-hand" label="직접 살펴보기" />
+
       <LearningObjectives items={[
         '행렬 곱의 정의 C[i,j] = Σ A[i,k]·B[k,j]를 한 셀 단위로 손으로 따라가며 확인한다.',
         '이 정의가 하드웨어의 기본 연산 MAC(Multiply-Accumulate)와 어떻게 대응되는지 안다.',
@@ -24,7 +27,7 @@ export function MatMulChapter() {
       <ChapterTerms ids={['matrix', 'dot-product', 'tensor', 'bandwidth']} />
 
       <section id="matmul-hand" className="section">
-        <h3>1) 손으로 해보는 2×2 행렬 곱</h3>
+        <h2>1) 손으로 해보는 2×2 행렬 곱</h2>
         <p>
           두 행렬 A, B의 곱 <b>C = A × B</b>에서 결과 셀 <span className="mono">C[i,j]</span>는
           <b> "A의 i번째 행"과 "B의 j번째 열"의 점곱</b>입니다. 아래에서 결과 셀 하나를 눌러 어떤 값들이
@@ -34,7 +37,7 @@ export function MatMulChapter() {
       </section>
 
       <section id="matmul-mac" className="section">
-        <h3>2) MAC: Multiply-Accumulate</h3>
+        <h2>2) MAC: Multiply-Accumulate</h2>
         <p>
           한 셀 <span className="mono">C[i,j]</span>는 <span className="mono">Σ A[i,k] · B[k,j]</span>입니다.
           이 <b>곱하고 → 누적</b> 한 쌍이 하드웨어의 기본 오퍼레이션 <b>MAC</b>입니다.
@@ -48,7 +51,7 @@ C[i,j] = acc`}</pre>
       </section>
 
       <section id="matmul-why-tensor-core" className="section">
-        <h3>3) 왜 GPU에 텐서 코어가 따로 있나</h3>
+        <h2>3) 왜 GPU에 텐서 코어가 따로 있나</h2>
         <p>
           CPU는 한 클럭에 몇 개의 MAC을 할 수 있지만, LLM은 <b>수십억 개의 MAC</b>을 매 토큰마다 요구합니다.
           그래서 NVIDIA는 GPU 안에 <b>Tensor Core</b>라는 전용 회로를 넣었어요 — 스칼라 곱셈 하나가 아니라
@@ -188,7 +191,7 @@ function TilingDemo() {
       <div className="grid-2">
         <div>
           <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>Output C · tile grid</div>
-          <div style={{ position: 'relative', width: '100%', aspectRatio: `${N / M}`, background: '#050505', border: '1px solid var(--border)', borderRadius: 8, overflow: 'hidden' }}>
+          <div style={{ position: 'relative', width: '100%', aspectRatio: `${N / M}`, background: '#070f14', border: '1px solid var(--border)', borderRadius: 8, overflow: 'hidden' }}>
             <div style={{
               display: 'grid',
               gridTemplateColumns: `repeat(${previewCols}, 1fr)`,
@@ -206,7 +209,7 @@ function TilingDemo() {
                     key={i}
                     style={{
                       background: `hsla(${hue}, 60%, 45%, 0.55)`,
-                      border: '1px solid rgba(255,255,255,0.06)',
+                      border: '1px solid rgba(10,18,23,0.06)',
                     }}
                   />
                 )
@@ -244,7 +247,7 @@ function TilingDemo() {
               title={`SM ${i}`}
               style={{
                 aspectRatio: '1 / 1',
-                background: isBusy ? `rgba(0,255,176,${0.3 + load * 0.7})` : '#0a0a0a',
+                background: isBusy ? `rgba(76,219,229,${0.3 + load * 0.7})` : '#13202a',
                 border: '1px solid var(--border)',
                 borderRadius: 2,
               }}
@@ -302,7 +305,7 @@ function MatMulDemo() {
                   style={{
                     aspectRatio: '1 / 1',
                     borderRadius: 6,
-                    background: ii === i && jj === j ? '#0d3a2c' : '#101014',
+                    background: ii === i && jj === j ? '#002528' : '#070f14',
                     border: `1px solid ${ii === i && jj === j ? 'var(--accent)' : 'var(--border)'}`,
                     display: 'flex',
                     alignItems: 'center',
@@ -368,7 +371,7 @@ function MatEditor({
                   textAlign: 'center',
                   padding: 0,
                   fontFamily: 'var(--mono)',
-                  background: hot ? '#0d1512' : 'var(--bg-elev)',
+                  background: hot ? '#081014' : 'var(--bg-elev)',
                   borderColor: hot ? 'var(--accent-dim)' : 'var(--border)',
                 }}
               />

@@ -42,8 +42,8 @@ const command = async () => ((await lab.locator('.local-cmd').count()) ? (await 
 
 // ── 1) 챕터 · 실습 렌더 ──────────────────────────────
 await page.goto(`${BASE}/#local-llm`, { waitUntil: 'networkidle' })
-await page.waitForSelector('.chapter-header h2', { timeout: 5000 })
-const title = await page.locator('.chapter-header h2').textContent()
+await page.waitForSelector('.chapter-header h1', { timeout: 5000 })
+const title = await page.locator('.chapter-header h1').textContent()
 record('14b 챕터 헤더', !!title?.includes('로컬 LLM 구축'), `title=${title?.trim()}`)
 record('선택 줄 4개(모델·양자화·컨텍스트·장치)', (await lab.locator('.local-choice').count()) === 4)
 record('구성 다이어그램 렌더', (await page.locator('.loop-cycle svg').count()) === 1)
@@ -57,7 +57,7 @@ record('용어 카드 5개', (await page.locator('.chapter-terms-item').count())
   const iSpec = navTitles.findIndex((t) => t.includes('프롬프트를 작업 명세로'))
   record('사이드바: 전체 흐름 → 로컬 LLM 구축 → 프롬프트 명세', iFull >= 0 && iLocal === iFull + 1 && iSpec === iLocal + 1, `${iFull},${iLocal},${iSpec}`)
   await page.goto(`${BASE}/#full`, { waitUntil: 'networkidle' })
-  await page.waitForSelector('.chapter-header h2')
+  await page.waitForSelector('.chapter-header h1')
   await page.keyboard.press('ArrowRight')
   await page.waitForTimeout(250)
   const h1 = new URL(page.url()).hash

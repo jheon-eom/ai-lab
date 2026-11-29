@@ -43,7 +43,7 @@ for (const width of WIDTHS) {
 
   // ── Chapter #intro: footer 다음 button inside viewport ──
   await page.goto(`${BASE}/#intro`, { waitUntil: 'networkidle' })
-  await page.waitForSelector('.chapter-header h2')
+  await page.waitForSelector('.chapter-header h1')
   const nextRect = await page.locator('.footer-nav .fn-btn').last().boundingBox()
   record(
     `[${tag}] intro 다음 버튼이 뷰포트 내부`,
@@ -53,7 +53,7 @@ for (const width of WIDTHS) {
 
   // ── #full: pipeline stage description column width ──
   await page.goto(`${BASE}/#full`, { waitUntil: 'networkidle' })
-  await page.waitForSelector('.chapter-header h2')
+  await page.waitForSelector('.chapter-header h1')
   const detailWidth = await page.locator('.pipeline-stage-detail').first().evaluate((el) => el.getBoundingClientRect().width)
   const detailOk = isMobile ? detailWidth >= 220 : detailWidth >= 300
   record(`[${tag}] #full 단계 설명 폭이 충분`, detailOk, `width=${detailWidth?.toFixed?.(0)}`)
@@ -64,7 +64,7 @@ for (const width of WIDTHS) {
 
   // ── #training: TrainingVsInferenceLab + SFT/RLHF disclaimer ──
   await page.goto(`${BASE}/#training`, { waitUntil: 'networkidle' })
-  await page.waitForSelector('.chapter-header h2')
+  await page.waitForSelector('.chapter-header h1')
   const tvsiCount = await page.locator('.tvsi').count()
   record(`[${tag}] #training 학습 vs 추론 실습 렌더`, tvsiCount === 1)
   // 이 콜아웃은 심화 섹션(#training-exposure) 안에 있으므로 먼저 펼친다.
@@ -74,7 +74,7 @@ for (const width of WIDTHS) {
 
   // ── #attention: one-cell calculator ──
   await page.goto(`${BASE}/#attention`, { waitUntil: 'networkidle' })
-  await page.waitForSelector('.chapter-header h2')
+  await page.waitForSelector('.chapter-header h1')
   const oneCellCount = await page.locator('.one-cell').count()
   record(`[${tag}] #attention one-cell calculator 렌더`, oneCellCount === 1)
   const oneCellCells = await page.locator('.one-cell-cell').count()
@@ -84,7 +84,7 @@ for (const width of WIDTHS) {
 // ── Mobile only: LabShortcut 노출 여부 확인 ──
 await page.setViewportSize({ width: 390, height: 900 })
 await page.goto(`${BASE}/#neuron`, { waitUntil: 'networkidle' })
-await page.waitForSelector('.chapter-header h2')
+await page.waitForSelector('.chapter-header h1')
 const labShortcutDisplayMobile = await page
   .locator('.lab-shortcut')
   .first()
@@ -93,7 +93,7 @@ const labShortcutDisplayMobile = await page
 record('모바일에서 LabShortcut 표시', labShortcutDisplayMobile === 'flex', `display=${labShortcutDisplayMobile}`)
 await page.setViewportSize({ width: 1440, height: 900 })
 await page.goto(`${BASE}/#neuron`, { waitUntil: 'networkidle' })
-await page.waitForSelector('.chapter-header h2')
+await page.waitForSelector('.chapter-header h1')
 const labShortcutHiddenDesktop = await page.locator('.lab-shortcut').first().evaluate((el) => getComputedStyle(el).display)
 record('데스크톱에서 LabShortcut 숨김 (display:none)', labShortcutHiddenDesktop === 'none', `display=${labShortcutHiddenDesktop}`)
 

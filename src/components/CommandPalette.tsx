@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, useId } from 'react'
 import { chapters } from '../chapters'
 import type { Chapter } from '../chapters'
 import { CATEGORY_LABEL, type GlossaryTerm } from '../glossary/data'
@@ -29,6 +29,7 @@ function matchChapter(c: Chapter, query: string): Result | null {
 // Parent should conditionally mount this component (e.g. `{open && <CommandPalette .../>}`),
 // so state is fresh each time it opens.
 export function CommandPalette({ onClose, onSelect }: Props) {
+  const listId = useId()
   const [q, setQ] = useState('')
   const [idx, setIdx] = useState(0)
   const [composing, setComposing] = useState(false)
@@ -109,11 +110,13 @@ export function CommandPalette({ onClose, onSelect }: Props) {
       }
       if (e.key === 'ArrowDown') {
         e.preventDefault()
+        inputRef.current?.focus()
         setIdx((i) => (results.length ? (i + 1) % results.length : 0))
         return
       }
       if (e.key === 'ArrowUp') {
         e.preventDefault()
+        inputRef.current?.focus()
         setIdx((i) => (results.length ? (i - 1 + results.length) % results.length : 0))
         return
       }
@@ -123,7 +126,7 @@ export function CommandPalette({ onClose, onSelect }: Props) {
         // 결과 버튼에 이미 포커스가 있으면 브라우저 기본 activation(button click)에 위임한다.
         // 그래야 Tab으로 이동한 결과와 Enter로 선택되는 결과가 일치한다.
         const active = document.activeElement as HTMLElement | null
-        if (active?.classList.contains('palette-item')) return
+        if (active?.tagName === 'BUTTON') return
         // 입력창 또는 팔레트 바깥 요소에 포커스가 있으면 idx로 선택.
         e.preventDefault()
         activate(results[idx])
@@ -169,7 +172,13 @@ export function CommandPalette({ onClose, onSelect }: Props) {
         ref={paletteRef}
         onClick={(e) => e.stopPropagation()}
       >
+        <div className="palette-heading"><span>무엇이 궁금한가요?</span><button type="button" className="palette-close" aria-label="검색 닫기" onClick={onClose}>닫기 ×</button></div>
         <input
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded={results.length > 0}
+          aria-controls={listId}
+          aria-activedescendant={results[idx] ? `${listId}-${idx}` : undefined}
           ref={inputRef}
           className="palette-input"
           placeholder="챕터·용어 검색…  (예: 가중치, KV 캐시, RoPE, softmax)"
@@ -190,13 +199,13 @@ export function CommandPalette({ onClose, onSelect }: Props) {
         />
 
         {q.trim() && (
-          <div className="palette-summary mono mute">
+          <div className="palette-summary mono mute" role="status">
             챕터 {chapterCount}개 · 용어 {termCount}개
             {chapterCount + termCount === 0 && ' — 일치 없음'}
           </div>
         )}
 
-        <div className="palette-list" ref={listRef}>
+        <div className="palette-list" hidden={results.length === 0} ref={listRef} id={listId} role="listbox" aria-label="검색 결과">
           {results.map((r, i) => {
             const active = i === idx
             if (r.kind === 'chapter') {
@@ -206,6 +215,10 @@ export function CommandPalette({ onClose, onSelect }: Props) {
                 <button
                   key={`ch-${c.id}`}
                   type="button"
+                  role="option"
+                  id={`${listId}-${i}`}
+                  aria-selected={active}
+                  tabIndex={active ? 0 : -1}
                   className={`palette-item ${active ? 'active' : ''}`}
                   onMouseEnter={() => setIdx(i)}
                   onFocus={() => setIdx(i)}
@@ -230,6 +243,10 @@ export function CommandPalette({ onClose, onSelect }: Props) {
               <button
                 key={`gl-${t.id}`}
                 type="button"
+                role="option"
+                id={`${listId}-${i}`}
+                aria-selected={active}
+                tabIndex={active ? 0 : -1}
                 className={`palette-item ${active ? 'active' : ''}`}
                 onMouseEnter={() => setIdx(i)}
                 onFocus={() => setIdx(i)}
@@ -255,12 +272,12 @@ export function CommandPalette({ onClose, onSelect }: Props) {
               </button>
             )
           })}
-          {results.length === 0 && (
-            <div className="palette-empty">
-              일치하는 챕터·용어가 없어요. "가중치"·"weight"·"KV cache" 등 다른 표기를 시도해 보세요.
-            </div>
-          )}
         </div>
+        {results.length === 0 && (
+          <div className="palette-empty" role="status">
+            일치하는 챕터·용어가 없어요. "가중치"·"weight"·"KV cache" 등 다른 표기를 시도해 보세요.
+          </div>
+        )}
         <div className="palette-hint">
           <span className="chip">↑↓ 이동</span>
           <span className="chip">Enter 선택</span>

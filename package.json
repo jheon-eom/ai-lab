@@ -9,13 +9,20 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test:props": "node tests/properties.mjs",
-    "test:smoke": "node tests/smoke.mjs"
+    "test:smoke": "node tests/smoke.mjs",
+    "test:a11y": "node tests/verify-accessibility.mjs",
+    "test:learning": "node tests/verify-learning-path-data.mjs && node tests/verify-learning-path.mjs && node tests/verify-core-learning.mjs",
+    "test:reading": "node tests/verify-reading-view.mjs",
+    "test:design": "node tests/verify-redesign.mjs && node tests/verify-design-journey.mjs",
+    "test:practice": "node tests/verify-practice-engine.mjs && node tests/verify-practice.mjs",
+    "test:harness": "node tests/verify-harness-engine.mjs && node tests/verify-harness.mjs"
   },
   "dependencies": {
     "react": "^19.2.8",
     "react-dom": "^19.2.8"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@types/node": "^24.13.3",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",

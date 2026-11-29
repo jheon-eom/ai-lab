@@ -34,7 +34,7 @@ export class ErrorBoundary extends Component<Props, State> {
         <div className="chip" style={{ borderColor: 'var(--danger)', color: 'var(--danger)', marginBottom: 10 }}>
           error
         </div>
-        <h3 style={{ marginTop: 0 }}>이 챕터를 렌더링하지 못했어요</h3>
+        <h2 style={{ marginTop: 0 }}>이 챕터를 렌더링하지 못했어요</h2>
         <p className="dim" style={{ maxWidth: 640 }}>
           컴포넌트에서 예외가 발생했습니다. 다른 챕터로 이동하거나 아래 버튼으로 재시도할 수 있어요.
         </p>

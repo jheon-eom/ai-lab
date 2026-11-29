@@ -28,8 +28,9 @@ page.on('pageerror', (err) => {
 
 // ── 1) Term popup: role + mini-diagram + 자세히 보기 ──
 await page.goto(`${BASE}/#neuron`, { waitUntil: 'networkidle' })
-await page.waitForSelector('.chapter-header h2', { timeout: 5000 })
-// find the "가중치" term chip in the ChapterTerms card
+await page.waitForSelector('.chapter-header h1', { timeout: 5000 })
+// Expand optional vocabulary before opening a term.
+await page.locator('.chapter-terms > summary').click()
 await page.locator('.chapter-terms .term-trigger', { hasText: '가중치' }).first().click()
 await page.waitForTimeout(200)
 const hasRole = await page.locator('.term-role').isVisible().catch(() => false)
@@ -44,8 +45,8 @@ await page.keyboard.press('Escape')
 
 // ── 2) Glossary detail structure ──
 await page.goto(`${BASE}/#glossary/weight`, { waitUntil: 'networkidle' })
-await page.waitForSelector('.chapter-header h2', { timeout: 5000 })
-const hStarts = await page.$$eval('.section h3', (nodes) => nodes.map((n) => n.textContent?.trim() ?? ''))
+await page.waitForSelector('.chapter-header h1', { timeout: 5000 })
+const hStarts = await page.$$eval('.section h2', (nodes) => nodes.map((n) => n.textContent?.trim() ?? ''))
 const hasWhy = hStarts.some((t) => t.startsWith('왜 필요한가'))
 const hasFlowH = hStarts.some((t) => t.startsWith('문장에서 확률까지'))
 const hasAnalogy = hStarts.some((t) => t.startsWith('비유와 한계'))
@@ -69,6 +70,7 @@ async function readProbs() {
   )
 }
 async function setSlider(i, value) {
+  await page.getByRole('button', { name: '2 · 가중치만 바꾸기' }).click()
   const sliders = await page.locator('.weight-lab-panel input[type="range"]').all()
   await sliders[i].evaluate((el, v) => {
     // React controlled inputs ignore direct .value assignment. Use the native setter so React sees the change.
@@ -129,6 +131,7 @@ const resetOk = probsResetAll.every((p, i) => Math.abs(p - probsInit[i]) < 1e-6)
 record('WeightLab: 전부 초기화가 초기 확률 복원', resetOk)
 
 // ── 6) Keyboard accessibility on slider ──
+await page.getByRole('button', { name: '2 · 가중치만 바꾸기' }).click()
 await page.locator('.weight-lab-w1-cell input[type="range"]').first().focus()
 const beforeKey = await page.locator('.weight-lab-w1-cell input[type="range"]').first().evaluate((el) => Number(el.value))
 await page.keyboard.press('ArrowRight')

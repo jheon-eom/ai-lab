@@ -75,7 +75,7 @@ page.on('pageerror', (err) => consoleErrs.push('pageerror: ' + err.message))
 
 async function openChapter(id) {
   await page.goto(`${BASE}/#${id}`, { waitUntil: 'networkidle' })
-  await page.waitForSelector('.chapter-header h2', { timeout: 8000 })
+  await page.waitForSelector('.chapter-header h1', { timeout: 8000 })
   await page.waitForFunction((cid) => document.querySelector('.nav-item.active') && location.hash === '#' + cid, id)
   await page.waitForTimeout(200)
 }
@@ -136,7 +136,7 @@ async function expandAdvanced() {
   await page.evaluate(() => { const m = document.querySelector('main'); m.scrollTop = m.scrollHeight })
   await page.waitForTimeout(200)
   await openChapter('intro')
-  const alive1 = (await page.locator('main.content').count()) === 1 && (await page.locator('.chapter-header h2').count()) === 1
+  const alive1 = (await page.locator('main.content').count()) === 1 && (await page.locator('.chapter-header h1').count()) === 1
   await page.goto(`${BASE}/#home`, { waitUntil: 'networkidle' })
   await page.waitForSelector('.home', { timeout: 5000 }).catch(() => {})
   const alive2 = (await page.locator('.home').count()) === 1

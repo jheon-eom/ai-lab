@@ -6,6 +6,7 @@ import { chapters } from './index'
  * question은 그 층이 답하는 질문, feeds는 바로 위층이 이 층에서 무엇을 가져다 쓰는지.
  */
 const GROUP_GUIDE: Record<string, { question: string; feeds?: string }> = {
+  '실전 설계': { question: '한국어 업무에서 답을 믿어도 되는지 판단하고, 검색·모델·비용을 어떻게 설계할까?' },
   하드웨어: {
     question: '곱셈과 덧셈은 물리적으로 어떻게 실행되고, 무엇이 속도를 정하는가?',
     feeds: '위층의 모든 계산은 결국 여기의 행렬 곱과 메모리 읽기로 실행됩니다.',
@@ -30,10 +31,11 @@ const GROUP_GUIDE: Record<string, { question: string; feeds?: string }> = {
 type Path = { title: string; forWhom: string; steps: string[]; start: string }
 
 const PATHS: Path[] = [
+  { title: '하네스가 처음이라면', forWhom: 'AI가 말만 하는 것을 넘어 실제 일을 하는 원리가 궁금할 때. 코드를 몰라도 공지 저장 예시부터 시작할 수 있어요.', steps: ['첫걸음', '도구 실행', '반복과 기억', '권한과 승인', '복구와 검증'], start: 'harness-basics' },
   {
     title: '처음부터 차례로',
     forWhom: '원리부터 쌓고 싶을 때. 이 코스가 권하는 기본 순서입니다.',
-    steps: ['하드웨어', '신경망', 'LLM 파이프라인', '통합', '활용과 검증'],
+    steps: ['하드웨어', '신경망', 'LLM 파이프라인', '통합', '활용과 검증', '실전 설계'],
     start: 'transistor',
   },
   {
@@ -45,7 +47,7 @@ const PATHS: Path[] = [
   {
     title: '활용부터',
     forWhom: '당장 프롬프트·평가·도구를 다뤄야 할 때. 낯선 용어는 팝오버와 원리 장 링크로 채웁니다.',
-    steps: ['활용과 검증'],
+    steps: ['활용과 검증', '실전 설계'],
     start: 'prompt-spec',
   },
 ]
@@ -85,12 +87,12 @@ export function IntroChapter() {
       </section>
 
       <section id="intro-map" className="section">
-        <h3>코스 지도 — 아래에서 위로 쌓습니다</h3>
+        <h2>코스 지도 — 아래에서 위로 쌓습니다</h2>
         <p>
-          맨 아래 하드웨어부터 맨 위 활용까지 다섯 층입니다. 각 층은 바로 아래층이 만든 것을 가져다 씁니다.
+          맨 아래 하드웨어부터 실전 설계까지 {groups.length}개 영역입니다. 각 층은 바로 아래층이 만든 것을 가져다 씁니다.
           챕터 이름을 누르면 그 장으로 이동합니다.
         </p>
-        <ol className="intro-stack" aria-label="코스 지도: 위에서부터 활용과 검증, 통합, LLM 파이프라인, 신경망, 하드웨어">
+        <ol className="intro-stack" aria-label={`코스 지도: ${stacked.map(g => g.name).join(', ')}`}>
           {stacked.map((g, i) => {
             const guide = GROUP_GUIDE[g.name]
             const level = groups.length - i
@@ -124,7 +126,7 @@ export function IntroChapter() {
       </section>
 
       <section id="intro-paths" className="section">
-        <h3>어떤 순서로 읽을까</h3>
+        <h2>어떤 순서로 읽을까</h2>
         <p>
           차례로 읽는 것을 권하지만, 필요에 따라 중간에서 시작해도 됩니다. 뒤 장은 앞 장의 개념을 쓰되,
           모르는 용어는 본문에서 바로 눌러 확인할 수 있습니다.
@@ -144,7 +146,7 @@ export function IntroChapter() {
       </section>
 
       <section id="intro-how" className="section">
-        <h3>학습 방식</h3>
+        <h2>학습 방식</h2>
         <p>
           각 챕터에는 <b>직접 조작할 수 있는 실습</b>이 하나 이상 있습니다.
           숫자를 바꿔 보고, 벡터를 움직여 보고, softmax의 온도를 낮춰 보세요. 바꾸기 전에 결과를 먼저 예측해 보면 더 오래 남습니다.

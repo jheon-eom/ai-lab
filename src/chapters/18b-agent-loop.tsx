@@ -1,3 +1,4 @@
+import { HarnessBridge } from '../components/HarnessBridge'
 import { ChapterHeader } from '../components/ChapterHeader'
 import { ChapterTerms } from '../components/ChapterTerms'
 import { LabShortcut } from '../components/LabShortcut'
@@ -12,8 +13,12 @@ export function AgentLoopChapter() {
       <ChapterHeader
         eyebrow="18b · 활용과 검증 ⑤"
         title="에이전트 루프와 컨텍스트 관리"
-        lead="모델은 한 번에 응답 하나만 냅니다. 여러 단계를 이어 가는 것은 모델 바깥의 프로그램, 곧 하네스입니다. 하네스가 루프를 어떻게 돌리는지, 호출이 쌓일수록 컨텍스트가 왜 문제가 되는지, 그것을 줄이는 방법마다 무엇을 잃는지를 다룹니다."
+        lead="AI가 자료를 찾고, 읽고, 다시 찾아본 뒤 답하는 과정을 살펴봐요. 여러 번의 판단을 이어 주는 것은 실행 프로그램인 하네스입니다. 참고 자료가 쌓일 때 무엇을 남기고 줄일지도 함께 배웁니다."
       />
+
+      <HarnessBridge focus="loop" />
+
+      <LabShortcut anchor="agent-loop-lab" label="에이전트 루프 실습으로 바로가기" />
 
       <LearningObjectives
         items={[
@@ -25,10 +30,8 @@ export function AgentLoopChapter() {
 
       <ChapterTerms ids={['harness', 'agent-loop', 'prompt-caching', 'compaction', 'subagent']} />
 
-      <LabShortcut anchor="agent-loop-lab" label="에이전트 루프 실습으로 바로가기" />
-
       <section id="agent-loop-intro" className="section">
-        <h3>루프를 도는 것은 모델이 아니라 하네스다</h3>
+        <h2>루프를 도는 것은 모델이 아니라 하네스다</h2>
         <p>
           앞 장에서 <Term id="tool-call">도구 호출</Term>은 모델의 "요청"이고 실행은 별도 프로그램이 한다는 것을 봤습니다.
           그 프로그램을 <Term id="harness">하네스</Term>라고 부릅니다. 모델은 입력을 받아 출력 하나(글 또는 도구 요청)를 내면 그걸로 끝입니다.
@@ -53,11 +56,12 @@ export function AgentLoopChapter() {
       </section>
 
       <section id="agent-loop-context" className="section">
-        <h3>호출마다 전부 다시 읽는다</h3>
+        <h2>다음 판단에 필요한 자료를 다시 준비해요</h2>
         <p>
-          모델 호출은 서로 독립입니다. 앞 호출에서 읽은 내용이 모델 안에 남아 있지 않습니다(가중치는 추론 중에 바뀌지 않습니다).
-          그래서 하네스는 <b>지금까지의 기록 전체를 매번 다시 입력</b>합니다. 도구를 한 번 부를 때마다 요청과 결과가 붙으므로,
-          턴이 늘수록 입력이 길어집니다. 여기서 두 가지 문제가 나옵니다.
+          다음 모델 호출에서 무엇을 참고할지는 하네스가 준비합니다. 이전 대화, 도구 결과, 필요한 문서를
+          <b>이번 판단에 사용할 컨텍스트</b>로 구성해요. 모든 기록을 반드시 그대로 보내야 하는 것은 아니며,
+          필요한 부분을 선택하거나 검색·요약할 수도 있습니다. 세션을 관리하는 API는 이 처리를 서버 쪽에서 도울 수 있어요.
+          기록을 전부 계속 붙이는 전략에서는 다음 문제가 커집니다.
         </p>
         <div className="grid-2">
           <div className="card">
@@ -78,13 +82,13 @@ export function AgentLoopChapter() {
         </div>
         <p>
           두 번째 문제를 줄이는 장치가 <Term id="prompt-caching">프롬프트 캐싱</Term>입니다.
-          어텐션은 앞쪽 토큰만 보므로(③ 어텐션의 causal mask), 입력의 <b>앞부분이 직전 호출과 글자 그대로 같으면</b> 그 구간에 대해
+          어텐션은 앞쪽 토큰만 보므로(③ 어텐션의 causal mask), 입력의 <b>앞부분의 토큰이 이전 호출과 같고 캐시 사용 조건을 만족하면</b> 그 구간에 대해
           미리 계산해 둔 값(<Term id="kv-cache">KV 캐시</Term>와 같은 종류)을 다시 쓸 수 있습니다.
-          반대로 앞부분에서 한 글자라도 바뀌면 그 지점부터 뒤는 전부 다시 계산해야 합니다.
+          앞부분이 바뀌면 이후 구간의 재사용이 줄어들 수 있습니다. 실제 최소 길이·유효 기간·과금은 모델과 서비스마다 다릅니다.
         </p>
         <div className="callout">
           <b>그래서 하네스는 앞을 고정하고 뒤에만 붙입니다.</b> 시스템 프롬프트와 도구 정의는 바꾸지 않고, 새 내용은 끝에 추가합니다.
-          시스템 프롬프트 맨 앞에 현재 시각처럼 매번 달라지는 값을 넣으면 캐시 재사용이 사라집니다.
+          시스템 프롬프트 맨 앞에 현재 시각처럼 매번 달라지는 값을 넣으면 캐시 재사용에 불리할 수 있습니다.
           캐싱은 비용과 지연을 줄일 뿐 <b>윈도우를 넓히지는 않습니다</b>. 재사용되는 구간도 윈도우는 그대로 차지합니다.
         </div>
         <p>
@@ -95,7 +99,7 @@ export function AgentLoopChapter() {
       </section>
 
       <section id="agent-loop-strategies" className="section">
-        <h3>윈도우가 차면: 세 가지 대응과 그 대가</h3>
+        <h2>윈도우가 차면: 세 가지 대응과 그 대가</h2>
         <p>
           기록을 줄이는 방법은 여럿이지만 공짜는 없습니다. 줄인다는 것은 모델이 다음 호출에서 <b>못 보게 되는 것</b>이 생긴다는 뜻입니다.
         </p>
@@ -122,7 +126,7 @@ export function AgentLoopChapter() {
       </section>
 
       <section id="agent-loop-lab" className="section">
-        <h3>실습 · 4개 시나리오 × 4개 전략으로 루프 돌려 보기</h3>
+        <h2>실습 · 4개 시나리오 × 4개 전략으로 루프 돌려 보기</h2>
         <p>
           같은 팀 문서 도우미가 도구를 여러 번 불러 답을 만듭니다. 모델의 요청 순서와 요약·보고서의 내용은 <b>사전 작성 예시</b>이고,
           호출마다 컨텍스트가 얼마나 찼는지·얼마나 재사용됐는지·필요한 사실이 남아 있는지는 브라우저에서 <b>실제 코드</b>로 계산합니다.
@@ -137,7 +141,7 @@ export function AgentLoopChapter() {
       </section>
 
       <section id="agent-loop-limits" className="section">
-        <h3>실패 사례와 한계</h3>
+        <h2>실패 사례와 한계</h2>
         <div className="callout warn">
           <b>흔한 오해.</b>
           <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.75 }}>
@@ -161,7 +165,7 @@ export function AgentLoopChapter() {
         <p>
           이 실습은 학습용 축소 모형입니다. 길이는 문자 수로 세었고, 사실은 "그것을 담은 항목이 컨텍스트에 있을 때만 쓸 수 있다"고 단순화했습니다.
           실제 모델은 비운 문서를 다시 읽어 올 수 있고, 그만큼 턴이 늘어납니다. 요약과 보고서의 품질도 지침에 따라 달라집니다.
-          다만 <b>"호출마다 전부 다시 읽는다"</b>, <b>"줄이면 무언가를 잃는다"</b>, <b>"정상 종료와 올바른 답은 별개다"</b>는 어느 규모에서도 같습니다.
+          다만 <b>"다음 판단에 필요한 자료를 다시 준비해요"</b>, <b>"줄이면 무언가를 잃는다"</b>, <b>"정상 종료와 올바른 답은 별개다"</b>는 어느 규모에서도 같습니다.
         </p>
         <p>
           루프가 스스로 여러 단계를 이어 갈수록, 잘못된 요청 하나가 미치는 범위도 커집니다.
@@ -183,7 +187,7 @@ export function AgentLoopChapter() {
             answer: 1,
             explain:
               '추론 중에는 가중치가 바뀌지 않고, 호출은 서로 독립입니다. 이전 내용이 이어지는 것은 하네스가 기록 전체를 다시 입력하기 때문입니다. 그래서 컨텍스트에서 지워진 내용은 모델이 더 이상 볼 수 없습니다.',
-            review: { label: '호출마다 전부 다시 읽는다', href: 'agent-loop-context' },
+            review: { label: '다음 판단에 필요한 자료를 다시 준비해요', href: 'agent-loop-context' },
           },
           {
             q: '시스템 프롬프트 맨 앞에 "현재 시각(초 단위)"을 넣었더니 같은 작업의 비용이 크게 올랐습니다. 가장 그럴듯한 이유는?',
@@ -196,7 +200,7 @@ export function AgentLoopChapter() {
             answer: 2,
             explain:
               '캐시 재사용은 앞부분이 직전 호출과 같을 때만 됩니다. 맨 앞이 바뀌면 그 뒤가 전부 달라진 입력으로 취급됩니다. 매번 바뀌는 값은 고정된 앞부분 뒤쪽에 둡니다.',
-            review: { label: '호출마다 전부 다시 읽는다 · 캐시', href: 'agent-loop-context' },
+            review: { label: '다음 판단에 필요한 자료를 다시 준비해요 · 캐시', href: 'agent-loop-context' },
           },
           {
             q: '수치 비교 작업을 요약 압축 전략으로 돌렸더니 루프는 정상 종료했지만 답에 정확한 숫자가 빠졌습니다. 가장 적절한 대응은?',
@@ -232,16 +236,16 @@ export function AgentLoopChapter() {
 
 /** 루프 한 바퀴. 본문의 번호 목록(1~4)이 같은 내용을 글로 담는다. */
 function LoopCycleDiagram() {
-  const box = { fill: '#0d0d12', stroke: 'var(--border-strong)' }
+  const box = { fill: '#070f14', stroke: 'var(--border-strong)' }
   return (
     <div className="loop-cycle hscroll-inner">
       <svg viewBox="0 0 760 210" role="img" aria-label="에이전트 루프 한 바퀴: 컨텍스트 조립, 모델 호출, 도구 요청이면 하네스가 실행하고 결과를 컨텍스트 끝에 붙여 다시 호출, 도구 요청이 없으면 답변하고 종료">
         <defs>
           <marker id="loop-cycle-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-            <path d="M0,0 L10,5 L0,10 z" fill="#9a9aa8" />
+            <path d="M0,0 L10,5 L0,10 z" fill="#b6bfc4" />
           </marker>
           <marker id="loop-cycle-arr-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-            <path d="M0,0 L10,5 L0,10 z" fill="#00ffb0" />
+            <path d="M0,0 L10,5 L0,10 z" fill="#43d3e2" />
           </marker>
         </defs>
 
@@ -250,7 +254,7 @@ function LoopCycleDiagram() {
         <text x={85} y={43} fill="var(--text)" fontSize="13" textAnchor="middle">① 컨텍스트 조립</text>
         <text x={85} y={61} fill="var(--text-mute)" fontSize="10" textAnchor="middle" fontFamily="ui-monospace">하네스</text>
 
-        <rect x={205} y={20} width={150} height={54} rx={8} fill="#0b0916" stroke="#7c5cff" />
+        <rect x={205} y={20} width={150} height={54} rx={8} fill="#070f14" stroke="#b8b2fc" />
         <text x={280} y={43} fill="var(--text)" fontSize="13" textAnchor="middle">② 모델 호출</text>
         <text x={280} y={61} fill="var(--text-mute)" fontSize="10" textAnchor="middle" fontFamily="ui-monospace">전체를 읽고 출력 1개</text>
 
@@ -258,14 +262,14 @@ function LoopCycleDiagram() {
         <text x={475} y={43} fill="var(--text)" fontSize="13" textAnchor="middle">③ 도구 요청인가?</text>
         <text x={475} y={61} fill="var(--text-mute)" fontSize="10" textAnchor="middle" fontFamily="ui-monospace">하네스가 확인</text>
 
-        <rect x={610} y={20} width={140} height={54} rx={8} fill="#061a13" stroke="#00ffb0" />
+        <rect x={610} y={20} width={140} height={54} rx={8} fill="#081014" stroke="#43d3e2" />
         <text x={680} y={43} fill="var(--text)" fontSize="13" textAnchor="middle">답변 · 루프 종료</text>
         <text x={680} y={61} fill="var(--text-mute)" fontSize="10" textAnchor="middle" fontFamily="ui-monospace">도구 요청 없음</text>
 
-        <line x1={160} y1={47} x2={203} y2={47} stroke="#9a9aa8" strokeWidth={1.6} markerEnd="url(#loop-cycle-arr)" />
-        <line x1={355} y1={47} x2={398} y2={47} stroke="#9a9aa8" strokeWidth={1.6} markerEnd="url(#loop-cycle-arr)" />
-        <line x1={550} y1={47} x2={608} y2={47} stroke="#00ffb0" strokeWidth={1.6} markerEnd="url(#loop-cycle-arr-accent)" />
-        <text x={579} y={39} fill="#00ffb0" fontSize="10" textAnchor="middle" fontFamily="ui-monospace">아니오</text>
+        <line x1={160} y1={47} x2={203} y2={47} stroke="#b6bfc4" strokeWidth={1.6} markerEnd="url(#loop-cycle-arr)" />
+        <line x1={355} y1={47} x2={398} y2={47} stroke="#b6bfc4" strokeWidth={1.6} markerEnd="url(#loop-cycle-arr)" />
+        <line x1={550} y1={47} x2={608} y2={47} stroke="#43d3e2" strokeWidth={1.6} markerEnd="url(#loop-cycle-arr-accent)" />
+        <text x={579} y={39} fill="#43d3e2" fontSize="10" textAnchor="middle" fontFamily="ui-monospace">아니오</text>
 
         {/* 아랫줄: 실행 → 붙이기 → 다시 호출 */}
         <rect x={400} y={136} width={150} height={54} rx={8} {...box} />
@@ -276,10 +280,10 @@ function LoopCycleDiagram() {
         <text x={280} y={159} fill="var(--text)" fontSize="13" textAnchor="middle">④ 결과를 끝에 붙임</text>
         <text x={280} y={177} fill="var(--text-mute)" fontSize="10" textAnchor="middle" fontFamily="ui-monospace">컨텍스트가 길어진다</text>
 
-        <line x1={475} y1={74} x2={475} y2={134} stroke="#9a9aa8" strokeWidth={1.6} markerEnd="url(#loop-cycle-arr)" />
+        <line x1={475} y1={74} x2={475} y2={134} stroke="#b6bfc4" strokeWidth={1.6} markerEnd="url(#loop-cycle-arr)" />
         <text x={483} y={108} fill="var(--text-dim)" fontSize="10" fontFamily="ui-monospace">예</text>
-        <line x1={400} y1={163} x2={357} y2={163} stroke="#9a9aa8" strokeWidth={1.6} markerEnd="url(#loop-cycle-arr)" />
-        <line x1={280} y1={136} x2={280} y2={76} stroke="#9a9aa8" strokeWidth={1.6} markerEnd="url(#loop-cycle-arr)" />
+        <line x1={400} y1={163} x2={357} y2={163} stroke="#b6bfc4" strokeWidth={1.6} markerEnd="url(#loop-cycle-arr)" />
+        <line x1={280} y1={136} x2={280} y2={76} stroke="#b6bfc4" strokeWidth={1.6} markerEnd="url(#loop-cycle-arr)" />
         <text x={288} y={108} fill="var(--text-dim)" fontSize="10" fontFamily="ui-monospace">다시 호출</text>
       </svg>
     </div>

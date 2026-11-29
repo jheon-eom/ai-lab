@@ -1,3 +1,4 @@
+import { INPUTS, VOCAB, W1_INIT, W2, computeState } from './weightEngine'
 import { useCallback, useMemo, useState } from 'react'
 
 /**
@@ -12,28 +13,6 @@ import { useCallback, useMemo, useState } from 'react'
  *
  * 이 모형은 실제 LLM에 비해 극단적으로 단순한 두 층·2차원 장난감이라는 사실을 화면 상단에 항상 표시한다.
  */
-
-type InputPreset = { id: string; label: string; x: [number, number] }
-
-const INPUTS: InputPreset[] = [
-  { id: 'cat', label: '"고양이가"', x: [0.9, 0.1] },
-  { id: 'runner', label: '"선수가"', x: [0.1, 0.9] },
-  { id: 'baby', label: '"아기가"', x: [0.5, 0.4] },
-]
-
-const VOCAB = ['잤어요', '달렸어요', '먹었어요']
-
-/** W2와 b는 이 실습에서는 고정. 값은 예제용으로 사람이 골라 둔 것. */
-const W2: number[][] = [
-  [1.2, -0.2], // → "잤어요" 로짓 = 1.2·h[0] − 0.2·h[1]
-  [-0.3, 1.4], // → "달렸어요" 로짓
-  [0.3, 0.3],  // → "먹었어요" 로짓
-]
-
-const W1_INIT: number[][] = [
-  [1.2, -0.4],
-  [-0.4, 1.3],
-]
 
 type Mode = 'input' | 'weight'
 
@@ -51,6 +30,7 @@ export function WeightLab() {
   const resetAll = useCallback(() => {
     resetInput()
     resetWeights()
+    setMode('input')
   }, [resetInput, resetWeights])
 
   const updateW1 = useCallback((i: number, j: number, v: number) => {
@@ -63,20 +43,20 @@ export function WeightLab() {
 
   return (
     <div className="weight-lab card padded">
-      <div className="weight-lab-banner" role="note">
-        <span className="mono weight-lab-eyebrow">교육용 축소 모형</span>
-        <span className="dim weight-lab-banner-text">
-          실제 LLM은 수십억 개의 가중치와 수십 층을 사용합니다. 이 실습은 원리를 눈으로 보기 위해 <b>2차원 입력·2차원 층·3개 후보 토큰</b>으로 줄인 장난감입니다. 가중치 하나를 옮겨서 어떤 토큰의 확률이 오르내리는지는 이 모형 안에서만 성립합니다.
-        </span>
-      </div>
+      <details className="weight-lab-banner">
+        <summary>교육용 축소 모형 · 실제 LLM과는 달라요</summary>
+        <p className="dim weight-lab-banner-text">
+          2차원 입력과 층, 3개 후보 토큰으로 줄인 계산 모형입니다. 아래 확률은 실제로 계산되지만,
+          특정 가중치와 단어의 관계는 이 모형 안에서만 성립합니다.
+        </p>
+      </details>
 
       <div className="weight-lab-mode">
         <div className="mono mute weight-lab-eyebrow">비교 실험</div>
-        <div className="hstack" role="tablist" aria-label="실험 모드">
+        <div className="hstack" role="group" aria-label="실험 모드">
           <button
             type="button"
-            role="tab"
-            aria-selected={mode === 'input'}
+            aria-pressed={mode === 'input'}
             className={mode === 'input' ? 'primary' : ''}
             onClick={() => setMode('input')}
           >
@@ -84,15 +64,11 @@ export function WeightLab() {
           </button>
           <button
             type="button"
-            role="tab"
-            aria-selected={mode === 'weight'}
+            aria-pressed={mode === 'weight'}
             className={mode === 'weight' ? 'primary' : ''}
             onClick={() => setMode('weight')}
           >
             2&nbsp;·&nbsp;가중치만 바꾸기
-          </button>
-          <button type="button" className="ghost" onClick={resetAll} aria-label="입력과 가중치를 모두 초기값으로">
-            전부 초기화
           </button>
         </div>
         <div className="dim weight-lab-mode-hint">
@@ -102,9 +78,23 @@ export function WeightLab() {
         </div>
       </div>
 
+      <button
+        type="button"
+        className="weight-lab-reset text-action"
+        onClick={resetAll}
+        aria-label="입력과 가중치를 모두 초기값으로"
+      >
+        전부 초기화
+      </button>
+      <div className="weight-lab-live-result" aria-live="polite">
+        <span>지금 가장 가능성이 높은 단어</span>
+        <strong>
+          {VOCAB[state.topIdx]} <small>{(state.probs[state.topIdx] * 100).toFixed(1)}%</small>
+        </strong>
+      </div>
       <div className="weight-lab-grid">
         <section className="weight-lab-controls" aria-label="입력과 가중치">
-          <div className={`weight-lab-panel ${mode === 'input' ? 'active' : 'dim-panel'}`}>
+          <div className="weight-lab-panel active" hidden={mode !== 'input'}>
             <div className="mono weight-lab-eyebrow">입력 (문맥)</div>
             <div className="hstack" role="radiogroup" aria-label="입력 문맥 선택">
               {INPUTS.map((p) => (
@@ -113,6 +103,22 @@ export function WeightLab() {
                   type="button"
                   role="radio"
                   aria-checked={inputId === p.id}
+                  tabIndex={inputId === p.id ? 0 : -1}
+                  onKeyDown={(e) => {
+                    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return
+                    e.preventDefault()
+                    e.stopPropagation()
+                    const offset = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1
+                    const index =
+                      (INPUTS.findIndex((item) => item.id === p.id) + offset + INPUTS.length) %
+                      INPUTS.length
+                    setInputId(INPUTS[index].id)
+                    const buttons =
+                      e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>(
+                        '[role="radio"]',
+                      )
+                    buttons?.[index]?.focus()
+                  }}
                   className={inputId === p.id ? 'primary' : ''}
                   onClick={() => setInputId(p.id)}
                 >
@@ -125,11 +131,17 @@ export function WeightLab() {
             </div>
             <div className="mono dim weight-lab-vec">
               x = [{input.x[0].toFixed(2)}, {input.x[1].toFixed(2)}]
-              <span className="mute"> · 사람이 이해할 수 있는 특징 이름이 붙어 있지 않은, 그냥 두 개의 숫자입니다.</span>
+              <span className="mute">
+                {' '}
+                이 두 숫자에 사람이 해석할 수 있는 특징 이름이 붙어 있지는 않아요.
+              </span>
             </div>
           </div>
 
-          <div className={`weight-lab-panel ${mode === 'weight' ? 'active' : 'dim-panel'}`}>
+          <div className="weight-lab-panel active" hidden={mode !== 'weight'}>
+            <p className="weight-fixed-input">
+              고정한 입력 <strong>{input.label}</strong>
+            </p>
             <div className="mono weight-lab-eyebrow">층의 가중치 W₁ (2 × 2)</div>
             <div className="weight-lab-w1">
               {[0, 1].map((i) => (
@@ -138,7 +150,11 @@ export function WeightLab() {
                   {[0, 1].map((j) => (
                     <label key={j} className="weight-lab-w1-cell">
                       <span className="mono mute">
-                        w<span className="weight-lab-sub">{i + 1}{j + 1}</span>
+                        w
+                        <span className="weight-lab-sub">
+                          {i + 1}
+                          {j + 1}
+                        </span>
                       </span>
                       <input
                         type="range"
@@ -147,6 +163,7 @@ export function WeightLab() {
                         step={0.05}
                         value={w1[i][j]}
                         aria-label={`W1 ${i + 1}행 ${j + 1}열`}
+                        disabled={mode !== 'weight'}
                         onChange={(e) => updateW1(i, j, Number(e.target.value))}
                       />
                       <span className={`mono weight-lab-w1-val ${w1[i][j] < 0 ? 'neg' : 'pos'}`}>
@@ -198,12 +215,15 @@ export function WeightLab() {
               ))}
             </div>
             <div className="dim weight-lab-numbers-hint">
-              활성값은 저장된 가중치와 달리 <b>지금 이 계산 중에만</b> 존재합니다. 입력을 바꾸면 매번 새로 만들어집니다.
+              활성값은 저장된 가중치와 달리 <b>지금 이 계산 중에만</b> 존재합니다. 입력을 바꾸면
+              매번 새로 만들어집니다.
             </div>
           </div>
 
           <div className="weight-lab-probs">
-            <div className="mono mute weight-lab-eyebrow">다음 토큰 후보 확률 (softmax, 합 = 1)</div>
+            <div className="mono mute weight-lab-eyebrow">
+              다음 토큰 후보 확률 (softmax, 합 = 1)
+            </div>
             {VOCAB.map((tok, i) => {
               const p = state.probs[i]
               const isTop = i === state.topIdx
@@ -228,8 +248,8 @@ export function WeightLab() {
               )
             })}
             <div className="mono mute weight-lab-fixed">
-              세 확률의 합 = {state.probs.reduce((a, b) => a + b, 0).toFixed(3)} · 로짓 =
-              [{state.logits.map((v) => v.toFixed(2)).join(', ')}]
+              세 확률의 합 = {state.probs.reduce((a, b) => a + b, 0).toFixed(3)} · 로짓 = [
+              {state.logits.map((v) => v.toFixed(2)).join(', ')}]
             </div>
           </div>
         </section>
@@ -238,9 +258,18 @@ export function WeightLab() {
       <div className="callout weight-lab-note">
         <b>이 실습에서 확인할 점.</b>
         <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.75 }}>
-          <li>같은 가중치에서도 입력이 바뀌면 활성값과 확률이 매번 새로 만들어진다 — 이것이 추론 중에 일어나는 변화.</li>
-          <li>같은 입력에서 가중치를 옮기면 확률 분포가 통째로 달라진다 — 학습이 하는 일은 이 조작을 자동으로 반복하는 것.</li>
-          <li>한 가중치를 올린다고 특정 단어의 확률이 반드시 오르는 것은 아니다 — 여러 층의 다른 가중치와 함께 작동한다.</li>
+          <li>
+            같은 가중치에서도 입력이 바뀌면 활성값과 확률이 매번 새로 만들어진다 — 이것이 추론 중에
+            일어나는 변화.
+          </li>
+          <li>
+            같은 입력에서 가중치를 옮기면 확률 분포가 통째로 달라진다 — 학습이 하는 일은 이 조작을
+            자동으로 반복하는 것.
+          </li>
+          <li>
+            한 가중치를 올린다고 특정 단어의 확률이 반드시 오르는 것은 아니다 — 여러 층의 다른
+            가중치와 함께 작동한다.
+          </li>
         </ul>
       </div>
     </div>
@@ -248,22 +277,6 @@ export function WeightLab() {
 }
 
 // ── 계산 로직 ───────────────────────────────────────────────────
-function computeState(x: readonly [number, number], w1: number[][]) {
-  const hPre = [
-    w1[0][0] * x[0] + w1[0][1] * x[1],
-    w1[1][0] * x[0] + w1[1][1] * x[1],
-  ]
-  const h = [Math.tanh(hPre[0]), Math.tanh(hPre[1])]
-  const logits = W2.map((row) => row[0] * h[0] + row[1] * h[1])
-  // numerically stable softmax
-  const maxLogit = Math.max(...logits)
-  const exps = logits.map((v) => Math.exp(v - maxLogit))
-  const sum = exps.reduce((a, b) => a + b, 0)
-  const probs = exps.map((e) => e / sum)
-  const topIdx = probs.reduce((best, p, i) => (p > probs[best] ? i : best), 0)
-  return { hPre, h, logits, probs, topIdx }
-}
-
 // ── SVG 회로 그림 ────────────────────────────────────────────────
 function NetworkView({
   x,
@@ -293,137 +306,251 @@ function NetworkView({
 
   return (
     <div className="hscroll-inner diagram-scroll weight-lab-net-wrap">
-    <svg
-      className="weight-lab-net"
-      viewBox={`0 0 ${W} ${H}`}
-      role="img"
-      aria-label="입력, 층 계산, 다음 토큰 후보 세 단계를 잇는 회로 그림"
-    >
-      {/* Layer labels */}
-      <text x={xCol} y={16} fill="#8a8a94" fontSize="10" textAnchor="middle" fontFamily="ui-monospace, monospace">입력 x</text>
-      <text x={hCol} y={16} fill="#8a8a94" fontSize="10" textAnchor="middle" fontFamily="ui-monospace, monospace">활성값 h</text>
-      <text x={yCol} y={16} fill="#8a8a94" fontSize="10" textAnchor="middle" fontFamily="ui-monospace, monospace">후보</text>
+      <svg
+        className="weight-lab-net"
+        viewBox={`0 0 ${W} ${H}`}
+        role="img"
+        aria-label="입력, 층 계산, 다음 토큰 후보 세 단계를 잇는 회로 그림"
+      >
+        {/* Layer labels */}
+        <text
+          x={xCol}
+          y={16}
+          fill="#b0b8bd"
+          fontSize="10"
+          textAnchor="middle"
+          fontFamily="ui-monospace, monospace"
+        >
+          입력 x
+        </text>
+        <text
+          x={hCol}
+          y={16}
+          fill="#b0b8bd"
+          fontSize="10"
+          textAnchor="middle"
+          fontFamily="ui-monospace, monospace"
+        >
+          활성값 h
+        </text>
+        <text
+          x={yCol}
+          y={16}
+          fill="#b0b8bd"
+          fontSize="10"
+          textAnchor="middle"
+          fontFamily="ui-monospace, monospace"
+        >
+          후보
+        </text>
 
-      <text x={(xCol + hCol) / 2} y={190} fill="#a08bff" fontSize="10" textAnchor="middle" fontFamily="ui-monospace, monospace">
-        ← 가중치 W₁ (사용자 조작) →
-      </text>
-      <text x={(hCol + yCol) / 2} y={190} fill="#85858f" fontSize="10" textAnchor="middle" fontFamily="ui-monospace, monospace">
-        ← 가중치 W₂ (고정) →
-      </text>
+        <text
+          x={(xCol + hCol) / 2}
+          y={190}
+          fill="#bbaffd"
+          fontSize="10"
+          textAnchor="middle"
+          fontFamily="ui-monospace, monospace"
+        >
+          ← 가중치 W₁ (사용자 조작) →
+        </text>
+        <text
+          x={(hCol + yCol) / 2}
+          y={190}
+          fill="#b0b8bd"
+          fontSize="10"
+          textAnchor="middle"
+          fontFamily="ui-monospace, monospace"
+        >
+          ← 가중치 W₂ (고정) →
+        </text>
 
-      {/* Edges: x → h (W1) */}
-      {[0, 1].map((i) =>
-        [0, 1].map((j) => {
-          const w = w1[i][j]
-          const isNeg = w < 0
-          const midX = (xCol + hCol) / 2
-          const midY = (inputY[j] + hiddenY[i]) / 2
-          return (
-            <g key={`w1-${i}-${j}`}>
+        {/* Edges: x → h (W1) */}
+        {[0, 1].map((i) =>
+          [0, 1].map((j) => {
+            const w = w1[i][j]
+            const isNeg = w < 0
+            const midX = (xCol + hCol) / 2
+            const midY = (inputY[j] + hiddenY[i]) / 2
+            return (
+              <g key={`w1-${i}-${j}`}>
+                <line
+                  x1={xCol + 14}
+                  y1={inputY[j]}
+                  x2={hCol - 14}
+                  y2={hiddenY[i]}
+                  stroke={isNeg ? '#fda581' : '#43d3e2'}
+                  strokeWidth={strokeW(w)}
+                  strokeDasharray={isNeg ? '6 4' : undefined}
+                  opacity={0.85}
+                />
+                <text
+                  x={midX}
+                  y={midY - 4}
+                  fill={isNeg ? '#fda581' : '#43d3e2'}
+                  fontSize="10"
+                  fontFamily="ui-monospace, monospace"
+                  textAnchor="middle"
+                >
+                  <tspan aria-hidden="true">{isNeg ? '−' : '+'}</tspan>
+                  {Math.abs(w).toFixed(2)}
+                </text>
+              </g>
+            )
+          }),
+        )}
+
+        {/* Edges: h → y (W2 fixed) */}
+        {W2.map((row, t) =>
+          row.map((w, i) => {
+            const isNeg = w < 0
+            return (
               <line
-                x1={xCol + 14}
-                y1={inputY[j]}
-                x2={hCol - 14}
-                y2={hiddenY[i]}
-                stroke={isNeg ? '#ff8c5a' : '#00ffb0'}
+                key={`w2-${t}-${i}`}
+                x1={hCol + 14}
+                y1={hiddenY[i]}
+                x2={yCol - 14}
+                y2={outY[t]}
+                stroke={isNeg ? '#ffaa81' : '#46d6dd'}
                 strokeWidth={strokeW(w)}
                 strokeDasharray={isNeg ? '6 4' : undefined}
-                opacity={0.85}
+                opacity={0.65}
+              />
+            )
+          }),
+        )}
+
+        {/* Input nodes */}
+        {[0, 1].map((i) => (
+          <g key={`x-${i}`}>
+            <circle
+              cx={xCol}
+              cy={inputY[i]}
+              r={14}
+              fill="#070f14"
+              stroke="#b8b2fc"
+              strokeWidth={1.5}
+            />
+            <text
+              x={xCol}
+              y={inputY[i] + 3}
+              fill="#d9e2e7"
+              fontSize="10"
+              textAnchor="middle"
+              fontFamily="ui-monospace, monospace"
+            >
+              {x[i].toFixed(2)}
+            </text>
+            <text
+              x={xCol - 20}
+              y={inputY[i] + 3}
+              fill="#b0b8bd"
+              fontSize="9"
+              textAnchor="end"
+              fontFamily="ui-monospace, monospace"
+            >
+              x{i + 1}
+            </text>
+          </g>
+        ))}
+
+        {/* Hidden nodes */}
+        {[0, 1].map((i) => {
+          const isNeg = h[i] < 0
+          return (
+            <g key={`h-${i}`}>
+              <circle
+                cx={hCol}
+                cy={hiddenY[i]}
+                r={16}
+                fill={isNeg ? '#311a15' : '#081014'}
+                stroke={isNeg ? '#fda581' : '#43d3e2'}
+                strokeWidth={1.6}
               />
               <text
-                x={midX}
-                y={midY - 4}
-                fill={isNeg ? '#ff8c5a' : '#00ffb0'}
+                x={hCol}
+                y={hiddenY[i] + 3}
+                fill="#d9e2e7"
                 fontSize="10"
-                fontFamily="ui-monospace, monospace"
                 textAnchor="middle"
+                fontFamily="ui-monospace, monospace"
               >
                 <tspan aria-hidden="true">{isNeg ? '−' : '+'}</tspan>
-                {Math.abs(w).toFixed(2)}
+                {Math.abs(h[i]).toFixed(2)}
+              </text>
+              <text
+                x={hCol}
+                y={hiddenY[i] - 22}
+                fill="#b0b8bd"
+                fontSize="9"
+                textAnchor="middle"
+                fontFamily="ui-monospace, monospace"
+              >
+                h{i + 1}
               </text>
             </g>
           )
-        }),
-      )}
+        })}
 
-      {/* Edges: h → y (W2 fixed) */}
-      {W2.map((row, t) =>
-        row.map((w, i) => {
-          const isNeg = w < 0
-          return (
-            <line
-              key={`w2-${t}-${i}`}
-              x1={hCol + 14}
-              y1={hiddenY[i]}
-              x2={yCol - 14}
-              y2={outY[t]}
-              stroke={isNeg ? '#c86a3a' : '#4a8b6f'}
-              strokeWidth={strokeW(w)}
-              strokeDasharray={isNeg ? '6 4' : undefined}
-              opacity={0.65}
-            />
-          )
-        }),
-      )}
-
-      {/* Input nodes */}
-      {[0, 1].map((i) => (
-        <g key={`x-${i}`}>
-          <circle cx={xCol} cy={inputY[i]} r={14} fill="#0a0a0f" stroke="#7c5cff" strokeWidth={1.5} />
-          <text x={xCol} y={inputY[i] + 3} fill="#e8e8ee" fontSize="10" textAnchor="middle" fontFamily="ui-monospace, monospace">
-            {x[i].toFixed(2)}
-          </text>
-          <text x={xCol - 20} y={inputY[i] + 3} fill="#8a8a94" fontSize="9" textAnchor="end" fontFamily="ui-monospace, monospace">
-            x{i + 1}
-          </text>
-        </g>
-      ))}
-
-      {/* Hidden nodes */}
-      {[0, 1].map((i) => {
-        const isNeg = h[i] < 0
-        return (
-          <g key={`h-${i}`}>
+        {/* Output nodes */}
+        {VOCAB.map((tok, t) => (
+          <g key={`y-${t}`}>
             <circle
-              cx={hCol}
-              cy={hiddenY[i]}
-              r={16}
-              fill={isNeg ? '#2b110a' : '#0d1512'}
-              stroke={isNeg ? '#ff8c5a' : '#00ffb0'}
-              strokeWidth={1.6}
+              cx={yCol}
+              cy={outY[t]}
+              r={13}
+              fill="#070f14"
+              stroke="#f2af55"
+              strokeWidth={1.5}
             />
-            <text x={hCol} y={hiddenY[i] + 3} fill="#e8e8ee" fontSize="10" textAnchor="middle" fontFamily="ui-monospace, monospace">
-              <tspan aria-hidden="true">{isNeg ? '−' : '+'}</tspan>
-              {Math.abs(h[i]).toFixed(2)}
+            <text
+              x={yCol}
+              y={outY[t] + 3}
+              fill="#d9e2e7"
+              fontSize="9"
+              textAnchor="middle"
+              fontFamily="ui-monospace, monospace"
+            >
+              {(probs[t] * 100).toFixed(0)}%
             </text>
-            <text x={hCol} y={hiddenY[i] - 22} fill="#8a8a94" fontSize="9" textAnchor="middle" fontFamily="ui-monospace, monospace">
-              h{i + 1}
+            <text x={yCol + 20} y={outY[t] + 3} fill="#d9e2e7" fontSize="11" textAnchor="start">
+              {tok}
             </text>
           </g>
-        )
-      })}
+        ))}
 
-      {/* Output nodes */}
-      {VOCAB.map((tok, t) => (
-        <g key={`y-${t}`}>
-          <circle cx={yCol} cy={outY[t]} r={13} fill="#0a0a0f" stroke="#ffb84d" strokeWidth={1.5} />
-          <text x={yCol} y={outY[t] + 3} fill="#e8e8ee" fontSize="9" textAnchor="middle" fontFamily="ui-monospace, monospace">
-            {(probs[t] * 100).toFixed(0)}%
+        {/* legend */}
+        <g>
+          <line x1={W - 155} y1={H - 8} x2={W - 135} y2={H - 8} stroke="#43d3e2" strokeWidth={2} />
+          <text
+            x={W - 130}
+            y={H - 5}
+            fill="#d9e2e7"
+            fontSize="9"
+            fontFamily="ui-monospace, monospace"
+          >
+            양수 (실선)
           </text>
-          <text x={yCol + 20} y={outY[t] + 3} fill="#e8e8ee" fontSize="11" textAnchor="start">
-            {tok}
+          <line
+            x1={W - 70}
+            y1={H - 8}
+            x2={W - 50}
+            y2={H - 8}
+            stroke="#fda581"
+            strokeWidth={2}
+            strokeDasharray="4 3"
+          />
+          <text
+            x={W - 45}
+            y={H - 5}
+            fill="#d9e2e7"
+            fontSize="9"
+            fontFamily="ui-monospace, monospace"
+          >
+            음수 (점선)
           </text>
         </g>
-      ))}
-
-      {/* legend */}
-      <g>
-        <line x1={W - 155} y1={H - 8} x2={W - 135} y2={H - 8} stroke="#00ffb0" strokeWidth={2} />
-        <text x={W - 130} y={H - 5} fill="#e8e8ee" fontSize="9" fontFamily="ui-monospace, monospace">양수 (실선)</text>
-        <line x1={W - 70} y1={H - 8} x2={W - 50} y2={H - 8} stroke="#ff8c5a" strokeWidth={2} strokeDasharray="4 3" />
-        <text x={W - 45} y={H - 5} fill="#e8e8ee" fontSize="9" fontFamily="ui-monospace, monospace">음수 (점선)</text>
-      </g>
-    </svg>
+      </svg>
     </div>
   )
 }

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { clearQuizDrafts } from './quizDraft'
 
 const KEY = 'ai-lab.visited.v1'
 const KEY_UND = 'ai-lab.understood.v1'
@@ -122,20 +123,26 @@ export function useProgress() {
     } catch {
       /* ignore */
     }
+    clearQuizDrafts()
   }, [])
 
   return { visited, understood, lastView, markVisited, markUnderstood, markLastView, reset }
 }
 
 // external helper for Quiz component to persist immediately (localStorage) and notify
-export function persistUnderstood(id: string) {
+export function hasUnderstoodRecord(id: string): boolean {
+  return loadSet(KEY_UND).has(id)
+}
+
+export function persistUnderstood(id: string): boolean {
   try {
     const cur = loadSet(KEY_UND)
-    if (cur.has(id)) return
+    if (cur.has(id)) return true
     cur.add(id)
     localStorage.setItem(KEY_UND, JSON.stringify([...cur]))
     window.dispatchEvent(new Event(EVT_UND))
+    return true
   } catch {
-    /* ignore */
+    return false
   }
 }

@@ -15,6 +15,8 @@ export function PromptEvaluationChapter() {
         lead="'한 번 좋아 보였다'로 개선을 판단하지 않기. 정상·경계·오답 유도·형식 사례를 한 세트로 만들어 놓고, 프롬프트를 바꿀 때마다 이 세트로 A/B를 비교합니다."
       />
 
+      <LabShortcut anchor="prompt-eval-lab" label="A/B 평가 실습으로 바로가기" />
+
       <LearningObjectives
         items={[
           '개발 세트와 검증(holdout) 세트를 구분해 사용하는 이유를 설명한다.',
@@ -25,10 +27,8 @@ export function PromptEvaluationChapter() {
 
       <ChapterTerms ids={['eval-set', 'regression', 'task-spec', 'few-shot']} />
 
-      <LabShortcut anchor="prompt-eval-lab" label="A/B 평가 실습으로 바로가기" />
-
       <section id="prompt-eval-intro" className="section">
-        <h3>왜 평가 세트인가</h3>
+        <h2>왜 평가 세트인가</h2>
         <p>
           프롬프트 하나를 바꾸고 새로 응답을 몇 번 시켜본 뒤 "좋아 보인다"로 판단하면,
           자료가 없는 사례에서는 담당자를 지어내고 상충 문서에서는 폐기된 정책을 그대로 옮기는 문제가 눈에 띄지 않을 수 있습니다.
@@ -46,7 +46,7 @@ export function PromptEvaluationChapter() {
       </section>
 
       <section id="prompt-eval-lab" className="section">
-        <h3>실습 · 개발 세트에서 A와 B를 비교</h3>
+        <h2>실습 · 개발 세트에서 A와 B를 비교</h2>
         <p>
           아래 실습에서 각 사례의 A/B 출력은 <b>사전 작성 예시</b>입니다. 사례별 통과 여부는 명세 저자가 미리 지정한
           정답 기준으로 채점되고, 형식 사례의 JSON 구조는 브라우저에서 실제 코드로 검사합니다.
@@ -61,7 +61,7 @@ export function PromptEvaluationChapter() {
       </section>
 
       <section id="prompt-eval-limits" className="section">
-        <h3>실패 사례와 한계</h3>
+        <h2>실패 사례와 한계</h2>
         <div className="callout warn">
           <b>흔한 오해.</b>
           <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.75 }}>

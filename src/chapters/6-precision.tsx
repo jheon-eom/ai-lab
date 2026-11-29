@@ -1,3 +1,4 @@
+import { LabShortcut } from '../components/LabShortcut'
 import { useMemo, useState } from 'react'
 import { AdvancedSection } from '../components/AdvancedSection'
 import { ChapterHeader } from '../components/ChapterHeader'
@@ -15,6 +16,8 @@ export function PrecisionChapter() {
         lead="모델은 숫자 수십억 개입니다. 숫자 하나를 적는 데 칸을 적게 쓰면, 같은 메모리에 더 큰 모델을 올리고 더 빨리 읽을 수 있습니다. 대신 숫자가 조금 부정확해집니다. 이 장은 그 맞바꿈을 다룹니다."
       />
 
+      <LabShortcut anchor="precision-why" label="직접 살펴보기" />
+
       <LearningObjectives items={[
         '숫자 하나를 적는 비트 수가 모델의 크기를 정한다는 것을 계산으로 보인다.',
         'FP32 · FP16 · FP8 · INT4 같은 이름을 읽고, 비트를 줄이면 무엇을 얻고 무엇을 잃는지 말한다.',
@@ -26,7 +29,7 @@ export function PrecisionChapter() {
       <ChapterTerms ids={['quantization', 'weight', 'parameter', 'bandwidth']} />
 
       <section id="precision-why" className="section">
-        <h3>숫자 하나를 몇 칸에 적을까</h3>
+        <h2>숫자 하나를 몇 칸에 적을까</h2>
         <p>
           컴퓨터는 모든 숫자를 0 또는 1이 들어가는 칸에 적습니다. 이 칸 하나가 <b>비트</b>입니다.
           칸이 많을수록 더 촘촘한 값을 구분해 적을 수 있습니다. 1mm 눈금 자와 1cm 눈금 자의 차이와 같습니다.
@@ -49,7 +52,7 @@ export function PrecisionChapter() {
       </section>
 
       <section id="precision-formats" className="section">
-        <h3>형식 비교</h3>
+        <h2>형식 비교</h2>
         <p>
           이름은 이렇게 읽습니다. <b>FP</b>(floating point)는 소수점이 있는 수를 적는 방식이고, <b>INT</b>(integer)는 정수만 적는 방식입니다.
           뒤의 숫자가 비트 수입니다. FP16은 "소수를 16비트로", INT4는 "정수를 4비트로"라는 뜻입니다.
@@ -77,7 +80,7 @@ export function PrecisionChapter() {
       </section>
 
       <section id="precision-where" className="section">
-        <h3>어디에 무엇을 쓰나</h3>
+        <h2>어디에 무엇을 쓰나</h2>
         <div className="callout">
           <b>4비트가 어디에나 쓰이는 것은 아닙니다.</b> 학습은 16비트(fp16/bf16)가 표준이고, 일부에 8비트(FP8)를 섞어 씁니다.
           가중치를 아주 조금씩 고쳐 가야 해서 촘촘한 눈금이 필요하기 때문입니다.
@@ -93,7 +96,7 @@ export function PrecisionChapter() {
       </section>
 
       <section id="precision-quant" className="section">
-        <h3>양자화: 촘촘한 눈금에서 듬성듬성한 눈금으로</h3>
+        <h2>양자화: 촘촘한 눈금에서 듬성듬성한 눈금으로</h2>
         <p>
           <Term id="quantization">양자화</Term>는 정밀하게 적힌 값을 눈금 수가 적은 형식으로 옮겨 적는 일입니다. 방법은 이렇습니다.
         </p>
@@ -113,7 +116,7 @@ export function PrecisionChapter() {
       </section>
 
       <section id="precision-propagation" className="section">
-        <h3>가중치의 오차는 출력에서 어떻게 보이나</h3>
+        <h2>가중치의 오차는 출력에서 어떻게 보이나</h2>
         <p>
           위에서 본 것은 값 하나의 오차였습니다. 모델은 그 값을 그대로 쓰지 않고 <b>입력과 곱해서 더합니다</b>.
           그래서 출력에 나타나는 오차는 (가중치 오차 × 입력)을 모두 더한 값입니다.
@@ -254,20 +257,20 @@ function QuantGridDemo() {
               key={`gh${g}`}
               x1={padL} y1={toY(g)}
               x2={W - padR} y2={toY(g)}
-              stroke="#7c5cff33"
+              stroke="#b8b2fc33"
               strokeDasharray="2 3"
             />
           ))}
   
           {/* axes */}
-          <line x1={padL} y1={toY(0)} x2={W - padR} y2={toY(0)} stroke="#2a2a33" />
-          <line x1={toX(0)} y1={padT} x2={toX(0)} y2={H - padB} stroke="#2a2a33" />
+          <line x1={padL} y1={toY(0)} x2={W - padR} y2={toY(0)} stroke="#182737" />
+          <line x1={toX(0)} y1={padT} x2={toX(0)} y2={H - padB} stroke="#182737" />
   
           {/* identity line (original x) */}
           <line
             x1={toX(-range)} y1={toY(-range)}
             x2={toX(range)} y2={toY(range)}
-            stroke="#00ffb055" strokeWidth="1.5"
+            stroke="#43d3e255" strokeWidth="1.5"
           />
   
           {/* quantized step function */}
@@ -280,7 +283,7 @@ function QuantGridDemo() {
                 key={`step${i}`}
                 x1={toX(x0)} y1={toY(g)}
                 x2={toX(x1)} y2={toY(g)}
-                stroke="#00ffb0"
+                stroke="#43d3e2"
                 strokeWidth="2.5"
               />
             )
@@ -292,18 +295,18 @@ function QuantGridDemo() {
               key={`err${i}`}
               x1={toX(p.x)} y1={toY(p.x)}
               x2={toX(p.x)} y2={toY(p.q)}
-              stroke="#ff5c7c" strokeWidth="1" opacity="0.7"
+              stroke="#ff9fa9" strokeWidth="1" opacity="0.7"
             />
           ))}
   
           {/* axis labels */}
-          <text x={W - padR - 6} y={toY(0) - 6} fill="#85858f" fontSize="10" textAnchor="end" fontFamily="ui-monospace">x</text>
-          <text x={toX(0) + 6} y={padT + 12} fill="#85858f" fontSize="10" fontFamily="ui-monospace">quant(x)</text>
+          <text x={W - padR - 6} y={toY(0) - 6} fill="#b0b8bd" fontSize="10" textAnchor="end" fontFamily="ui-monospace">x</text>
+          <text x={toX(0) + 6} y={padT + 12} fill="#b0b8bd" fontSize="10" fontFamily="ui-monospace">quant(x)</text>
   
-          <text x={toX(range)} y={H - padB + 14} fill="#85858f" fontSize="10" textAnchor="middle" fontFamily="ui-monospace">
+          <text x={toX(range)} y={H - padB + 14} fill="#b0b8bd" fontSize="10" textAnchor="middle" fontFamily="ui-monospace">
             +{range}
           </text>
-          <text x={toX(-range)} y={H - padB + 14} fill="#85858f" fontSize="10" textAnchor="middle" fontFamily="ui-monospace">
+          <text x={toX(-range)} y={H - padB + 14} fill="#b0b8bd" fontSize="10" textAnchor="middle" fontFamily="ui-monospace">
             −{range}
           </text>
         </svg>
@@ -319,9 +322,9 @@ function QuantGridDemo() {
 
       <div className="hstack" style={{ marginTop: 8 }}>
         <span className="mono mute" style={{ fontSize: 11 }}>
-          <span style={{ color: '#00ffb0' }}>■</span> 양자값
-          <span style={{ marginLeft: 12, color: '#7c5cff' }}>┈</span> 격자선
-          <span style={{ marginLeft: 12, color: '#ff5c7c' }}>│</span> 반올림 오차
+          <span style={{ color: '#43d3e2' }}>■</span> 양자값
+          <span style={{ marginLeft: 12, color: '#b8b2fc' }}>┈</span> 격자선
+          <span style={{ marginLeft: 12, color: '#ff9fa9' }}>│</span> 반올림 오차
         </span>
       </div>
     </div>
@@ -391,15 +394,15 @@ function Fp32Demo() {
       </div>
 
       <div className="mono" style={{ letterSpacing: '0.05em', fontSize: 14, wordBreak: 'break-all' }}>
-        <span style={{ color: '#ff5c7c' }}>{sign}</span>
+        <span style={{ color: '#ff9fa9' }}>{sign}</span>
         <span style={{ color: 'var(--text-mute)' }}> </span>
-        <span style={{ color: '#7c5cff' }}>{exp}</span>
+        <span style={{ color: '#b8b2fc' }}>{exp}</span>
         <span style={{ color: 'var(--text-mute)' }}> </span>
         <span style={{ color: 'var(--accent)' }}>{mant}</span>
       </div>
       <div className="mono dim" style={{ fontSize: 11, marginTop: 6 }}>
-        <span style={{ color: '#ff5c7c' }}>sign</span> ·{' '}
-        <span style={{ color: '#7c5cff' }}>exponent 8bit</span> ·{' '}
+        <span style={{ color: '#ff9fa9' }}>sign</span> ·{' '}
+        <span style={{ color: '#b8b2fc' }}>exponent 8bit</span> ·{' '}
         <span style={{ color: 'var(--accent)' }}>mantissa 23bit</span>
       </div>
     </div>
@@ -528,7 +531,7 @@ function QuantErrorDemo() {
       <div className="hstack" style={{ flexWrap: 'wrap', marginTop: 12 }}>
         <span className="chip">눈금 간격 {scale.toFixed(3)}</span>
         <span className="chip">가중치 하나의 최대 오차 {(scale / 2).toFixed(3)}</span>
-        <span className="chip" style={zeroed > 0 ? { color: 'var(--warn)', borderColor: '#ffb84d55' } : undefined}>
+        <span className="chip" style={zeroed > 0 ? { color: 'var(--warn)', borderColor: '#f2af5555' } : undefined}>
           0으로 뭉개진 가중치 {zeroed} / {W.flat().length}
         </span>
       </div>
@@ -548,7 +551,7 @@ function QuantErrorDemo() {
                       key={c}
                       className="quant-err-cell"
                       role="cell"
-                      style={{ backgroundColor: `rgba(255, 92, 124, ${(heat * 0.35).toFixed(2)})` }}
+                      style={{ backgroundColor: `rgba(254,170,179, ${(heat * 0.35).toFixed(2)})` }}
                       title={`원본 ${v.toFixed(2)} · 양자화 후 ${Wq[r][c].toFixed(3)} · 오차 ${dw.toFixed(3)}`}
                     >
                       <span className="mono">{v.toFixed(2)}</span>

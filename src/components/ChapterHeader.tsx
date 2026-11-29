@@ -20,7 +20,7 @@ export function ChapterHeader({ eyebrow, title, lead }: Props) {
   return (
     <header className="chapter-header">
       <div className="eyebrow">{label}</div>
-      <h2>{title}</h2>
+      <h1 id="page-title">{title}</h1>
       <p className="lead">{lead}</p>
     </header>
   )

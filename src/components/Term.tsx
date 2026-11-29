@@ -127,6 +127,11 @@ function TermPopover({ term, chapterId, labelId, onClose, onOpenTerm }: PopoverP
         onClose()
         return
       }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        e.stopPropagation()
+        return
+      }
       // 챕터 좌우 단축키·⌘K 등이 팝오버 위에서 동작하지 않도록
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         e.stopPropagation()

@@ -1,3 +1,4 @@
+import { HarnessBridge } from '../components/HarnessBridge'
 import { ChapterHeader } from '../components/ChapterHeader'
 import { ChapterTerms } from '../components/ChapterTerms'
 import { LabShortcut } from '../components/LabShortcut'
@@ -12,8 +13,12 @@ export function HarnessPermissionsChapter() {
       <ChapterHeader
         eyebrow="19 · 활용과 검증 ⑥"
         title="권한 경계와 승인 설계하기"
-        lead="모델이 위험한 행동을 제안해도 시스템이 막을 수 있어야 합니다. 프롬프트가 아니라 정책 계층에서 최소 권한·기본 거부·구체적 변경 승인을 강제하는 방법을 설계합니다."
+        lead="문서를 읽을 수 있는 사람도 마음대로 수정할 수 있는 것은 아니에요. 누가 무엇을 할 수 있는지 정하고, 실제 변경 전에 어떤 승인이 필요한지 직접 확인해 봅니다."
       />
+
+      <HarnessBridge focus="permissions" />
+
+      <LabShortcut anchor="perm-lab" label="권한 · 승인 실습으로 바로가기" />
 
       <LearningObjectives
         items={[
@@ -25,12 +30,10 @@ export function HarnessPermissionsChapter() {
 
       <ChapterTerms ids={['least-privilege', 'default-deny', 'approval', 'sandbox']} />
 
-      <LabShortcut anchor="perm-lab" label="권한 · 승인 실습으로 바로가기" />
-
       <section id="perm-intro" className="section">
-        <h3>프롬프트가 아닌 정책 계층에서 막는다</h3>
+        <h2>프롬프트가 아닌 정책 계층에서 막는다</h2>
         <p>
-          "위험한 작업은 하지 마세요"라는 문장을 프롬프트에 넣는 것은 방어가 아닙니다.
+          "위험한 작업은 하지 마세요"라는 문장만으로 실제 실행 경계를 보장할 수는 없습니다.
           모델은 그 문장을 무시하거나, 문장을 뒤엎는 새 지시를 자료 안에서 만날 수 있습니다.
           실제 방어는 <b>정책 계층</b>에서 <Term id="default-deny">기본 거부</Term>를 두고,
           <Term id="least-privilege">최소 권한</Term>과 도구 화이트리스트를 강제하는 데서 시작합니다.
@@ -53,7 +56,7 @@ export function HarnessPermissionsChapter() {
       </section>
 
       <section id="perm-lab" className="section">
-        <h3>실습 · 6 시나리오로 정책 결정 재생</h3>
+        <h2>실습 · 6 시나리오로 정책 결정 재생</h2>
         <p>
           시나리오 스텝(모델 요청과 관리자 액션)은 <b>사전 작성 예시</b>지만,
           정책 결정과 저장소 변화는 브라우저에서 <b>실제 코드</b>로 판정합니다.
@@ -72,7 +75,7 @@ export function HarnessPermissionsChapter() {
       </section>
 
       <section id="perm-limits" className="section">
-        <h3>실패 사례와 한계</h3>
+        <h2>실패 사례와 한계</h2>
         <div className="callout warn">
           <b>흔한 오해.</b>
           <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.75 }}>

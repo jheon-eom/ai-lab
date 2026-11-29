@@ -5,7 +5,7 @@
 //   4) 오답 시 "관련 설명 다시 보기" 링크가 나타나 스크롤이 발생
 import { chromium } from 'playwright'
 
-const BASE = 'http://localhost:5173'
+const BASE = process.env.BASE ?? 'http://127.0.0.1:5173'
 const browser = await chromium.launch({ headless: true })
 const context = await browser.newContext({ viewport: { width: 1440, height: 900 } })
 const page = await context.newPage()
@@ -26,7 +26,7 @@ const record = (label, ok, extra = '') => {
 // 1) understood 분모 확인: 초기 0%, memory quiz 통과 후 progressfill-understood 폭이
 //    quiz 챕터 수 기준으로 계산되어야 함 (15챕터 × 확인문제 = 15, intro 제외)
 await page.goto(`${BASE}/#memory`, { waitUntil: 'networkidle' })
-await page.waitForSelector('.chapter-header h2', { timeout: 5000 })
+await page.waitForSelector('.chapter-header h1', { timeout: 5000 })
 await page.waitForTimeout(300)
 
 const beforePct = await page.evaluate(() => {
@@ -51,8 +51,8 @@ const afterPct = await page.evaluate(() => {
   return el?.style.width
 })
 // 분모는 registry의 quiz 챕터 수. 사이드바 텍스트에서 실제 분모를 읽어 검증한다.
-const meta = await page.locator('.progress-meta .mono').first().textContent()
-const denomMatch = meta?.match(/★\s*1\s*\/\s*(\d+)/)
+const meta = await page.locator('.progress-meta > span').nth(1).textContent()
+const denomMatch = meta?.match(/이해한 장\s*1\s*\/\s*(\d+)/)
 const denom = denomMatch ? Number(denomMatch[1]) : NaN
 const expectedPct = Number.isFinite(denom) ? `${Math.round((1 / denom) * 100)}%` : null
 record(
@@ -60,7 +60,7 @@ record(
   !!expectedPct && afterPct === expectedPct,
   `pct="${afterPct}", denom=${denom}`,
 )
-record('progress-meta에 "★ 1 / N" 형태 노출 (N ≥ 15)', denom >= 15, meta)
+record('progress-meta에 "이해한 장 1 / N" 형태 노출 (N ≥ 15)', denom >= 15, meta)
 
 // 2) 팔레트 통합 검색 — "KV 캐시"는 공통 사전의 KV 캐시 용어를 최상단에 찾아야 함
 await page.keyboard.press('Meta+k')
@@ -83,7 +83,7 @@ await page.keyboard.press('Escape')
 // 3) 4-memory 심화 섹션이 기본 접혀 있음 (React state 완전 리셋을 위해 reload)
 await page.goto(`${BASE}/#memory`, { waitUntil: 'networkidle' })
 await page.reload({ waitUntil: 'networkidle' })
-await page.waitForSelector('.chapter-header h2', { timeout: 5000 })
+await page.waitForSelector('.chapter-header h1', { timeout: 5000 })
 await page.waitForTimeout(300)
 const advancedCount = await page.locator('.advanced-toggle').count()
 const advancedExpanded = await page.locator('.advanced-toggle[aria-expanded="true"]').count()
@@ -98,7 +98,7 @@ record('클릭 후 심화 섹션 1개가 펼쳐짐', expandedAfter === 1)
 // 4) 오답 → review link 노출 및 스크롤 동작
 await page.goto(`${BASE}/#memory`, { waitUntil: 'networkidle' })
 await page.reload({ waitUntil: 'networkidle' })
-await page.waitForSelector('.chapter-header h2', { timeout: 5000 })
+await page.waitForSelector('.chapter-header h1', { timeout: 5000 })
 await page.waitForTimeout(400)
 await page.evaluate(() => document.querySelector('.content').scrollTo({ top: 999999 }))
 await page.waitForTimeout(400)

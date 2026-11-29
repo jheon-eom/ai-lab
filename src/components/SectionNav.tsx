@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
+import { focusLearningTarget } from './learningNavigation'
 
 type Entry = { el: HTMLElement; title: string; advanced: boolean }
 
@@ -16,7 +17,7 @@ const MIN_ENTRIES = 3
 
 /**
  * 긴 챕터에서 "지금 어디를 읽고 있고, 무엇이 남았는지"를 알려 주는 얇은 고정 막대.
- * 본문의 섹션 제목(h3)과 심화 섹션 제목을 화면에서 직접 모으므로, 챕터 파일은 손대지 않아도 된다.
+ * 본문의 섹션 제목(h2)과 심화 섹션 제목을 화면에서 직접 모으므로, 챕터 파일은 손대지 않아도 된다.
  * 펼치면 섹션 목록이 나오고, 항목을 누르면 그 위치로 이동한다.
  */
 export function SectionNav({ scrollerRef, chapterId }: Props) {
@@ -34,7 +35,7 @@ export function SectionNav({ scrollerRef, chapterId }: Props) {
     const collect = () => {
       frame = 0
       const found: Entry[] = []
-      const nodes = scroller.querySelectorAll<HTMLElement>('.content-inner section > h3, .content-inner .advanced-title')
+      const nodes = scroller.querySelectorAll<HTMLElement>('.content-inner section > h2, .content-inner .advanced-title')
       nodes.forEach((el) => {
         if (el.closest('.section-nav')) return
         const advanced = el.classList.contains('advanced-title')
@@ -98,7 +99,10 @@ export function SectionNav({ scrollerRef, chapterId }: Props) {
       if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false)
     }
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false)
+      if (e.key === 'Escape') {
+        setOpen(false)
+        rootRef.current?.querySelector<HTMLButtonElement>('.section-nav-toggle')?.focus()
+      }
     }
     document.addEventListener('mousedown', onDown)
     document.addEventListener('keydown', onKey)
@@ -109,8 +113,9 @@ export function SectionNav({ scrollerRef, chapterId }: Props) {
   }, [open])
 
   const jump = useCallback((entry: Entry) => {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    entry.el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+    const toggle = entry.advanced ? entry.el.closest<HTMLButtonElement>('button') : null
+    if (toggle?.getAttribute('aria-expanded') === 'false') toggle.click()
+    focusLearningTarget(toggle ?? entry.el)
     setOpen(false)
   }, [])
 
@@ -128,9 +133,9 @@ export function SectionNav({ scrollerRef, chapterId }: Props) {
         className="section-nav-toggle"
         aria-expanded={open}
         aria-controls="section-nav-list"
-        aria-label={`이 장의 구성 · ${position} · ${currentTitle}`}
         onClick={() => setOpen((v) => !v)}
       >
+        <span className="sr-only">이 장의 구성: </span>
         <span className="mono section-nav-pos">{position}</span>
         <span className="section-nav-current">{currentTitle}</span>
         <span className="section-nav-caret" aria-hidden="true">{open ? '▴' : '▾'}</span>

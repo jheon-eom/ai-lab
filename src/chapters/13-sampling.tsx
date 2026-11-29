@@ -1,3 +1,4 @@
+import { LabShortcut } from '../components/LabShortcut'
 import { useMemo, useState } from 'react'
 import { AdvancedSection } from '../components/AdvancedSection'
 import { ChapterHeader } from '../components/ChapterHeader'
@@ -15,51 +16,58 @@ export function SamplingChapter() {
         lead="마지막 층은 모든 어휘(수만~수십만 개)에 대해 점수(logits)를 뱉습니다. 이걸 softmax로 확률화하고, 그 분포에서 하나를 뽑습니다. 이 '뽑는 방식'이 답의 성격을 정합니다."
       />
 
+      <LabShortcut anchor="sampling-softmax" label="직접 살펴보기" />
+
       <LearningObjectives items={[
         'Logits · softmax · temperature 관계를 이해하고, T=0(greedy)이 왜 softmax와 다른지 안다.',
         'top-k / top-p 필터가 어떤 컷오프를 쓰는지 구분하고, 필터 후 재정규화가 왜 필요한지 설명한다.',
         'repetition penalty가 logits 단계에서 걸리는 순서적 이유를 안다.',
-        '결정성(재현성)이 forward가 아니라 sampling에서 오는 것과 같은 결과를 얻기 위한 조건을 나열한다.',
+        '샘플링 난수와 수치 연산의 차이를 구분하고, 낮은 온도가 사실 정확도를 보장하지 않는 이유를 설명한다.',
       ]} />
 
       <ChapterTerms ids={['logits', 'softmax', 'temperature', 'sampling', 'reasoning-tokens']} />
 
       <section id="sampling-softmax" className="section">
-        <h3>softmax + temperature</h3>
+        <h2>softmax + temperature</h2>
         <p>
-          <span className="mono">softmax(logits / T)</span>. 온도 T가 낮을수록 <b>확신에 찬(뾰족한)</b> 분포,
+          <span className="mono">softmax(logits / T)</span>. 온도 T가 낮을수록 <b>상위 후보에 집중된(뾰족한)</b> 분포,
           T가 높을수록 <b>다양한(평탄한)</b> 분포가 됩니다.
         </p>
         <SamplingDemo />
+        <div className="callout">
+          <b>토큰 확률은 사실일 확률이 아닙니다.</b> ‘서울’ 토큰의 확률이 90%라는 말은 이 문맥에서
+          그 토큰을 고를 비율이지, 문장 전체가 사실일 확률이 90%라는 뜻이 아닙니다.
+          온도를 낮춰도 새로운 근거가 생기지 않습니다. 잘못된 후보가 1등이면 더 자주 같은 오류를 고를 수 있습니다.
+        </div>
       </section>
 
       <section id="sampling-greedy" className="section">
-        <h3>탐욕 vs 샘플링</h3>
+        <h2>탐욕 vs 샘플링</h2>
         <div className="grid-2">
           <div className="card">
             <div className="chip" style={{ marginBottom: 8 }}>Greedy · T=0</div>
             <div className="dim" style={{ fontSize: 13 }}>
-              항상 최고 확률만 고름. 재현 가능, 무난하지만 지루하고 반복하기 쉬움.
-              벤치마크·요약·구조화된 추출에 유리.
+              매 단계에서 점수가 가장 높은 후보를 고릅니다. 동일한 점수와 동점 처리 규칙이면 같은 후보를 선택합니다.
+              문장 전체의 최적 결과나 사실 정확도를 보장하지는 않습니다.
             </div>
           </div>
           <div className="card">
             <div className="chip accent" style={{ marginBottom: 8 }}>Sampling · T&gt;0</div>
             <div className="dim" style={{ fontSize: 13 }}>
-              확률 분포에서 뽑음. 창의적 답, 대신 랜덤성.
+              확률 분포에 따라 후보를 뽑습니다. 표현의 다양성이 생기지만, 다양성 자체가 창의성이나 품질을 뜻하지는 않습니다.
               보통 <b>top-k</b> 또는 <b>top-p (nucleus)</b>와 함께 씀.
             </div>
           </div>
         </div>
         <div className="callout">
-          <b>구현 노트</b>: <span className="mono">T=0</span>은 수식상 softmax의 분모를 0으로 나누는 값이라, 실제 서빙 라이브러리들은
+          <b>구현 노트</b>: <span className="mono">T=0</span>은 수식상 softmax의 분모를 0으로 나누는 값이라, 이를 지원하는 서빙 구현에서는 대개
           <b> softmax를 건너뛰고 argmax</b>로 처리합니다. 즉 T=0은 "온도 0인 softmax"라기보다 "<b>greedy 모드</b>로 전환"에 가까워요.
           그래서 슬라이더로 T→0 근처를 다뤄도 실제 API의 <span className="mono">temperature: 0</span>과는 미묘하게 다릅니다.
         </div>
       </section>
 
       <section id="sampling-topk-topp" className="section">
-        <h3>Top-p, Top-k, 그리고 실전 파라미터</h3>
+        <h2>Top-p, Top-k, 그리고 실전 파라미터</h2>
         <p>
           랜덤성을 다루는 도구는 temperature 하나가 아닙니다. 서빙 API가 보통 함께 제공하는 파라미터들:
         </p>
@@ -78,16 +86,17 @@ export function SamplingChapter() {
       </section>
 
       <section id="sampling-determinism" className="section">
-        <h3>왜 같은 프롬프트인데 답이 매번 다른가</h3>
+        <h2>왜 같은 프롬프트인데 답이 매번 다른가</h2>
         <p>
           모델 forward는 (같은 하드웨어·같은 배치 구성이면) 대체로 결정적입니다. 같은 입력에 거의 같은 logits를 냅니다.
-          다양성은 <b>샘플링 단계에서</b> 발생해요. greedy(T=0) + seed 고정 조건에서는 재현이 잘 되지만,
-          서빙에서 배치 크기·커널 선택이 바뀌면 미세한 수치 차이로 답이 갈릴 수도 있습니다.
+          무작위 선택은 <b>샘플링 단계에서</b> 발생합니다. Greedy는 후보를 고를 때 난수를 쓰지 않으므로 그 선택에는 seed가 필요하지 않습니다.
+          샘플링을 재현하려면 난수 상태뿐 아니라 모델 버전·입력 토큰·정밀도·실행 환경을 맞춰야 합니다.
+          비결정적 연산이나 배치·커널 변경으로 미세한 수치 차이가 생기면 greedy에서도 답이 갈릴 수 있습니다.
         </p>
         <pre>{`# 한 번의 토큰 생성 (개념 코드) — 순서 주의
 logits = model(input_ids)                            # [vocab]
 
-# 1) 반복 페널티는 확률화 전 logits 단계에서 걸어야 이후 필터/샘플과 곱해도 왜곡이 없음
+# 1) 이 예시는 반복 페널티를 먼저 적용해 top-p 후보 선택에도 반영한다
 logits = apply_repetition_penalty(logits, history)   # 이전에 나온 토큰의 logit을 깎음
 
 if temperature == 0:
@@ -96,9 +105,14 @@ else:
     probs = softmax(logits / temperature)            # 확률화
     probs = top_p_filter(probs, p=0.9)               # 상위 누적 90% 남기고 나머지 0
     probs = probs / probs.sum()                      # ★ 필터 후 재정규화 (합=1)
-    next_id = sample(probs, seed=seed)               # 남은 후보 중 하나
+    next_id = sample(probs, rng)                     # 요청 시작 때 만든 난수 상태를 이어서 사용
 
 input_ids = input_ids + [next_id]                    # 다음 스텝: 새 토큰의 Q/K/V만 계산, KV 캐시에 append`}</pre>
+        <p className="dim">
+          이 코드는 확률 합이 1인 입력을 받는 sample 함수를 가정합니다. 라이브러리에 따라 정규화하지 않은 가중치도 허용하며,
+          필터·페널티의 종류와 순서 역시 구현에서 확인해야 합니다.
+          {' '}<a href="https://docs.pytorch.org/docs/stable/notes/randomness.html" target="_blank" rel="noreferrer">PyTorch · 재현성의 조건</a>.
+        </p>
       </section>
 
       <AdvancedSection
@@ -147,7 +161,7 @@ input_ids = input_ids + [next_id]                    # 다음 스텝: 새 토큰
             review: { label: '탐욕 vs 샘플링 · 구현 노트', href: 'sampling-greedy' },
           },
           {
-            q: 'top-p 필터 이후 재정규화(probs/probs.sum())를 안 하면?',
+            q: '이 개념 코드에서 합이 1인 확률 분포를 요구하는 sample 함수에, top-p로 자른 값을 그대로 넣으면?',
             options: [
               '결과가 달라지지 않음',
               '남은 후보들의 확률 합이 1 미만이라 sample 함수가 잘못 동작',
@@ -155,7 +169,7 @@ input_ids = input_ids + [next_id]                    # 다음 스텝: 새 토큰
               'softmax와 동치',
             ],
             answer: 1,
-            explain: '누적확률 p까지만 남기고 자르면 합이 <=1. 재정규화해서 합=1로 맞춰야 표준 sampling이 성립.',
+            explain: '후보를 자르면 남은 확률의 합이 1보다 작아질 수 있습니다. 이 코드의 sample 입력 조건에 맞추려면 재정규화해야 합니다. 정규화하지 않은 가중치를 받는 라이브러리 함수도 있으므로 실제 API 계약을 확인하세요.',
             review: { label: '한 번의 토큰 생성 · 개념 코드', href: 'sampling-determinism' },
           },
           {
@@ -261,14 +275,14 @@ function TopKPDemo() {
               <span className="mono" style={{ fontSize: 13, color: isKept ? 'var(--text)' : 'var(--text-mute)' }}>
                 {s.w}
               </span>
-              <div style={{ position: 'relative', height: 18, background: '#0a0a0a', borderRadius: 4, overflow: 'hidden' }}>
+              <div style={{ position: 'relative', height: 18, background: '#13202a', borderRadius: 4, overflow: 'hidden' }}>
                 <div
                   style={{
                     width: `${width}%`,
                     height: '100%',
                     background: isKept
-                      ? 'linear-gradient(90deg, #00ffb0aa, #00ffb055)'
-                      : 'linear-gradient(90deg, #33333355, #33333322)',
+                      ? 'linear-gradient(90deg, #43d3e2aa, #43d3e255)'
+                      : 'linear-gradient(90deg, #1b242a55, #1b242a22)',
                     transition: 'width 200ms ease',
                   }}
                 />
@@ -280,8 +294,8 @@ function TopKPDemo() {
                       top: 0,
                       bottom: 0,
                       width: `${((s.finalP - s.p) / maxP) * 100}%`,
-                      background: 'linear-gradient(90deg, #7c5cff88, #7c5cff44)',
-                      borderLeft: '1px dashed #7c5cff',
+                      background: 'linear-gradient(90deg, #b8b2fc88, #b8b2fc44)',
+                      borderLeft: '1px dashed #b8b2fc',
                     }}
                   />
                 )}
@@ -301,13 +315,13 @@ function TopKPDemo() {
         {mode === 'topk' ? (
           <>상위 <b>{k}</b>개만 남기고 나머지는 확률 0. 남은 것들의 합이 1이 되도록 재정규화.</>
         ) : (
-          <>누적 확률 <b>{(p * 100).toFixed(0)}%</b>가 될 때까지의 토큰만 유지. 뾰족한 분포에서는 <b>훨씬 적은 토큰</b>이 살아남아 안전해집니다.</>
+          <>누적 확률 <b>{(p * 100).toFixed(0)}%</b>가 될 때까지의 토큰만 유지. 뾰족한 분포에서는 <b>더 적은 토큰</b>이 후보로 남습니다. 사실 확인이나 안전성 검사는 별도로 필요합니다.</>
         )}
       </div>
 
       <div className="callout" style={{ marginTop: 14 }}>
-        <b>top-k vs top-p</b>: top-k는 항상 k개 고정. top-p는 분포에 따라 <b>남는 개수가 달라짐</b> — 확신이 높으면 1~2개,
-        모호하면 수십 개까지. 최근 서빙에서는 top-p가 더 많이 쓰이고, 둘을 함께 적용하기도 합니다 (min-p, typical-p 같은 변형도).
+        <b>top-k vs top-p</b>: top-k는 항상 k개 고정. top-p는 분포에 따라 <b>남는 개수가 달라짐</b> — 분포가 뾰족하면 1~2개,
+        평탄하면 수십 개까지. 최근 서빙에서는 top-p가 더 많이 쓰이고, 둘을 함께 적용하기도 합니다 (min-p, typical-p 같은 변형도).
       </div>
     </div>
   )
@@ -354,12 +368,12 @@ function SamplingDemo() {
           return (
             <div key={w} style={{ display: 'grid', gridTemplateColumns: '100px 1fr 70px', gap: 12, alignItems: 'center', margin: '6px 0' }}>
               <span className="mono" style={{ fontSize: 13 }}>{w}</span>
-              <div style={{ height: 18, background: '#0a0a0a', borderRadius: 6, overflow: 'hidden' }}>
+              <div style={{ height: 18, background: '#13202a', borderRadius: 6, overflow: 'hidden' }}>
                 <div
                   style={{
                     width: `${width}%`,
                     height: '100%',
-                    background: `linear-gradient(90deg, #00ffb0aa, #00ffb055)`,
+                    background: `linear-gradient(90deg, #43d3e2aa, #43d3e255)`,
                     transition: 'width 200ms ease',
                   }}
                 />
@@ -418,7 +432,7 @@ function ReasoningDemo() {
             <span
               key={`g${i}`}
               className="chip mono"
-              style={isAnswer ? { borderColor: 'var(--accent)', color: 'var(--accent)' } : { borderColor: '#7c5cff77', color: '#a08bff' }}
+              style={isAnswer ? { borderColor: 'var(--accent)', color: 'var(--accent)' } : { borderColor: '#b8b2fc77', color: '#bbaffd' }}
             >
               {t}
             </span>
@@ -432,7 +446,7 @@ function ReasoningDemo() {
       </div>
 
       <div className="dim" style={{ fontSize: 12, marginTop: 12, lineHeight: 1.7 }}>
-        회색은 프롬프트, <span style={{ color: '#a08bff' }}>보라색은 추론 토큰(풀이)</span>, <span style={{ color: 'var(--accent)' }}>초록색은 답</span>입니다.{' '}
+        회색은 프롬프트, <span style={{ color: '#bbaffd' }}>보라색은 추론 토큰(풀이)</span>, <span style={{ color: 'var(--accent)' }}>초록색은 답</span>입니다.{' '}
         {done ? (
           <>출력 {total}토큰 중 풀이가 {REASONING_STEPS.length}토큰입니다. 바로 답했다면 {REASONING_ANSWER.length}토큰이면 됐을 출력이 {total}토큰이 됐고, 그만큼 decode 스텝이 늘었습니다.</>
         ) : (

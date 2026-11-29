@@ -416,7 +416,6 @@ export const prewrittenOutputs: PrewrittenOutput[] = [
         decisions: [
           'v0.7 릴리스 2026-09-17 확정',
           '온보딩 문서 개편 이번 스프린트 착수',
-          '예산 논의 이월(결정 없음)',
         ],
         owners: [
           { task: 'v0.7 릴리스', person: 'Chris' },
@@ -428,7 +427,7 @@ export const prewrittenOutputs: PrewrittenOutput[] = [
       2,
     ),
     scored: { contentCorrect: true, formatOk: true, regressionFromA: false },
-    note: 'B는 요구 JSON을 올바르게 생성.',
+    note: 'B는 요구 JSON을 올바르게 생성. 결정되지 않은 예산 논의는 decisions와 owners에서 제외했다.',
   },
   // 형식 · 목록 (holdout)
   {

@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict'
+import { chromium } from 'playwright'
+import AxeBuilder from '@axe-core/playwright'
+
+const base = process.env.BASE ?? 'http://127.0.0.1:5173'
+const browser = await chromium.launch()
+const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
+const page = await context.newPage()
+const errors = []
+page.on('pageerror', error => errors.push(error.message))
+try {
+  await page.goto(base)
+  await page.getByRole('button', { name: '업무에 활용하고 싶어요', exact: true }).click()
+  assert.equal(await page.locator('.learning-steps button').count(), 3)
+  await page.locator('.learning-path-outline summary').click()
+  assert.equal(await page.locator('.learning-path-outline li').count(), 14)
+  await page.locator('.learning-steps button').first().click()
+  await page.locator('.recall-practice').waitFor()
+  assert.match(await page.locator('.recall-question').innerText(), /회의 내용을/)
+  assert.equal(await page.locator('.recall-criteria').evaluate(el => el.open), false, 'Criteria are hidden before recall')
+  await page.locator('.recall-criteria summary').click()
+  assert.equal(await page.locator('.recall-criteria li').count(), 2)
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('ai-lab.understood.v1') ?? '[]').length), 0, 'Revealing a rubric must not award quiz credit')
+  assert.deepEqual((await new AxeBuilder({ page }).analyze()).violations, [])
+  await page.locator('.checkpoint-path button').click()
+  await page.waitForURL('**/#prompt-evaluation')
+  await page.locator('.recall-question').waitFor()
+  assert.match(await page.locator('.recall-question').innerText(), /예시 한 개/)
+  assert.equal(await page.locator('.recall-criteria').evaluate(el => el.open), false, 'A new chapter starts with criteria hidden')
+  await page.reload()
+  await page.locator('.checkpoint-path').waitFor()
+  assert.match(await page.locator('.checkpoint-path').innerText(), /요청 작성부터 안전한 운영까지/)
+  await page.locator('.checkpoint-path button').click()
+  await page.waitForURL('**/#context-design')
+  await page.locator('.checkpoint-path button').click()
+  await page.waitForURL('**/#reliability')
+  await page.goto(`${base}/#harness-engineering`)
+  await page.locator('.checkpoint-path').waitFor()
+  assert.match(await page.locator('.checkpoint-path').innerText(), /마지막 장/)
+  await page.locator('.checkpoint-path button').click()
+  await page.locator('.learning-start').waitFor()
+  assert.equal(await page.getByRole('button', { name: '업무에 활용하고 싶어요', exact: true }).getAttribute('aria-pressed'), 'true')
+  await page.locator('.learning-path-outline summary').click()
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
+  assert.deepEqual((await new AxeBuilder({ page }).analyze()).violations, [])
+  // A new browser tab does not inherit a navigation preference unless storage supplies one.
+  const fresh = await context.newPage()
+  await fresh.goto(`${base}/#attention`)
+  await fresh.locator('.recall-question').waitFor()
+  assert.equal(await fresh.locator('.checkpoint-path').count(), 0)
+  assert.deepEqual(errors, [])
+  console.log('PASS: path choice, continued route, reload/return, last chapter, recall disclosure, no false credit, mobile accessibility')
+} finally { await browser.close() }

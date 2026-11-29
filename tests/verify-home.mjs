@@ -1,7 +1,7 @@
 // Regression check for the landing (home) screen.
 // Verifies:
 //   1) Empty hash lands on home (not on first chapter).
-//   2) Home renders hero title, "왜 이 학습이 필요한가", 로드맵, "어떻게 배우나요".
+//   2) Home renders an interactive preview, five learning paths, and learning support.
 //   3) 시작 CTA 클릭 시 첫 챕터로 이동.
 //   4) 사이드바 AI Lab 로고 · 모바일 상단 로고 클릭 시 홈으로 이동.
 //   5) lastView가 저장되어 있을 때 "이어서 학습"이 그 챕터를 가리키고, 스크롤 위치도 복원된다.
@@ -42,15 +42,13 @@ record('빈 해시로 접속하면 시작 화면(.home)이 뜬다', !!heroTitle,
 const chapterHeaderVisible = await page.locator('.chapter-header').isVisible().catch(() => false)
 record('시작 화면에서는 챕터 헤더가 렌더되지 않음', !chapterHeaderVisible)
 
-// ── 2) Content sections present ──
-const sectionTitles = await page.$$eval('.home-section-title', (ns) => ns.map((n) => n.textContent?.trim() ?? ''))
-record('시작 화면 3개 섹션 타이틀', sectionTitles.length === 3, sectionTitles.join(' / '))
-const whyCards = await page.locator('.home-why-card').count()
-const roadmapItems = await page.locator('.home-roadmap-item').count()
-const howItems = await page.locator('.home-how-item').count()
-record('왜 필요한가 카드 3개', whyCards === 3, `count=${whyCards}`)
-record('로드맵 5개 그룹 (원리 4 + 활용 1)', roadmapItems === 5, `count=${roadmapItems}`)
-record('학습 방법 3개', howItems === 3, `count=${howItems}`)
+// ── 2) Interactive preview and paths ──
+record('첫 화면에 직접 조작할 실습 제공', await page.locator('.first-experiment').isVisible())
+record('학습 경로 6개', await page.locator('.path-card').count() === 6)
+record('학습 지원 3개', await page.locator('.support-grid h3').count() === 3)
+const initial = await page.locator('.example-result.winner').innerText()
+await page.getByRole('button', {name:'선수가', exact:true}).click()
+record('입력을 바꾸면 예측 결과도 바뀜', initial !== await page.locator('.example-result.winner').innerText())
 
 // ── 3) 시작 CTA → 첫 챕터 ──
 await page.locator('.home-cta-primary').click()
@@ -69,7 +67,7 @@ record('사이드바 로고 클릭 후 시작 화면 재렌더', homeStillRender
 // ── 4b) 모바일 상단 로고 클릭 → 홈 ──
 await page.setViewportSize({ width: 400, height: 800 })
 await page.goto(`${BASE}/#memory`, { waitUntil: 'networkidle' })
-await page.waitForSelector('.chapter-header h2', { timeout: 5000 })
+await page.waitForSelector('.chapter-header h1', { timeout: 5000 })
 await page.locator('.top-title-btn').click()
 await page.waitForTimeout(150)
 const hashAfterTopLogo = await page.evaluate(() => window.location.hash)

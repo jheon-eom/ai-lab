@@ -1,3 +1,4 @@
+import { LabShortcut } from '../components/LabShortcut'
 import { useMemo, useState } from 'react'
 import { AdvancedSection } from '../components/AdvancedSection'
 import { ChapterHeader } from '../components/ChapterHeader'
@@ -15,6 +16,8 @@ export function EmbeddingChapter() {
         lead="토큰 id는 그냥 번호일 뿐, 번호 자체에는 뜻이 없습니다. 임베딩 층은 번호마다 숫자 수천 개짜리 묶음(벡터)을 하나씩 대응시킵니다. 모델은 이 벡터로 계산하고, 토큰의 '의미'도 여기에 담깁니다."
       />
 
+      <LabShortcut anchor="embedding-lookup" label="직접 살펴보기" />
+
       <LearningObjectives items={[
         '임베딩이 "토큰 번호 → 벡터"를 찾아 주는 표이고, 그 표의 숫자가 학습된다는 것을 이해한다.',
         '"의미가 방향에 담긴다"는 직관과, 실제 LLM에서는 문맥에 따라 표현이 계속 바뀐다는 사실을 구분한다.',
@@ -25,7 +28,7 @@ export function EmbeddingChapter() {
       <ChapterTerms ids={['embedding', 'token', 'vector', 'dim', 'rope']} />
 
       <section id="embedding-lookup" className="section">
-        <h3>표에서 꺼내기 (lookup)</h3>
+        <h2>표에서 꺼내기 (lookup)</h2>
         <p>
           <Term id="embedding">임베딩</Term> 층은 큰 표 하나입니다. 행은 토큰의 종류 수(vocab)만큼 있고, 행마다 숫자가 d개 적혀 있습니다.
           이 크기를 <span className="mono">[vocab, d]</span>라고 적습니다. Llama 3 8B라면 약 12만 8천 행에, 행마다 숫자 4,096개입니다.
@@ -39,12 +42,12 @@ export function EmbeddingChapter() {
       </section>
 
       <section id="embedding-semantic" className="section">
-        <h3>의미가 방향에 담긴다</h3>
+        <h2>의미가 방향에 담긴다</h2>
         <p>
           벡터는 공간 속의 화살표로 생각할 수 있습니다. 숫자가 2개면 종이 위의 화살표이고, 숫자가 4,096개면 4,096차원 공간의 화살표입니다.
           잘 학습된 임베딩에서는 뜻이 비슷한 토큰의 화살표가 <b>비슷한 방향</b>을 가리키는 경향이 있습니다.
           <b> "왕 − 남자 + 여자 ≈ 여왕"</b> 같은 벡터 산수는 word2vec/GloVe 같은 초기 임베딩에서 유명해진 직관용 예시입니다.
-          실제 LLM의 d는 4,096~12,288 정도라 그릴 수 없으므로, 아래에서는 2차원으로 줄여 감만 잡습니다.
+          모델에 따라 d는 수천 차원 이상이어서 그릴 수 없으므로, 아래에서는 2차원으로 줄여 감만 잡습니다.
         </p>
         <SemanticMap />
         <div className="callout">
@@ -54,8 +57,39 @@ export function EmbeddingChapter() {
         </div>
       </section>
 
+      <section id="embedding-retrieval" className="section">
+        <h2>검색에서 말하는 임베딩도 같은 것일까?</h2>
+        <p>
+          모두 숫자 벡터지만, 쓰임새와 만들어지는 과정이 다릅니다.
+          토큰 표에서 한 행을 꺼낸 것만으로 문서 전체의 검색 표현이 완성되지는 않습니다.
+        </p>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: 16 }}>
+          <div className="card">
+            <h3>입력 임베딩</h3>
+            <p>토큰 id로 찾는 학습된 벡터입니다. 동일 모델의 동일 id라면 문맥에 상관없이 같은 행을 꺼냅니다.</p>
+          </div>
+          <div className="card">
+            <h3>문맥 표현</h3>
+            <p>블록을 지나며 주변 정보가 섞인 토큰별 벡터입니다. 같은 토큰도 앞의 문장에 따라 달라집니다.</p>
+          </div>
+          <div className="card">
+            <h3>검색용 임베딩</h3>
+            <p>질문·문서를 비교하도록 학습된 모델이 텍스트를 벡터로 바꿉니다. 문장·문서 단위 비교에 맞춰 사용합니다.</p>
+          </div>
+        </div>
+        <div className="callout">
+          <b>검색 실무로 연결:</b> 질문과 문서는 서로 호환되는 임베딩 모델·설정으로 변환해야 합니다.
+          두 벡터의 차원 수가 같아도 서로 다른 모델의 좌표를 바로 비교할 수는 없습니다.
+          유사도는 내용의 관련성을 찾는 점수이며, 문서의 사실 여부를 보증하는 점수가 아닙니다.
+        </div>
+        <p className="dim">
+          더 읽기: <a href="https://www.sbert.net/docs/sentence_transformer/usage/semantic_textual_similarity.html" target="_blank" rel="noreferrer">Sentence Transformers · 문장 임베딩과 유사도</a>.
+          이후 한국어 RAG 장에서 검색 결과를 평가합니다.
+        </p>
+      </section>
+
       <section id="embedding-position" className="section">
-        <h3>+ 위치 정보</h3>
+        <h2>+ 위치 정보</h2>
         <p>
           "dog bites man"과 "man bites dog"는 토큰이 완전히 같고 <b>순서만</b> 다릅니다. 뜻은 정반대입니다.
           그런데 표에서 꺼낸 벡터에는 "몇 번째 자리인지"가 들어 있지 않습니다. 그래서 위치 정보를 따로 넣어 줘야 합니다.
@@ -101,15 +135,15 @@ attn  = softmax(Q_rot @ K_rotᵀ / √d) @ V
       <AdvancedSection
         id="embedding-multimodal"
         title="이미지는 어떻게 입력되나 — 조각을 벡터로"
-        summary="글자는 표에서 벡터를 꺼내고, 이미지는 조각마다 벡터를 계산합니다. 차원만 맞추면 이후 층은 둘을 구분하지 않습니다."
+        summary="이미지 인코더와 학습된 연결부가 시각 정보를 언어 모델에 전달하는 한 가지 대표 구조를 살펴봅니다."
         prereq="위 'Lookup 테이블'을 읽고 오면 무엇이 같고 무엇이 다른지 바로 보입니다."
       >
         <section className="section">
           <p>
-            이미지를 받는 LLM도 트랜스포머 블록은 그대로입니다. 달라지는 것은 <b>입구</b>입니다.
+            LLaVA 같은 구조에서는 기존 언어 모델 앞에 <b>이미지 인코더와 학습된 연결부</b>를 붙입니다. 여기서는 이 방식을 예로 듭니다.
             글자 토큰은 id로 임베딩 표의 행을 꺼내지만, 이미지에는 id도 표도 없습니다.
             대신 이미지를 작은 정사각형 <b>조각(패치)</b>으로 자르고, 별도의 인코더가 조각마다 픽셀 값에서 벡터를 계산합니다.
-            이것이 <Term id="multimodal-input">멀티모달 입력</Term>의 기본 형태입니다.
+            이것이 <Term id="multimodal-input">멀티모달 입력</Term>의 한 형태입니다. 별도의 교차 어텐션 등으로 이미지 정보를 전달하는 구조도 있습니다.
           </p>
           <pre>{`# 글자: 표에서 꺼낸다
 x_text  = TokenEmbedding[token_ids]            # [T, d]
@@ -118,9 +152,14 @@ x_text  = TokenEmbedding[token_ids]            # [T, d]
 patches = split(image, patch=16)               # [N, 16*16*3]  N = 조각 수
 x_image = Project(VisionEncoder(patches))      # [N, d]  ← 차원 d를 글자 쪽과 맞춘다
 
-# 한 시퀀스로 이어 붙이면, 이후 층은 둘을 같은 방식으로 처리한다
+# 연결부를 학습해 언어 모델이 활용할 표현으로 만든 뒤 시퀀스로 연결한다
 x = concat(x_text_앞, x_image, x_text_뒤)      # [T + N, d]`}</pre>
           <PatchDemo />
+          <div className="callout">
+            <b>숫자의 개수만 맞춘다고 이미지를 이해하지는 않습니다.</b> 연결부와 모델은 이미지·텍스트의 관계를 학습해야 합니다.
+            실제 이미지 토큰 수는 패치 크기뿐 아니라 해상도 조정·자르기·특징 합치기 등 모델의 전처리에 따라 달라집니다.
+            {' '}<a href="https://huggingface.co/docs/transformers/model_doc/llava" target="_blank" rel="noreferrer">구조 예시 · Hugging Face LLaVA</a>.
+          </div>
           <div className="callout">
             <b>이미지는 컨텍스트를 많이 씁니다.</b> 조각 하나가 시퀀스의 위치 하나를 차지합니다.
             조각 수는 이미지 넓이에 비례하므로, 한 변을 2배로 키우면 위치는 4배가 됩니다.
@@ -185,9 +224,9 @@ function RopeDemo() {
 
   // simplified: 3 (freq, base_vec) pairs shown side-by-side
   const pairs = [
-    { freq: 1.0, base: [1, 0], color: '#00ffb0', label: 'pair 0 (θ_0 = 1.0)' },
-    { freq: 0.3, base: [0.7, 0.7], color: '#7c5cff', label: 'pair 1 (θ_1 = 0.3)' },
-    { freq: 0.09, base: [0, 1], color: '#ffb84d', label: 'pair 2 (θ_2 = 0.09)' },
+    { freq: 1.0, base: [1, 0], color: '#43d3e2', label: 'pair 0 (θ_0 = 1.0)' },
+    { freq: 0.3, base: [0.7, 0.7], color: '#b8b2fc', label: 'pair 1 (θ_1 = 0.3)' },
+    { freq: 0.09, base: [0, 1], color: '#f2af55', label: 'pair 2 (θ_2 = 0.09)' },
   ]
 
   return (
@@ -243,12 +282,12 @@ function RopeDemo() {
             <div key={p.label}>
               <div className="mono dim" style={{ fontSize: 11, marginBottom: 4 }}>{p.label}</div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <svg viewBox={`0 0 ${S} ${S}`} style={{ width: S, height: S, background: '#050505', border: '1px solid var(--border)', borderRadius: 10 }}>
+                <svg viewBox={`0 0 ${S} ${S}`} style={{ width: S, height: S, background: '#070f14', border: '1px solid var(--border)', borderRadius: 10 }}>
                   {/* axes */}
-                  <line x1={0} y1={cy} x2={S} y2={cy} stroke="#1c1c22" />
-                  <line x1={cx} y1={0} x2={cx} y2={S} stroke="#1c1c22" />
+                  <line x1={0} y1={cy} x2={S} y2={cy} stroke="#1b2429" />
+                  <line x1={cx} y1={0} x2={cx} y2={S} stroke="#1b2429" />
                   {/* unit circle */}
-                  <circle cx={cx} cy={cy} r={scale} fill="none" stroke="#141419" strokeDasharray="3 4" />
+                  <circle cx={cx} cy={cy} r={scale} fill="none" stroke="#070f14" strokeDasharray="3 4" />
 
                   {/* arc */}
                   <path
@@ -264,7 +303,7 @@ function RopeDemo() {
                   <line x1={cx} y1={cy} x2={rx} y2={ry} stroke={p.color} strokeWidth="2.5" />
                   <circle cx={rx} cy={ry} r={5} fill={p.color} />
 
-                  <text x={cx + 4} y={cy - 4} fill="#85858f" fontSize="10" fontFamily="ui-monospace">0</text>
+                  <text x={cx + 4} y={cy - 4} fill="#b0b8bd" fontSize="10" fontFamily="ui-monospace">0</text>
                 </svg>
 
                 <div className="mono" style={{ fontSize: 12, color: 'var(--text-dim)' }}>
@@ -345,12 +384,13 @@ function EmbeddingDemo() {
         <div className="embed-vector">
           {vector.map((v, i) => {
             const n = Number(v)
-            const bg = n > 0 ? `rgba(0,255,176,${Math.min(1, Math.abs(n))})` : `rgba(255,92,124,${Math.min(1, Math.abs(n))})`
+            const bg = n > 0 ? `rgba(76,219,229,${Math.min(1, Math.abs(n))})` : `rgba(254,169,183,${Math.min(1, Math.abs(n))})`
             return (
               <div
                 key={i}
                 className="mono embed-vector-cell"
-                style={{ background: bg }}
+                // Faint cells sit on the dark page, so they need light text; strong cells flip to dark.
+                style={{ background: bg, color: Math.abs(n) > 0.5 ? '#04121a' : 'var(--text)' }}
               >
                 {v}
               </div>
@@ -386,22 +426,22 @@ function SemanticMap() {
   const toY = (y: number) => H / 2 - y * 60
 
   const colors: Record<string, string> = {
-    animal: '#00ffb0',
-    fruit: '#ffb84d',
-    royal: '#7c5cff',
-    gender: '#ff5c7c',
+    animal: '#43d3e2',
+    fruit: '#f2af55',
+    royal: '#b8b2fc',
+    gender: '#ff9fa9',
   }
 
   return (
     <div className="card">
       <div className="hscroll-inner diagram-scroll">
         <svg role="img" aria-label="2차원으로 줄인 임베딩 지도: 비슷한 의미의 토큰이 가까이 놓임" viewBox={`0 0 ${W} ${H}`} style={{ minWidth: 510, width: '100%', maxWidth: 720 }}>
-          <line x1={0} y1={H / 2} x2={W} y2={H / 2} stroke="#151519" />
-          <line x1={W / 2} y1={0} x2={W / 2} y2={H} stroke="#151519" />
+          <line x1={0} y1={H / 2} x2={W} y2={H / 2} stroke="#070f14" />
+          <line x1={W / 2} y1={0} x2={W / 2} y2={H} stroke="#070f14" />
   
           {/* king - man + woman = queen arrow */}
-          <line x1={toX(-1)} y1={toY(-2.4)} x2={toX(1.2)} y2={toY(-2.6)} stroke="#7c5cff55" strokeDasharray="4 4" />
-          <line x1={toX(-1.3)} y1={toY(-1.2)} x2={toX(1.1)} y2={toY(-1.3)} stroke="#ff5c7c55" strokeDasharray="4 4" />
+          <line x1={toX(-1)} y1={toY(-2.4)} x2={toX(1.2)} y2={toY(-2.6)} stroke="#b8b2fc55" strokeDasharray="4 4" />
+          <line x1={toX(-1.3)} y1={toY(-1.2)} x2={toX(1.1)} y2={toY(-1.3)} stroke="#ff9fa955" strokeDasharray="4 4" />
   
           {words.map((w) => (
             <g key={w.w}>
@@ -460,11 +500,11 @@ function PatchDemo() {
 
       <div className="hstack" style={{ flexWrap: 'wrap', gap: 20, marginTop: 14, alignItems: 'center' }}>
         <svg viewBox="0 0 160 160" width="160" height="160" role="img" aria-label={`${perSide}×${perSide} 격자로 자른 이미지`}>
-          <rect x="0" y="0" width="160" height="160" fill="#0d0d12" stroke="var(--border-strong)" />
+          <rect x="0" y="0" width="160" height="160" fill="#070f14" stroke="var(--border-strong)" />
           {Array.from({ length: drawn - 1 }, (_, i) => (
             <g key={i}>
-              <line x1={(i + 1) * cell} y1="0" x2={(i + 1) * cell} y2="160" stroke="#00ffb055" strokeWidth="0.6" />
-              <line x1="0" y1={(i + 1) * cell} x2="160" y2={(i + 1) * cell} stroke="#00ffb055" strokeWidth="0.6" />
+              <line x1={(i + 1) * cell} y1="0" x2={(i + 1) * cell} y2="160" stroke="#43d3e255" strokeWidth="0.6" />
+              <line x1="0" y1={(i + 1) * cell} x2="160" y2={(i + 1) * cell} stroke="#43d3e255" strokeWidth="0.6" />
             </g>
           ))}
         </svg>

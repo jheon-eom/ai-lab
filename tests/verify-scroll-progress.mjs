@@ -13,7 +13,7 @@ await page.addInitScript(() => {
 
 const target = 'attention'
 await page.goto(`${BASE}/#${target}`, { waitUntil: 'networkidle' })
-await page.waitForSelector('.chapter-header h2', { timeout: 5000 })
+await page.waitForSelector('.chapter-header h1', { timeout: 5000 })
 await page.waitForTimeout(400)
 
 const readState = () =>
@@ -46,7 +46,7 @@ console.log('AFTER  scroll:', after)
 // scroll partway on a fresh chapter and confirm it's NOT marked
 const partial = 'mlp'
 await page.goto(`${BASE}/#${partial}`, { waitUntil: 'networkidle' })
-await page.waitForSelector('.chapter-header h2', { timeout: 5000 })
+await page.waitForSelector('.chapter-header h1', { timeout: 5000 })
 await page.waitForTimeout(300)
 const partialBefore = await readState()
 await page.evaluate(() => {

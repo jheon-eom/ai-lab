@@ -1,3 +1,4 @@
+import { LabShortcut } from '../components/LabShortcut'
 import { useState } from 'react'
 import { ChapterHeader } from '../components/ChapterHeader'
 import { LearningObjectives } from '../components/LearningObjectives'
@@ -12,6 +13,8 @@ export function TransistorChapter() {
         lead="AI의 모든 연산은 결국 이 스위치가 열고 닫힘의 결과입니다. 게이트 전압으로 소스↔드레인 사이에 전자가 흐르거나 막힙니다."
       />
 
+      <LabShortcut anchor="transistor-mosfet" label="직접 살펴보기" />
+
       <LearningObjectives items={[
         '트랜지스터가 gate 전압으로 source-drain 사이를 여닫는 "전기 스위치"임을 설명한다.',
         '"켜짐=1 / 꺼짐=0"이 어떻게 디지털의 물리적 기반이 되는지 말할 수 있다.',
@@ -20,7 +23,7 @@ export function TransistorChapter() {
       ]} />
 
       <section id="transistor-mosfet" className="section">
-        <h3>MOSFET 한 개</h3>
+        <h2>MOSFET 한 개</h2>
         <p>
           현대 칩은 <b>MOSFET</b>(금속-산화막-반도체 전계효과 트랜지스터)이라는 스위치를
           수백억 개 붙여놓은 것입니다. Gate에 전압을 걸면 채널이 형성되고 Drain↔Source 사이가 통합니다.
@@ -39,7 +42,7 @@ export function TransistorChapter() {
       </section>
 
       <section id="transistor-scale" className="section">
-        <h3>얼마나 작은가</h3>
+        <h2>얼마나 작은가</h2>
         <p>
           "3 nm"가 얼마나 작은지 감이 잘 안 옵니다. 익숙한 크기와 로그 스케일로 비교해 보세요 —
           트랜지스터 하나는 <b>바이러스보다 작고 원자 몇 개 두께</b> 수준입니다.
@@ -48,7 +51,7 @@ export function TransistorChapter() {
       </section>
 
       <section className="section">
-        <h3>스케일 감각</h3>
+        <h2>스케일 감각</h2>
         <div className="grid-2">
           <div className="card">
             <div className="mono dim" style={{ fontSize: 11, letterSpacing: '0.14em' }}>NODE</div>
@@ -83,7 +86,7 @@ export function TransistorChapter() {
       </section>
 
       <section id="transistor-ai" className="section">
-        <h3>왜 이게 AI와 관계 있는가</h3>
+        <h2>왜 이게 AI와 관계 있는가</h2>
         <p>
           AI에서 실제로 소모되는 하드웨어 연산은 <b>가중치×입력의 덧셈(MAC)</b>입니다.
           이 연산은 결국 여러 개의 트랜지스터로 만든 가산기·곱셈기 회로가 수행합니다.
@@ -153,28 +156,28 @@ function TransistorDemo() {
         <svg role="img" aria-label="MOSFET 단면도: 소스·게이트·드레인과 게이트 전압에 따라 열리는 채널" viewBox="0 0 520 220" style={{ minWidth: 440, width: '100%', height: 220, marginTop: 20 }}>
           <defs>
             <linearGradient id="wire" x1="0" x2="1">
-              <stop offset="0" stopColor={on ? '#00ffb0' : '#333'} />
-              <stop offset="1" stopColor={on ? '#00ffb0' : '#333'} />
+              <stop offset="0" stopColor={on ? '#43d3e2' : '#2b3a45'} />
+              <stop offset="1" stopColor={on ? '#43d3e2' : '#2b3a45'} />
             </linearGradient>
           </defs>
           {/* silicon */}
-          <rect x="60" y="140" width="400" height="40" fill="#0f0f14" stroke="#25252d" />
-          <text x="260" y="200" textAnchor="middle" fill="#85858f" fontSize="11" fontFamily="ui-monospace">
+          <rect x="60" y="140" width="400" height="40" fill="#070f14" stroke="#1d252b" />
+          <text x="260" y="200" textAnchor="middle" fill="#b0b8bd" fontSize="11" fontFamily="ui-monospace">
             p-type substrate
           </text>
   
           {/* source */}
-          <rect x="90" y="120" width="80" height="30" fill="#1a2a26" stroke="#2e5c4a" />
-          <text x="130" y="112" textAnchor="middle" fill="#9a9aa8" fontSize="12">Source</text>
+          <rect x="90" y="120" width="80" height="30" fill="#082427" stroke="#3bcfd7" />
+          <text x="130" y="112" textAnchor="middle" fill="#b6bfc4" fontSize="12">Source</text>
   
           {/* drain */}
-          <rect x="350" y="120" width="80" height="30" fill="#1a2a26" stroke="#2e5c4a" />
-          <text x="390" y="112" textAnchor="middle" fill="#9a9aa8" fontSize="12">Drain</text>
+          <rect x="350" y="120" width="80" height="30" fill="#082427" stroke="#3bcfd7" />
+          <text x="390" y="112" textAnchor="middle" fill="#b6bfc4" fontSize="12">Drain</text>
   
           {/* oxide + gate */}
-          <rect x="180" y="115" width="160" height="8" fill="#332" />
-          <rect x="200" y="80" width="120" height="30" fill={on ? '#0d3a2c' : '#1c1c22'} stroke={on ? '#00ffb0' : '#2a2a33'} />
-          <text x="260" y="70" textAnchor="middle" fill="#9a9aa8" fontSize="12">Gate</text>
+          <rect x="180" y="115" width="160" height="8" fill="#2b3a45" />
+          <rect x="200" y="80" width="120" height="30" fill={on ? '#002528' : '#1b2429'} stroke={on ? '#43d3e2' : '#182737'} />
+          <text x="260" y="70" textAnchor="middle" fill="#b6bfc4" fontSize="12">Gate</text>
   
           {/* channel */}
           <rect
@@ -182,14 +185,14 @@ function TransistorDemo() {
             y="128"
             width="160"
             height="4"
-            fill={on ? '#00ffb0' : '#222'}
+            fill={on ? '#43d3e2' : '#2b3a45'}
             opacity={on ? 1 : 0.3}
           />
   
           {/* electrons */}
           {on &&
             [0, 1, 2, 3, 4, 5].map((i) => (
-              <circle key={i} r="3" fill="#00ffb0">
+              <circle key={i} r="3" fill="#43d3e2">
                 <animate
                   attributeName="cx"
                   from="170"
@@ -203,8 +206,8 @@ function TransistorDemo() {
             ))}
   
           {/* labels */}
-          <text x="20" y="135" fill="#85858f" fontSize="11">V+</text>
-          <text x="480" y="135" fill="#85858f" fontSize="11">GND</text>
+          <text x="20" y="135" fill="#b0b8bd" fontSize="11">V+</text>
+          <text x="480" y="135" fill="#b0b8bd" fontSize="11">GND</text>
         </svg>
       </div>
 
@@ -221,14 +224,14 @@ function TransistorDemo() {
 type ScaleItem = { name: string; nm: number; color: string; note: string }
 
 const scaleItems: ScaleItem[] = [
-  { name: '트랜지스터 게이트 (3nm 노드 실제 채널)', nm: 15, color: '#00ffb0', note: '최신 공정' },
-  { name: '실리콘 원자 지름', nm: 0.22, color: '#7c5cff', note: '원자 하나' },
-  { name: 'DNA 두께', nm: 2, color: '#a08bff', note: '유전자' },
-  { name: '리보솜', nm: 25, color: '#5bffc9', note: '단백질 합성' },
-  { name: '코로나 바이러스', nm: 100, color: '#ffb84d', note: '~120 nm' },
-  { name: '박테리아 (E. coli)', nm: 2_000, color: '#ff8c5a', note: '2 μm' },
-  { name: '적혈구', nm: 7_000, color: '#ff5c7c', note: '7 μm' },
-  { name: '머리카락 지름', nm: 70_000, color: '#ffffff', note: '70 μm' },
+  { name: '트랜지스터 게이트 (3nm 노드 실제 채널)', nm: 15, color: '#43d3e2', note: '최신 공정' },
+  { name: '실리콘 원자 지름', nm: 0.22, color: '#b8b2fc', note: '원자 하나' },
+  { name: 'DNA 두께', nm: 2, color: '#bbaffd', note: '유전자' },
+  { name: '리보솜', nm: 25, color: '#43d3e2', note: '단백질 합성' },
+  { name: '코로나 바이러스', nm: 100, color: '#f2af55', note: '~120 nm' },
+  { name: '박테리아 (E. coli)', nm: 2_000, color: '#fda581', note: '2 μm' },
+  { name: '적혈구', nm: 7_000, color: '#ff9fa9', note: '7 μm' },
+  { name: '머리카락 지름', nm: 70_000, color: '#b9c1c6', note: '70 μm' },
 ]
 
 function ScaleComparison() {
@@ -249,7 +252,7 @@ function ScaleComparison() {
       </div>
 
       <div style={{ position: 'relative', height: 22, marginBottom: 22 }}>
-        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, #0f1a17, #14141a)', borderRadius: 6, border: '1px solid var(--border)' }} />
+        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, #081014, #070f14)', borderRadius: 6, border: '1px solid var(--border)' }} />
         {[0.1, 1, 10, 100, 1000, 10_000, 100_000].map((tick) => (
           <div
             key={tick}
@@ -259,7 +262,7 @@ function ScaleComparison() {
               top: 0,
               bottom: 0,
               width: 1,
-              background: '#1c1c22',
+              background: '#1b2429',
             }}
           >
             <div
@@ -285,7 +288,7 @@ function ScaleComparison() {
             <div key={it.name} className="scale-row">
               <div className="scale-row-name">{it.name}</div>
               <div style={{ position: 'relative', height: 12 }}>
-                <div style={{ position: 'absolute', inset: 0, background: '#080808', border: '1px solid var(--border)', borderRadius: 4 }} />
+                <div style={{ position: 'absolute', inset: 0, background: '#070f14', border: '1px solid var(--border)', borderRadius: 4 }} />
                 <div
                   style={{
                     position: 'absolute',

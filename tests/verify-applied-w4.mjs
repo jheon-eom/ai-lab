@@ -77,8 +77,8 @@ async function runScenarioAutoApprove(maxApprovals = 4) {
 
 // ── 1) 챕터 · 실습 렌더 · disclaimer ─────────────
 await page.goto(`${BASE}/#harness-permissions`, { waitUntil: 'networkidle' })
-await page.waitForSelector('.chapter-header h2', { timeout: 5000 })
-const title = await page.locator('.chapter-header h2').textContent()
+await page.waitForSelector('.chapter-header h1', { timeout: 5000 })
+const title = await page.locator('.chapter-header h1').textContent()
 record('C5 챕터 헤더', title?.includes('권한 경계와 승인'), `title=${title?.trim()}`)
 const disclaimer = await page.locator('.perm-disclaimer').isVisible()
 record('시뮬레이션 disclaimer 노출', disclaimer)
@@ -174,7 +174,7 @@ await selectScenarioByTitle('정책 자체 편집')
 // ── 9) 모바일 · perm-grid 단일 열 ────────
 await page.setViewportSize({ width: 390, height: 900 })
 await page.goto(`${BASE}/#harness-permissions`, { waitUntil: 'networkidle' })
-await page.waitForSelector('.chapter-header h2')
+await page.waitForSelector('.chapter-header h1')
 const gridCols = await page.locator('.perm-grid').evaluate((el) => getComputedStyle(el).gridTemplateColumns)
 record('모바일 · perm-grid 단일 열', /^\d+px\s*$/.test(gridCols) || !gridCols.includes(' '), `grid=${gridCols}`)
 

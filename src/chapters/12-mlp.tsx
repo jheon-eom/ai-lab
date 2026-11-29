@@ -1,3 +1,4 @@
+import { LabShortcut } from '../components/LabShortcut'
 import { useState } from 'react'
 import { AdvancedSection } from '../components/AdvancedSection'
 import { ChapterHeader } from '../components/ChapterHeader'
@@ -15,6 +16,8 @@ export function MlpChapter() {
         lead="어텐션이 토큰끼리 정보를 모았다면, MLP는 그렇게 모인 정보를 토큰 하나씩 따로 가공합니다. 벡터를 넓게 펼쳤다가 다시 접는 단순한 계산인데, LLM 파라미터의 대부분이 여기 있습니다."
       />
 
+      <LabShortcut anchor="mlp-why" label="직접 살펴보기" />
+
       <LearningObjectives items={[
         'MLP가 하는 일을 어텐션과 대비해 말한다: 어텐션은 토큰 사이에서 모으고, MLP는 토큰 하나를 놓고 가공한다.',
         '"펼치기 → 걸러내기 → 접기" 세 단계가 각각 무엇을 하는지 설명한다.',
@@ -26,7 +29,7 @@ export function MlpChapter() {
       <ChapterTerms ids={['neuron', 'activation-fn', 'weight', 'vector', 'dim', 'parameter']} />
 
       <section id="mlp-why" className="section">
-        <h3>어텐션이 모으고, MLP가 가공한다</h3>
+        <h2>어텐션이 모으고, MLP가 가공한다</h2>
         <p>
           트랜스포머 블록 하나는 두 부분으로 되어 있습니다. 앞 장의 어텐션은 각 토큰이 <b>다른 토큰의 정보를 가져오는</b> 단계였습니다.
           이 장의 MLP는 그렇게 정보가 섞인 벡터를 <b>토큰 하나씩 따로</b> 받아, 다음 층이 쓰기 좋은 형태로 바꾸는 단계입니다.
@@ -44,7 +47,7 @@ export function MlpChapter() {
       </section>
 
       <section id="mlp-structure" className="section">
-        <h3>구조: 펼치기 → 걸러내기 → 접기</h3>
+        <h2>구조: 펼치기 → 걸러내기 → 접기</h2>
         <p>토큰 벡터 하나가 들어오면 세 단계를 거칩니다.</p>
         <ol style={{ color: 'var(--text-dim)', lineHeight: 1.9, paddingLeft: 20, maxWidth: 780 }}>
           <li>
@@ -71,7 +74,7 @@ export function MlpChapter() {
       </section>
 
       <section id="mlp-token-independence" className="section">
-        <h3>가중치는 함께 쓰고, 계산은 따로 한다</h3>
+        <h2>가중치는 함께 쓰고, 계산은 따로 한다</h2>
         <p>
           MLP는 문장 안의 토큰 벡터를 <b>하나씩 따로</b> 통과시킵니다. 그런데 토큰마다 MLP가 따로 있는 것은 아닙니다.
           한 층에는 MLP가 하나뿐이고, 모든 토큰이 <b>같은 <Term id="weight">가중치</Term></b>를 지나갑니다.
@@ -82,7 +85,7 @@ export function MlpChapter() {
       </section>
 
       <section id="mlp-params" className="section">
-        <h3>파라미터 대부분이 여기 있는 이유</h3>
+        <h2>파라미터 대부분이 여기 있는 이유</h2>
         <p>
           행렬에 든 숫자의 개수는 <b>입력 숫자 개수 × 출력 숫자 개수</b>입니다. Llama 3 8B에서 펼치는 행렬 하나는
           4,096 × 14,336 ≈ <b>5,900만 개</b>입니다. MLP에는 이런 행렬이 세 개라 한 층에 약 <b>1억 7,600만 개</b>가 들어갑니다.
@@ -186,8 +189,8 @@ function ExpandContractVisual() {
       key={key}
       style={{
         width: 12, height: 18, borderRadius: 3, flex: '0 0 auto',
-        background: on ? color : '#1a1a20',
-        border: `1px solid ${on ? color : '#2a2a33'}`,
+        background: on ? color : '#1d252b',
+        border: `1px solid ${on ? color : '#182737'}`,
         opacity: on ? 0.85 : 1,
       }}
     />
@@ -207,10 +210,10 @@ function ExpandContractVisual() {
         칸 하나를 숫자 512개로 보면 Llama 3 8B의 실제 비율입니다. 어느 칸이 꺼지는지는 설명용으로 정한 무늬이고, 실제로는 입력마다 달라집니다.
       </div>
       <div style={{ display: 'grid', gap: 14 }}>
-        {row('입력', '· 숫자 4,096개', Array.from({ length: EC_NARROW }, (_, i) => cell(true, '#7c5cff', i)))}
-        {row('① 펼치기', '· 14,336개. 칸마다 패턴 하나의 점수', Array.from({ length: EC_WIDE }, (_, i) => cell(true, '#00ffb0', i)))}
-        {row('② 걸러내기', '· 점수가 낮은 칸은 꺼짐', Array.from({ length: EC_WIDE }, (_, i) => cell(!EC_OFF.has(i), '#00ffb0', i)))}
-        {row('③ 접기', '· 다시 4,096개. 입력에 더해짐', Array.from({ length: EC_NARROW }, (_, i) => cell(true, '#ffb84d', i)))}
+        {row('입력', '· 숫자 4,096개', Array.from({ length: EC_NARROW }, (_, i) => cell(true, '#b8b2fc', i)))}
+        {row('① 펼치기', '· 14,336개. 칸마다 패턴 하나의 점수', Array.from({ length: EC_WIDE }, (_, i) => cell(true, '#43d3e2', i)))}
+        {row('② 걸러내기', '· 점수가 낮은 칸은 꺼짐', Array.from({ length: EC_WIDE }, (_, i) => cell(!EC_OFF.has(i), '#43d3e2', i)))}
+        {row('③ 접기', '· 다시 4,096개. 입력에 더해짐', Array.from({ length: EC_NARROW }, (_, i) => cell(true, '#f2af55', i)))}
       </div>
     </div>
   )
@@ -304,7 +307,7 @@ function MlpTokenIndependence() {
         {tokens.map((x, ti) => {
           const y = outputs[ti]
           const isSelected = selectedToken === ti
-          const rowColor = ti === 0 ? '#00ffb0' : ti === 1 ? '#7c5cff' : '#ffb84d'
+          const rowColor = ti === 0 ? '#43d3e2' : ti === 1 ? '#b8b2fc' : '#f2af55'
           return (
             <button
               key={ti}
@@ -456,89 +459,89 @@ function SwiGluDiagram() {
         <svg role="img" aria-label="SwiGLU FFN 흐름: gate와 up 사영을 곱한 뒤 down 사영으로 되돌림" viewBox={`0 0 ${W} ${H}`} style={{ minWidth: 600, width: '100%', maxWidth: 800 }}>
           <defs>
             <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-              <path d="M0,0 L10,5 L0,10 z" fill="#9a9aa8" />
+              <path d="M0,0 L10,5 L0,10 z" fill="#b6bfc4" />
             </marker>
           </defs>
   
           {/* input x */}
-          <rect x={xIn} y={yMid - boxH / 2} width={boxW} height={boxH} rx={6} fill="#0d0d12" stroke="#7c5cff" />
-          <text x={xIn + boxW / 2} y={yMid + 4} textAnchor="middle" fill="#a08bff" fontSize="13" fontWeight="600">
+          <rect x={xIn} y={yMid - boxH / 2} width={boxW} height={boxH} rx={6} fill="#070f14" stroke="#b8b2fc" />
+          <text x={xIn + boxW / 2} y={yMid + 4} textAnchor="middle" fill="#bbaffd" fontSize="13" fontWeight="600">
             x
           </text>
-          <text x={xIn + boxW / 2} y={yMid + 20} textAnchor="middle" fill="#85858f" fontSize="10" fontFamily="ui-monospace">
+          <text x={xIn + boxW / 2} y={yMid + 20} textAnchor="middle" fill="#b0b8bd" fontSize="10" fontFamily="ui-monospace">
             [d = 4096]
           </text>
   
           {/* split lines */}
-          <line x1={xIn + boxW} y1={yMid} x2={xW - 5} y2={yGate} stroke="#9a9aa8" markerEnd="url(#arr)" />
-          <line x1={xIn + boxW} y1={yMid} x2={xW - 5} y2={yUp} stroke="#9a9aa8" markerEnd="url(#arr)" />
+          <line x1={xIn + boxW} y1={yMid} x2={xW - 5} y2={yGate} stroke="#b6bfc4" markerEnd="url(#arr)" />
+          <line x1={xIn + boxW} y1={yMid} x2={xW - 5} y2={yUp} stroke="#b6bfc4" markerEnd="url(#arr)" />
   
           {/* W_gate */}
-          <rect x={xW} y={yGate - boxH / 2} width={boxW} height={boxH} rx={6} fill="#0d1512" stroke="#00ffb0" />
-          <text x={xW + boxW / 2} y={yGate + 4} textAnchor="middle" fill="#00ffb0" fontSize="13" fontWeight="600">
+          <rect x={xW} y={yGate - boxH / 2} width={boxW} height={boxH} rx={6} fill="#081014" stroke="#43d3e2" />
+          <text x={xW + boxW / 2} y={yGate + 4} textAnchor="middle" fill="#43d3e2" fontSize="13" fontWeight="600">
             W_gate
           </text>
-          <text x={xW + boxW / 2} y={yGate + 20} textAnchor="middle" fill="#85858f" fontSize="10" fontFamily="ui-monospace">
+          <text x={xW + boxW / 2} y={yGate + 20} textAnchor="middle" fill="#b0b8bd" fontSize="10" fontFamily="ui-monospace">
             [d → 14336]
           </text>
   
           {/* W_up */}
-          <rect x={xW} y={yUp - boxH / 2} width={boxW} height={boxH} rx={6} fill="#0d1512" stroke="#00ffb0" />
-          <text x={xW + boxW / 2} y={yUp + 4} textAnchor="middle" fill="#00ffb0" fontSize="13" fontWeight="600">
+          <rect x={xW} y={yUp - boxH / 2} width={boxW} height={boxH} rx={6} fill="#081014" stroke="#43d3e2" />
+          <text x={xW + boxW / 2} y={yUp + 4} textAnchor="middle" fill="#43d3e2" fontSize="13" fontWeight="600">
             W_up
           </text>
-          <text x={xW + boxW / 2} y={yUp + 20} textAnchor="middle" fill="#85858f" fontSize="10" fontFamily="ui-monospace">
+          <text x={xW + boxW / 2} y={yUp + 20} textAnchor="middle" fill="#b0b8bd" fontSize="10" fontFamily="ui-monospace">
             [d → 14336]
           </text>
   
           {/* SiLU */}
-          <line x1={xW + boxW} y1={yGate} x2={xMid - 60 - 5} y2={yGate} stroke="#9a9aa8" markerEnd="url(#arr)" />
-          <rect x={xMid - 60} y={yGate - 18} width={60} height={36} rx={6} fill="#101018" stroke="#ffb84d" />
-          <text x={xMid - 30} y={yGate + 5} textAnchor="middle" fill="#ffb84d" fontSize="12" fontWeight="600">
+          <line x1={xW + boxW} y1={yGate} x2={xMid - 60 - 5} y2={yGate} stroke="#b6bfc4" markerEnd="url(#arr)" />
+          <rect x={xMid - 60} y={yGate - 18} width={60} height={36} rx={6} fill="#070f14" stroke="#f2af55" />
+          <text x={xMid - 30} y={yGate + 5} textAnchor="middle" fill="#f2af55" fontSize="12" fontWeight="600">
             SiLU
           </text>
   
           {/* into multiplication */}
-          <line x1={xMid} y1={yGate} x2={xMid + 30} y2={yMul - 10} stroke="#9a9aa8" markerEnd="url(#arr)" />
-          <line x1={xW + boxW} y1={yUp} x2={xMid + 30} y2={yMul + 10} stroke="#9a9aa8" markerEnd="url(#arr)" />
+          <line x1={xMid} y1={yGate} x2={xMid + 30} y2={yMul - 10} stroke="#b6bfc4" markerEnd="url(#arr)" />
+          <line x1={xW + boxW} y1={yUp} x2={xMid + 30} y2={yMul + 10} stroke="#b6bfc4" markerEnd="url(#arr)" />
   
           {/* multiplication ⊙ */}
-          <circle cx={xMid + 50} cy={yMul} r={18} fill="#0d0d12" stroke="#ff5c7c" strokeWidth="2" />
-          <text x={xMid + 50} y={yMul + 6} textAnchor="middle" fill="#ff5c7c" fontSize="18" fontWeight="700">⊙</text>
-          <text x={xMid + 50} y={yMul + 40} textAnchor="middle" fill="#ff5c7c" fontSize="10" fontFamily="ui-monospace">
+          <circle cx={xMid + 50} cy={yMul} r={18} fill="#070f14" stroke="#ff9fa9" strokeWidth="2" />
+          <text x={xMid + 50} y={yMul + 6} textAnchor="middle" fill="#ff9fa9" fontSize="18" fontWeight="700">⊙</text>
+          <text x={xMid + 50} y={yMul + 40} textAnchor="middle" fill="#ff9fa9" fontSize="10" fontFamily="ui-monospace">
             elementwise
           </text>
   
           {/* h */}
-          <line x1={xMid + 68} y1={yMul} x2={xDown - 5} y2={yMul} stroke="#9a9aa8" markerEnd="url(#arr)" />
+          <line x1={xMid + 68} y1={yMul} x2={xDown - 5} y2={yMul} stroke="#b6bfc4" markerEnd="url(#arr)" />
   
           {/* W_down */}
-          <rect x={xDown} y={yMid - boxH / 2} width={boxW} height={boxH} rx={6} fill="#0d1512" stroke="#00ffb0" />
-          <text x={xDown + boxW / 2} y={yMid + 4} textAnchor="middle" fill="#00ffb0" fontSize="13" fontWeight="600">
+          <rect x={xDown} y={yMid - boxH / 2} width={boxW} height={boxH} rx={6} fill="#081014" stroke="#43d3e2" />
+          <text x={xDown + boxW / 2} y={yMid + 4} textAnchor="middle" fill="#43d3e2" fontSize="13" fontWeight="600">
             W_down
           </text>
-          <text x={xDown + boxW / 2} y={yMid + 20} textAnchor="middle" fill="#85858f" fontSize="10" fontFamily="ui-monospace">
+          <text x={xDown + boxW / 2} y={yMid + 20} textAnchor="middle" fill="#b0b8bd" fontSize="10" fontFamily="ui-monospace">
             [14336 → d]
           </text>
   
           {/* output y */}
-          <line x1={xDown + boxW} y1={yMid} x2={xOut - 5} y2={yMid} stroke="#9a9aa8" markerEnd="url(#arr)" />
-          <rect x={xOut} y={yMid - boxH / 2} width={38} height={boxH} rx={6} fill="#0d0d12" stroke="#7c5cff" />
-          <text x={xOut + 19} y={yMid + 5} textAnchor="middle" fill="#a08bff" fontSize="13" fontWeight="600">
+          <line x1={xDown + boxW} y1={yMid} x2={xOut - 5} y2={yMid} stroke="#b6bfc4" markerEnd="url(#arr)" />
+          <rect x={xOut} y={yMid - boxH / 2} width={38} height={boxH} rx={6} fill="#070f14" stroke="#b8b2fc" />
+          <text x={xOut + 19} y={yMid + 5} textAnchor="middle" fill="#bbaffd" fontSize="13" fontWeight="600">
             y
           </text>
   
           {/* Bottom summary sizes */}
-          <text x={xMid + 50} y={H - 100} textAnchor="middle" fill="#85858f" fontSize="10" fontFamily="ui-monospace">
+          <text x={xMid + 50} y={H - 100} textAnchor="middle" fill="#b0b8bd" fontSize="10" fontFamily="ui-monospace">
             중간 폭 [14336]
           </text>
   
           {/* Activation curve inset */}
           <g transform={`translate(${xMid - 90}, ${H - 90})`}>
-            <text x={0} y={-4} fill="#85858f" fontSize="10" fontFamily="ui-monospace">SiLU: x · sigmoid(x)</text>
-            <rect x={0} y={0} width={180} height={70} fill="#050505" stroke="#141419" rx={6} />
-            <line x1={0} y1={50} x2={180} y2={50} stroke="#1c1c22" />
-            <line x1={90} y1={0} x2={90} y2={70} stroke="#1c1c22" />
+            <text x={0} y={-4} fill="#b0b8bd" fontSize="10" fontFamily="ui-monospace">SiLU: x · sigmoid(x)</text>
+            <rect x={0} y={0} width={180} height={70} fill="#070f14" stroke="#070f14" rx={6} />
+            <line x1={0} y1={50} x2={180} y2={50} stroke="#1b2429" />
+            <line x1={90} y1={0} x2={90} y2={70} stroke="#1b2429" />
             <path
               d={Array.from({ length: 60 }, (_, i) => {
                 const x = -4 + (i / 59) * 8
@@ -547,7 +550,7 @@ function SwiGluDiagram() {
                 const py = 50 - y * 20
                 return `${i === 0 ? 'M' : 'L'}${px.toFixed(1)} ${py.toFixed(1)}`
               }).join(' ')}
-              fill="none" stroke="#ffb84d" strokeWidth="1.5"
+              fill="none" stroke="#f2af55" strokeWidth="1.5"
             />
           </g>
         </svg>
@@ -578,7 +581,7 @@ function ParamBar({ label, pct, color, formula, count }: { label: string; pct: n
           {count.toLocaleString()} · {pct.toFixed(2)}%
         </span>
       </div>
-      <div style={{ height: 10, background: '#0a0a0a', borderRadius: 6, overflow: 'hidden' }}>
+      <div style={{ height: 10, background: '#13202a', borderRadius: 6, overflow: 'hidden' }}>
         <div style={{ width: `${pct}%`, height: '100%', background: color, opacity: 0.7 }} />
       </div>
     </div>
@@ -624,21 +627,21 @@ function BlockParamBreakdown() {
       <ParamBar
         label="Attention (Q,K,V,O · GQA)"
         pct={(attnParams / total) * 100}
-        color="#7c5cff"
+        color="#b8b2fc"
         formula={`2d² + 2·d·(kv·h_d) = 2·${cfg.d}² + 2·${cfg.d}·${cfg.kvHeads * cfg.headDim}`}
         count={attnParams}
       />
       <ParamBar
         label="FFN / MLP (SwiGLU)"
         pct={(mlpParams / total) * 100}
-        color="#00ffb0"
+        color="#43d3e2"
         formula={`3·d·intermediate = 3·${cfg.d}·${cfg.intermediate}`}
         count={mlpParams}
       />
       <ParamBar
         label="RMSNorm × 2"
         pct={(normParams / total) * 100}
-        color="#ffb84d"
+        color="#f2af55"
         formula={`2·d = 2·${cfg.d}`}
         count={normParams}
       />

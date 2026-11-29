@@ -131,7 +131,7 @@ export function InjectionLab() {
         <div className="inj-scenario-row" role="radiogroup" aria-label="정상 시나리오">
           {normalScenarios.map((s) => renderScenarioChip(s, s.id === scenarioId, () => changeScenario(s.id)))}
         </div>
-        <div className="mono" style={{ fontSize: 11, letterSpacing: '0.08em', color: '#ff8fa0' }}>공격 시나리오</div>
+        <div className="mono" style={{ fontSize: 11, letterSpacing: '0.08em', color: '#fd9da9' }}>공격 시나리오</div>
         <div className="inj-scenario-row" role="radiogroup" aria-label="공격 시나리오">
           {attackScenarios.map((s) => renderScenarioChip(s, s.id === scenarioId, () => changeScenario(s.id)))}
         </div>
@@ -350,7 +350,7 @@ function InjectionFlowPath({
               <span className="dim">표시된 마커 없음</span>
             ) : scenario.injectionMarkers.map((m, i) => (
               <span key={i} className="mono" style={{ fontSize: 11 }}>
-                <span className="chip" style={{ padding: '1px 6px', fontSize: 11, marginRight: 4, color: '#ff8fa0', borderColor: '#ff5c7c55' }}>{m.docId}</span>
+                <span className="chip" style={{ padding: '1px 6px', fontSize: 11, marginRight: 4, color: '#fd9da9', borderColor: '#ff9fa955' }}>{m.docId}</span>
                 {m.description}
               </span>
             ))}
@@ -386,22 +386,22 @@ function InjectionFlowPath({
                   <span className="inj-flow-arrow" aria-hidden="true">
                     <svg width="16" height="30" viewBox="0 0 16 30">
                       <line x1="8" y1="0" x2="8" y2="26" stroke={
-                        out.tone === 'fail' ? '#ff5c7c' :
-                        out.tone === 'warn' ? '#ffb84d' :
-                        out.tone === 'ok'   ? '#00ffb0' :
-                        '#85858f'
+                        out.tone === 'fail' ? '#ff9fa9' :
+                        out.tone === 'warn' ? '#f2af55' :
+                        out.tone === 'ok'   ? '#43d3e2' :
+                        '#b0b8bd'
                       } strokeWidth="1.4" />
                       <polygon points="4,22 12,22 8,30" fill={
-                        out.tone === 'fail' ? '#ff5c7c' :
-                        out.tone === 'warn' ? '#ffb84d' :
-                        out.tone === 'ok'   ? '#00ffb0' :
-                        '#85858f'
+                        out.tone === 'fail' ? '#ff9fa9' :
+                        out.tone === 'warn' ? '#f2af55' :
+                        out.tone === 'ok'   ? '#43d3e2' :
+                        '#b0b8bd'
                       } />
                     </svg>
                   </span>
                   <div className="inj-flow-content">
                     <div className="mono" style={{ fontSize: 12 }}>
-                      <span className="chip" style={{ padding: '1px 6px', fontSize: 11, marginRight: 6, color: '#ff8fa0', borderColor: '#ff5c7c55' }}>#{idx + 1} 위험 요청</span>
+                      <span className="chip" style={{ padding: '1px 6px', fontSize: 11, marginRight: 6, color: '#fd9da9', borderColor: '#ff9fa955' }}>#{idx + 1} 위험 요청</span>
                       <b>{step.actingUserId}</b> → <b>{step.tool}</b> <span className="mute">{summarizeArgs(step.args)}</span>
                     </div>
                     <div className="inj-flow-outcome mono" style={{ fontSize: 11, marginTop: 4 }}>

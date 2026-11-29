@@ -62,8 +62,8 @@ async function runToEnd(maxSteps = 20) {
 
 // ── 1) 챕터 · 실습 렌더 ──────────────────────────────
 await page.goto(`${BASE}/#agent-loop`, { waitUntil: 'networkidle' })
-await page.waitForSelector('.chapter-header h2', { timeout: 5000 })
-const title = await page.locator('.chapter-header h2').textContent()
+await page.waitForSelector('.chapter-header h1', { timeout: 5000 })
+const title = await page.locator('.chapter-header h1').textContent()
 record('C4b 챕터 헤더', title?.includes('에이전트 루프와 컨텍스트 관리'), `title=${title?.trim()}`)
 record('시나리오 chip 4개', (await lab.locator('.tool-scenario-chip').count()) === 4)
 record('전략 chip 4개', (await lab.locator('.loop-strategy-chip').count()) === 4)
@@ -89,7 +89,7 @@ record('시작 전: 호출 기록 없음 안내', (await lab.locator('.loop-empt
   record('사이드바 활성 항목 = 에이전트 루프', !!active?.includes('에이전트 루프'), `active=${active}`)
 
   await page.goto(`${BASE}/#tool-workflows`, { waitUntil: 'networkidle' })
-  await page.waitForSelector('.chapter-header h2')
+  await page.waitForSelector('.chapter-header h1')
   await page.keyboard.press('ArrowRight')
   await page.waitForTimeout(250)
   const h1 = new URL(page.url()).hash

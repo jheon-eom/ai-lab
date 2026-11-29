@@ -156,7 +156,7 @@ function TermDetail({ term }: { term: GlossaryTerm }) {
 
       {term.role && (
         <section className="section">
-          <h3>왜 필요한가 · 무엇을 하는가</h3>
+          <h2>왜 필요한가 · 무엇을 하는가</h2>
           <p>{term.role}</p>
           {term.usedInLLM && (
             <p className="dim" style={{ marginTop: 4 }}>
@@ -168,14 +168,14 @@ function TermDetail({ term }: { term: GlossaryTerm }) {
 
       {TERMS_WITH_FLOW.has(term.id) && (
         <section className="section">
-          <h3>문장에서 확률까지 · 전체 흐름</h3>
+          <h2>문장에서 확률까지 · 전체 흐름</h2>
           <FlowDiagram />
         </section>
       )}
 
       {term.analogy && (
         <section className="section">
-          <h3>비유와 한계</h3>
+          <h2>비유와 한계</h2>
           <div className="card padded">
             <div className="mono mute term-eyebrow">비유</div>
             <p style={{ marginTop: 6 }}>{term.analogy.text}</p>
@@ -187,7 +187,7 @@ function TermDetail({ term }: { term: GlossaryTerm }) {
 
       {term.learnIn && term.learnIn.length > 0 && (
         <section className="section">
-          <h3>바꾸면 무엇이 달라지는가 · 실습</h3>
+          <h2>바꾸면 무엇이 달라지는가 · 실습</h2>
           <ul className="glossary-learnin">
             {term.learnIn.map((ref) => {
               const r = resolveLearnRef(ref)
@@ -208,7 +208,7 @@ function TermDetail({ term }: { term: GlossaryTerm }) {
       )}
 
       <section className="section">
-        <h3>정확한 정의</h3>
+        <h2>정확한 정의</h2>
         <p style={{ maxWidth: 780, color: 'var(--text)' }}>{term.short}</p>
         {term.example && (
           <pre className="glossary-example" style={{ marginTop: 12 }}>{term.example}</pre>
@@ -224,7 +224,7 @@ function TermDetail({ term }: { term: GlossaryTerm }) {
 
       {term.misconceptions && term.misconceptions.length > 0 && (
         <section className="section">
-          <h3>자주 하는 오해</h3>
+          <h2>자주 하는 오해</h2>
           <ul className="glossary-misconceptions">
             {term.misconceptions.map((m, i) => (
               <li key={i}>{m}</li>
@@ -235,7 +235,7 @@ function TermDetail({ term }: { term: GlossaryTerm }) {
 
       {term.formula && (
         <section className="section">
-          <h3>수식 · 심화</h3>
+          <h2>수식 · 심화</h2>
           <button
             type="button"
             className="ghost"
@@ -252,7 +252,7 @@ function TermDetail({ term }: { term: GlossaryTerm }) {
 
       {term.related && term.related.length > 0 && (
         <section className="section">
-          <h3>관련 용어</h3>
+          <h2>관련 용어</h2>
           <div className="hstack">
             {term.related.map((rid) => {
               const rt = glossaryById[rid]

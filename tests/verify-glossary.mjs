@@ -54,7 +54,7 @@ await page.addInitScript(() => {
 
 // 2-a) 런타임 데이터 검증: 앱을 한 번 열고 window에 glossary/chapters를 노출해 확인
 await page.goto(`${BASE}/#glossary`, { waitUntil: 'networkidle' })
-await page.waitForSelector('.chapter-header h2', { timeout: 5000 })
+await page.waitForSelector('.chapter-header h1', { timeout: 5000 })
 
 // 데이터 무결성 검사 — page.evaluate로 사전과 챕터를 export한 모듈을 fetch할 수는 없으므로
 // 기존 UI를 통해 검증한다.
@@ -90,8 +90,8 @@ record('일치 없음 상태 표시', emptyVisible)
 
 // 2-b) 상세 URL 직접 열기
 await page.goto(`${BASE}/#glossary/kv-cache`, { waitUntil: 'networkidle' })
-await page.waitForSelector('.chapter-header h2', { timeout: 5000 })
-const detailTitle = await page.locator('.chapter-header h2').textContent()
+await page.waitForSelector('.chapter-header h1', { timeout: 5000 })
+const detailTitle = await page.locator('.chapter-header h1').textContent()
 record('#glossary/kv-cache 직접 URL 새로고침 시 상세가 나타남', detailTitle === 'KV 캐시', `title=${detailTitle}`)
 
 // 관련 용어 링크가 다른 용어 상세로 이동
@@ -99,13 +99,13 @@ const relatedLink = await page.locator('.glossary-related').first()
 const relatedHref = await relatedLink.getAttribute('href')
 await relatedLink.click()
 await page.waitForTimeout(300)
-const relatedTitle = await page.locator('.chapter-header h2').textContent()
+const relatedTitle = await page.locator('.chapter-header h1').textContent()
 record('관련 용어 클릭 시 다른 용어 상세로 이동', !!relatedHref?.startsWith('#glossary/') && relatedTitle !== 'KV 캐시', `href=${relatedHref}, now=${relatedTitle}`)
 
 // 뒤로 가기 → 이전 상세로 복귀
 await page.goBack()
 await page.waitForTimeout(300)
-const backTitle = await page.locator('.chapter-header h2').textContent()
+const backTitle = await page.locator('.chapter-header h1').textContent()
 record('브라우저 뒤로가기가 이전 용어 상세를 복원', backTitle === 'KV 캐시', `now=${backTitle}`)
 
 // "이 개념을 배우는 챕터" 링크 → 챕터로 이동하며 anchor가 심화 안이면 그 섹션이 자동으로 펼쳐짐
@@ -122,11 +122,12 @@ record(
 
 // 2-c) 본문 Term 팝오버 (memory 챕터)
 await page.goto(`${BASE}/#memory`, { waitUntil: 'networkidle' })
-await page.waitForSelector('.chapter-header h2', { timeout: 5000 })
+await page.waitForSelector('.chapter-header h1', { timeout: 5000 })
 // 사전 카드가 있어야 함
 const chapterTermsExists = await page.locator('.chapter-terms').count()
 record('메모리 챕터 상단에 사전 카드 렌더', chapterTermsExists === 1)
 // 사전 카드 안의 첫 Term 클릭 → 팝오버 열림
+if (!(await page.locator('.chapter-terms').evaluate(el => el.open))) await page.locator('.chapter-terms > summary').click()
 await page.locator('.chapter-terms .term-trigger').first().click()
 await page.waitForTimeout(200)
 const popoverVisible = await page.locator('.term-popover').isVisible()
@@ -143,6 +144,7 @@ record('Escape로 팝오버 닫힘', popoverClosed)
 record('닫힌 뒤 포커스가 원 트리거로 복귀', !!focused)
 
 // 좌우 화살표가 팝오버 열려 있을 때 챕터 이동을 유발하지 않아야 함
+if (!(await page.locator('.chapter-terms').evaluate(el => el.open))) await page.locator('.chapter-terms > summary').click()
 await page.locator('.chapter-terms .term-trigger').first().click()
 await page.waitForTimeout(150)
 const hashBefore = await page.evaluate(() => window.location.hash)
@@ -209,7 +211,7 @@ record(
 
 // 2-e) 진행률 분모에 사전이 포함되지 않는지 (사전 방문은 visited 마킹 없어야 함)
 await page.goto(`${BASE}/#glossary`, { waitUntil: 'networkidle' })
-await page.waitForSelector('.chapter-header h2', { timeout: 5000 })
+await page.waitForSelector('.chapter-header h1', { timeout: 5000 })
 await page.waitForTimeout(200)
 // scroll to bottom of glossary content to trigger the visited handler (which is chapter-specific)
 await page.evaluate(() => document.querySelector('.content').scrollTo({ top: 999999 }))

@@ -1,3 +1,4 @@
+import { LabShortcut } from '../components/LabShortcut'
 import { useMemo, useState } from 'react'
 import { ChapterHeader } from '../components/ChapterHeader'
 import { ChapterTerms } from '../components/ChapterTerms'
@@ -13,6 +14,8 @@ export function TokenizerChapter() {
         lead="LLM은 문자를 모릅니다. 오직 정수(token id)만 이해해요. 토크나이저는 문자열을 '자주 같이 나오는 조각' 단위로 쪼개서 각 조각을 정수로 매핑합니다."
       />
 
+      <LabShortcut anchor="tokenizer-bpe" label="직접 살펴보기" />
+
       <LearningObjectives items={[
         'LLM 입력이 문자열이 아닌 정수 id 시퀀스임을 이해한다.',
         'BPE의 핵심 아이디어(자주 붙는 두 조각을 하나로 병합)를 한 문장으로 말할 수 있다.',
@@ -23,7 +26,7 @@ export function TokenizerChapter() {
       <ChapterTerms ids={['token', 'tokenizer', 'chat-template', 'context']} />
 
       <section id="tokenizer-bpe" className="section">
-        <h3>Byte-Pair Encoding(BPE) 감 잡기</h3>
+        <h2>Byte-Pair Encoding(BPE) 감 잡기</h2>
         <p>
           시작은 문자(정확히는 바이트) 단위입니다. 코퍼스에서 <b>가장 자주 붙어 다니는 두 조각</b>을 하나로 합치는 과정을 반복합니다.
           이 <b>병합 규칙</b>이 어휘(vocab)를 만들어요. vocab 크기는 모델마다 다릅니다 — GPT-4(o200k)는 <b>약 20만</b>,
@@ -34,7 +37,7 @@ export function TokenizerChapter() {
       </section>
 
       <section id="tokenizer-sim" className="section">
-        <h3>토큰화 시뮬레이션</h3>
+        <h2>토큰화 시뮬레이션</h2>
         <div className="callout warn">
           <b>주의</b>: 아래 데모의 <span className="mono">pseudoTokenize</span>는 실제 BPE 토크나이저가 아니라
           <b> 데모용 휴리스틱</b>입니다. 결과 토큰 수·경계·id는 tiktoken/SentencePiece 같은 실제 토크나이저와 다릅니다.
@@ -44,7 +47,7 @@ export function TokenizerChapter() {
       </section>
 
       <section className="section">
-        <h3>학습 vs 적용 — merge rank는 한 번 얻고 계속 씀</h3>
+        <h2>학습 vs 적용 — merge rank는 한 번 얻고 계속 씀</h2>
         <p>
           앞의 데모는 "코퍼스에서 병합 규칙을 <b>학습</b>하는 과정"을 보여줬습니다. 실제 배포 후에는 이 <b>merge rank(순서표)</b>가 <b>고정</b>됩니다.
           새 입력이 들어오면 학습된 규칙을 우선순위대로 적용해 <b>인코딩</b>만 합니다. 학습은 없어요.
@@ -53,7 +56,7 @@ export function TokenizerChapter() {
       </section>
 
       <section id="tokenizer-special" className="section">
-        <h3>encode / decode · 특수 토큰 · chat template</h3>
+        <h2>encode / decode · 특수 토큰 · chat template</h2>
         <p>
           실제 서빙에서 토크나이저는 <b>양방향</b>으로 씁니다: 사용자 문자열 → 토큰 id 시퀀스 (encode) → 모델 forward → 토큰 id → 문자열 (decode).
           그리고 대화형 모델은 역할(user/assistant/system)을 구분하기 위해 <b>특수 토큰</b>을 문장 사이에 끼워 넣습니다.
@@ -67,7 +70,7 @@ export function TokenizerChapter() {
       </section>
 
       <section id="tokenizer-why" className="section">
-        <h3>왜 이게 중요한가</h3>
+        <h2>왜 이게 중요한가</h2>
         <div className="card">
           <ul className="dim" style={{ margin: 0, paddingLeft: 20, lineHeight: 1.9 }}>
             <li>비용/속도는 <b>토큰 수</b>에 정비례합니다. 문자 수가 아닙니다.</li>
@@ -161,8 +164,8 @@ function BpeDemo() {
             key={i}
             style={{
               padding: '4px 8px',
-              background: tok === '␣' ? 'transparent' : '#101014',
-              border: tok === '␣' ? '1px dashed #333' : '1px solid var(--border)',
+              background: tok === '␣' ? 'transparent' : '#070f14',
+              border: tok === '␣' ? '1px dashed #2b3a45' : '1px solid var(--border)',
               borderRadius: 6,
               color: tok === '␣' ? 'var(--text-mute)' : 'var(--text)',
               fontSize: 13,
@@ -234,7 +237,7 @@ function BpePairFrequency() {
 
       <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>corpus: "{corpus}"</div>
       <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>현재 토큰 시퀀스 ({cur.tokens.length}개)</div>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 3, padding: 10, background: '#050505', border: '1px solid var(--border)', borderRadius: 8 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 3, padding: 10, background: '#070f14', border: '1px solid var(--border)', borderRadius: 8 }}>
         {cur.tokens.map((t, i) => {
           const isPairStart =
             cur.chosen && t === cur.chosen[0] && cur.tokens[i + 1] === cur.chosen[1]
@@ -248,8 +251,8 @@ function BpePairFrequency() {
               style={{
                 padding: '3px 7px',
                 fontSize: 12,
-                background: highlighted ? '#0d3a2c' : t === '␣' ? 'transparent' : '#101014',
-                border: highlighted ? '1px solid var(--accent)' : t === '␣' ? '1px dashed #333' : '1px solid var(--border)',
+                background: highlighted ? '#002528' : t === '␣' ? 'transparent' : '#070f14',
+                border: highlighted ? '1px solid var(--accent)' : t === '␣' ? '1px dashed #2b3a45' : '1px solid var(--border)',
                 color: highlighted ? 'var(--accent)' : t === '␣' ? 'var(--text-mute)' : 'var(--text)',
                 borderRadius: 4,
               }}
@@ -271,12 +274,12 @@ function BpePairFrequency() {
                   <span className="mono" style={{ fontSize: 13, color: isTop ? 'var(--accent)' : 'var(--text)' }}>
                     {pair}
                   </span>
-                  <div style={{ height: 14, background: '#0a0a0a', borderRadius: 4, overflow: 'hidden' }}>
+                  <div style={{ height: 14, background: '#13202a', borderRadius: 4, overflow: 'hidden' }}>
                     <div
                       style={{
                         width: `${(cnt / maxCount) * 100}%`,
                         height: '100%',
-                        background: isTop ? 'var(--accent)' : '#7c5cff77',
+                        background: isTop ? 'var(--accent)' : '#b8b2fc77',
                         transition: 'width 200ms ease',
                       }}
                     />
@@ -322,7 +325,7 @@ function TokenizeDemo() {
 
   const tokens = useMemo(() => pseudoTokenize(text), [text])
 
-  const colors = ['#00ffb033', '#7c5cff33', '#ffb84d33', '#ff5c7c33', '#00d4ff33']
+  const colors = ['#43d3e233', '#b8b2fc33', '#f2af5533', '#ff9fa933', '#51cff333']
 
   return (
     <div className="card padded">
@@ -460,9 +463,9 @@ function BpeLearnVsApply() {
             {merges.map(([a, b], i) => (
               <div key={i} className="mono" style={{ fontSize: 12 }}>
                 <span className="mute">{i + 1}.</span>{' '}
-                <span style={{ color: '#00ffb0' }}>{a}</span>
+                <span style={{ color: '#43d3e2' }}>{a}</span>
                 <span className="mute"> + </span>
-                <span style={{ color: '#7c5cff' }}>{b}</span>
+                <span style={{ color: '#b8b2fc' }}>{b}</span>
                 <span className="mute"> → </span>
                 <span className="accent">{a + b}</span>
               </div>
@@ -485,8 +488,8 @@ function BpeLearnVsApply() {
                 style={{
                   padding: '3px 7px',
                   fontSize: 12,
-                  background: t === '␣' ? 'transparent' : '#101014',
-                  border: t === '␣' ? '1px dashed #333' : '1px solid var(--border)',
+                  background: t === '␣' ? 'transparent' : '#070f14',
+                  border: t === '␣' ? '1px dashed #2b3a45' : '1px solid var(--border)',
                   borderRadius: 4,
                   color: t === '␣' ? 'var(--text-mute)' : 'var(--text)',
                 }}
@@ -530,7 +533,7 @@ function highlightSpecial(s: string) {
   return s.split(re).map((part, i) => {
     if (/^<\|.+\|>$/.test(part)) {
       return (
-        <span key={i} className="mono" style={{ background: '#0d3a2c', color: '#00ffb0', padding: '1px 4px', borderRadius: 3 }}>
+        <span key={i} className="mono" style={{ background: '#002528', color: '#43d3e2', padding: '1px 4px', borderRadius: 3 }}>
           {part}
         </span>
       )

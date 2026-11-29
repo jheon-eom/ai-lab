@@ -1,3 +1,4 @@
+import { LabShortcut } from '../components/LabShortcut'
 import { useState } from 'react'
 import { ChapterHeader } from '../components/ChapterHeader'
 import { LearningObjectives } from '../components/LearningObjectives'
@@ -34,6 +35,8 @@ export function LogicGateChapter() {
         lead="트랜지스터 몇 개를 붙이면 AND/OR/NOT이 되고, 그것들을 붙이면 가산기(adder)가 되고, 그것을 붙이면 곱셈기(multiplier)가 됩니다."
       />
 
+      <LabShortcut anchor="gate-playground" label="직접 살펴보기" />
+
       <LearningObjectives items={[
         '기본 게이트(AND, OR, NOT, XOR, NAND)의 진리표를 보고 결과를 예측할 수 있다.',
         'A + B가 half-adder(XOR + AND) 두 게이트만으로 만들어짐을 이해한다.',
@@ -41,7 +44,7 @@ export function LogicGateChapter() {
       ]} />
 
       <section id="gate-playground" className="section">
-        <h3>게이트 놀이터</h3>
+        <h2>게이트 놀이터</h2>
         <p>입력 A, B를 켜고 게이트를 바꿔가며 출력 Y가 어떻게 결정되는지 확인해 보세요.</p>
 
         <div className="card padded">
@@ -60,25 +63,25 @@ export function LogicGateChapter() {
 
           <div className="hscroll-inner diagram-scroll">
             <svg role="img" aria-label="논리 게이트: 입력 A, B와 그 출력" viewBox="0 0 500 220" style={{ minWidth: 420, width: '100%', height: 220, marginTop: 24 }}>
-              <line x1="20" y1="70" x2="180" y2="70" stroke={a ? '#00ffb0' : '#333'} strokeWidth="2" />
-              <line x1="20" y1="150" x2="180" y2="150" stroke={b ? '#00ffb0' : '#333'} strokeWidth="2" />
-              <line x1="330" y1="110" x2="480" y2="110" stroke={y ? '#00ffb0' : '#333'} strokeWidth="2" />
+              <line x1="20" y1="70" x2="180" y2="70" stroke={a ? '#43d3e2' : '#2b3a45'} strokeWidth="2" />
+              <line x1="20" y1="150" x2="180" y2="150" stroke={b ? '#43d3e2' : '#2b3a45'} strokeWidth="2" />
+              <line x1="330" y1="110" x2="480" y2="110" stroke={y ? '#43d3e2' : '#2b3a45'} strokeWidth="2" />
   
-              <rect x="180" y="50" width="150" height="120" rx="14" fill="#0d0d12" stroke="#2a2a33" />
-              <text x="255" y="115" textAnchor="middle" fill="#e8e8ee" fontSize="20" fontWeight="700">
+              <rect x="180" y="50" width="150" height="120" rx="14" fill="#070f14" stroke="#182737" />
+              <text x="255" y="115" textAnchor="middle" fill="#d9e2e7" fontSize="20" fontWeight="700">
                 {g}
               </text>
   
-              <text x="20" y="60" fill="#9a9aa8" fontSize="12">A = {a}</text>
-              <text x="20" y="170" fill="#9a9aa8" fontSize="12">B = {b}</text>
-              <text x="480" y="100" fill={y ? '#00ffb0' : '#9a9aa8'} fontSize="12" textAnchor="end">
+              <text x="20" y="60" fill="#b6bfc4" fontSize="12">A = {a}</text>
+              <text x="20" y="170" fill="#b6bfc4" fontSize="12">B = {b}</text>
+              <text x="480" y="100" fill={y ? '#43d3e2' : '#b6bfc4'} fontSize="12" textAnchor="end">
                 Y = {y}
               </text>
   
               {/* electrons */}
               {a
                 ? [0, 1, 2].map((i) => (
-                    <circle key={`a${i}`} r="3" fill="#00ffb0">
+                    <circle key={`a${i}`} r="3" fill="#43d3e2">
                       <animate attributeName="cx" from="20" to="180" dur="1s" begin={`${i * 0.3}s`} repeatCount="indefinite" />
                       <animate attributeName="cy" from="70" to="70" dur="1s" begin={`${i * 0.3}s`} repeatCount="indefinite" />
                     </circle>
@@ -86,7 +89,7 @@ export function LogicGateChapter() {
                 : null}
               {b
                 ? [0, 1, 2].map((i) => (
-                    <circle key={`b${i}`} r="3" fill="#00ffb0">
+                    <circle key={`b${i}`} r="3" fill="#43d3e2">
                       <animate attributeName="cx" from="20" to="180" dur="1s" begin={`${i * 0.3}s`} repeatCount="indefinite" />
                       <animate attributeName="cy" from="150" to="150" dur="1s" begin={`${i * 0.3}s`} repeatCount="indefinite" />
                     </circle>
@@ -94,7 +97,7 @@ export function LogicGateChapter() {
                 : null}
               {y
                 ? [0, 1, 2].map((i) => (
-                    <circle key={`y${i}`} r="3" fill="#00ffb0">
+                    <circle key={`y${i}`} r="3" fill="#43d3e2">
                       <animate attributeName="cx" from="330" to="480" dur="1s" begin={`${i * 0.3}s`} repeatCount="indefinite" />
                       <animate attributeName="cy" from="110" to="110" dur="1s" begin={`${i * 0.3}s`} repeatCount="indefinite" />
                     </circle>
@@ -119,7 +122,7 @@ export function LogicGateChapter() {
       </section>
 
       <section id="gate-truth" className="section">
-        <h3>진리표</h3>
+        <h2>진리표</h2>
         <div className="card">
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
             <thead>
@@ -150,7 +153,7 @@ export function LogicGateChapter() {
       </section>
 
       <section id="gate-adder" className="section">
-        <h3>여기서 산수로</h3>
+        <h2>여기서 산수로</h2>
         <p>
           A + B = Sum·Carry는 <b>XOR</b>과 <b>AND</b> 하나씩이면 만들어집니다 (half adder). 두 개를 겹치면 full adder,
           그것을 <b>32개 겹치면</b> 32-bit 정수 덧셈기. 곱셈은 이것을 여러 번 반복하는 회로입니다.
@@ -164,7 +167,7 @@ export function LogicGateChapter() {
       </section>
 
       <section id="gate-nand" className="section">
-        <h3>NAND / NOR: universal gate</h3>
+        <h2>NAND / NOR: universal gate</h2>
         <p>
           더 놀라운 사실: <b>NAND만 있어도</b>(또는 NOR만 있어도) 세상의 <b>모든 논리 회로</b>를 만들 수 있습니다.
           이 성질을 <b>universal gate</b>라고 부릅니다. NOT은 두 입력을 묶은 NAND, AND는 NAND 두 개, OR는 NAND 셋 …
@@ -225,7 +228,7 @@ function HalfAdderDemo() {
   const sum = a ^ b
   const carry = a & b
 
-  const wireColor = (v: number) => (v ? '#00ffb0' : '#333')
+  const wireColor = (v: number) => (v ? '#43d3e2' : '#2b3a45')
 
   return (
     <div className="card padded">
@@ -249,38 +252,38 @@ function HalfAdderDemo() {
       <div className="hscroll-inner diagram-scroll">
         <svg role="img" aria-label="반가산기: 입력 A, B에서 합과 자리올림이 나오는 회로" viewBox="0 0 560 240" style={{ minWidth: 470, width: '100%', height: 240, marginTop: 16 }}>
           {/* input A */}
-          <text x="20" y="55" fill="#9a9aa8" fontSize="12">A = {a}</text>
+          <text x="20" y="55" fill="#b6bfc4" fontSize="12">A = {a}</text>
           <line x1="40" y1="70" x2="180" y2="70" stroke={wireColor(a)} strokeWidth="2" />
           <line x1="120" y1="70" x2="120" y2="180" stroke={wireColor(a)} strokeWidth="2" />
           <line x1="120" y1="180" x2="180" y2="180" stroke={wireColor(a)} strokeWidth="2" />
   
           {/* input B */}
-          <text x="20" y="115" fill="#9a9aa8" fontSize="12">B = {b}</text>
+          <text x="20" y="115" fill="#b6bfc4" fontSize="12">B = {b}</text>
           <line x1="40" y1="130" x2="180" y2="130" stroke={wireColor(b)} strokeWidth="2" />
           <line x1="150" y1="130" x2="150" y2="200" stroke={wireColor(b)} strokeWidth="2" />
           <line x1="150" y1="200" x2="180" y2="200" stroke={wireColor(b)} strokeWidth="2" />
   
           {/* XOR gate */}
-          <rect x="180" y="65" width="120" height="60" rx="8" fill="#0d0d12" stroke="#7c5cff" />
-          <text x="240" y="102" textAnchor="middle" fill="#a08bff" fontSize="16" fontWeight="700">
+          <rect x="180" y="65" width="120" height="60" rx="8" fill="#070f14" stroke="#b8b2fc" />
+          <text x="240" y="102" textAnchor="middle" fill="#bbaffd" fontSize="16" fontWeight="700">
             XOR
           </text>
   
           {/* AND gate */}
-          <rect x="180" y="170" width="120" height="50" rx="8" fill="#0d0d12" stroke="#00ffb0" />
-          <text x="240" y="202" textAnchor="middle" fill="#00ffb0" fontSize="16" fontWeight="700">
+          <rect x="180" y="170" width="120" height="50" rx="8" fill="#070f14" stroke="#43d3e2" />
+          <text x="240" y="202" textAnchor="middle" fill="#43d3e2" fontSize="16" fontWeight="700">
             AND
           </text>
   
           {/* output Sum */}
           <line x1="300" y1="95" x2="500" y2="95" stroke={wireColor(sum)} strokeWidth="2" />
-          <text x="510" y="99" fill={sum ? '#00ffb0' : '#9a9aa8'} fontSize="13" fontWeight="600">
+          <text x="510" y="99" fill={sum ? '#43d3e2' : '#b6bfc4'} fontSize="13" fontWeight="600">
             Sum = {sum}
           </text>
   
           {/* output Carry */}
           <line x1="300" y1="195" x2="500" y2="195" stroke={wireColor(carry)} strokeWidth="2" />
-          <text x="510" y="199" fill={carry ? '#00ffb0' : '#9a9aa8'} fontSize="13" fontWeight="600">
+          <text x="510" y="199" fill={carry ? '#43d3e2' : '#b6bfc4'} fontSize="13" fontWeight="600">
             Carry = {carry}
           </text>
         </svg>
@@ -320,9 +323,9 @@ function RippleAdderDemo() {
     borderRadius: 6,
     fontFamily: 'var(--mono)',
     fontSize: 13,
-    background: hot && v ? '#0d3a2c' : hot ? '#14140a' : '#101014',
+    background: hot && v ? '#002528' : hot ? '#081015' : '#070f14',
     color: hot && v ? 'var(--accent)' : hot ? 'var(--warn)' : v ? 'var(--text)' : 'var(--text-mute)',
-    border: `1px solid ${hot ? (v ? 'var(--accent-dim)' : '#54430a') : 'var(--border)'}`,
+    border: `1px solid ${hot ? (v ? 'var(--accent-dim)' : '#251e06') : 'var(--border)'}`,
     fontWeight: 600,
   })
 

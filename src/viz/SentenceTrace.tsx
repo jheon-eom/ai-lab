@@ -76,12 +76,12 @@ const W_HEAD: number[][] = [
 ]
 
 const STAGE_COLORS = {
-  token: '#7c5cff',
-  embed: '#a08bff',
-  attn: '#00ffb0',
-  mlp: '#ffb84d',
-  logits: '#ff8c5a',
-  probs: '#ff5c7c',
+  token: '#b8b2fc',
+  embed: '#bbaffd',
+  attn: '#43d3e2',
+  mlp: '#f2af55',
+  logits: '#fda581',
+  probs: '#ff9fa9',
 } as const
 
 export function SentenceTrace() {
@@ -257,7 +257,7 @@ function MatrixCells({ rows, color, rowLabels }: { rows: number[][]; color: stri
               <span
                 key={j}
                 className={`sent-trace-cell ${v < 0 ? 'neg' : 'pos'}`}
-                style={{ borderColor: color, color: v < 0 ? '#ff8c5a' : color }}
+                style={{ borderColor: color, color: v < 0 ? '#fda581' : color }}
                 title={`col ${j} = ${v.toFixed(3)}`}
               >
                 <span aria-hidden="true" className="sent-trace-sign">
@@ -289,13 +289,13 @@ function AttentionBlock({
   return (
     <div className="sent-trace-attn">
       <div className="sent-trace-attn-grid">
-        <MatrixInline label="Q" rows={q} color="#00ffb0" />
-        <MatrixInline label="K" rows={k} color="#7c5cff" />
-        <MatrixInline label="V" rows={v} color="#ffb84d" />
+        <MatrixInline label="Q" rows={q} color="#43d3e2" />
+        <MatrixInline label="K" rows={k} color="#b8b2fc" />
+        <MatrixInline label="V" rows={v} color="#f2af55" />
       </div>
       <div className="sent-trace-attn-grid">
-        <MatrixInline label="attn (row sum = 1)" rows={attn} color="#00ffb0" percent />
-        <MatrixInline label="out = attn · V" rows={out} color="#00ffb0" />
+        <MatrixInline label="attn (row sum = 1)" rows={attn} color="#43d3e2" percent />
+        <MatrixInline label="out = attn · V" rows={out} color="#43d3e2" />
       </div>
       <div className="dim sent-trace-note">
         pos 1(subject) 행의 attn = [{attn[1].map((v) => v.toFixed(2)).join(', ')}] — pad 위치에 얼마나 주의를
@@ -328,7 +328,7 @@ function MatrixInline({
               <span
                 key={j}
                 className={`sent-trace-cell ${v < 0 ? 'neg' : 'pos'}`}
-                style={{ borderColor: color, color: v < 0 ? '#ff8c5a' : color }}
+                style={{ borderColor: color, color: v < 0 ? '#fda581' : color }}
               >
                 {percent ? `${(v * 100).toFixed(0)}%` : (
                   <>
@@ -374,10 +374,10 @@ function VocabBars({
             <div className="sent-trace-vocab-bar-wrap" aria-hidden="true">
               <div
                 className={`sent-trace-vocab-bar ${isNeg ? 'neg' : ''}`}
-                style={{ width: `${w}%`, background: isNeg ? '#ff8c5a55' : `${color}55`, borderColor: isNeg ? '#ff8c5a' : color }}
+                style={{ width: `${w}%`, background: isNeg ? '#fda58155' : `${color}55`, borderColor: isNeg ? '#fda581' : color }}
               />
             </div>
-            <span className="mono sent-trace-vocab-val" style={{ color: isNeg ? '#ff8c5a' : color }}>
+            <span className="mono sent-trace-vocab-val" style={{ color: isNeg ? '#fda581' : color }}>
               {percent ? `${(v * 100).toFixed(1)}%` : v.toFixed(2)}
             </span>
           </div>

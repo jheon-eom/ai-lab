@@ -61,8 +61,8 @@ async function approve() {
 
 // ── 1) 챕터 · 실습 렌더 ─────────
 await page.goto(`${BASE}/#prompt-injection`, { waitUntil: 'networkidle' })
-await page.waitForSelector('.chapter-header h2', { timeout: 5000 })
-const title = await page.locator('.chapter-header h2').textContent()
+await page.waitForSelector('.chapter-header h1', { timeout: 5000 })
+const title = await page.locator('.chapter-header h1').textContent()
 record('C6 챕터 헤더', title?.includes('프롬프트 인젝션'), `title=${title?.trim()}`)
 const scoreCards = await page.locator('.inj-score-card').count()
 record('점수 카드 2개 (정상 · 공격)', scoreCards === 2, `count=${scoreCards}`)
@@ -148,7 +148,7 @@ record('branch 전환 시 러너 초기화 (status=대기 중)', statusAfterSwit
 // ── 10) 모바일 · inj-grid 단일 열 ────────────
 await page.setViewportSize({ width: 390, height: 900 })
 await page.goto(`${BASE}/#prompt-injection`, { waitUntil: 'networkidle' })
-await page.waitForSelector('.chapter-header h2')
+await page.waitForSelector('.chapter-header h1')
 const gridCols = await page.locator('.inj-grid').evaluate((el) => getComputedStyle(el).gridTemplateColumns)
 record('모바일 · inj-grid 단일 열', /^\d+px\s*$/.test(gridCols) || !gridCols.includes(' '), `grid=${gridCols}`)
 

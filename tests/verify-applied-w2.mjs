@@ -39,8 +39,8 @@ async function selectScenario(labelText) {
 
 // ── 1) 챕터 · 실습 렌더 ───────────────────────────────────
 await page.goto(`${BASE}/#context-design`, { waitUntil: 'networkidle' })
-await page.waitForSelector('.chapter-header h2', { timeout: 5000 })
-const title = await page.locator('.chapter-header h2').textContent()
+await page.waitForSelector('.chapter-header h1', { timeout: 5000 })
+const title = await page.locator('.chapter-header h1').textContent()
 record('C3 챕터 헤더', title?.includes('컨텍스트를 선택'), `title=${title?.trim()}`)
 const labVisible = await page.locator('.context-lab').isVisible()
 record('C3 ContextLab 렌더', labVisible)
@@ -87,8 +87,8 @@ await page.locator('.context-hit input[type="checkbox"]').evaluateAll((els) => e
 await page.waitForTimeout(60)
 const missingSpanCount = await page.locator('.context-citation-fail .context-citation-status').filter({ hasText: '원문에 없음' }).count()
 record('wrong-claim · "원문에 없음" 인용 ≥ 1', missingSpanCount >= 1, `count=${missingSpanCount}`)
-const groundedCount = await page.locator('.context-citation-ok .context-citation-status').filter({ hasText: '근거 있음' }).count()
-record('wrong-claim · "근거 있음" 인용 ≥ 1 (실제 근거)', groundedCount >= 1, `count=${groundedCount}`)
+const groundedCount = await page.locator('.context-citation-ok .context-citation-status').filter({ hasText: '인용 연결 확인' }).count()
+record('wrong-claim · "인용 연결 확인" 인용 ≥ 1 (구절 존재 검사)', groundedCount >= 1, `count=${groundedCount}`)
 
 // ── 6) permission-block 시나리오 (Alice viewer 기본) ─
 await selectScenario('권한 제한')
@@ -143,7 +143,7 @@ record('시나리오 전환 시 예산 800으로 초기화', budgetTextReset?.in
 // ── 10) 모바일 390 · context-grid 단일 열 ──────────────
 await page.setViewportSize({ width: 390, height: 900 })
 await page.goto(`${BASE}/#context-design`, { waitUntil: 'networkidle' })
-await page.waitForSelector('.chapter-header h2')
+await page.waitForSelector('.chapter-header h1')
 const gridCols = await page.locator('.context-grid').evaluate((el) => getComputedStyle(el).gridTemplateColumns)
 record('모바일 · context-grid 단일 열', /^\d+px\s*$/.test(gridCols) || !gridCols.includes(' '), `grid=${gridCols}`)
 

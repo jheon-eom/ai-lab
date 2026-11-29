@@ -29,8 +29,8 @@ page.on('pageerror', (err) => consoleErrs.push('pageerror: ' + err.message))
 
 // ── C1 (prompt-spec) ───────────────────────────────────────
 await page.goto(`${BASE}/#prompt-spec`, { waitUntil: 'networkidle' })
-await page.waitForSelector('.chapter-header h2', { timeout: 5000 })
-const title = await page.locator('.chapter-header h2').textContent()
+await page.waitForSelector('.chapter-header h1', { timeout: 5000 })
+const title = await page.locator('.chapter-header h1').textContent()
 record('C1 h2 제목', title?.includes('프롬프트를 작업 명세로'), `title=${title?.trim()}`)
 const editorVisible = await page.locator('.prompt-spec-editor').isVisible()
 const previewVisible = await page.locator('.prompt-spec-preview').isVisible()
@@ -65,8 +65,8 @@ record('C1 목표 필드 지우면 체크리스트가 감소', filledAfter < fil
 
 // ── C2 (prompt-evaluation) ─────────────────────────────────
 await page.goto(`${BASE}/#prompt-evaluation`, { waitUntil: 'networkidle' })
-await page.waitForSelector('.chapter-header h2', { timeout: 5000 })
-const c2Title = await page.locator('.chapter-header h2').textContent()
+await page.waitForSelector('.chapter-header h1', { timeout: 5000 })
+const c2Title = await page.locator('.chapter-header h1').textContent()
 record('C2 h2 제목', c2Title?.includes('평가하고 개선'), `title=${c2Title?.trim()}`)
 
 // Idle: matrix should not render
@@ -127,14 +127,14 @@ record('홈 로드맵에 활용과 검증(5번째) 추가', roadmapItems === 5, 
 // ── Mobile 390 ────────────────────────────────────────────
 await page.setViewportSize({ width: 390, height: 900 })
 await page.goto(`${BASE}/#prompt-spec`, { waitUntil: 'networkidle' })
-await page.waitForSelector('.chapter-header h2')
+await page.waitForSelector('.chapter-header h1')
 const grid = await page.locator('.prompt-spec-lab').evaluate((el) => getComputedStyle(el).gridTemplateColumns)
 record('모바일 C1 실습이 단일 열로 스택', /^\d+px\s*$/.test(grid) || !grid.includes(' '), `grid=${grid}`)
 const labShortcut = await page.locator('.lab-shortcut').first().evaluate((el) => getComputedStyle(el).display).catch(() => null)
 record('모바일 C1 LabShortcut 표시', labShortcut === 'flex', `display=${labShortcut}`)
 
 await page.goto(`${BASE}/#prompt-evaluation`, { waitUntil: 'networkidle' })
-await page.waitForSelector('.chapter-header h2')
+await page.waitForSelector('.chapter-header h1')
 await page.locator('button', { hasText: '개발 세트 실행 · 8건' }).click()
 await page.waitForTimeout(80)
 const summaryGrid = await page.locator('.eval-summary-cards').evaluate((el) => getComputedStyle(el).gridTemplateColumns)

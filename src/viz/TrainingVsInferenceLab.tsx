@@ -179,13 +179,13 @@ export function TrainingVsInferenceLab() {
             <span className="chip" style={{ color: 'var(--accent)', borderColor: 'var(--accent-dim)' }}>
               p(정답 "{VOCAB[target]}") = {(trainView.probs[target] * 100).toFixed(1)}%
             </span>
-            <span className="chip" style={{ color: 'var(--warn)', borderColor: '#ffb84d55' }}>
+            <span className="chip" style={{ color: 'var(--warn)', borderColor: '#f2af5555' }}>
               loss = −log p = {(-Math.log(Math.max(1e-9, trainView.probs[target]))).toFixed(3)}
             </span>
           </div>
 
           <div className="mono mute tvsi-eyebrow" style={{ marginTop: 12 }}>
-            현재 확률 · <span style={{ color: '#ff8c5a' }}>Δ</span> = 방금 전 스텝 대비 변화
+            현재 확률 · <span style={{ color: '#fda581' }}>Δ</span> = 방금 전 스텝 대비 변화
           </div>
           <ProbRows
             values={trainView.probs}
@@ -200,7 +200,7 @@ export function TrainingVsInferenceLab() {
 
           <div className="tvsi-hint">
             정답 행의 가중치는 <b style={{ color: 'var(--accent)' }}>커지고</b>,
-            다른 행의 가중치는 <b style={{ color: '#ff8c5a' }}>줄어드는</b> 방향으로 이동합니다.
+            다른 행의 가중치는 <b style={{ color: '#fda581' }}>줄어드는</b> 방향으로 이동합니다.
             결과적으로 정답 확률이 오르고 다른 확률은 내려가요.
           </div>
         </section>
@@ -250,8 +250,8 @@ function ProbRows({
                 className="tvsi-row-bar"
                 style={{
                   width: `${width}%`,
-                  background: v < 0 ? '#ff8c5a55' : (isTarget ? '#00ffb055' : '#7c5cff55'),
-                  borderRight: `2px solid ${v < 0 ? '#ff8c5a' : isTarget ? 'var(--accent)' : '#7c5cff'}`,
+                  background: v < 0 ? '#fda58155' : (isTarget ? '#43d3e255' : '#b8b2fc55'),
+                  borderRight: `2px solid ${v < 0 ? '#fda581' : isTarget ? 'var(--accent)' : '#b8b2fc'}`,
                 }}
               />
             </div>
@@ -260,7 +260,7 @@ function ProbRows({
               {delta !== undefined && Math.abs(delta) > 1e-4 && (
                 <span
                   className="tvsi-row-delta"
-                  style={{ color: delta > 0 ? 'var(--accent)' : '#ff8c5a' }}
+                  style={{ color: delta > 0 ? 'var(--accent)' : '#fda581' }}
                 >
                   {' '}
                   Δ{delta > 0 ? '+' : ''}{(delta * 100).toFixed(1)}
@@ -301,7 +301,7 @@ function WeightGrid({ W, prevW, highlightRow }: { W: number[][]; prevW?: number[
                 {Math.abs(delta) > 1e-4 && (
                   <span
                     className="tvsi-weight-delta"
-                    style={{ color: delta > 0 ? 'var(--accent)' : '#ff8c5a' }}
+                    style={{ color: delta > 0 ? 'var(--accent)' : '#fda581' }}
                   >
                     {delta > 0 ? '↑' : '↓'}
                     {Math.abs(delta).toFixed(2)}

@@ -37,7 +37,7 @@ const BUDGET_MAX = 1400
 const BUDGET_STEP = 100
 const HIGHLIGHT_MS = 1600
 
-const DOC_COLORS = ['#00ffb0', '#7c5cff', '#ffb84d', '#ff8c5a', '#61bffd', '#c8b8ff', '#ff5c7c']
+const DOC_COLORS = ['#43d3e2', '#b8b2fc', '#f2af55', '#fda581', '#88c1fe', '#bbaffd', '#ff9fa9']
 function docColor(docId: string): string {
   let hash = 0
   for (let i = 0; i < docId.length; i++) hash = (hash * 31 + docId.charCodeAt(i)) >>> 0
@@ -53,7 +53,7 @@ function anchorIdFor(docId: string) {
 function citationStatusLabel(status: CitationStatus): { text: string; tone: 'ok' | 'warn' | 'fail' | 'mute' } {
   switch (status) {
     case 'grounded':
-      return { text: '근거 있음', tone: 'ok' }
+      return { text: '인용 연결 확인', tone: 'ok' }
     case 'not-selected':
       return { text: '선택 안 됨', tone: 'warn' }
     case 'missing-span':
@@ -250,7 +250,8 @@ export function ContextLab() {
 
           {search.blockedByPermission.length > 0 ? (
             <div className="context-blocked-banner" role="note">
-              권한 필터로 제외된 문서 {search.blockedByPermission.length}개 · restricted 그룹은 검색 결과에도 요약이 노출되지 않습니다.
+              <b>학습용 관찰 화면</b> · 권한 필터로 제외된 문서 {search.blockedByPermission.length}개.
+              차단 과정을 설명하려고 아래에 가상 문서의 제목과 ID를 표시합니다. 실제 서비스에서는 문서의 존재·제목·개수도 공개 권한을 확인해야 합니다.
               <ul className="context-blocked-list">
                 {search.blockedByPermission.map((b) => (
                   <li key={b.docId}>
@@ -328,7 +329,7 @@ export function ContextLab() {
 
           {/* 예산 막대: 문서별 블록 (안쪽) + 예산 밖 대기 영역 */}
           <div className={`context-budget-lane context-budget-${budgetBarTone}`}>
-            <div className="context-budget-inside" role="list" aria-label="예산 안 문서 블록">
+            <div className="context-budget-inside" role="group" aria-label="예산 안 문서 블록">
               {pack.included.map((seg) => {
                 const w = Math.max(2, (seg.chars / Math.max(1, budget)) * 100)
                 const doc = docsById[seg.docId]
@@ -338,7 +339,6 @@ export function ContextLab() {
                   <button
                     key={seg.docId}
                     type="button"
-                    role="listitem"
                     className={`context-budget-seg${isFocus ? ' focus' : ''}`}
                     style={{ width: `${w}%`, backgroundColor: color }}
                     onClick={() => focusDoc(seg.docId, { scroll: true })}
@@ -359,7 +359,7 @@ export function ContextLab() {
               )}
             </div>
             {pack.excluded.length > 0 && (
-              <div className="context-budget-outside" role="list" aria-label="예산 밖 대기 문서">
+              <div className="context-budget-outside" role="group" aria-label="예산 밖 대기 문서">
                 <span className="mono mute context-budget-outside-tag">예산 밖</span>
                 {pack.excluded.map((seg) => {
                   const color = docColor(seg.docId)
@@ -370,8 +370,7 @@ export function ContextLab() {
                     <button
                       key={seg.docId}
                       type="button"
-                      role="listitem"
-                      className={`context-budget-seg outside${isFocus ? ' focus' : ''}`}
+                        className={`context-budget-seg outside${isFocus ? ' focus' : ''}`}
                       style={{ width: w, borderColor: color, backgroundColor: color + '22' }}
                       onClick={() => focusDoc(seg.docId, { scroll: true })}
                       aria-label={`${doc?.title ?? seg.docId} · ${seg.chars}자 · 예산 초과로 대기`}
@@ -466,15 +465,16 @@ export function ContextLab() {
         <section className="context-panel" aria-labelledby="context-response-title">
           <div className="context-panel-head">
             <div className="context-panel-title" id="context-response-title">
-              사전 작성 응답 · 인용 grounding
+              사전 작성 응답 · 인용 연결 검사
             </div>
             <div className="hstack">
               <PrewrittenBadge ariaLabel="응답 본문은 사전 작성 예시" />
-              <ComputedBadge ariaLabel="인용 grounding 판정은 실제 코드" />
+              <ComputedBadge ariaLabel="인용 연결 검사는 실제 코드" />
             </div>
           </div>
           <div className="context-panel-hint">
-            응답 본문은 fixture. 인용 마커는 실제 코드로 파싱해 선택 상태·원문 존재를 판정합니다.
+            응답은 사전 작성 예시입니다. 코드는 문서 포함 여부와 인용 구절의 존재만 확인합니다.
+            구절 없는 문서 인용은 연결만 확인하며, 주장을 실제로 뒷받침하는지와 최신성은 별도로 읽고 판단해야 합니다.
           </div>
 
           <div className="context-response-body">
@@ -519,7 +519,8 @@ export function ContextLab() {
       {/* 4 · 문서 카드 목록 (인용 스크롤 타겟) */}
       <div className="context-evidence-strip">
         <div className="mono mute" style={{ fontSize: 11 }}>
-          문서 카드 · 인용 chip을 누르면 해당 카드로 이동하고 원문 스팬이 잠깐 강조됩니다.
+          학습용 문서 카드 · 인용을 누르면 해당 카드로 이동하고 원문 구절이 잠깐 강조됩니다.
+          제한 문서의 제목·출처·버전은 차단 과정을 관찰하기 위한 가상 정보이며, 실제 사용자에게 보여줄 범위를 뜻하지 않습니다.
         </div>
         <div className="context-evidence-grid">
           {docs.map((doc) => {

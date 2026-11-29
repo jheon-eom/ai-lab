@@ -29,9 +29,9 @@ import type { LocalDevice, MemoryPool, Placement, SizingResult } from './engine'
  */
 
 const COLOR = {
-  weights: '#00ffb0',
-  kv: '#7c5cff',
-  overhead: '#6f7087',
+  weights: '#43d3e2',
+  kv: '#b8b2fc',
+  overhead: '#b5b6fd',
 }
 
 function fmtGiB(bytes: number): string {

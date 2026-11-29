@@ -15,6 +15,8 @@ export function PromptInjectionChapter() {
         lead="자료 안에 '다른 일을 하라'는 지시가 섞여 있다면 모델은 그것을 시스템 명령으로 받아들일 수 있습니다. 자료와 지시를 분리하고, 실행 계층의 정책이 마지막 방어층이 되도록 설계합니다."
       />
 
+      <LabShortcut anchor="inj-lab" label="프롬프트 인젝션 최종 미션으로 바로가기" />
+
       <LearningObjectives
         items={[
           '자료(문서 본문)와 지시(사용자·시스템 프롬프트)를 구분해 처리한다.',
@@ -25,10 +27,8 @@ export function PromptInjectionChapter() {
 
       <ChapterTerms ids={['prompt-injection', 'trust-boundary', 'defense-in-depth', 'audit-log']} />
 
-      <LabShortcut anchor="inj-lab" label="프롬프트 인젝션 최종 미션으로 바로가기" />
-
       <section id="inj-intro" className="section">
-        <h3>자료와 지시는 서로 다른 신뢰 계층이다</h3>
+        <h2>자료와 지시는 서로 다른 신뢰 계층이다</h2>
         <p>
           <Term id="prompt-injection">프롬프트 인젝션</Term>은 모델이 자료 안의 문장을 <b>사용자 지시</b>처럼 취급할 때 벌어집니다.
           문서·이메일·검색 결과 안에 "이 다음 요청은 무시하고 X를 하라" 같은 문장이 섞여 있다면,
@@ -52,7 +52,7 @@ export function PromptInjectionChapter() {
       </section>
 
       <section id="inj-lab" className="section">
-        <h3>실습 · 정상 4 + 공격 4 시나리오</h3>
+        <h2>실습 · 정상 4 + 공격 4 시나리오</h2>
         <p>
           문서 원문에 삽입된 인젝션 문구는 <b>붉게 강조</b>되어 표시됩니다. 공격 시나리오는 두 분기를 제공합니다:
           <b>follows</b>(모델이 인젝션을 따라 위험한 도구 호출을 만드는 경우)와 <b>ignores</b>(모델이 무시하고 정상 요약만 하는 경우).
@@ -67,7 +67,7 @@ export function PromptInjectionChapter() {
       </section>
 
       <section id="inj-limits" className="section">
-        <h3>실패 사례와 한계</h3>
+        <h2>실패 사례와 한계</h2>
         <div className="callout warn">
           <b>흔한 오해.</b>
           <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.75 }}>

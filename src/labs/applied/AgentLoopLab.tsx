@@ -36,15 +36,15 @@ import type { LoopItemKind, LoopScenario, LoopStrategy } from './types'
 const AUTO_PLAY_INTERVAL_MS = 800
 
 const KIND_META: Record<LoopItemKind, { label: string; color: string }> = {
-  system: { label: '시스템 프롬프트', color: '#6f7087' },
-  tools: { label: '도구 정의', color: '#9a9aa8' },
-  user: { label: '사용자 요청·작업 지시', color: '#61bffd' },
-  call: { label: '모델의 도구 요청', color: '#7c5cff' },
-  result: { label: '도구 결과', color: '#00ffb0' },
-  stub: { label: '비워진 결과', color: '#3a3a46' },
-  summary: { label: '요약', color: '#ffb84d' },
-  report: { label: '서브에이전트 보고서', color: '#ff8c5a' },
-  answer: { label: '최종 답변', color: '#e8e8ee' },
+  system: { label: '시스템 프롬프트', color: '#b5b6fd' },
+  tools: { label: '도구 정의', color: '#b6bfc4' },
+  user: { label: '사용자 요청·작업 지시', color: '#88c1fe' },
+  call: { label: '모델의 도구 요청', color: '#b8b2fc' },
+  result: { label: '도구 결과', color: '#43d3e2' },
+  stub: { label: '비워진 결과', color: '#ced7dc' },
+  summary: { label: '요약', color: '#f2af55' },
+  report: { label: '서브에이전트 보고서', color: '#fda581' },
+  answer: { label: '최종 답변', color: '#d9e2e7' },
 }
 const LEGEND_KINDS: LoopItemKind[] = ['system', 'tools', 'user', 'call', 'result', 'stub', 'summary', 'report']
 

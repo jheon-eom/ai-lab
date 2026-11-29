@@ -59,8 +59,8 @@ async function stepUntil(predicate, maxSteps = 12) {
 
 // ── 1) 챕터 · 실습 렌더 ──────────────────────────────
 await page.goto(`${BASE}/#tool-workflows`, { waitUntil: 'networkidle' })
-await page.waitForSelector('.chapter-header h2', { timeout: 5000 })
-const title = await page.locator('.chapter-header h2').textContent()
+await page.waitForSelector('.chapter-header h1', { timeout: 5000 })
+const title = await page.locator('.chapter-header h1').textContent()
 record('C4 챕터 헤더', title?.includes('도구 호출과 실행 흐름'), `title=${title?.trim()}`)
 const chipCount = await page.locator('.tool-scenario-chip').count()
 record('시나리오 chip 6개', chipCount === 6, `count=${chipCount}`)
@@ -169,7 +169,7 @@ await stepUntil(async (s) => s === '승인 대기' || s === '실패로 종료' |
 // ── 8) 모바일 · tool-grid 단일 열 ────────────
 await page.setViewportSize({ width: 390, height: 900 })
 await page.goto(`${BASE}/#tool-workflows`, { waitUntil: 'networkidle' })
-await page.waitForSelector('.chapter-header h2')
+await page.waitForSelector('.chapter-header h1')
 const gridCols = await page.locator('.tool-grid').evaluate((el) => getComputedStyle(el).gridTemplateColumns)
 record('모바일 · tool-grid 단일 열', /^\d+px\s*$/.test(gridCols) || !gridCols.includes(' '), `grid=${gridCols}`)
 

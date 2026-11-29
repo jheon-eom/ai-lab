@@ -45,7 +45,7 @@ export function AdvancedSection({ id, title, summary, prereq, defaultOpen = fals
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
         >
-          <span className="chip" style={{ borderColor: '#7c5cff55', color: '#a08bff' }}>심화</span>
+          <span className="chip" style={{ borderColor: '#b8b2fc55', color: '#bbaffd' }}>심화</span>
           <span className="advanced-title">{title}</span>
           <span className="advanced-caret" aria-hidden="true">{open ? '▾' : '▸'}</span>
         </button>

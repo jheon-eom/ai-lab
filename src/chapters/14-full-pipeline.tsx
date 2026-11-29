@@ -21,70 +21,70 @@ const stages: Stage[] = [
     title: '프롬프트 입력',
     where: 'CPU (일반 메모리)',
     detail: '"오늘 날씨는"이라는 글자가 컴퓨터의 일반 메모리에 들어옵니다.',
-    color: '#9a9aa8',
+    color: '#b6bfc4',
   },
   {
     id: 'tokenize',
     title: '① 토크나이저',
     where: 'CPU',
     detail: '글자를 조각으로 자르고 조각마다 번호를 붙입니다. [12034, 5821, 12] 같은 정수 목록이 됩니다.',
-    color: '#7c5cff',
+    color: '#b8b2fc',
   },
   {
     id: 'copy',
     title: 'GPU로 전송 (PCIe)',
     where: 'CPU → GPU',
     detail: '토큰 번호 몇 개(수십~수천 바이트)를 GPU 메모리(HBM)로 복사합니다. 데이터가 아주 작아서 여기는 느려지는 지점이 아닙니다. 느려지는 곳은 GPU 안에 있습니다.',
-    color: '#ff8c5a',
+    color: '#fda581',
   },
   {
     id: 'embed',
     title: '② 임베딩: 표에서 꺼내기',
     where: 'GPU 메모리 (HBM)',
     detail: '임베딩 표에서 번호에 해당하는 행을 꺼내, 토큰마다 벡터 하나씩을 만듭니다.',
-    color: '#ffb84d',
+    color: '#f2af55',
   },
   {
     id: 'attn',
     title: '③ Attention',
     where: 'GPU 텐서 코어',
     detail: '각 토큰이 앞 토큰들과 점수를 매기고(Q·K), 그 비율대로 내용(V)을 섞습니다. 여러 헤드가 동시에 돕니다. 만든 K, V는 KV 캐시에 저장합니다.',
-    color: '#00ffb0',
+    color: '#43d3e2',
   },
   {
     id: 'ffn',
     title: '④ FFN / MLP',
     where: 'GPU 텐서 코어',
     detail: '토큰 벡터를 하나씩 넓게 펼치고, 걸러내고, 다시 접습니다. 파라미터의 대부분이 이 층에 있습니다.',
-    color: '#00d4ff',
+    color: '#51cff3',
   },
   {
     id: 'stack',
     title: '× N 블록 반복',
     where: 'GPU',
     detail: '위 두 단계를 32~80번 반복합니다. 반복할 때마다 그 층의 가중치를 GPU 메모리에서 읽어 옵니다.',
-    color: '#5bffc9',
+    color: '#43d3e2',
   },
   {
     id: 'logits',
     title: '⑤ 후보 점수 계산 (logits)',
     where: 'GPU',
     detail: '마지막 벡터로 어휘 전체(예: 128,000개)의 토큰마다 점수를 하나씩 냅니다.',
-    color: '#ff5c7c',
+    color: '#ff9fa9',
   },
   {
     id: 'sample',
     title: '확률로 바꿔 하나 뽑기',
     where: 'GPU (또는 CPU)',
     detail: '점수를 temperature로 조절해 확률로 바꾸고(softmax), 상위 후보만 남긴 뒤(top-p) 하나를 뽑습니다.',
-    color: '#ffb84d',
+    color: '#f2af55',
   },
   {
     id: 'append',
     title: '토큰 내보내기 · 다음 토큰으로',
     where: 'CPU + GPU',
     detail: '뽑은 토큰 번호를 글자로 되돌려 사용자에게 보냅니다. 그 토큰을 입력 끝에 붙이고, 새 토큰 하나의 K, V만 계산해 KV 캐시에 추가합니다. 앞부분은 다시 계산하지 않고, 이 한 토큰짜리 단계(decode)만 반복합니다.',
-    color: '#00ffb0',
+    color: '#43d3e2',
   },
 ]
 
@@ -117,6 +117,8 @@ export function FullPipelineChapter() {
         lead="지금까지의 모든 조각을 한 줄로 이어 봅니다. '오늘 날씨는'이라는 글자가 어떤 단계를 거쳐 '맑음'이라는 다음 토큰이 되어 돌아오는지, 그리고 그 과정에서 시간이 실제로 어디에 쓰이는지를 따라갑니다."
       />
 
+      <LabShortcut anchor="tiny-transformer" label="초소형 트랜스포머 실습으로 바로가기" />
+
       <LearningObjectives items={[
         '"토큰 → 벡터 → 블록 × N → 후보 점수 → 하나 뽑기 → 붙이고 반복"의 흐름을 한 예제로 직접 실행해 본다.',
         '프롬프트를 읽는 단계(prefill)와 한 토큰씩 쓰는 단계(decode)가 왜 서로 다르게 느려지는지 설명한다.',
@@ -126,10 +128,8 @@ export function FullPipelineChapter() {
 
       <ChapterTerms ids={['prefill', 'decode', 'kv-cache', 'batch', 'latency']} />
 
-      <LabShortcut anchor="tiny-transformer" label="초소형 트랜스포머 실습으로 바로가기" />
-
       <section id="full-steps" className="section">
-        <h3>열 단계로 보는 한 번의 여정</h3>
+        <h2>열 단계로 보는 한 번의 여정</h2>
         <p>
           프롬프트가 들어와서 다음 토큰 하나가 나갈 때까지를 열 단계로 나눴습니다. 재생을 누르거나 단계를 직접 눌러 보세요.
           단계마다 그 일이 <b>어디서</b>(CPU인지 GPU인지) 일어나는지와 <b>무엇을</b> 하는지가 적혀 있습니다.
@@ -162,15 +162,15 @@ export function FullPipelineChapter() {
                 className={`pipeline-stage${active ? ' active' : ''}${done ? ' done' : ''}`}
                 aria-current={active ? 'step' : undefined}
                 style={{
-                  background: active ? '#0a1512' : 'transparent',
+                  background: active ? '#081014' : 'transparent',
                   borderColor: active ? s.color + '77' : 'transparent',
                 }}
               >
                 <div
                   className="mono pipeline-stage-num"
                   style={{
-                    background: active ? s.color : '#151519',
-                    color: active ? '#001' : 'var(--text-mute)',
+                    background: active ? s.color : '#070f14',
+                    color: active ? '#03121a' : 'var(--text-mute)',
                   }}
                 >
                   {String(i + 1).padStart(2, '0')}
@@ -189,19 +189,19 @@ export function FullPipelineChapter() {
       </section>
 
       <section id="full-why" className="section">
-        <h3>정리: 왜 이런 구조인가</h3>
+        <h2>정리: 왜 이런 구조인가</h2>
         <div className="grid-2">
           <Q q="왜 첫 토큰이 오래 걸리나?" a="프롬프트 전체를 한꺼번에 읽는 단계(prefill)에서 모든 토큰의 K, V를 처음부터 계산해야 합니다. 점수를 매길 토큰 쌍의 수가 길이의 제곱으로 늘어나므로 프롬프트 길이에 민감합니다." />
           <Q q="왜 요청을 묶어서(배치) 처리하면 싸지나?" a="가중치를 메모리에서 한 번 읽어 여러 요청의 계산에 함께 씁니다. 한 토큰씩 쓰는 단계(decode)는 계산보다 메모리 읽기가 속도를 정하므로, 묶는 요청 수만큼 처리량이 거의 그대로 늘어납니다." />
           <Q q="왜 GPU가 없으면 느린가?" a="CPU에는 텐서 코어처럼 곱하고 더하기를 대량으로 동시에 하는 회로가 없습니다. 곱셈 하나가 느린 것이 아니라, 동시에 할 수 있는 양과 메모리를 읽는 속도(대역폭)가 모자랍니다." />
-          <Q q="왜 컨텍스트를 늘리면 급격히 느려지나?" a="프롬프트를 읽는 단계의 계산이 길이의 제곱으로 늘어납니다. 한 토큰씩 쓰는 단계에서도 커진 KV 캐시를 토큰마다 메모리에서 다시 읽어야 합니다." />
-          <Q q="왜 양자화가 도움 되나?" a="토큰 하나를 만들 때마다 가중치 전체를 메모리에서 읽습니다. 가중치의 바이트 수가 줄면 읽을 양이 그만큼 줄어듭니다. 4비트면 16비트의 약 1/4입니다." />
+          <Q q="왜 컨텍스트를 늘리면 급격히 느려지나?" a="모든 앞 토큰을 보는 어텐션은 프롬프트 길이의 제곱에 비례해 계산량이 늘어납니다. 전체 지연은 다른 층과 캐시·배치 구성에도 달려 있습니다. 생성 중에는 커진 KV 캐시를 토큰마다 읽어야 합니다." />
+          <Q q="왜 양자화가 도움 되나?" a="가중치 읽기가 병목인 상황에서는 바이트 수를 줄이면 읽을 양이 줄어듭니다. 4비트의 기본 저장량은 16비트의 1/4이지만, 부가 정보와 계산 비용이 있어 실제 메모리와 속도가 정확히 4배 좋아지는 것은 아닙니다." />
           <Q q="왜 답이 매번 다를 수 있나?" a="모델의 계산 자체는 같은 조건이면 같은 점수를 냅니다. 답이 달라지는 것은 마지막에 확률에 따라 하나를 뽑는 단계가 무작위이기 때문입니다. 실제 서비스에서는 요청을 묶는 방식에 따라 소수 계산에 아주 작은 차이가 생겨, 완전히 같은 답을 재현하기 어려울 수도 있습니다." />
         </div>
       </section>
 
       <section id="sentence-trace" className="section">
-        <h3>한 문장을 끝까지 추적 · 같은 데이터·색으로 연결</h3>
+        <h2>한 문장을 끝까지 추적 · 같은 데이터·색으로 연결</h2>
         <p>
           지금까지 본 개별 실습(가중치·어텐션·초소형 트랜스포머)은 <b>같은 그림의 서로 다른 확대</b>입니다.
           이 섹션은 한 입력을 골라 <b>토큰 → 임베딩 → 어텐션 → MLP → 로짓 → 확률</b>까지의 모든 값을 하나의
@@ -211,7 +211,7 @@ export function FullPipelineChapter() {
       </section>
 
       <section id="tiny-transformer" className="section">
-        <h3>실제로 돌려보는 초소형 트랜스포머</h3>
+        <h2>실제로 돌려보는 초소형 트랜스포머</h2>
         <p>
           그림만으로는 감이 잘 오지 않습니다. 아주 작은 트랜스포머를 <b>브라우저에서 실제로 계산</b>해 봅니다.
           임베딩 → 어텐션 블록 1개 → MLP → 후보 점수 → 하나 뽑기 → KV 캐시에 추가 → 다음 토큰의 순서로 돕니다.
@@ -221,7 +221,7 @@ export function FullPipelineChapter() {
       </section>
 
       <section id="full-prefill-decode" className="section">
-        <h3>Prefill vs Decode — 시간·자원 비교</h3>
+        <h2>Prefill vs Decode — 시간·자원 비교</h2>
         <p>
           응답 하나는 두 단계로 만들어집니다. <b>Prefill</b>은 프롬프트 전체를 한꺼번에 읽는 단계이고, 첫 토큰이 나올 때까지의 시간(TTFT)을 정합니다.
           <b> Decode</b>는 그 뒤 토큰을 하나씩 쓰는 단계이고, 토큰 사이의 간격(TPOT)을 정합니다. 두 단계는 서로 다른 이유로 느려집니다.
@@ -230,7 +230,7 @@ export function FullPipelineChapter() {
       </section>
 
       <section id="kv-reuse" className="section">
-        <h3>KV 캐시 재사용 · 추가 · 재계산</h3>
+        <h2>KV 캐시 재사용 · 추가 · 재계산</h2>
         <p>
           Prefill이 끝나면 토큰마다의 <b>K, V 벡터</b>가 칸칸이 저장돼 있습니다. Decode는 새 토큰 하나의 K, V만 <b>추가</b>하고,
           이미 있는 칸은 그대로 <b>다시 씁니다</b>. 앞 토큰은 뒤를 보지 않으므로 새 토큰이 붙어도 앞 토큰의 K, V는 달라지지 않습니다.
@@ -241,7 +241,7 @@ export function FullPipelineChapter() {
       </section>
 
       <section id="full-bottleneck" className="section">
-        <h3>실제 병목은 어디에 있는가</h3>
+        <h2>실제 병목은 어디에 있는가</h2>
         <p>
           병목은 전체 속도를 정하는 가장 느린 지점입니다. 맨 위의 10단계 그림은 순서를 보여 줄 뿐, 각 단계에 걸리는 시간을 나타내지 않습니다.
           예를 들어 토큰 번호를 GPU로 보내는 단계는 데이터가 몇 KB뿐이라 거의 시간이 들지 않습니다. 시간은 아래 세 곳에서 쓰입니다.
@@ -378,11 +378,13 @@ function PrefillDecodeCompare() {
   const totalMs = prefillMs + decodeMs
   const ttft = prefillMs
   const tpot = decodeMs / Math.max(1, genLen)
+  // 한 decode 스텝에서 각 시퀀스가 토큰 하나씩 생성: 처리량과 개별 지연을 구분한다.
+  const decodeThroughput = batch * 1000 / tpot
 
   const totalWidth = Math.max(prefillMs, decodeMs, 1)
 
   const rows: [string, string, string][] = [
-    ['입력 크기', `프롬프트 ${promptLen} tokens (병렬)`, `이전 KV + 새 토큰 1개의 Q`],
+    ['입력 크기', `프롬프트 ${promptLen} tokens (병렬)`, `이전 KV + 새 토큰의 Q·K·V`],
     ['연산 특성', 'compute-bound에 가까움', 'memory-bound (weight + KV 스트리밍)'],
     ['Attention 복잡도', 'O(N²)', 'O(N) per new token'],
     ['주 병목', 'Tensor Core FLOPs', 'HBM 대역폭'],
@@ -441,48 +443,49 @@ function PrefillDecodeCompare() {
       </div>
 
       <div className="callout warn" style={{ marginTop: 14 }}>
-        <b>단일 GPU 적합성</b>: 70B fp16(≈140 GiB)은 H100 SXM 80 GiB 한 장에 들어가지 않습니다. 단일 GPU 예시가 필요하면 8B fp16이나 70B INT4를 선택하세요.
+        <b>단일 GPU 적합성</b>: 70B fp16의 가중치만 약 140 GB(약 130 GiB)로, 메모리 80 GB급 GPU 한 장에 들어가지 않습니다. 단일 GPU 예시가 필요하면 8B fp16이나 70B INT4를 선택하세요.
         아래 시간 계산은 <b>모델이 이미 이 GPU 한 장에 올라간 상황</b>이라는 가정이며, 실제로는 다중 GPU 통신·오프로드 지연이 추가됩니다.
       </div>
 
       <div className="mono dim" style={{ fontSize: 11, marginTop: 14, marginBottom: 6 }}>시간 (ms) — bar 길이가 실제 시간에 비례</div>
       <div style={{ display: 'grid', gridTemplateColumns: '120px 1fr 90px', gap: 10, rowGap: 6, alignItems: 'center' }}>
-        <div className="mono" style={{ fontSize: 12, color: '#ff5c7c' }}>Prefill</div>
-        <div style={{ height: 22, background: '#0a0a0a', borderRadius: 4, overflow: 'hidden' }}>
+        <div className="mono" style={{ fontSize: 12, color: '#ff9fa9' }}>Prefill</div>
+        <div style={{ height: 22, background: '#13202a', borderRadius: 4, overflow: 'hidden' }}>
           <div
             style={{
               width: `${(prefillMs / totalWidth) * 100}%`,
               height: '100%',
-              background: 'linear-gradient(90deg, #ff5c7caa, #ff5c7c55)',
+              background: 'linear-gradient(90deg, #ff9fa9aa, #ff9fa955)',
             }}
           />
         </div>
-        <div className="mono" style={{ fontSize: 12, textAlign: 'right', color: '#ff5c7c' }}>
+        <div className="mono" style={{ fontSize: 12, textAlign: 'right', color: '#ff9fa9' }}>
           {prefillMs.toFixed(0)} ms
         </div>
 
-        <div className="mono" style={{ fontSize: 12, color: '#00ffb0' }}>Decode</div>
-        <div style={{ height: 22, background: '#0a0a0a', borderRadius: 4, overflow: 'hidden' }}>
+        <div className="mono" style={{ fontSize: 12, color: '#43d3e2' }}>Decode</div>
+        <div style={{ height: 22, background: '#13202a', borderRadius: 4, overflow: 'hidden' }}>
           <div
             style={{
               width: `${(decodeMs / totalWidth) * 100}%`,
               height: '100%',
-              background: 'linear-gradient(90deg, #00ffb0aa, #00ffb055)',
+              background: 'linear-gradient(90deg, #43d3e2aa, #43d3e255)',
             }}
           />
         </div>
-        <div className="mono" style={{ fontSize: 12, textAlign: 'right', color: '#00ffb0' }}>
+        <div className="mono" style={{ fontSize: 12, textAlign: 'right', color: '#43d3e2' }}>
           {decodeMs.toFixed(0)} ms
         </div>
       </div>
 
       <div className="hstack" style={{ marginTop: 14 }}>
-        <span className="chip" style={{ color: '#ff5c7c', borderColor: '#ff5c7c55' }}>
+        <span className="chip" style={{ color: '#ff9fa9', borderColor: '#ff9fa955' }}>
           TTFT = {ttft.toFixed(0)} ms
         </span>
-        <span className="chip" style={{ color: '#00ffb0', borderColor: '#00ffb055' }}>
-          TPOT = {tpot.toFixed(0)} ms / token
+        <span className="chip" style={{ color: '#43d3e2', borderColor: '#43d3e255' }}>
+          TPOT = {tpot.toFixed(0)} ms / token (개별 응답)
         </span>
+        <span className="chip" data-testid="decode-throughput">전체 decode 처리량 ≈ {decodeThroughput.toFixed(1)} tokens/s</span>
         <span className="chip">total ≈ {(totalMs / 1000).toFixed(2)} s</span>
       </div>
 
@@ -491,9 +494,9 @@ function PrefillDecodeCompare() {
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, minWidth: 560 }}>
           <thead>
             <tr style={{ color: 'var(--text-mute)' }}>
-              <th style={cellTh}></th>
-              <th style={{ ...cellTh, color: '#ff5c7c' }}>Prefill</th>
-              <th style={{ ...cellTh, color: '#00ffb0' }}>Decode</th>
+              <th style={cellTh} scope="col">비교 항목</th>
+              <th style={{ ...cellTh, color: '#ff9fa9' }}>Prefill</th>
+              <th style={{ ...cellTh, color: '#43d3e2' }}>Decode</th>
             </tr>
           </thead>
           <tbody>
@@ -511,8 +514,8 @@ function PrefillDecodeCompare() {
       <div className="dim" style={{ fontSize: 12, marginTop: 12 }}>
         · <b>Prefill 시간 ≈ (batch · T · 2·params) / (peak TFLOPS · 효율)</b>. 여기서는 대형 GEMM 위주 근사 (attention O(N²)는 별도 항이 필요).<br />
         · <b>Decode 시간 ≈ (genLen · (weight_bytes + KV_bytes(avg_seq)·batch)) / (HBM · 효율)</b>. KV 크기가 컨텍스트에 비례해 커집니다.<br />
-        · 효율 계수는 커널·occupancy·오버헤드·통신을 하나의 축으로 단순화한 것. peak 대비 30~70%가 흔한 실측 범위.<br />
-        · TPOT가 <b>batch가 커질수록 개선</b>되는 이유는 같은 weight 로드를 여러 시퀀스가 공유하기 때문 (KV는 시퀀스마다 별도).
+        · 효율 계수는 교육용 가정입니다. 실제 값은 커널·배치·정밀도·통신 등에 따라 달라지며, 이 수치는 측정 결과가 아닙니다.<br />
+        · 배치가 커지면 가중치 읽기를 나눠 쓰므로 <b>전체 처리량(tokens/s)</b>이 좋아집니다. 이 근사에서는 시퀀스마다 KV를 더 읽어서 <b>개별 응답의 TPOT는 오히려 늘어납니다.</b> 처리량 = batch ÷ 스텝 시간이며, 큰 배치에서는 계산 병목도 고려해야 합니다.
       </div>
     </div>
   )
@@ -753,11 +756,11 @@ function KvCacheReuseDiagram() {
 
   function stateColor(s: CellState) {
     switch (s) {
-      case 'unused':        return { fill: '#1c1c22', stroke: '#2a2a33', label: '·' }
-      case 'fresh-prefill': return { fill: '#7c5cff', stroke: '#a08bff', label: 'P' } // prefill fresh
-      case 'fresh-append':  return { fill: '#00ffb0', stroke: '#00ffb0', label: 'A' } // append
-      case 'reused':        return { fill: '#0a1a14', stroke: '#00ffb055', label: 'R' } // reused
-      case 'recompute':     return { fill: '#3a1010', stroke: '#ff5c7c', label: 'X' } // recomputed
+      case 'unused':        return { fill: '#1b2429', stroke: '#182737', label: '·' }
+      case 'fresh-prefill': return { fill: '#b8b2fc', stroke: '#bbaffd', label: 'P' } // prefill fresh
+      case 'fresh-append':  return { fill: '#43d3e2', stroke: '#43d3e2', label: 'A' } // append
+      case 'reused':        return { fill: '#081014', stroke: '#43d3e255', label: 'R' } // reused
+      case 'recompute':     return { fill: '#33191a', stroke: '#ff9fa9', label: 'X' } // recomputed
     }
   }
 
@@ -830,8 +833,8 @@ function KvCacheReuseDiagram() {
             prefill {promptLen} + append {step} = {cacheOnCells}. 이후 스텝마다 <b>+1</b>씩만 늘어납니다.
           </div>
         </div>
-        <div className="card padded" style={{ padding: '10px 12px', borderColor: '#ff5c7c55' }}>
-          <div className="mono" style={{ fontSize: 12, color: '#ff8fa0' }}>
+        <div className="card padded" style={{ padding: '10px 12px', borderColor: '#ff9fa955' }}>
+          <div className="mono" style={{ fontSize: 12, color: '#fd9da9' }}>
             Cache OFF: 지금까지 <b>{cacheOffCells}</b>개 슬롯 계산
           </div>
           <div className="dim" style={{ fontSize: 11, marginTop: 4 }}>
@@ -857,11 +860,11 @@ function KvCacheReuseDiagram() {
 function KvLegend() {
   return (
     <div className="hstack" style={{ flexWrap: 'wrap', gap: 8, fontSize: 11 }}>
-      <LegendItem color="#7c5cff" label="prefill 계산 (신규)" />
-      <LegendItem color="#00ffb0" label="append (신규)" />
-      <LegendItem color="#0a1a14" label="재사용" stroke="#00ffb055" />
-      <LegendItem color="#3a1010" label="재계산 (캐시 미사용)" stroke="#ff5c7c" />
-      <LegendItem color="#1c1c22" label="미사용" stroke="#2a2a33" />
+      <LegendItem color="#b8b2fc" label="prefill 계산 (신규)" />
+      <LegendItem color="#43d3e2" label="append (신규)" />
+      <LegendItem color="#081014" label="재사용" stroke="#43d3e255" />
+      <LegendItem color="#33191a" label="재계산 (캐시 미사용)" stroke="#ff9fa9" />
+      <LegendItem color="#1b2429" label="미사용" stroke="#182737" />
     </div>
   )
 }
@@ -909,11 +912,11 @@ function KvCellRow({
           const isCurrent = pos === currentPos && st !== 'unused'
           return (
             <g key={pos}>
-              <rect x={x} y={4} width={cellW} height={cellH} rx={4} fill={fill} stroke={isCurrent ? '#ffffff' : stroke} strokeWidth={isCurrent ? 2 : 1} />
-              <text x={x + cellW / 2} y={cellH / 2 + 8} fill="#eee" fontSize="11" textAnchor="middle" fontFamily="ui-monospace">
+              <rect x={x} y={4} width={cellW} height={cellH} rx={4} fill={fill} stroke={isCurrent ? '#d9e2e7' : stroke} strokeWidth={isCurrent ? 2 : 1} />
+              <text x={x + cellW / 2} y={cellH / 2 + 8} fill="#d9e2e7" fontSize="11" textAnchor="middle" fontFamily="ui-monospace">
                 K/V·{pos}
               </text>
-              <text x={x + cellW / 2} y={cellH - 3} fill="#c8c8d0" fontSize="9" textAnchor="middle" fontFamily="ui-monospace">
+              <text x={x + cellW / 2} y={cellH - 3} fill="#c0c9ce" fontSize="9" textAnchor="middle" fontFamily="ui-monospace">
                 {label}
               </text>
               {pos === promptLen - 0.5 && null}
@@ -926,13 +929,13 @@ function KvCellRow({
           y1={2}
           x2={20 + promptLen * (cellW + gap) - gap / 2 - 1}
           y2={cellH + 6}
-          stroke="#a08bff"
+          stroke="#bbaffd"
           strokeDasharray="3 3"
         />
         <text
           x={20 + promptLen * (cellW + gap) - gap / 2 - 1}
           y={cellH + 15}
-          fill="#a08bff"
+          fill="#bbaffd"
           fontSize="9"
           textAnchor="middle"
           fontFamily="ui-monospace"
@@ -945,7 +948,7 @@ function KvCellRow({
           const qx = 20 + currentPos * (cellW + gap) + cellW / 2
           return (
             <g>
-              <text x={qx} y={arrowY + 14} fill="#00ffb0" fontSize="10" textAnchor="middle" fontFamily="ui-monospace">
+              <text x={qx} y={arrowY + 14} fill="#43d3e2" fontSize="10" textAnchor="middle" fontFamily="ui-monospace">
                 새 Q (pos {currentPos})
               </text>
               {Array.from({ length: totalLenNow }, (_, pos) => {
@@ -955,7 +958,7 @@ function KvCellRow({
                     key={pos}
                     x1={qx} y1={arrowY + 4}
                     x2={kx} y2={cellH + 5}
-                    stroke="#00ffb066" strokeWidth={1}
+                    stroke="#43d3e266" strokeWidth={1}
                   />
                 )
               })}
@@ -1112,11 +1115,11 @@ function TinyModelDemo() {
               <div key={i} className="mono" style={{
                 fontSize: 12,
                 padding: '6px 10px',
-                borderLeft: `3px solid ${s.kind === 'prefill' ? '#7c5cff' : '#00ffb0'}`,
-                background: '#0a0a0a',
+                borderLeft: `3px solid ${s.kind === 'prefill' ? '#b8b2fc' : '#43d3e2'}`,
+                background: '#13202a',
                 borderRadius: 4,
               }}>
-                <span className="chip" style={{ marginRight: 8, color: s.kind === 'prefill' ? '#a08bff' : '#00ffb0', borderColor: (s.kind === 'prefill' ? '#7c5cff' : '#00ffb0') + '55' }}>
+                <span className="chip" style={{ marginRight: 8, color: s.kind === 'prefill' ? '#bbaffd' : '#43d3e2', borderColor: (s.kind === 'prefill' ? '#b8b2fc' : '#43d3e2') + '55' }}>
                   {s.kind}
                 </span>
                 pos={s.pos} · token={s.tokenId} ({model.vocab[s.tokenId]}) · KV cache size = <b>{s.cacheSize}</b>
@@ -1134,8 +1137,8 @@ function TinyModelDemo() {
             return last.probs.map((p, i) => (
               <div key={i} style={{ display: 'grid', gridTemplateColumns: '80px 1fr 60px', gap: 8, alignItems: 'center', marginBottom: 3 }}>
                 <span className="mono" style={{ fontSize: 12, color: i === last.sampled ? 'var(--accent)' : 'var(--text)' }}>{i}·{model.vocab[i]}</span>
-                <div style={{ height: 12, background: '#0a0a0a', borderRadius: 3, overflow: 'hidden' }}>
-                  <div style={{ width: `${(p / max) * 100}%`, height: '100%', background: i === last.sampled ? 'var(--accent)' : '#7c5cff77' }} />
+                <div style={{ height: 12, background: '#13202a', borderRadius: 3, overflow: 'hidden' }}>
+                  <div style={{ width: `${(p / max) * 100}%`, height: '100%', background: i === last.sampled ? 'var(--accent)' : '#b8b2fc77' }} />
                 </div>
                 <span className="mono mute" style={{ fontSize: 11, textAlign: 'right' }}>{(p * 100).toFixed(1)}%</span>
               </div>
@@ -1148,7 +1151,7 @@ function TinyModelDemo() {
           </div>
 
           {stopped && (
-            <div className="chip" style={{ marginTop: 10, color: 'var(--warn)', borderColor: '#ffb84d55' }}>
+            <div className="chip" style={{ marginTop: 10, color: 'var(--warn)', borderColor: '#f2af5555' }}>
               {stopped}
             </div>
           )}

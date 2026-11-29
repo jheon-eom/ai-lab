@@ -344,9 +344,9 @@ function summarizeArgs(args: Record<string, unknown>): string {
 
 function outcomeColor(o: PolicyCheck['outcome']): string {
   switch (o) {
-    case 'passed': return '#00ffb0'
-    case 'failed': return '#ff5c7c'
-    case 'not-checked': return '#85858f'
+    case 'passed': return '#43d3e2'
+    case 'failed': return '#ff9fa9'
+    case 'not-checked': return '#b0b8bd'
   }
 }
 function outcomeIcon(o: PolicyCheck['outcome']): string {
@@ -428,7 +428,7 @@ function PolicyCheckPath({
             {c.detail ? <span className="perm-check-detail dim">{c.detail}</span> : null}
             {i < checks.length - 1 && (
               <span className="perm-check-connector" aria-hidden="true" style={{
-                borderColor: c.outcome === 'passed' ? '#00ffb066' : c.outcome === 'failed' ? '#ff5c7c66' : '#2a2a33',
+                borderColor: c.outcome === 'passed' ? '#43d3e266' : c.outcome === 'failed' ? '#ff9fa966' : '#182737',
               }} />
             )}
           </li>

@@ -15,6 +15,8 @@ export function LocalLlmChapter() {
         lead="지금까지 본 계산은 데이터센터에서만 일어나는 일이 아닙니다. 공개된 가중치 파일과 실행 프로그램만 있으면 같은 계산을 내 컴퓨터에서 돌릴 수 있습니다. 무엇이 필요하고, 어떤 모델이 내 장치에 올라가며, 띄운 뒤 무엇을 확인해야 하는지를 앞 장들의 공식으로 정리합니다."
       />
 
+      <LabShortcut anchor="local-sizing-lab" label="크기 계산 실습으로 바로가기" />
+
       <LearningObjectives
         items={[
           '로컬 실행에 필요한 네 조각(가중치 파일 · 양자화 수준 · 실행기 · 로컬 서버)이 각각 무슨 일을 하는지 설명한다.',
@@ -26,10 +28,8 @@ export function LocalLlmChapter() {
 
       <ChapterTerms ids={['open-weights', 'gguf', 'quantization', 'inference-runtime', 'gpu-offload']} />
 
-      <LabShortcut anchor="local-sizing-lab" label="크기 계산 실습으로 바로가기" />
-
       <section id="local-why" className="section">
-        <h3>왜 로컬에서 돌리나, 그리고 무엇을 포기하나</h3>
+        <h2>왜 로컬에서 돌리나, 그리고 무엇을 포기하나</h2>
         <p>
           API로 부르는 모델과 로컬에서 돌리는 모델은 하는 계산이 같습니다. 달라지는 것은 <b>그 계산이 어디서 일어나느냐</b>입니다.
           장소가 바뀌면 얻는 것과 잃는 것이 함께 바뀝니다.
@@ -57,7 +57,7 @@ export function LocalLlmChapter() {
       </section>
 
       <section id="local-parts" className="section">
-        <h3>필요한 조각 네 개</h3>
+        <h2>필요한 조각 네 개</h2>
         <LocalStackDiagram />
         <ol style={{ margin: '6px 0 8px', paddingLeft: 20, lineHeight: 1.75 }}>
           <li>
@@ -87,7 +87,7 @@ export function LocalLlmChapter() {
       </section>
 
       <section id="local-budget" className="section">
-        <h3>내 장치에 올라가는가: 메모리 예산</h3>
+        <h2>내 장치에 올라가는가: 메모리 예산</h2>
         <p>
           파일 크기만 보고 "8 GB 메모리에 5 GB 파일이니 된다"고 판단하면 자주 틀립니다. 메모리에는 세 가지가 함께 올라갑니다.
         </p>
@@ -122,7 +122,7 @@ KV 캐시  = 2 × 층 수 × KV 헤드 수 × 헤드 차원 × 컨텍스트 길�
       </section>
 
       <section id="local-sizing-lab" className="section">
-        <h3>실습 · 모델 · 양자화 · 컨텍스트 · 장치를 바꿔 보며 계산하기</h3>
+        <h2>실습 · 모델 · 양자화 · 컨텍스트 · 장치를 바꿔 보며 계산하기</h2>
         <p>
           아래 계산기는 위 공식을 브라우저에서 <b>실제 코드</b>로 계산합니다. 모델을 내려받거나 실행하지는 않습니다.
           바꾸기 전에 먼저 예측해 보세요.
@@ -136,7 +136,7 @@ KV 캐시  = 2 × 층 수 × KV 헤드 수 × 헤드 차원 × 컨텍스트 길�
       </section>
 
       <section id="local-run" className="section">
-        <h3>실제로 띄우기: 두 가지 대표 경로</h3>
+        <h2>실제로 띄우기: 두 가지 대표 경로</h2>
         <p>
           실행기는 여러 가지지만 순서는 같습니다. <b>가중치를 받고, 서버를 띄우고, 요청을 보냅니다.</b>
           아래는 널리 쓰이는 두 도구의 예입니다. 내려받기와 실행은 이 사이트 밖, 여러분의 터미널에서 하는 일입니다.
@@ -186,7 +186,7 @@ OLLAMA_CONTEXT_LENGTH=8192 ollama serve`}</pre>
       </section>
 
       <section id="local-check" className="section">
-        <h3>띄운 뒤 확인할 다섯 가지</h3>
+        <h2>띄운 뒤 확인할 다섯 가지</h2>
         <div className="card padded">
           <ul className="dim" style={{ margin: 0, paddingLeft: 20, lineHeight: 1.9 }}>
             <li>
@@ -213,7 +213,7 @@ OLLAMA_CONTEXT_LENGTH=8192 ollama serve`}</pre>
       </section>
 
       <section id="local-limits" className="section">
-        <h3>실패 사례와 한계</h3>
+        <h2>실패 사례와 한계</h2>
         <div className="callout warn">
           <b>흔한 오해.</b>
           <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.75 }}>
@@ -312,13 +312,13 @@ OLLAMA_CONTEXT_LENGTH=8192 ollama serve`}</pre>
 
 /** 네 조각의 연결. 본문의 번호 목록(1~4)이 같은 내용을 글로 담는다. */
 function LocalStackDiagram() {
-  const box = { fill: '#0d0d12', stroke: 'var(--border-strong)' }
+  const box = { fill: '#070f14', stroke: 'var(--border-strong)' }
   return (
     <div className="loop-cycle hscroll-inner">
       <svg viewBox="0 0 760 150" role="img" aria-label="로컬 실행의 네 조각: 가중치 파일을 실행기가 읽어 메모리에 올리고, 로컬 서버로 열면, 내 프로그램이 요청을 보낸다. 양자화 수준은 파일을 고를 때 정해진다.">
         <defs>
           <marker id="local-stack-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-            <path d="M0,0 L10,5 L0,10 z" fill="#9a9aa8" />
+            <path d="M0,0 L10,5 L0,10 z" fill="#b6bfc4" />
           </marker>
         </defs>
 
@@ -326,7 +326,7 @@ function LocalStackDiagram() {
         <text x={90} y={44} fill="var(--text)" fontSize="13" textAnchor="middle">① 가중치 파일</text>
         <text x={90} y={62} fill="var(--text-mute)" fontSize="10" textAnchor="middle" fontFamily="ui-monospace">가중치 · 토크나이저 · 구성값</text>
 
-        <rect x={210} y={20} width={160} height={58} rx={8} fill="#0b0916" stroke="#7c5cff" />
+        <rect x={210} y={20} width={160} height={58} rx={8} fill="#070f14" stroke="#b8b2fc" />
         <text x={290} y={44} fill="var(--text)" fontSize="13" textAnchor="middle">③ 실행기</text>
         <text x={290} y={62} fill="var(--text-mute)" fontSize="10" textAnchor="middle" fontFamily="ui-monospace">토큰화 · 행렬 곱 · 샘플링</text>
 
@@ -334,18 +334,18 @@ function LocalStackDiagram() {
         <text x={490} y={44} fill="var(--text)" fontSize="13" textAnchor="middle">④ 로컬 서버</text>
         <text x={490} y={62} fill="var(--text-mute)" fontSize="10" textAnchor="middle" fontFamily="ui-monospace">127.0.0.1 · HTTP</text>
 
-        <rect x={610} y={20} width={140} height={58} rx={8} fill="#061a13" stroke="#00ffb0" />
+        <rect x={610} y={20} width={140} height={58} rx={8} fill="#081014" stroke="#43d3e2" />
         <text x={680} y={44} fill="var(--text)" fontSize="13" textAnchor="middle">내 프로그램</text>
         <text x={680} y={62} fill="var(--text-mute)" fontSize="10" textAnchor="middle" fontFamily="ui-monospace">채팅 화면 · 스크립트</text>
 
-        <line x1={170} y1={49} x2={208} y2={49} stroke="#9a9aa8" strokeWidth={1.6} markerEnd="url(#local-stack-arr)" />
-        <line x1={370} y1={49} x2={408} y2={49} stroke="#9a9aa8" strokeWidth={1.6} markerEnd="url(#local-stack-arr)" />
-        <line x1={608} y1={49} x2={572} y2={49} stroke="#9a9aa8" strokeWidth={1.6} markerEnd="url(#local-stack-arr)" />
+        <line x1={170} y1={49} x2={208} y2={49} stroke="#b6bfc4" strokeWidth={1.6} markerEnd="url(#local-stack-arr)" />
+        <line x1={370} y1={49} x2={408} y2={49} stroke="#b6bfc4" strokeWidth={1.6} markerEnd="url(#local-stack-arr)" />
+        <line x1={608} y1={49} x2={572} y2={49} stroke="#b6bfc4" strokeWidth={1.6} markerEnd="url(#local-stack-arr)" />
 
         {/* 양자화: 파일을 고를 때 정해진다 */}
-        <rect x={10} y={102} width={160} height={34} rx={8} fill="#14100a" stroke="#ffb84d" />
+        <rect x={10} y={102} width={160} height={34} rx={8} fill="#081014" stroke="#f2af55" />
         <text x={90} y={123} fill="var(--text)" fontSize="12" textAnchor="middle">② 양자화 수준</text>
-        <line x1={90} y1={102} x2={90} y2={80} stroke="#ffb84d" strokeWidth={1.4} markerEnd="url(#local-stack-arr)" />
+        <line x1={90} y1={102} x2={90} y2={80} stroke="#f2af55" strokeWidth={1.4} markerEnd="url(#local-stack-arr)" />
 
         {/* 실행기가 정하는 것 */}
         <text x={290} y={104} fill="var(--text-dim)" fontSize="10" textAnchor="middle" fontFamily="ui-monospace">여기서 정하는 것:</text>

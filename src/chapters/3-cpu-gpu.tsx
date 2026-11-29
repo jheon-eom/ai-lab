@@ -1,3 +1,4 @@
+import { LabShortcut } from '../components/LabShortcut'
 import { useEffect, useRef, useState } from 'react'
 import { AdvancedSection } from '../components/AdvancedSection'
 import { ChapterHeader } from '../components/ChapterHeader'
@@ -14,6 +15,8 @@ export function CpuGpuChapter() {
         lead="CPU는 무엇이든 처리하는 뛰어난 일꾼 몇 명이고, GPU는 단순한 일만 하는 일꾼 수천 명입니다. 신경망 계산은 같은 곱셈과 덧셈을 엄청나게 많이 반복하는 일이라, 일꾼이 많은 쪽이 훨씬 유리합니다."
       />
 
+      <LabShortcut anchor="cpu-gpu-design" label="직접 살펴보기" />
+
       <LearningObjectives items={[
         'CPU와 GPU의 설계 차이(뛰어난 코어 몇 개 vs 단순한 코어 수천 개)를 한 문장으로 말한다.',
         '어떤 일이 "나눠서 동시에 할 수 있는 일"인지 구분하고, 신경망 계산이 왜 그런 일인지 설명한다.',
@@ -24,7 +27,7 @@ export function CpuGpuChapter() {
       <ChapterTerms ids={['latency', 'bandwidth', 'batch']} />
 
       <section id="cpu-gpu-design" className="section">
-        <h3>일꾼 몇 명 vs 일꾼 수천 명</h3>
+        <h2>일꾼 몇 명 vs 일꾼 수천 명</h2>
         <p>
           앞 장에서 게이트를 쌓아 덧셈기와 곱셈기를 만들었습니다. 이런 회로를 모아 계산을 실제로 수행하는 장치 하나를 <b>코어</b>라고 부릅니다.
           CPU와 GPU는 둘 다 코어의 묶음이고, 다른 점은 <b>어떤 코어를 몇 개 넣었느냐</b>입니다.
@@ -52,7 +55,7 @@ export function CpuGpuChapter() {
       </section>
 
       <section id="cpu-gpu-parallel" className="section">
-        <h3>같은 일을 하는 두 방식</h3>
+        <h2>같은 일을 하는 두 방식</h2>
         <p>
           아래 시뮬레이션은 가로세로 4칸, 모두 16개의 픽셀에 같은 계산을 적용합니다.
           CPU는 한 박자(틱)에 한 칸씩 순서대로, GPU는 한 박자에 16칸을 한꺼번에 처리합니다.
@@ -62,7 +65,7 @@ export function CpuGpuChapter() {
       </section>
 
       <section id="cpu-gpu-why-nn" className="section">
-        <h3>신경망은 왜 GPU에 맞는가</h3>
+        <h2>신경망은 왜 GPU에 맞는가</h2>
         <p>
           일을 나눠서 동시에 하려면 조건이 하나 있습니다. <b>각 조각이 다른 조각의 결과를 기다리지 않아야 합니다.</b>
           위 시뮬레이션의 픽셀이 그렇습니다. 3번 칸의 색을 계산하는 데 2번 칸의 결과가 필요하지 않습니다.
@@ -80,7 +83,7 @@ export function CpuGpuChapter() {
       </section>
 
       <section id="cpu-gpu-numbers" className="section">
-        <h3>숫자로 보면 (대략)</h3>
+        <h2>숫자로 보면 (대략)</h2>
         <p>
           계산 장치의 성능은 흔히 <b>FLOPS</b>로 나타냅니다. 1초에 할 수 있는 소수 계산(곱셈이나 덧셈)의 횟수입니다.
           앞에 붙는 G는 10억, T는 1조입니다. 1,000 GFLOPS는 초당 1조 번, 989 TFLOPS는 초당 989조 번입니다.
@@ -139,7 +142,7 @@ export function CpuGpuChapter() {
           <CoalescingDemo />
         </section>
         <section className="section">
-          <h4>스펙 표를 더 정확히 읽기</h4>
+          <h3>스펙 표를 더 정확히 읽기</h3>
           <p>
             H100의 코어 16,896개는 <b>SM(Streaming Multiprocessor)</b>이라는 단위 132개에 나뉘어 들어 있습니다.
             위 표의 ~989 TFLOPS는 fp16 정밀도, 텐서 코어, 0이 거의 없는 행렬(dense) 기준입니다.
@@ -244,8 +247,8 @@ function ParallelismDemo() {
       </div>
 
       <div className="grid-2" style={{ marginTop: 20 }}>
-        <Grid label={`CPU · ${cpuDone}/${N} 완료`} done={cpuDone} n={N} accent="#ffb84d" />
-        <Grid label={`GPU · ${gpuDone}/${N} 완료`} done={gpuDone} n={N} accent="#00ffb0" />
+        <Grid label={`CPU · ${cpuDone}/${N} 완료`} done={cpuDone} n={N} accent="#f2af55" />
+        <Grid label={`GPU · ${gpuDone}/${N} 완료`} done={gpuDone} n={N} accent="#43d3e2" />
       </div>
 
       <div className="dim" style={{ fontSize: 13, marginTop: 12 }}>
@@ -299,16 +302,16 @@ function WarpDivergenceDemo() {
             title={`thread ${t.i}`}
             style={{
               aspectRatio: '1 / 1',
-              background: t.takesIf ? '#00ffb055' : '#7c5cff55',
-              border: `1px solid ${t.takesIf ? '#00ffb0' : '#7c5cff'}`,
+              background: t.takesIf ? '#43d3e255' : '#b8b2fc55',
+              border: `1px solid ${t.takesIf ? '#43d3e2' : '#b8b2fc'}`,
               borderRadius: 3,
             }}
           />
         ))}
       </div>
       <div className="hstack" style={{ marginTop: 8, fontSize: 12 }}>
-        <span className="chip" style={{ color: '#00ffb0', borderColor: '#00ffb055' }}>Path A · {ifCount}</span>
-        <span className="chip" style={{ color: '#7c5cff', borderColor: '#7c5cff55' }}>Path B · {elseCount}</span>
+        <span className="chip" style={{ color: '#43d3e2', borderColor: '#43d3e255' }}>Path A · {ifCount}</span>
+        <span className="chip" style={{ color: '#b8b2fc', borderColor: '#b8b2fc55' }}>Path B · {elseCount}</span>
       </div>
 
       <div className="mono dim" style={{ fontSize: 11, marginTop: 20, marginBottom: 6 }}>실행 타임라인 (시간 →)</div>
@@ -318,15 +321,15 @@ function WarpDivergenceDemo() {
           {Array.from({ length: cycles / (mode === 'divergent' ? 2 : 1) }, (_, i) => (
             <div key={i} style={{
               flex: 1, height: 22,
-              background: '#00ffb033',
-              border: '1px solid #00ffb055',
+              background: '#43d3e233',
+              border: '1px solid #43d3e255',
               borderRadius: 4,
             }} />
           ))}
           {mode === 'divergent' && Array.from({ length: 4 }, (_, i) => (
             <div key={`idle-a${i}`} style={{
               flex: 1, height: 22,
-              background: '#080808', border: '1px dashed #222', borderRadius: 4,
+              background: '#070f14', border: '1px dashed #2b3a45', borderRadius: 4,
             }} />
           ))}
         </div>
@@ -335,13 +338,13 @@ function WarpDivergenceDemo() {
           {mode === 'divergent' && Array.from({ length: 4 }, (_, i) => (
             <div key={`idle-b${i}`} style={{
               flex: 1, height: 22,
-              background: '#080808', border: '1px dashed #222', borderRadius: 4,
+              background: '#070f14', border: '1px dashed #2b3a45', borderRadius: 4,
             }} />
           ))}
           {mode === 'divergent' && Array.from({ length: 4 }, (_, i) => (
             <div key={i} style={{
               flex: 1, height: 22,
-              background: '#7c5cff33', border: '1px solid #7c5cff55', borderRadius: 4,
+              background: '#b8b2fc33', border: '1px solid #b8b2fc55', borderRadius: 4,
             }} />
           ))}
           {mode === 'convergent' && (
@@ -402,9 +405,9 @@ function CoalescingDemo() {
                 key={i}
                 style={{
                   aspectRatio: '1 / 2',
-                  background: isAccessed ? '#00ffb0' : isInAccessedTx ? '#00ffb022' : '#0a0a0a',
-                  border: (i + 1) % perTx === 0 ? '1px solid #1c1c22' : 'none',
-                  borderRight: (i + 1) % perTx === 0 ? '2px solid #2a2a33' : 'none',
+                  background: isAccessed ? '#43d3e2' : isInAccessedTx ? '#43d3e222' : '#13202a',
+                  border: (i + 1) % perTx === 0 ? '1px solid #1b2429' : 'none',
+                  borderRight: (i + 1) % perTx === 0 ? '2px solid #182737' : 'none',
                 }}
               />
             )
@@ -441,7 +444,7 @@ function Grid({ label, done, n, accent }: { label: string; done: number; n: numb
           gridTemplateColumns: `repeat(${side}, 1fr)`,
           gap: 4,
           padding: 8,
-          background: '#050505',
+          background: '#070f14',
           border: '1px solid var(--border)',
           borderRadius: 10,
         }}
@@ -451,7 +454,7 @@ function Grid({ label, done, n, accent }: { label: string; done: number; n: numb
             key={i}
             style={{
               aspectRatio: '1 / 1',
-              background: i < done ? accent : '#151519',
+              background: i < done ? accent : '#070f14',
               borderRadius: 4,
               transition: 'background 200ms ease',
             }}

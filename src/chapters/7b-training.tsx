@@ -14,8 +14,10 @@ export function TrainingChapter() {
       <ChapterHeader
         eyebrow="07b · 신경망"
         title="학습: 손실 · 기울기 · 경사하강"
-        lead="추론은 가중치를 그대로 쓰는 계산이고, 학습은 그 가중치를 고쳐 가는 과정입니다. 방법은 단순합니다. 문제를 풀게 하고, 틀린 만큼 가중치를 조금 고치고, 이것을 셀 수 없이 반복합니다. LLM이 푸는 문제는 '다음 토큰 맞히기' 하나입니다."
+        lead="추론은 가중치를 그대로 쓰는 계산이고, 학습은 그 가중치를 고쳐 가는 과정입니다. 방법은 단순합니다. 문제를 풀게 하고, 틀린 만큼 가중치를 조금 고치고, 이것을 셀 수 없이 반복합니다. 이 장에서는 텍스트 생성 모델의 기본 사전학습인 '다음 토큰 예측'부터 살펴봅니다."
       />
+
+      <LabShortcut anchor="training-vs-inference" label="학습 vs 추론 실습으로 바로가기" />
 
       <LearningObjectives items={[
         '학습을 "예측 → 손실 → 기울기 → 가중치 수정"의 반복으로 설명하고, 추론과 무엇이 다른지 말한다.',
@@ -23,14 +25,13 @@ export function TrainingChapter() {
         '역전파가 왜 필요한지 말한다: 가중치 수십억 개의 기울기를 한 번에 구하기 위해서다.',
         'LLM의 손실이 "정답 토큰에 준 확률의 −log"임을 알고, 학습 때 뒤 토큰을 가려야 하는 이유를 설명한다.',
         '사전학습 · 지시 튜닝 · 선호 정렬이 각각 무엇을 보고 무엇을 얻는지 구분한다.',
+        '학습 손실과 검증 손실을 비교해 과적합을 알아보고, 데이터 누수가 평가를 왜곡하는 이유를 설명한다.',
       ]} />
 
       <ChapterTerms ids={['training', 'inference', 'loss', 'gradient', 'lr', 'backprop']} />
 
-      <LabShortcut anchor="training-vs-inference" label="학습 vs 추론 실습으로 바로가기" />
-
       <section id="training-idea" className="section">
-        <h3>학습이란: 틀린 만큼 조금씩 고치는 일</h3>
+        <h2>학습이란: 틀린 만큼 조금씩 고치는 일</h2>
         <p>
           뉴런 장에서 <Term id="weight">가중치</Term>를 음향 믹서의 손잡이에 비유했습니다. 손잡이 배치가 바뀌면 같은 입력에도 다른 결과가 나옵니다.
           그런데 LLM에는 손잡이가 수십억 개 있어서 사람이 하나씩 맞출 수 없습니다.
@@ -49,9 +50,9 @@ export function TrainingChapter() {
       </section>
 
       <section id="training-data" className="section">
-        <h3>문제와 정답은 어디서 오나: 학습 데이터</h3>
+        <h2>문제와 정답은 어디서 오나: 학습 데이터</h2>
         <p>
-          LLM이 푸는 문제는 한 가지입니다. <b>앞의 글을 보고 다음에 올 토큰을 맞히는 것</b>입니다.
+          텍스트 생성 모델의 기본 사전학습 문제는 <b>앞의 글을 보고 다음에 올 토큰을 맞히는 것</b>입니다.
           "오늘 날씨가"까지 보여 주고 다음 토큰을 묻는 식입니다. 이 문제는 정답을 따로 만들 필요가 없습니다.
           <b> 사람이 이미 써 놓은 글</b>에 다음 토큰이 그대로 있기 때문입니다.
           학습에 쓰는 이 방대한 글 묶음을 <b>학습 데이터</b>라고 부릅니다. 사람에게 책과 수업 자료가 하는 역할을 LLM에게는 이 글이 합니다.
@@ -84,7 +85,7 @@ export function TrainingChapter() {
       </section>
 
       <section id="training-vs-inference" className="section">
-        <h3>학습 vs 추론 — 무엇이 다른가</h3>
+        <h2>학습 vs 추론 — 무엇이 다른가</h2>
         <p>
           같은 모형·같은 입력으로 <b>추론</b>과 <b>학습</b>이 각각 무엇을 바꾸는지 나란히 확인해 보세요.
           왼쪽 패널은 입력만 바꿉니다(가중치는 그대로). 오른쪽 패널은 정답 토큰을 정해 한 번 학습시키면
@@ -106,14 +107,14 @@ export function TrainingChapter() {
             <ul className="dim" style={{ margin: 0, paddingLeft: 18, lineHeight: 1.9, fontSize: 13 }}>
               <li>예측만 합니다.</li>
               <li>가중치는 <b>고정</b>이고 읽기만 합니다.</li>
-              <li>중간 계산값은 다음 층으로 넘기면 <b>버립니다</b>.</li>
+              <li>역전파용 중간값은 보관하지 않습니다. 다음 토큰에서 다시 쓸 <b>KV 캐시</b> 등은 따로 남깁니다.</li>
             </ul>
           </div>
         </div>
       </section>
 
       <section id="training-sgd" className="section">
-        <h3>손실 → 기울기 → 경사하강</h3>
+        <h2>손실 → 기울기 → 경사하강</h2>
         <p>
           가중치가 하나뿐인 가장 단순한 경우부터 봅니다. 가중치를 w라 하고, <Term id="loss">손실</Term>이
           <span className="mono"> (w − 3)²</span>이라고 합시다. w가 3일 때 손실이 0으로 가장 작고, 3에서 멀어질수록 커집니다.
@@ -134,7 +135,7 @@ export function TrainingChapter() {
       </section>
 
       <section id="training-backprop" className="section">
-        <h3>가중치가 수십억 개일 때: 역전파</h3>
+        <h2>가중치가 수십억 개일 때: 역전파</h2>
         <p>
           실제 모델은 가중치가 수십억 개이고 여러 층으로 쌓여 있습니다. 가중치마다 기울기가 하나씩 필요합니다.
           가중치를 하나씩 조금 바꿔 보며 손실의 변화를 재는 방법은 계산을 수십억 번 해야 해서 쓸 수 없습니다.
@@ -152,7 +153,7 @@ export function TrainingChapter() {
       </section>
 
       <section id="training-loss" className="section">
-        <h3>LLM의 손실: 정답 토큰에 준 확률</h3>
+        <h2>LLM의 손실: 정답 토큰에 준 확률</h2>
         <p>
           LLM은 다음 토큰을 하나로 찍지 않고, 가능한 모든 토큰에 확률을 나눠 줍니다. 손실은 그중 <b>정답 토큰에 준 확률 p</b>만 봅니다.
           손실은 <span className="mono">−log p</span>입니다. p가 1이면 0, 0.5면 약 0.69, 0.01이면 약 4.6입니다.
@@ -163,11 +164,49 @@ export function TrainingChapter() {
           문장 하나는 문제 하나가 아니라 <b>여러 문제</b>입니다. "The cat sat"에서는 "The" 다음, "The cat" 다음, "The cat sat" 다음이 각각 문제입니다.
           학습은 이 문제들의 손실을 한꺼번에 구해 평균을 냅니다.
         </p>
+        <div className="callout">
+          <b>여기서 ‘정답’은 원문에 실제로 나온 토큰입니다.</b> 원문의 주장이 사실이라는 뜻은 아닙니다.
+          다음 토큰을 잘 예측하는 능력과 사실을 확인하는 능력을 구분해야 합니다.
+          학습 자료에 오류나 편향이 있으면 그 패턴도 학습할 수 있습니다.
+        </div>
         <NextTokenLoss />
       </section>
 
+      <section id="training-generalization" className="section">
+        <h2>많이 외웠는가, 처음 보는 문제도 푸는가</h2>
+        <p>
+          연습 문제의 손실만 계속 낮아진다고 좋은 모델이 된 것은 아닙니다.
+          <b>처음 보는 자료에서도 잘 작동하는 능력</b>을 일반화라고 합니다.
+          연습 자료에는 잘 맞지만 새 자료에서는 성능이 나빠지는 현상이 <b>과적합</b>입니다.
+        </p>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: 16 }}>
+          <div className="card">
+            <h3>학습용 · 가중치 수정</h3>
+            <p>이 자료의 손실로 역전파하고 가중치를 바꿉니다.</p>
+          </div>
+          <div className="card">
+            <h3>검증용 · 방법 선택</h3>
+            <p>학습률·학습 횟수·저장 시점을 고릅니다. 이 자료로 역전파하지 않습니다.</p>
+          </div>
+          <div className="card">
+            <h3>시험용 · 마지막 확인</h3>
+            <p>선택을 마친 뒤 한 번 평가합니다. 점수를 보고 계속 고치면 시험용도 검증용이 됩니다.</p>
+          </div>
+        </div>
+        <GeneralizationDecision />
+        <div className="callout">
+          <b>데이터 누수 점검:</b> 같은 문서의 복사본을 학습용과 검증용에 나누면 ‘처음 보는 자료’가 아닙니다.
+          고객별 대화라면 같은 고객을 묶고, 미래를 예측하는 업무라면 시간 순서로 나눠야 할 수 있습니다.
+          중복·유사 문서와 전처리 과정까지 확인한 뒤, 실제 사용 환경과 닮은 자료로 평가하세요.
+        </div>
+        <p className="dim">
+          더 읽기: <a href="https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets" target="_blank" rel="noreferrer">Google ML Crash Course · 데이터 분리</a>,{' '}
+          <a href="https://en.d2l.ai/chapter_linear-regression/generalization.html" target="_blank" rel="noreferrer">Dive into Deep Learning · 일반화</a>.
+        </p>
+      </section>
+
       <section id="training-causal-mask" className="section">
-        <h3>답을 미리 못 보게 가린다 (causal mask)</h3>
+        <h2>답을 미리 못 보게 가린다 (causal mask)</h2>
         <p>
           한 문장의 모든 위치를 한꺼번에 채점하려면 문장 전체를 모델에 넣어야 합니다. 그러면 문제가 하나 생깁니다.
           "The cat" 다음을 맞혀야 하는데, 정답 "sat"이 입력에 이미 들어 있습니다.
@@ -175,14 +214,14 @@ export function TrainingChapter() {
           실제로 글을 쓸 때는 뒤 토큰이 아직 없으므로 완전히 무너집니다.
         </p>
         <p>
-          그래서 각 위치가 <b>자기보다 앞의 토큰만</b> 보도록 뒤를 가립니다. 이 가림막이 causal mask이고, 어텐션 장에서 어떻게 계산되는지 다룹니다.
+          그래서 각 위치가 <b>자기 자신과 앞의 토큰만</b> 보도록 뒤를 가립니다. 이 가림막이 causal mask이고, 어텐션 장에서 어떻게 계산되는지 다룹니다.
           아래 실습에서 mask를 끄면 어떤 일이 생기는지, 그리고 학습과 실제 생성에서 입력이 어떻게 다른지 확인해 보세요.
         </p>
         <TeacherForceVsGen />
       </section>
 
       <section id="training-stages" className="section">
-        <h3>사전학습 · 지시 튜닝 · 선호 정렬 — 단계별 학습</h3>
+        <h2>사전학습 · 지시 튜닝 · 선호 정렬 — 단계별 학습</h2>
         <p>
           우리가 쓰는 채팅 모델은 한 번의 학습으로 만들어지지 않습니다. 먼저 방대한 글로 언어 자체를 익히고,
           그다음 질문에 답하는 형식과 사람이 좋다고 여기는 답의 방향을 차례로 익힙니다.
@@ -194,7 +233,7 @@ export function TrainingChapter() {
             data="수조 토큰"
             loss="다음 토큰 맞히기 (cross-entropy)"
             outcome="언어와 지식이 파라미터에 스며듦. 아직 질문에 답하는 형식은 모름."
-            color="#7c5cff"
+            color="#b8b2fc"
           />
           <Stage
             name="지시 튜닝 (SFT · instruction tuning)"
@@ -202,15 +241,15 @@ export function TrainingChapter() {
             data="수만~수십만 예시"
             loss="같은 손실을 답변 부분에만"
             outcome="user/assistant 대화 형식을 지키고 지시를 따르는 습관."
-            color="#00ffb0"
+            color="#43d3e2"
           />
           <Stage
             name="선호 정렬 (RLHF · DPO 등)"
-            what="(좋은 답, 나쁜 답) 쌍을 보여 주고, 사람이 더 좋다고 한 쪽을 더 자주 내도록 조정합니다."
+            what="선호 데이터로 응답을 조정합니다. RLHF는 보상 모델 등을 이용한 강화학습, DPO는 선호 쌍을 이용한 직접 최적화입니다."
             data="수만~수십만 쌍"
-            loss="두 답을 비교하는 손실"
+            loss="보상 기반 정책 최적화 또는 선호 비교 손실"
             outcome="안전성·유용성·말투 같은 사람의 판단을 반영."
-            color="#ffb84d"
+            color="#f2af55"
           />
           <Stage
             name="추가 학습 (파인튜닝)"
@@ -218,17 +257,17 @@ export function TrainingChapter() {
             data="분야 자료 수억~수십억 토큰"
             loss="위 손실 중 하나"
             outcome="분야 전문성과 문체. 설정에 따라 결과가 크게 흔들릴 수 있음."
-            color="#ff8c5a"
+            color="#fda581"
           />
         </div>
       </section>
 
       <section id="training-cost" className="section">
-        <h3>왜 학습은 추론보다 훨씬 무거운가</h3>
+        <h2>왜 학습은 추론보다 훨씬 무거운가</h2>
         <ul style={{ color: 'var(--text-dim)', lineHeight: 1.9, paddingLeft: 20, maxWidth: 780 }}>
           <li><b>기울기도 저장해야 합니다.</b> 가중치마다 기울기가 하나씩 있으므로, 가중치와 같은 개수의 숫자가 더 필요합니다.</li>
-          <li><b>중간 계산값을 버리지 못합니다.</b> 역전파가 거슬러 올라갈 때 각 층의 중간값을 다시 쓰기 때문에, 끝날 때까지 전부 보관합니다.</li>
-          <li><b>반복 횟수가 많습니다.</b> 추론은 질문 하나에 답 하나를 만들면 끝나지만, 학습은 수조 토큰을 여러 번 훑습니다.</li>
+          <li><b>중간 계산값을 버리지 못합니다.</b> 역전파가 거슬러 올라갈 때 각 층의 중간값을 다시 쓰기 때문에, 보관하거나, 메모리를 아끼기 위해 일부를 나중에 재계산합니다.</li>
+          <li><b>반복 횟수가 많습니다.</b> 추론은 질문 하나에 답 하나를 만들면 끝나지만, 대규모 사전학습은 방대한 토큰을 처리하며, 규모와 반복 횟수는 학습 계획에 따라 달라집니다.</li>
         </ul>
         <p>
           그래서 같은 모델이라도 학습에는 추론의 몇 배에서 십수 배의 메모리가 들고, 여러 대의 GPU를 묶어야 합니다.
@@ -247,16 +286,18 @@ export function TrainingChapter() {
             <b>메모리 부담 감각</b> (fp16 기준):
             <ul style={{ margin: '8px 0 0', paddingLeft: 18, lineHeight: 1.8 }}>
               <li>가중치: params × 2 bytes</li>
-              <li>기울기: params × 2 bytes (모든 파라미터마다 하나씩)</li>
+              <li>기울기: params × 2~4 bytes (저장 정밀도에 따라 다름)</li>
+              <li>fp32 원본 가중치를 별도로 유지하는 구성: params × 4 bytes 추가</li>
               <li>Adam optimizer state: params × 8 bytes (fp32 m, v 두 개). 가중치를 얼마나 옮길지 정하는 데 쓰는, 파라미터마다 따로 기억하는 값입니다.</li>
               <li>활성값(역전파에 쓰려고 보관): 시퀀스·배치·층 수에 비례해 <b>수십~수백 GB</b></li>
             </ul>
-            <b>합쳐서 대략 파라미터의 12~20배</b> 메모리가 필요합니다. 그래서 대형 모델 학습은 곧바로 멀티 GPU/노드 · ZeRO/FSDP · activation checkpointing 등의 이야기로 갑니다.
-            추론에 필요한 것은 가중치 + KV 캐시 + 활성값뿐이라, 같은 모델도 <b>학습보다 추론이 훨씬 저렴</b>합니다.
+            <b>위 예시 구성은 파라미터당 12~18 bytes에 활성값·작업 공간이 추가</b>됩니다. 파라미터 개수에 바이트를 곱하는 계산이며, fp16 가중치 메모리의 12~18배라는 뜻은 아닙니다. 그래서 대형 모델 학습은 곧바로 멀티 GPU/노드 · ZeRO/FSDP · activation checkpointing 등의 이야기로 갑니다.
+            추론에서는 역전파용 기울기와 optimizer state가 필요하지 않습니다. 실제 메모리는 배치·문맥 길이·분산 방식까지 함께 봐야 합니다.
+            {' '}<a href="https://huggingface.co/docs/transformers/v4.33.2/model_memory_anatomy" target="_blank" rel="noreferrer">계산 근거: Hugging Face · 학습 메모리 구성</a>.
           </div>
           <p>
             결과의 재현성도 다릅니다. 학습은 배치·시퀀스 길이·데이터를 섞는 순서가 결과에 영향을 줍니다.
-            추론의 계산은 같은 입력·같은 배치에서 결정적이고, 마지막에 토큰을 뽑는 단계(sampling)만 무작위입니다.
+            추론에서도 샘플링의 난수, 비결정적 연산, 하드웨어·정밀도·배치 구성 차이가 결과에 영향을 줄 수 있습니다. 같은 시드만으로 모든 환경의 결과가 같아지지는 않습니다.
           </p>
         </section>
       </AdvancedSection>
@@ -271,17 +312,21 @@ export function TrainingChapter() {
           <div className="callout">
             <b>Teacher forcing</b>: 학습 중에는 매 위치의 입력으로 모델이 방금 뽑은 토큰이 아니라 <b>데이터셋의 정답 토큰</b>을 씁니다.
             이렇게 하면 causal mask 아래에서 모든 위치의 손실을 <b>한 번의 forward로 병렬 계산</b>할 수 있어 한 스텝이 훨씬 저렴해집니다.
-            각 위치의 손실에 대한 기울기는 <b>정상적으로 역전파</b>되어 그 위치까지의 모든 가중치를 업데이트합니다 — 뒤로 전파가 없다는 뜻이 아니에요.
+            각 위치의 손실에 대한 기울기는 <b>정상적으로 역전파</b>되어 여러 위치에서 공유하는 가중치에 합쳐집니다 — 뒤로 전파가 없다는 뜻이 아니에요.
             다만 학습 때는 <b>이전 예측 오류가 뒤 입력에 누적</b>되지 않지만 실제 추론에서는 누적되므로 학습·추론 분포 차이(<b>exposure bias</b>)가 생깁니다.
           </div>
           <div className="callout warn">
             <b>SFT/RLHF는 exposure bias 해소용이 아닙니다.</b>
             <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.75 }}>
               <li><b>Instruction tuning (SFT)</b>: 사람이 만든 (지시, 답변) 쌍으로 <b>다음 토큰 예측을 계속</b>하되, 손실을 <b>답변 부분에만</b> 걸어 <b>지시를 따르는 습관과 채팅 형식</b>을 학습시킵니다. 여전히 teacher forcing 방식으로 훈련합니다.</li>
-              <li><b>RLHF / DPO</b>: (좋은 답, 나쁜 답) 비교 데이터로 <b>사람 선호에 가까운 응답을 더 자주 만들도록 정렬</b>합니다. 안전성·유용성·톤 같은 사람 판단을 반영하는 것이 목적이고, exposure bias 해소는 부수적 효과에 가깝습니다. 손실은 Bradley-Terry 모형이나 DPO 같은 선호 비교 손실을 씁니다.</li>
-              <li>노출 편향 자체를 완화하려는 별도 기법(scheduled sampling, minimum-risk training 등)은 존재하지만, 최근 오픈 LLM 학습 파이프라인의 SFT/RLHF와는 목적이 다릅니다.</li>
+              <li><b>RLHF / DPO</b>: (좋은 답, 나쁜 답) 비교 데이터로 <b>사람 선호에 가까운 응답을 더 자주 만들도록 정렬</b>합니다. 안전성·유용성·톤 같은 사람 판단을 반영하는 것이 목적이고, exposure bias 해소는 부수적 효과에 가깝습니다. RLHF의 보상 모델은 선호 비교로 학습할 수 있지만, 응답 모델은 그 보상을 이용해 별도로 최적화합니다. DPO는 선호 쌍에서 응답 모델을 직접 최적화합니다.</li>
+              <li>노출 편향 자체를 완화하려는 별도 기법(scheduled sampling, minimum-risk training 등)은 존재하지만, SFT와 선호 정렬을 그 목적만으로 설명할 수는 없습니다.</li>
             </ul>
           </div>
+          <p className="dim">
+            원 논문: <a href="https://arxiv.org/abs/2203.02155" target="_blank" rel="noreferrer">InstructGPT · RLHF 학습 절차</a>,{' '}
+            <a href="https://arxiv.org/abs/2305.18290" target="_blank" rel="noreferrer">DPO · 직접 선호 최적화</a>.
+          </p>
         </section>
       </AdvancedSection>
 
@@ -299,7 +344,7 @@ export function TrainingChapter() {
             q: 'LLM의 손실을 정답 토큰의 확률 p에 대해 −log p로 잡으면 어떤 성질이 생기는가?',
             options: ['p와 상관없이 손실이 일정하다', '정답에 낮은 확률을 줄수록, 곧 자신 있게 틀릴수록 손실이 가파르게 커진다', '정답을 맞히면 손실이 커진다', '손실이 항상 0과 1 사이에 있다'],
             answer: 1,
-            explain: 'p가 1이면 손실 0, p가 0에 가까워지면 손실이 한없이 커집니다. 자신 있게 틀린 경우에 가중치가 가장 크게 고쳐집니다.',
+            explain: 'p가 1이면 손실 0, p가 0에 가까워지면 손실이 한없이 커집니다. 다만 실제 가중치 변화량은 손실값 자체가 아니라 기울기·학습률·최적화 방식에 의해 정해집니다.',
             review: { label: 'LLM의 손실: 정답 토큰에 준 확률', href: 'training-loss' },
           },
           {
@@ -312,6 +357,36 @@ export function TrainingChapter() {
         ]}
       />
     </>
+  )
+}
+
+// 판단 연습을 위한 고정 예시. 실제 모델을 학습하거나 측정한 결과가 아닙니다.
+function GeneralizationDecision() {
+  const [selected, setSelected] = useState<number | null>(null)
+  const checkpoints = [
+    { step: '1차 저장', train: '1.80', validation: '1.90', feedback: '학습용과 검증용 모두 손실이 높습니다. 2차에서는 두 손실이 함께 낮아지므로 더 나은 후보가 있습니다.' },
+    { step: '2차 저장', train: '0.90', validation: '1.10', feedback: '이 세 후보 중에서는 2차가 적절합니다. 검증 손실이 가장 낮습니다. 선택한 모델은 따로 남긴 시험 자료와 실제 업무 지표로 마지막에 확인합니다.' },
+    { step: '3차 저장', train: '0.40', validation: '1.50', feedback: '학습 손실은 더 낮지만 검증 손실은 다시 올랐습니다. 과적합을 의심할 신호입니다. 이 예시에서는 검증 손실이 더 낮은 2차를 선택합니다.' },
+  ]
+  return (
+    <div className="card padded" style={{ marginTop: 20 }}>
+      <h3>판단 연습 · 어느 시점의 모델을 고를까요?</h3>
+      <p className="dim">같은 검증 자료로 비교한 교육용 예시입니다. 두 손실 모두 낮을수록 좋습니다.</p>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: 16 }} role="group" aria-label="검증 손실로 저장 시점 선택">
+        {checkpoints.map((checkpoint, index) => (
+          <button key={checkpoint.step} type="button" aria-pressed={selected === index}
+            onClick={() => setSelected(index)} className={selected === index ? 'primary' : ''}
+            style={{ display: 'grid', gap: 6, padding: 16, textAlign: 'left', whiteSpace: 'normal' }}>
+            <b>{checkpoint.step}</b>
+            <span>학습 손실 {checkpoint.train}</span>
+            <span>검증 손실 {checkpoint.validation}</span>
+          </button>
+        ))}
+      </div>
+      <div role="status" aria-live="polite" aria-atomic="true" style={{ marginTop: 16 }}>
+        {selected === null ? '손실을 비교하고 저장 시점을 선택해 보세요.' : checkpoints[selected].feedback}
+      </div>
+    </div>
   )
 }
 
@@ -392,25 +467,25 @@ function SGDDemo() {
 
       <div className="hscroll-inner diagram-scroll">
         <svg role="img" aria-label="손실 곡선 위에서 가중치가 최솟값 쪽으로 이동하는 경로" viewBox={`0 0 ${W} ${H}`} style={{ minWidth: 540, width: '100%', maxWidth: 720 }}>
-          <line x1={padL} y1={H - padB} x2={W - padR} y2={H - padB} stroke="#2a2a33" />
-          <line x1={toX(3)} y1={padT} x2={toX(3)} y2={H - padB} stroke="#7c5cff44" strokeDasharray="3 4" />
-          <text x={toX(3) + 4} y={padT + 12} fill="#a08bff" fontSize="10" fontFamily="ui-monospace">min at w=3</text>
-          <path d={curve} fill="none" stroke="#00ffb0" strokeWidth="2" />
+          <line x1={padL} y1={H - padB} x2={W - padR} y2={H - padB} stroke="#182737" />
+          <line x1={toX(3)} y1={padT} x2={toX(3)} y2={H - padB} stroke="#b8b2fc44" strokeDasharray="3 4" />
+          <text x={toX(3) + 4} y={padT + 12} fill="#bbaffd" fontSize="10" fontFamily="ui-monospace">min at w=3</text>
+          <path d={curve} fill="none" stroke="#43d3e2" strokeWidth="2" />
           {history.map((h, i) => (
             <g key={i}>
-              <circle cx={toX(h)} cy={toY(f(h))} r={i === history.length - 1 ? 6 : 3} fill={i === history.length - 1 ? '#ffb84d' : '#5bffc9'} />
+              <circle cx={toX(h)} cy={toY(f(h))} r={i === history.length - 1 ? 6 : 3} fill={i === history.length - 1 ? '#f2af55' : '#43d3e2'} />
               {i > 0 && (
                 <line
                   x1={toX(history[i - 1])} y1={toY(f(history[i - 1]))}
                   x2={toX(h)} y2={toY(f(h))}
-                  stroke="#5bffc966" strokeWidth="1"
+                  stroke="#43d3e266" strokeWidth="1"
                 />
               )}
             </g>
           ))}
           {/* axis labels */}
-          <text x={W - padR - 4} y={H - padB + 14} fill="#85858f" fontSize="10" textAnchor="end" fontFamily="ui-monospace">w</text>
-          <text x={padL + 4} y={padT + 10} fill="#85858f" fontSize="10" fontFamily="ui-monospace">loss</text>
+          <text x={W - padR - 4} y={H - padB + 14} fill="#b0b8bd" fontSize="10" textAnchor="end" fontFamily="ui-monospace">w</text>
+          <text x={padL + 4} y={padT + 10} fill="#b0b8bd" fontSize="10" fontFamily="ui-monospace">loss</text>
         </svg>
       </div>
 
@@ -494,11 +569,11 @@ function BackpropTiny() {
     { title: '순전파 2/4', detail: `h = σ(zh) = σ(${zh.toFixed(2)}) = ${h.toFixed(3)}`, color: 'var(--accent)' },
     { title: '순전파 3/4', detail: `ŷ = w₂·h = ${w2.toFixed(2)}·${h.toFixed(2)} = ${y.toFixed(3)}`, color: 'var(--accent)' },
     { title: '순전파 4/4', detail: `L = ½(ŷ − target)² = ½(${y.toFixed(2)}−${target.toFixed(2)})² = ${loss.toFixed(4)}`, color: 'var(--accent)' },
-    { title: '역전파 1/5', detail: `∂L/∂ŷ = ŷ − target = ${dLoss_dy.toFixed(3)}   (손실 노드에서 출발)`, color: '#a08bff' },
-    { title: '역전파 2/5', detail: `∂L/∂w₂ = (∂L/∂ŷ)·h = ${dLoss_dy.toFixed(3)}·${h.toFixed(2)} = ${dLoss_dw2.toFixed(4)}   ⟵ w₂ 가중치 기울기`, color: '#a08bff' },
-    { title: '역전파 3/5', detail: `∂L/∂h = (∂L/∂ŷ)·w₂ = ${dLoss_dy.toFixed(3)}·${w2.toFixed(2)} = ${dLoss_dh.toFixed(3)}   (곱셈의 다른 쪽으로 전달)`, color: '#a08bff' },
-    { title: '역전파 4/5', detail: `∂L/∂zh = (∂L/∂h)·σ'(zh) = ${dLoss_dh.toFixed(3)}·${dSigmoid(zh).toFixed(3)} = ${dLoss_dzh.toFixed(4)}   (σ의 국소 미분)`, color: '#a08bff' },
-    { title: '역전파 5/5', detail: `∂L/∂w₁ = (∂L/∂zh)·x = ${dLoss_dzh.toFixed(3)}·${x.toFixed(2)} = ${dLoss_dw1.toFixed(4)}   ⟵ w₁ 가중치 기울기 (여러 미분이 곱해진 결과)`, color: '#a08bff' },
+    { title: '역전파 1/5', detail: `∂L/∂ŷ = ŷ − target = ${dLoss_dy.toFixed(3)}   (손실 노드에서 출발)`, color: '#bbaffd' },
+    { title: '역전파 2/5', detail: `∂L/∂w₂ = (∂L/∂ŷ)·h = ${dLoss_dy.toFixed(3)}·${h.toFixed(2)} = ${dLoss_dw2.toFixed(4)}   ⟵ w₂ 가중치 기울기`, color: '#bbaffd' },
+    { title: '역전파 3/5', detail: `∂L/∂h = (∂L/∂ŷ)·w₂ = ${dLoss_dy.toFixed(3)}·${w2.toFixed(2)} = ${dLoss_dh.toFixed(3)}   (곱셈의 다른 쪽으로 전달)`, color: '#bbaffd' },
+    { title: '역전파 4/5', detail: `∂L/∂zh = (∂L/∂h)·σ'(zh) = ${dLoss_dh.toFixed(3)}·${dSigmoid(zh).toFixed(3)} = ${dLoss_dzh.toFixed(4)}   (σ의 국소 미분)`, color: '#bbaffd' },
+    { title: '역전파 5/5', detail: `∂L/∂w₁ = (∂L/∂zh)·x = ${dLoss_dzh.toFixed(3)}·${x.toFixed(2)} = ${dLoss_dw1.toFixed(4)}   ⟵ w₁ 가중치 기울기 (여러 미분이 곱해진 결과)`, color: '#bbaffd' },
     { title: '가중치 갱신', detail: `w₁: ${w1.toFixed(3)} → ${nextW1.toFixed(3)}   ·   w₂: ${w2.toFixed(3)} → ${nextW2.toFixed(3)}   (Apply 전까지는 미적용)`, color: 'var(--warn)' },
   ]
 
@@ -528,11 +603,11 @@ function BackpropTiny() {
     return 'idle'
   }
   const strokeFor = (s: EdgeState) =>
-    s === 'bwdActive' ? '#a08bff' :
-    s === 'bwdDone'   ? '#7c5cff' :
+    s === 'bwdActive' ? '#bbaffd' :
+    s === 'bwdDone'   ? '#b8b2fc' :
     s === 'fwdActive' ? 'var(--accent)' :
-    s === 'fwdDone'   ? '#00ffb066' :
-    '#2a2a33'
+    s === 'fwdDone'   ? '#43d3e266' :
+    '#182737'
   const widthFor  = (s: EdgeState) => (s === 'bwdActive' || s === 'fwdActive' ? 3.2 : 1.6)
 
   // 메인 경로 에지 (수평)
@@ -550,16 +625,16 @@ function BackpropTiny() {
   ]
 
   function nodeFill(kind: 'input' | 'inter' | 'loss' | 'weight' | 'const', updated: boolean) {
-    if (updated) return '#3a2a10'
-    if (kind === 'loss') return '#0d1512'
-    if (kind === 'weight') return '#1a0e14'
-    return '#0d0d12'
+    if (updated) return '#281e08'
+    if (kind === 'loss') return '#081014'
+    if (kind === 'weight') return '#070f14'
+    return '#070f14'
   }
   function nodeStroke(kind: 'input' | 'inter' | 'loss' | 'weight' | 'const', updated: boolean) {
     if (updated) return 'var(--warn)'
     if (kind === 'loss') return 'var(--accent)'
-    if (kind === 'weight') return '#a08bff'
-    if (kind === 'const') return '#85858f'
+    if (kind === 'weight') return '#bbaffd'
+    if (kind === 'const') return '#b0b8bd'
     return 'var(--border-strong)'
   }
 
@@ -579,7 +654,7 @@ function BackpropTiny() {
           <button onClick={goPrev} disabled={gStep === 0}>◀ prev</button>
           <button className="primary" onClick={goNext} disabled={gStep === 10}>next ▶</button>
           {gStep === 10 && (
-            <button className="primary" onClick={applyUpdate} style={{ background: 'var(--warn)', color: '#1b1103' }}>
+            <button className="primary" onClick={applyUpdate} style={{ background: 'var(--warn)', color: '#081014' }}>
               ✔ Apply w 갱신
             </button>
           )}
@@ -587,9 +662,9 @@ function BackpropTiny() {
       </div>
 
       <div className="hstack" style={{ marginBottom: 10, gap: 6, flexWrap: 'wrap' }}>
-        <span className="chip" style={{ background: phase === 'forward' ? '#0d1512' : 'transparent', color: phase === 'forward' ? 'var(--accent)' : 'var(--text-dim)' }}>순전파</span>
-        <span className="chip" style={{ background: phase === 'backward' ? '#1a1424' : 'transparent', color: phase === 'backward' ? '#a08bff' : 'var(--text-dim)' }}>역전파</span>
-        <span className="chip" style={{ background: phase === 'update' ? '#241708' : 'transparent', color: phase === 'update' ? 'var(--warn)' : 'var(--text-dim)' }}>갱신</span>
+        <span className="chip" style={{ background: phase === 'forward' ? '#081014' : 'transparent', color: phase === 'forward' ? 'var(--accent)' : 'var(--text-dim)' }}>순전파</span>
+        <span className="chip" style={{ background: phase === 'backward' ? '#261c33' : 'transparent', color: phase === 'backward' ? '#bbaffd' : 'var(--text-dim)' }}>역전파</span>
+        <span className="chip" style={{ background: phase === 'update' ? '#080f14' : 'transparent', color: phase === 'update' ? 'var(--warn)' : 'var(--text-dim)' }}>갱신</span>
         <span className="mute" style={{ fontSize: 12 }}>step {gStep} / 10</span>
       </div>
 
@@ -607,19 +682,19 @@ function BackpropTiny() {
                 <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)" />
               </marker>
               <marker id="arr-fwd-dim" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M0,0 L10,5 L0,10 z" fill="#00ffb066" />
+                <path d="M0,0 L10,5 L0,10 z" fill="#43d3e266" />
               </marker>
               <marker id="arr-bwd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                <path d="M0,0 L10,5 L0,10 z" fill="#a08bff" />
+                <path d="M0,0 L10,5 L0,10 z" fill="#bbaffd" />
               </marker>
               <marker id="arr-bwd-dim" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M0,0 L10,5 L0,10 z" fill="#7c5cff" />
+                <path d="M0,0 L10,5 L0,10 z" fill="#b8b2fc" />
               </marker>
             </defs>
   
             {/* 배경 가이드 */}
-            <text x={10} y={16} fill="#85858f" fontSize="10" fontFamily="ui-monospace">forward →</text>
-            <text x={10} y={252} fill="#85858f" fontSize="10" fontFamily="ui-monospace">← backward</text>
+            <text x={10} y={16} fill="#b0b8bd" fontSize="10" fontFamily="ui-monospace">forward →</text>
+            <text x={10} y={252} fill="#b0b8bd" fontSize="10" fontFamily="ui-monospace">← backward</text>
   
             {/* 입력 에지 (세로) */}
             {inputEdges.map((e) => {
@@ -642,7 +717,7 @@ function BackpropTiny() {
                   {e.label && (st === 'bwdActive' || st === 'bwdDone') && (
                     <text
                       x={e.from.cx + 8} y={(y1 + y2) / 2 + 4}
-                      fill={st === 'bwdActive' ? '#c8b8ff' : '#a08bff'}
+                      fill={st === 'bwdActive' ? '#bbaffd' : '#bbaffd'}
                       fontSize="10" fontFamily="ui-monospace"
                     >
                       {e.label}
@@ -673,7 +748,7 @@ function BackpropTiny() {
                   {/* op 라벨 (에지 위) */}
                   <text
                     x={(x1 + x2) / 2} y={yl - 12}
-                    fill={st === 'fwdActive' ? 'var(--accent)' : st === 'fwdDone' ? '#00ffb0aa' : '#85858f'}
+                    fill={st === 'fwdActive' ? 'var(--accent)' : st === 'fwdDone' ? '#43d3e2aa' : '#b0b8bd'}
                     fontSize="11" fontFamily="ui-monospace" textAnchor="middle"
                   >
                     {e.op}
@@ -682,7 +757,7 @@ function BackpropTiny() {
                   {(st === 'fwdActive' || st === 'fwdDone' || st === 'bwdActive' || st === 'bwdDone') && (
                     <text
                       x={(x1 + x2) / 2} y={yl - 2}
-                      fill={st === 'fwdActive' ? 'var(--accent)' : '#00ffb088'}
+                      fill={st === 'fwdActive' ? 'var(--accent)' : '#43d3e288'}
                       fontSize="10" fontFamily="ui-monospace" textAnchor="middle"
                     >
                       {e.fwdVal}
@@ -692,7 +767,7 @@ function BackpropTiny() {
                   {e.bwdVal && (st === 'bwdActive' || st === 'bwdDone') && (
                     <text
                       x={(x1 + x2) / 2} y={yl + 20}
-                      fill={st === 'bwdActive' ? '#c8b8ff' : '#a08bff'}
+                      fill={st === 'bwdActive' ? '#bbaffd' : '#bbaffd'}
                       fontSize="10" fontFamily="ui-monospace" textAnchor="middle"
                     >
                       {e.bwdVal}
@@ -737,7 +812,7 @@ function BackpropTiny() {
           marginTop: 8,
           padding: '10px 12px',
           borderLeft: `3px solid ${cur.color}`,
-          background: '#0a0a0f',
+          background: '#070f14',
           borderRadius: 6,
           fontSize: 12,
           lineHeight: 1.7,
@@ -767,10 +842,10 @@ function BackpropTiny() {
             <div>ŷ  = w2·h = <b>{y.toFixed(3)}</b></div>
             <div className="accent">L = ½(ŷ−t)² = <b>{loss.toFixed(4)}</b></div>
             <div style={{ marginTop: 6, color: 'var(--text-dim)' }}>∂L/∂ŷ = <b>{dLoss_dy.toFixed(3)}</b></div>
-            <div style={{ color: 'var(--text-dim)' }}>∂L/∂w₂ = <b style={{ color: '#c8b8ff' }}>{dLoss_dw2.toFixed(4)}</b></div>
+            <div style={{ color: 'var(--text-dim)' }}>∂L/∂w₂ = <b style={{ color: '#bbaffd' }}>{dLoss_dw2.toFixed(4)}</b></div>
             <div style={{ color: 'var(--text-dim)' }}>∂L/∂h  = <b>{dLoss_dh.toFixed(3)}</b></div>
             <div style={{ color: 'var(--text-dim)' }}>∂L/∂zh = <b>{dLoss_dzh.toFixed(4)}</b></div>
-            <div style={{ color: 'var(--text-dim)' }}>∂L/∂w₁ = <b style={{ color: '#c8b8ff' }}>{dLoss_dw1.toFixed(4)}</b></div>
+            <div style={{ color: 'var(--text-dim)' }}>∂L/∂w₁ = <b style={{ color: '#bbaffd' }}>{dLoss_dw1.toFixed(4)}</b></div>
           </div>
         </div>
       </div>
@@ -864,7 +939,7 @@ function TeacherForceVsGen() {
                 padding: '6px 4px', fontSize: 12,
                 border: '1px solid',
                 borderColor: leakSrc ? 'var(--danger)' : active ? 'var(--accent)' : visible ? 'var(--border-strong)' : 'var(--border)',
-                background: leakSrc ? '#2a1018' : active ? '#0d1512' : visible ? '#0a0a0f' : '#050508',
+                background: leakSrc ? '#311921' : active ? '#081014' : visible ? '#070f14' : '#070f14',
                 color: visible ? 'var(--text)' : 'var(--text-mute)',
                 borderRadius: 6,
                 textAlign: 'center',
@@ -886,7 +961,7 @@ function TeacherForceVsGen() {
             style={{
               padding: '6px 4px', fontSize: 12, textAlign: 'center',
               color: pos === i ? 'var(--accent)' : 'var(--text-dim)',
-              background: pos === i ? '#0d1512' : 'transparent',
+              background: pos === i ? '#081014' : 'transparent',
               border: '1px solid var(--border)', borderRadius: 6,
             }}
           >
@@ -896,10 +971,10 @@ function TeacherForceVsGen() {
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: `repeat(${N}, minmax(0, 1fr))`, gap: 6, marginBottom: 4 }}>
         {tfLosses.map((l, i) => (
-          <div key={i} style={{ position: 'relative', height: 8, background: '#0a0a0a', borderRadius: 3, overflow: 'hidden' }} title={`위치 ${i} 손실 ${l.toFixed(2)}`}>
+          <div key={i} style={{ position: 'relative', height: 8, background: '#13202a', borderRadius: 3, overflow: 'hidden' }} title={`위치 ${i} 손실 ${l.toFixed(2)}`}>
             <div style={{
               width: `${Math.min(100, l * 140)}%`, height: '100%',
-              background: pos === i ? 'var(--accent)' : '#7c5cff88',
+              background: pos === i ? 'var(--accent)' : '#b8b2fc88',
             }} />
           </div>
         ))}
@@ -909,7 +984,7 @@ function TeacherForceVsGen() {
       </div>
 
       {/* mask 상태 요약 */}
-      <div className="mono" style={{ fontSize: 11, marginTop: 8, padding: '8px 10px', background: '#0a0a0f', borderRadius: 6, borderLeft: `3px solid ${maskOn ? 'var(--accent)' : 'var(--danger)'}` }}>
+      <div className="mono" style={{ fontSize: 11, marginTop: 8, padding: '8px 10px', background: '#070f14', borderRadius: 6, borderLeft: `3px solid ${maskOn ? 'var(--accent)' : 'var(--danger)'}` }}>
         위치 {pos}에서 볼 수 있는 과거 입력: {tfInputs.slice(0, pos + 1).map((t, i) => (
           <span key={i} className="chip" style={{ padding: '1px 6px', fontSize: 11, marginRight: 3 }}>{t}</span>
         ))}
@@ -953,7 +1028,7 @@ function TeacherForceVsGen() {
                 padding: '6px 4px', fontSize: 12, textAlign: 'center',
                 border: '1px solid',
                 borderColor: inputFromFlip ? 'var(--danger)' : 'var(--border-strong)',
-                background: inputFromFlip ? '#1e0a12' : '#0a0a0f',
+                background: inputFromFlip ? '#070f14' : '#070f14',
                 borderRadius: 6,
               }}
             >
@@ -1101,7 +1176,7 @@ function NextTokenLoss() {
               fontSize: 12,
               textAlign: 'center',
               color: i < targets.length ? (pos === i ? 'var(--accent)' : 'var(--text-dim)') : 'var(--text-mute)',
-              background: pos === i ? '#0d1512' : 'transparent',
+              background: pos === i ? '#081014' : 'transparent',
               border: '1px solid var(--border)',
               borderRadius: 6,
             }}
@@ -1121,8 +1196,8 @@ function NextTokenLoss() {
           return (
             <div key={w} style={{ display: 'grid', gridTemplateColumns: '80px 1fr 70px', gap: 10, alignItems: 'center' }}>
               <span className="mono" style={{ fontSize: 12, color: isTarget ? 'var(--accent)' : 'var(--text)' }}>{w}</span>
-              <div style={{ height: 14, background: '#0a0a0a', borderRadius: 4, overflow: 'hidden' }}>
-                <div style={{ width: `${p * 100}%`, height: '100%', background: isTarget ? 'var(--accent)' : '#7c5cff77' }} />
+              <div style={{ height: 14, background: '#13202a', borderRadius: 4, overflow: 'hidden' }}>
+                <div style={{ width: `${p * 100}%`, height: '100%', background: isTarget ? 'var(--accent)' : '#b8b2fc77' }} />
               </div>
               <span className="mono mute" style={{ fontSize: 11, textAlign: 'right' }}>
                 {(p * 100).toFixed(1)}%

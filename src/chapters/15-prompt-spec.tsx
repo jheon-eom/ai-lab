@@ -15,6 +15,8 @@ export function PromptSpecChapter() {
         lead="'문서를 요약해줘'만으로는 좋은 결과가 잘 나오지 않습니다. 목표·입력·제약·완료 기준·불확실성 처리 다섯 요소로 요청을 분해해 모델이 무엇을 만들어야 하는지 명확히 지정합니다."
       />
 
+      <LabShortcut anchor="prompt-spec-lab" label="다섯 요소 편집 실습으로 바로가기" />
+
       <LearningObjectives
         items={[
           '다섯 명세 요소를 각각 한 문장 이상 채워 팀 문서 요약 프롬프트를 작성한다.',
@@ -25,10 +27,8 @@ export function PromptSpecChapter() {
 
       <ChapterTerms ids={['task-spec', 'few-shot', 'eval-set', 'regression']} />
 
-      <LabShortcut anchor="prompt-spec-lab" label="다섯 요소 편집 실습으로 바로가기" />
-
       <section id="prompt-spec-intro" className="section">
-        <h3>왜 명세인가</h3>
+        <h2>왜 명세인가</h2>
         <p>
           같은 문서라도 <b>"요약해줘"</b>와 <b>"결정 사항·담당자·기한을 JSON으로 정리하고 자료에 없으면 확인 불가로 표시해줘"</b>는 완전히 다른 요청입니다.
           모델은 학습된 <Term id="weight">가중치</Term>가 그대로인 상태에서 프롬프트만 바뀐 것을 처리하기 때문에,
@@ -51,7 +51,7 @@ export function PromptSpecChapter() {
       </section>
 
       <section id="prompt-spec-lab" className="section">
-        <h3>실습 · 다섯 요소를 편집하고 A/B를 비교하기</h3>
+        <h2>실습 · 다섯 요소를 편집하고 A/B를 비교하기</h2>
         <p>
           두 개의 사전 정의된 <b>기준안</b>이 제공됩니다. A는 목표와 형식만 있는 최소 프롬프트, B는 다섯 요소를 채우고
           few-shot을 3개 넣은 과장된 프롬프트입니다. 다음 장(C2)에서 이 두 기준안을 12개 사례에 적용한 결과를 실제로 비교합니다.
@@ -65,7 +65,7 @@ export function PromptSpecChapter() {
       </section>
 
       <section id="prompt-spec-limits" className="section">
-        <h3>실패 사례와 한계</h3>
+        <h2>실패 사례와 한계</h2>
         <div className="callout warn">
           <b>흔한 오해.</b>
           <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.75 }}>

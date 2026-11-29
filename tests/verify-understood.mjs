@@ -14,7 +14,7 @@ await page.addInitScript(() => {
 })
 
 await page.goto(`${BASE}/#memory`, { waitUntil: 'networkidle' })
-await page.waitForSelector('.chapter-header h2', { timeout: 5000 })
+await page.waitForSelector('.chapter-header h1', { timeout: 5000 })
 await page.waitForTimeout(400)
 
 // Scroll to bottom of content pane to reach Quiz

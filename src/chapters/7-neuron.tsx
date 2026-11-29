@@ -18,6 +18,8 @@ export function NeuronChapter() {
         lead="여기서부터는 하드웨어가 아니라 그 위에서 돌아가는 계산입니다. 뉴런 하나는 입력 숫자들에 가중치를 곱해 더하고, 그 합을 함수 하나에 통과시킵니다. 신경망은 이 작은 계산을 엄청나게 많이 쌓은 것입니다."
       />
 
+      <LabShortcut anchor="weight-lab" label="가중치 실습으로 바로가기" />
+
       <LearningObjectives items={[
         '뉴런 하나의 계산을 세 단계(곱하기 → 더하기 → 걸러내기)로 설명하고, 식 y = σ(Wx + b)의 각 기호와 연결한다.',
         '같은 가중치에 입력을 바꾸는 것(추론)과, 가중치 자체를 바꾸는 것(학습)의 차이를 말한다.',
@@ -28,10 +30,8 @@ export function NeuronChapter() {
 
       <ChapterTerms ids={['neuron', 'weight', 'bias', 'activation-fn', 'activation', 'training', 'inference', 'vector']} />
 
-      <LabShortcut anchor="weight-lab" label="가중치 실습으로 바로가기" />
-
       <section id="neuron-what" className="section">
-        <h3>뉴런 하나가 하는 일</h3>
+        <h2>뉴런 하나가 하는 일</h2>
         <p>
           <Term id="neuron">뉴런</Term>은 숫자 몇 개를 받아 숫자 하나를 내놓는 작은 계산입니다. 이름은 뇌의 신경세포에서 빌렸지만, 하는 일은 산수 세 단계입니다.
         </p>
@@ -57,7 +57,7 @@ export function NeuronChapter() {
       </section>
 
       <section id="neuron-demo" className="section">
-        <h3>직접 계산해 보기 · 뉴런 한 개</h3>
+        <h2>직접 계산해 보기 · 뉴런 한 개</h2>
         <p>
           입력과 가중치, 편향을 움직여 보세요. 가중치 하나를 음수로 바꾸면 그 입력이 커질 때 출력이 어떻게 됩니까?
         </p>
@@ -65,7 +65,7 @@ export function NeuronChapter() {
       </section>
 
       <section id="weight-flow" className="section">
-        <h3>문장에서 확률까지 · 가중치는 어디에 있나</h3>
+        <h2>문장에서 확률까지 · 가중치는 어디에 있나</h2>
         <p>
           LLM은 다음과 같은 여섯 단계를 거쳐 답을 만듭니다. <Term id="weight">가중치</Term>는 사람 눈에 보이지 않는 04단계
           "여러 층의 계산" 안에 있고, 그 조합이 다음 토큰 후보의 점수와 확률을 정합니다.
@@ -76,17 +76,15 @@ export function NeuronChapter() {
       </section>
 
       <section id="weight-lab" className="section">
-        <h3>바꾸면 무엇이 달라지는가 · 입력 vs 가중치 실습</h3>
+        <h2>입력과 가중치, 바꾸면 어떻게 될까요?</h2>
         <p>
-          <b>같은 가중치</b>에서 입력만 바꾸면 중간 계산값(<Term id="activation">활성값</Term>)과 확률이 매번 새로 만들어집니다.
-          이것이 <Term id="inference">추론</Term>의 축소판입니다. <b>같은 입력</b>에서 가중치를 옮기면 확률 분포 자체가 달라집니다.
-          <Term id="training">학습</Term>은 이 조작을 자동으로 반복하는 과정입니다. 두 가지를 번갈아 확인해 보세요.
+          문장을 바꾸거나 가중치를 움직여 보세요. 다음 단어의 확률이 어떻게 달라지는지 확인할 수 있어요.
         </p>
         <WeightLab />
       </section>
 
       <section id="neuron-nonlinear" className="section">
-        <h3>왜 활성화 함수가 필요한가</h3>
+        <h2>왜 활성화 함수가 필요한가</h2>
         <p>
           세 번째 단계인 걸러내기를 빼면 어떻게 될까요. 곱하고 더하기만 하는 층은 몇 개를 쌓아도 <b>한 층과 같아집니다.</b>
           어떤 수에 2를 곱한 뒤 3을 곱하는 것은 처음부터 6을 곱하는 것과 같기 때문입니다.
@@ -109,7 +107,7 @@ export function NeuronChapter() {
       </section>
 
       <section id="neuron-layer" className="section">
-        <h3>뉴런을 묶으면 층, 층은 행렬 곱</h3>
+        <h2>뉴런을 묶으면 층, 층은 행렬 곱</h2>
         <p>
           같은 입력을 받는 뉴런 여러 개를 나란히 놓은 것이 <b>층</b>입니다. 뉴런마다 가중치가 다르므로 같은 입력에서 서로 다른 것을 봅니다.
           뉴런 하나의 가중치를 한 줄로 적고, 그 줄들을 위아래로 쌓으면 표 하나가 됩니다. 이 표가 행렬 <span className="mono">W</span>입니다.
@@ -359,7 +357,7 @@ function NetworkDiagram() {
                   key={`${li}-${i}-${j}`}
                   x1={colX(li)} y1={nodeY(li, i)}
                   x2={colX(li + 1)} y2={nodeY(li + 1, j)}
-                  stroke={hot ? '#00ffb0' : '#1c1c22'}
+                  stroke={hot ? '#43d3e2' : '#1b2429'}
                   strokeWidth={hot ? 1.4 : 0.7}
                   opacity={hot ? 0.9 : 0.6}
                 />
@@ -374,13 +372,13 @@ function NetworkDiagram() {
             const isHot = highlight?.layer === li && highlight?.node === i
             const isInput = li === 0
             const isOutput = li === layers.length - 1
-            const color = isInput ? '#7c5cff' : isOutput ? '#ffb84d' : '#00ffb0'
+            const color = isInput ? '#b8b2fc' : isOutput ? '#f2af55' : '#43d3e2'
             return (
               <g key={`n-${li}-${i}`}>
                 <circle
                   cx={colX(li)} cy={nodeY(li, i)}
                   r={isHot ? 9 : 7}
-                  fill={isHot ? color : '#0a0a0a'}
+                  fill={isHot ? color : '#13202a'}
                   stroke={color}
                   strokeWidth={2}
                   style={{ cursor: 'pointer' }}
@@ -394,7 +392,7 @@ function NetworkDiagram() {
 
         {/* labels */}
         {layers.map((_, li) => (
-          <text key={`lb-${li}`} x={colX(li)} y={H - 6} fill="#85858f" fontSize="10" textAnchor="middle" fontFamily="ui-monospace">
+          <text key={`lb-${li}`} x={colX(li)} y={H - 6} fill="#b0b8bd" fontSize="10" textAnchor="middle" fontFamily="ui-monospace">
             {layerLabels[li].split('\n').map((line, k) => (
               <tspan key={k} x={colX(li)} dy={k === 0 ? 0 : 11}>{line}</tspan>
             ))}
@@ -403,15 +401,15 @@ function NetworkDiagram() {
       </svg>
 
       <div className="hstack" style={{ marginTop: 8 }}>
-        <span className="chip" style={{ color: '#7c5cff', borderColor: '#7c5cff55' }}>input x</span>
-        <span className="chip" style={{ color: '#00ffb0', borderColor: '#00ffb055' }}>hidden h</span>
-        <span className="chip" style={{ color: '#ffb84d', borderColor: '#ffb84d55' }}>output y</span>
+        <span className="chip" style={{ color: '#b8b2fc', borderColor: '#b8b2fc55' }}>input x</span>
+        <span className="chip" style={{ color: '#43d3e2', borderColor: '#43d3e255' }}>hidden h</span>
+        <span className="chip" style={{ color: '#f2af55', borderColor: '#f2af5555' }}>output y</span>
       </div>
 
       <div className="mono dim" style={{ fontSize: 12, marginTop: 14 }}>
-        <div>h1 = σ(<span style={{ color: '#00ffb0' }}>W1</span> · x + b1)  · W1 shape [6 × 4]</div>
-        <div>h2 = σ(<span style={{ color: '#00ffb0' }}>W2</span> · h1 + b2) · W2 shape [6 × 6]</div>
-        <div>y  =   <span style={{ color: '#00ffb0' }}>W3</span> · h2 + b3   · W3 shape [3 × 6]</div>
+        <div>h1 = σ(<span style={{ color: '#43d3e2' }}>W1</span> · x + b1)  · W1 shape [6 × 4]</div>
+        <div>h2 = σ(<span style={{ color: '#43d3e2' }}>W2</span> · h1 + b2) · W2 shape [6 × 6]</div>
+        <div>y  =   <span style={{ color: '#43d3e2' }}>W3</span> · h2 + b3   · W3 shape [3 × 6]</div>
         <div style={{ marginTop: 6, color: 'var(--text-mute)' }}>
           → 총 <b className="accent">4·6 + 6·6 + 6·3 = 78</b>개 가중치. LLM은 이 숫자가 층당 <b>수천만~수억</b>이 되는 거예요.
         </div>
@@ -470,7 +468,7 @@ function XorDecisionBoundary() {
       <div className="card padded" style={{ minWidth: 0 }}>
         <div className="hstack" style={{ justifyContent: 'space-between', marginBottom: 6, flexWrap: 'wrap', gap: 6 }}>
           <div style={{ fontSize: 13, fontWeight: 600 }}>{title}</div>
-          <span className="chip" style={{ borderColor: correct === 4 ? 'var(--accent-dim)' : correct >= 3 ? '#ffb84d55' : '#ff5c7c55', color: correct === 4 ? 'var(--accent)' : correct >= 3 ? 'var(--warn)' : 'var(--danger)' }}>
+          <span className="chip" style={{ borderColor: correct === 4 ? 'var(--accent-dim)' : correct >= 3 ? '#f2af5555' : '#ff9fa955', color: correct === 4 ? 'var(--accent)' : correct >= 3 ? 'var(--warn)' : 'var(--danger)' }}>
             정답 {correct} / 4
           </span>
         </div>
@@ -496,10 +494,10 @@ function XorDecisionBoundary() {
           )}
           {/* 0.5 결정 경계 (approx by contour marching not implemented — 그리드 셀로 표현됨) */}
           {/* 축 */}
-          <line x1={10} y1={270} x2={270} y2={270} stroke="#2a2a33" />
-          <line x1={10} y1={10} x2={10} y2={270} stroke="#2a2a33" />
-          <text x={140} y={278} fill="#85858f" fontSize="9" textAnchor="middle" fontFamily="ui-monospace">x₁</text>
-          <text x={6} y={140} fill="#85858f" fontSize="9" textAnchor="end" fontFamily="ui-monospace">x₂</text>
+          <line x1={10} y1={270} x2={270} y2={270} stroke="#182737" />
+          <line x1={10} y1={10} x2={10} y2={270} stroke="#182737" />
+          <text x={140} y={278} fill="#b0b8bd" fontSize="9" textAnchor="middle" fontFamily="ui-monospace">x₁</text>
+          <text x={6} y={140} fill="#b0b8bd" fontSize="9" textAnchor="end" fontFamily="ui-monospace">x₂</text>
           {/* XOR 4점 */}
           {pts.map((p, i) => {
             const cx = 10 + p.x1 * 260
@@ -509,12 +507,12 @@ function XorDecisionBoundary() {
             const correct = pred === p.cls
             return (
               <g key={i}>
-                <circle cx={cx} cy={cy} r={10} fill={p.cls === 1 ? '#ffb84d' : '#61bffd'} stroke="#000" strokeWidth={1} />
+                <circle cx={cx} cy={cy} r={10} fill={p.cls === 1 ? '#f2af55' : '#88c1fe'} stroke="#000" strokeWidth={1} />
                 <text x={cx} y={cy + 3} fontSize="10" textAnchor="middle" fill="#000" fontFamily="ui-monospace">
                   {p.cls}
                 </text>
                 {!correct && (
-                  <circle cx={cx} cy={cy} r={14} fill="none" stroke="#ff5c7c" strokeWidth={2} strokeDasharray="3 3" />
+                  <circle cx={cx} cy={cy} r={14} fill="none" stroke="#ff9fa9" strokeWidth={2} strokeDasharray="3 3" />
                 )}
               </g>
             )
@@ -580,10 +578,10 @@ function ActivationCurves() {
   const H = 200
   const xs = Array.from({ length: 200 }, (_, i) => -4 + (i / 199) * 8)
   const curves = [
-    { name: 'ReLU', color: '#00ffb0', fn: (z: number) => Math.max(0, z) },
-    { name: 'GELU', color: '#7c5cff', fn: (z: number) => applyAct('GELU', z) },
-    { name: 'sigmoid', color: '#ffb84d', fn: (z: number) => 1 / (1 + Math.exp(-z)) },
-    { name: 'tanh', color: '#ff5c7c', fn: (z: number) => Math.tanh(z) },
+    { name: 'ReLU', color: '#43d3e2', fn: (z: number) => Math.max(0, z) },
+    { name: 'GELU', color: '#b8b2fc', fn: (z: number) => applyAct('GELU', z) },
+    { name: 'sigmoid', color: '#f2af55', fn: (z: number) => 1 / (1 + Math.exp(-z)) },
+    { name: 'tanh', color: '#ff9fa9', fn: (z: number) => Math.tanh(z) },
   ]
   const toX = (x: number) => 30 + ((x + 4) / 8) * (W - 40)
   const toY = (y: number) => H / 2 - y * 40
@@ -591,8 +589,8 @@ function ActivationCurves() {
   return (
     <div className="card">
       <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', maxWidth: 640 }}>
-        <line x1={30} y1={H / 2} x2={W - 10} y2={H / 2} stroke="#1c1c22" />
-        <line x1={toX(0)} y1={10} x2={toX(0)} y2={H - 10} stroke="#1c1c22" />
+        <line x1={30} y1={H / 2} x2={W - 10} y2={H / 2} stroke="#1b2429" />
+        <line x1={toX(0)} y1={10} x2={toX(0)} y2={H - 10} stroke="#1b2429" />
         {curves.map((c) => (
           <polyline
             key={c.name}

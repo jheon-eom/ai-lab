@@ -16,6 +16,8 @@ export function AttentionChapter() {
         lead="트랜스포머의 심장입니다. 토큰 하나만 봐서는 뜻이 정해지지 않을 때가 많습니다. 어텐션은 각 토큰이 앞에 온 토큰들을 둘러보고, 도움이 되는 토큰의 정보를 더 많이 가져오게 하는 계산입니다."
       />
 
+      <LabShortcut anchor="attn-exact" label="한 셀 계산 실습으로 바로가기" />
+
       <LearningObjectives items={[
         '어텐션이 푸는 문제를 설명한다: 같은 토큰이라도 앞에 온 토큰에 따라 뜻이 달라져야 한다.',
         '질문(Q) · 이름표(K) · 내용(V)의 역할과, "점수 → 미래 가리기 → 비율 → 섞기" 네 단계를 말로 설명한다.',
@@ -26,10 +28,8 @@ export function AttentionChapter() {
 
       <ChapterTerms ids={['attention', 'qkv', 'dot-product', 'softmax', 'kv-cache', 'prefill', 'decode']} />
 
-      <LabShortcut anchor="attn-exact" label="한 셀 계산 실습으로 바로가기" />
-
       <section id="attn-why" className="section">
-        <h3>왜 다른 토큰을 봐야 하나</h3>
+        <h2>왜 다른 토큰을 봐야 하나</h2>
         <p>
           임베딩 장에서 본 것처럼, 토큰은 표에서 꺼낸 <Term id="vector">벡터</Term>로 시작합니다.
           그런데 그 표에는 토큰마다 벡터가 <b>하나뿐</b>입니다. "배"는 타는 배일 때도, 신체의 배일 때도 처음에는 똑같은 벡터입니다.
@@ -47,7 +47,7 @@ export function AttentionChapter() {
       </section>
 
       <section id="attn-qkv" className="section">
-        <h3>질문 · 이름표 · 내용: Q, K, V</h3>
+        <h2>질문 · 이름표 · 내용: Q, K, V</h2>
         <p>
           누구의 정보를 얼마나 가져올지 정하려고, 각 토큰은 자기 벡터에서 세 가지 벡터를 만듭니다.
           이 셋을 <Term id="qkv">Query, Key, Value</Term>, 줄여서 Q, K, V라고 부릅니다.
@@ -92,7 +92,7 @@ export function AttentionChapter() {
       </section>
 
       <section id="attn-exact" className="section">
-        <h3>직접 계산해 보기 · 토큰 3개짜리 어텐션</h3>
+        <h2>직접 계산해 보기 · 토큰 3개짜리 어텐션</h2>
         <p>
           아래는 토큰 3개, 벡터마다 숫자 2개인 아주 작은 어텐션입니다. 크기만 작을 뿐 실제 모델과 같은 수식으로 계산합니다.
           표마다 <b>행 하나가 토큰 하나</b>입니다. 바꾸기 전에 결과를 먼저 예측해 보세요.
@@ -139,7 +139,7 @@ out    = out.transpose(1, 2).reshape(B, T_q, d_model) @ W_O`}</pre>
       </AdvancedSection>
 
       <section id="attn-heatmap" className="section">
-        <h3>어텐션 히트맵: 누가 누구를 보나</h3>
+        <h2>어텐션 히트맵: 누가 누구를 보나</h2>
         <p>
           어텐션 비율을 표로 그린 것입니다. <b>행</b>은 지금 둘러보는 토큰, <b>열</b>은 둘러봄을 당하는 토큰이고, 칸이 밝을수록 비율이 큽니다.
           <b> 인과 마스크</b> 때문에 오른쪽 위 삼각형은 항상 0입니다. 그 칸들은 자기보다 뒤에 있는 토큰이기 때문입니다.
@@ -150,10 +150,16 @@ out    = out.transpose(1, 2).reshape(B, T_q, d_model) @ W_O`}</pre>
           해석하기 어렵습니다.
         </div>
         <AttentionHeatmap />
+        <div className="callout">
+          <b>밝은 칸을 ‘판단의 근거’로 바로 읽으면 안 됩니다.</b> 비율은 이 층·이 헤드에서 V를 섞는 계수입니다.
+          최종 답은 V의 내용, 다른 헤드, 잔차 경로와 뒤쪽 층의 계산에도 달려 있습니다.
+          어떤 입력이 답에 영향을 줬는지 확인하려면 해당 정보를 바꿨을 때 출력이 어떻게 달라지는지도 함께 비교해야 합니다.
+          {' '}<a href="https://aclanthology.org/N19-1357/" target="_blank" rel="noreferrer">관련 연구 · Attention is not Explanation</a>.
+        </div>
       </section>
 
       <section id="attn-multihead" className="section">
-        <h3>Multi-Head: 여러 관점</h3>
+        <h2>Multi-Head: 여러 관점</h2>
         <p>
           질문이 하나면 한 번에 한 가지만 찾을 수 있습니다. 그래서 모델은 Q/K/V 세트를 <b>여러 벌</b> 두고 동시에 돌립니다.
           한 벌을 <b>헤드(head)</b>라고 부릅니다. 헤드마다 서로 다른 것을 찾고, 그 결과들을 이어 붙인 뒤
@@ -169,9 +175,9 @@ out    = out.transpose(1, 2).reshape(B, T_q, d_model) @ W_O`}</pre>
       </section>
 
       <section id="attn-kv-cache" className="section">
-        <h3>한 번 만든 K, V는 저장해 둔다: KV 캐시와 GQA</h3>
+        <h2>한 번 만든 K, V는 저장해 둔다: KV 캐시와 GQA</h2>
         <p>
-          모델은 토큰을 하나씩 만들어 뒤에 붙입니다. 새 토큰이 붙어도 <b>앞 토큰들의 K와 V는 달라지지 않습니다.</b>
+          모델은 토큰을 하나씩 만들어 뒤에 붙입니다. 새 토큰이 붙어도 <b>동일한 모델·앞부분 토큰·위치 조건에서는 앞 토큰들의 K와 V를 재사용할 수 있습니다.</b>
           앞 토큰은 뒤를 보지 않기 때문입니다(인과 마스크). 그래서 한 번 계산한 K, V를 저장해 두고 다음 토큰을 만들 때 다시 씁니다.
           이 저장소가 <Term id="kv-cache">KV 캐시</Term>입니다.
         </p>
@@ -183,13 +189,18 @@ out    = out.transpose(1, 2).reshape(B, T_q, d_model) @ W_O`}</pre>
           아래 그림에서 두 방식을 바꿔 보세요.
         </p>
         <MultiHeadDiagram />
+        <div className="callout">
+          <b>캐시는 문맥에 묶인 계산 기록입니다.</b> 앞부분의 지시나 문서를 바꾸면 그 지점 이후의 K/V도 다시 계산해야 합니다.
+          모델을 바꾸거나 토큰 위치를 옮긴 뒤에 기존 값을 그대로 쓸 수도 없습니다.
+          이는 모델이 새 지식을 가중치에 학습했다는 뜻과 다릅니다.
+        </div>
       </section>
 
       <section id="attn-complexity" className="section">
-        <h3>왜 프롬프트가 길수록 느린가</h3>
+        <h2>왜 프롬프트가 길수록 느린가</h2>
         <p>
           토큰이 N개면, 토큰마다 자기 앞의 토큰 전부와 점수를 매깁니다. 점수를 매길 <b>쌍의 수가 대략 N × N</b>입니다.
-          길이가 2배가 되면 계산은 4배, 4배가 되면 16배가 됩니다. 이렇게 길이의 제곱으로 느는 것을 <span className="mono">O(N²)</span>라고 씁니다.
+          다른 조건이 같으면 이 어텐션 계산량은 길이가 2배일 때 약 4배, 4배일 때 약 16배가 됩니다. 이렇게 길이의 제곱으로 느는 것을 <span className="mono">O(N²)</span>라고 씁니다.
         </p>
         <p>다만 응답은 두 단계로 만들어지고, 단계마다 느려지는 방식이 다릅니다.</p>
         <ul style={{ color: 'var(--text-dim)', lineHeight: 1.9, paddingLeft: 20, maxWidth: 780 }}>
@@ -198,12 +209,16 @@ out    = out.transpose(1, 2).reshape(B, T_q, d_model) @ W_O`}</pre>
             위의 N × N 계산이 여기서 일어납니다. 그래서 프롬프트가 길수록 <b>첫 토큰이 나올 때까지의 시간(TTFT)</b>이 길어집니다.
           </li>
           <li>
-            <b>한 토큰씩 쓰기(<Term id="decode">decode</Term>)</b> — 새 토큰 하나의 Q만 만들어, KV 캐시에 있는 앞 토큰들의 K와 점수를 매깁니다.
+            <b>한 토큰씩 쓰기(<Term id="decode">decode</Term>)</b> — 새 토큰의 Q·K·V를 만들고, 새 Q로 캐시의 K와 현재 K에 점수를 매깁니다. 새 K·V는 캐시에 추가합니다.
             토큰 하나에 드는 계산은 N에 비례합니다(<span className="mono">O(N)</span>). 계산은 적지만 KV 캐시가 커질수록 읽어 올 양이 늘어,
             <b> 토큰 사이의 간격(TPOT)</b>이 조금씩 길어집니다.
           </li>
         </ul>
         <ComplexityChart />
+        <p className="dim">
+          이 비교는 모든 앞 토큰을 보는 어텐션의 계산량입니다. 전체 응답 시간에는 MLP·가중치 읽기·배치·캐시 적중도 영향을 줍니다.
+          따라서 프롬프트가 2배 길다고 실제 대기 시간이 반드시 4배인 것은 아닙니다. 지역 어텐션처럼 일부 위치만 보는 구조는 별도로 계산해야 합니다.
+        </p>
       </section>
 
       <AdvancedSection
@@ -215,15 +230,16 @@ out    = out.transpose(1, 2).reshape(B, T_q, d_model) @ W_O`}</pre>
         <section className="section">
           <ul style={{ color: 'var(--text-dim)', lineHeight: 1.9, paddingLeft: 20, maxWidth: 780 }}>
             <li>
-              <b>Prefill은 계산이 한계입니다(compute-bound).</b> 큰 행렬 곱을 한꺼번에 돌리므로 GPU가 초당 할 수 있는 곱셈 수가 속도를 정합니다.
+              <b>Prefill은 계산량이 한계가 되는 경우가 많습니다(compute-bound).</b> 큰 행렬 곱을 한꺼번에 돌리므로 GPU가 초당 할 수 있는 곱셈 수가 속도를 정합니다.
             </li>
             <li>
-              <b>Decode는 메모리 읽기가 한계입니다(memory-bound).</b> 계산은 적지만, 토큰 하나를 만들 때마다
+              <b>작은 배치의 decode는 메모리 읽기가 한계가 되기 쉽습니다(memory-bound).</b> 계산은 적지만, 토큰 하나를 만들 때마다
               모델 가중치와 KV 캐시를 HBM에서 다시 읽어야 합니다. 그래서 메모리를 읽어 오는 속도(대역폭)가 속도를 정합니다.
             </li>
             <li>
               <b>FlashAttention</b> 같은 기법은 N × N 점수표를 통째로 메모리에 올려 두지 않게 해서 <b>메모리 사용을 O(N)</b>까지 줄입니다.
-              연산량 자체는 여전히 O(N²)입니다.
+              이 전체 어텐션의 연산량 자체는 여전히 O(N²)입니다.
+              {' '}<a href="https://arxiv.org/abs/2205.14135" target="_blank" rel="noreferrer">원 논문 · FlashAttention</a>.
             </li>
           </ul>
         </section>
@@ -328,8 +344,8 @@ function AttentionIntuition() {
               <div style={{ fontSize: 14, fontWeight: isFocus ? 700 : 400, color: isFocus ? 'var(--accent)' : 'var(--text)' }}>
                 {r.tok}
               </div>
-              <div style={{ height: 14, background: '#151519', borderRadius: 4, overflow: 'hidden' }}>
-                <div style={{ width: `${r.w * 100}%`, height: '100%', background: '#00ffb0', opacity: 0.35 + r.w, borderRadius: 4 }} />
+              <div style={{ height: 14, background: '#070f14', borderRadius: 4, overflow: 'hidden' }}>
+                <div style={{ width: `${r.w * 100}%`, height: '100%', background: '#43d3e2', opacity: 0.35 + r.w, borderRadius: 4 }} />
               </div>
               <div className="mono" style={{ fontSize: 12, textAlign: 'right' }}>{Math.round(r.w * 100)}%</div>
             </div>
@@ -360,7 +376,7 @@ function MultiHeadDiagram() {
   const numHeads = 8
   const kvHeads = mode === 'mha' ? 8 : 2
 
-  const headColors = ['#00ffb0', '#7c5cff', '#ffb84d', '#ff5c7c', '#00d4ff', '#a08bff', '#5bffc9', '#ff8c5a']
+  const headColors = ['#43d3e2', '#b8b2fc', '#f2af55', '#ff9fa9', '#51cff3', '#bbaffd', '#43d3e2', '#fda581']
 
   return (
     <div className="card padded">
@@ -378,7 +394,7 @@ function MultiHeadDiagram() {
       </div>
 
       <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>input x [seq, d]</div>
-      <div style={{ height: 18, background: 'linear-gradient(90deg, #7c5cff, #a08bff)', borderRadius: 4 }} />
+      <div style={{ height: 18, background: 'linear-gradient(90deg, #b8b2fc, #bbaffd)', borderRadius: 4 }} />
 
       <div className="mono dim" style={{ fontSize: 11, marginTop: 14, marginBottom: 6 }}>
         {numHeads}개 Q 헤드 · {kvHeads}개 K/V 헤드
@@ -412,7 +428,7 @@ function MultiHeadDiagram() {
         </div>
       </div>
       <div style={{ height: 4 }} />
-      <div style={{ height: 18, background: 'linear-gradient(90deg, #00ffb055, #00ffb0)', borderRadius: 4 }} />
+      <div style={{ height: 18, background: 'linear-gradient(90deg, #43d3e255, #43d3e2)', borderRadius: 4 }} />
       <div className="mono dim" style={{ fontSize: 11, marginTop: 6 }}>output [seq, d]</div>
 
       <div className="hstack" style={{ marginTop: 14 }}>
@@ -516,7 +532,7 @@ function ExactAttentionDemo() {
                     width: 44, height: 30,
                     textAlign: 'center', padding: 0,
                     fontSize: 12, fontFamily: 'var(--mono)',
-                    background: hot ? '#0d1512' : 'var(--bg-elev)',
+                    background: hot ? '#081014' : 'var(--bg-elev)',
                     borderColor: hot ? color : 'var(--border)',
                   }}
                 />
@@ -530,7 +546,7 @@ function ExactAttentionDemo() {
                   width: 44, height: 30,
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                   fontSize: 12, fontFamily: 'var(--mono)',
-                  background: hot ? '#0d1512' : '#101014',
+                  background: hot ? '#081014' : '#070f14',
                   color: hot ? color : Number.isFinite(val) ? 'var(--text)' : 'var(--text-mute)',
                   border: `1px solid ${hot ? color : 'var(--border)'}`,
                   borderRadius: 4,
@@ -561,17 +577,17 @@ function ExactAttentionDemo() {
       </div>
 
       <div className="hstack" style={{ gap: 24, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-        {renderMatrix('Q · 질문 (행 = 토큰)', q, '#00ffb0', (i, j, val) => {
+        {renderMatrix('Q · 질문 (행 = 토큰)', q, '#43d3e2', (i, j, val) => {
           const next = q.map((r) => r.slice())
           next[i][j] = val
           setQ(next)
         })}
-        {renderMatrix('K · 이름표', k, '#7c5cff', (i, j, val) => {
+        {renderMatrix('K · 이름표', k, '#b8b2fc', (i, j, val) => {
           const next = k.map((r) => r.slice())
           next[i][j] = val
           setK(next)
         })}
-        {renderMatrix('V · 내용', v, '#ffb84d', (i, j, val) => {
+        {renderMatrix('V · 내용', v, '#f2af55', (i, j, val) => {
           const next = v.map((r) => r.slice())
           next[i][j] = val
           setV(next)
@@ -579,13 +595,13 @@ function ExactAttentionDemo() {
       </div>
 
       <div className="hstack" style={{ gap: 24, marginTop: 20, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-        {renderMatrix('① 점수 = Q·K ÷ √d', raw, '#5bffc9')}
-        {renderMatrix(applyMask ? '② 미래 가리기 (causal mask)' : '② 마스크 끔', masked, '#a08bff')}
-        {renderMatrix('③ 비율 = softmax(행)', attn, '#00ffb0', undefined, (_i, _j) => false)}
+        {renderMatrix('① 점수 = Q·K ÷ √d', raw, '#43d3e2')}
+        {renderMatrix(applyMask ? '② 미래 가리기 (causal mask)' : '② 마스크 끔', masked, '#bbaffd')}
+        {renderMatrix('③ 비율 = softmax(행)', attn, '#43d3e2', undefined, (_i, _j) => false)}
       </div>
 
       <div className="hstack" style={{ gap: 24, marginTop: 20, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-        {renderMatrix('④ 결과 = 비율 × V 의 합', out, '#ffb84d')}
+        {renderMatrix('④ 결과 = 비율 × V 의 합', out, '#f2af55')}
         <div className="mono" style={{ fontSize: 12, lineHeight: 1.9, alignSelf: 'center' }}>
           <div className="dim" style={{ marginBottom: 6 }}>확인: 각 행의 비율 합은 1</div>
           {attn.map((row, i) => (
@@ -678,7 +694,7 @@ function OneCellCalculator({
       </div>
 
       <div className="mono mute one-cell-eyebrow">칸 선택 (i = 둘러보는 토큰, j = 둘러봄을 당하는 토큰)</div>
-      <div className="one-cell-grid" role="grid" aria-label="attention 행렬 셀 선택">
+      <div className="one-cell-grid" role="group" aria-label="어텐션 행렬 셀 선택">
         {Array.from({ length: T }, (_, ri) =>
           Array.from({ length: T }, (_, cj) => {
             const active = ri === i && cj === j
@@ -688,8 +704,7 @@ function OneCellCalculator({
               <button
                 key={`${ri}-${cj}`}
                 type="button"
-                role="gridcell"
-                aria-selected={active}
+                aria-pressed={active}
                 aria-label={`row ${ri}, col ${cj}, value ${val.toFixed(2)}`}
                 className={`one-cell-cell${active ? ' active' : ''}${cellMasked ? ' masked' : ''}`}
                 onClick={() => onInspect({ i: ri, j: cj })}
@@ -802,36 +817,36 @@ function ComplexityChart() {
           {/* grid */}
           {[0, 4, 8, 12, 16].map((n) => (
             <g key={n}>
-              <line x1={toX(n)} y1={padT} x2={toX(n)} y2={H - padB} stroke="#141419" />
-              <text x={toX(n)} y={H - padB + 14} textAnchor="middle" fill="#85858f" fontSize="10" fontFamily="ui-monospace">{n}k</text>
+              <line x1={toX(n)} y1={padT} x2={toX(n)} y2={H - padB} stroke="#070f14" />
+              <text x={toX(n)} y={H - padB + 14} textAnchor="middle" fill="#b0b8bd" fontSize="10" fontFamily="ui-monospace">{n}k</text>
             </g>
           ))}
   
-          <line x1={padL} y1={H - padB} x2={W - padR} y2={H - padB} stroke="#2a2a33" />
-          <line x1={padL} y1={padT} x2={padL} y2={H - padB} stroke="#2a2a33" />
+          <line x1={padL} y1={H - padB} x2={W - padR} y2={H - padB} stroke="#182737" />
+          <line x1={padL} y1={padT} x2={padL} y2={H - padB} stroke="#182737" />
   
           {/* decode line */}
-          <path d={decodePath} fill="none" stroke="#00ffb0" strokeWidth="2.5" />
-          <text x={toX(maxN) - 10} y={toY(decode(maxN)) - 10} fill="#00ffb0" fontSize="12" textAnchor="end">
+          <path d={decodePath} fill="none" stroke="#43d3e2" strokeWidth="2.5" />
+          <text x={toX(maxN) - 10} y={toY(decode(maxN)) - 10} fill="#43d3e2" fontSize="12" textAnchor="end">
             Decode · O(N)
           </text>
   
           {/* prefill curve */}
-          <path d={prefillPath} fill="none" stroke="#ff5c7c" strokeWidth="2.5" />
-          <text x={toX(maxN) - 10} y={toY(prefill(maxN)) + 16} fill="#ff5c7c" fontSize="12" textAnchor="end">
+          <path d={prefillPath} fill="none" stroke="#ff9fa9" strokeWidth="2.5" />
+          <text x={toX(maxN) - 10} y={toY(prefill(maxN)) + 16} fill="#ff9fa9" fontSize="12" textAnchor="end">
             Prefill · O(N²)
           </text>
   
           {/* markers */}
           {[4, 8, 16].map((n) => (
             <g key={`m${n}`}>
-              <circle cx={toX(n)} cy={toY(prefill(n))} r="4" fill="#ff5c7c" />
-              <circle cx={toX(n)} cy={toY(decode(n))} r="4" fill="#00ffb0" />
+              <circle cx={toX(n)} cy={toY(prefill(n))} r="4" fill="#ff9fa9" />
+              <circle cx={toX(n)} cy={toY(decode(n))} r="4" fill="#43d3e2" />
             </g>
           ))}
   
           {/* axis labels */}
-          <text x={(W + padL) / 2} y={H - 8} textAnchor="middle" fill="#9a9aa8" fontSize="12">
+          <text x={(W + padL) / 2} y={H - 8} textAnchor="middle" fill="#b6bfc4" fontSize="12">
             컨텍스트 길이 N (천 토큰)
           </text>
           <text
@@ -839,7 +854,7 @@ function ComplexityChart() {
             y={16}
             transform="rotate(-90)"
             textAnchor="middle"
-            fill="#9a9aa8"
+            fill="#b6bfc4"
             fontSize="12"
           >
             상대 계산량
@@ -848,10 +863,10 @@ function ComplexityChart() {
       </div>
 
       <div className="hstack" style={{ marginTop: 10 }}>
-        <span className="chip" style={{ color: '#ff5c7c', borderColor: '#ff5c7c55' }}>
+        <span className="chip" style={{ color: '#ff9fa9', borderColor: '#ff9fa955' }}>
           Prefill 4k → 16k: <b>16×</b> 연산
         </span>
-        <span className="chip" style={{ color: '#00ffb0', borderColor: '#00ffb055' }}>
+        <span className="chip" style={{ color: '#43d3e2', borderColor: '#43d3e255' }}>
           Decode 4k → 16k: <b>4×</b> KV 로드
         </span>
       </div>
@@ -901,7 +916,8 @@ function AttentionHeatmap() {
       />
       <div className="dim" style={{ fontSize: 12, marginTop: 6 }}>공백으로 구분된 각 단어가 한 토큰.</div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: `120px repeat(${n}, 1fr)`, marginTop: 22, gap: 2 }}>
+      <div className="hscroll-inner attention-heatmap-scroll" tabIndex={0} role="region" aria-label="어텐션 확률 표 · 좌우로 스크롤할 수 있어요">
+      <div style={{ display: 'grid', gridTemplateColumns: `100px repeat(${n}, minmax(36px, 1fr))`, marginTop: 22, gap: 2 }}>
         <div />
         {tokens.map((t, i) => (
           <div key={i} className="mono" style={{ fontSize: 11, color: 'var(--text-mute)', textAlign: 'center', writingMode: 'vertical-rl', transform: 'rotate(180deg)', padding: '2px 0' }}>
@@ -922,7 +938,7 @@ function AttentionHeatmap() {
                   title={`attn[${i}][${j}] = ${val.toFixed(2)}`}
                   style={{
                     aspectRatio: '1 / 1',
-                    background: isMasked ? '#111' : `rgba(0,255,176,${val})`,
+                    background: isMasked ? '#1b2329' : `rgba(76,219,229,${val})`,
                     border: '1px solid var(--border)',
                     borderRadius: 4,
                     display: 'flex',
@@ -941,6 +957,7 @@ function AttentionHeatmap() {
         ))}
       </div>
 
+      </div>
       <div className="dim" style={{ fontSize: 12, marginTop: 12 }}>
         행 = 지금 둘러보는 토큰. 열 = 둘러봄을 당하는 토큰. 각 행의 합은 1 (softmax).
         오른쪽 위 삼각형은 <b>인과 마스크</b>로 가려져 있음.
