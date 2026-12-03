@@ -224,7 +224,7 @@ function RopeDemo() {
 
   // simplified: 3 (freq, base_vec) pairs shown side-by-side
   const pairs = [
-    { freq: 1.0, base: [1, 0], color: '#43d3e2', label: 'pair 0 (θ_0 = 1.0)' },
+    { freq: 1.0, base: [1, 0], color: '#00ffb0', label: 'pair 0 (θ_0 = 1.0)' },
     { freq: 0.3, base: [0.7, 0.7], color: '#b8b2fc', label: 'pair 1 (θ_1 = 0.3)' },
     { freq: 0.09, base: [0, 1], color: '#f2af55', label: 'pair 2 (θ_2 = 0.09)' },
   ]
@@ -282,12 +282,12 @@ function RopeDemo() {
             <div key={p.label}>
               <div className="mono dim" style={{ fontSize: 11, marginBottom: 4 }}>{p.label}</div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <svg viewBox={`0 0 ${S} ${S}`} style={{ width: S, height: S, background: '#070f14', border: '1px solid var(--border)', borderRadius: 10 }}>
+                <svg viewBox={`0 0 ${S} ${S}`} style={{ width: S, height: S, background: '#040907', border: '1px solid var(--border)', borderRadius: 10 }}>
                   {/* axes */}
                   <line x1={0} y1={cy} x2={S} y2={cy} stroke="#1b2429" />
                   <line x1={cx} y1={0} x2={cx} y2={S} stroke="#1b2429" />
                   {/* unit circle */}
-                  <circle cx={cx} cy={cy} r={scale} fill="none" stroke="#070f14" strokeDasharray="3 4" />
+                  <circle cx={cx} cy={cy} r={scale} fill="none" stroke="#040907" strokeDasharray="3 4" />
 
                   {/* arc */}
                   <path
@@ -426,7 +426,7 @@ function SemanticMap() {
   const toY = (y: number) => H / 2 - y * 60
 
   const colors: Record<string, string> = {
-    animal: '#43d3e2',
+    animal: '#00ffb0',
     fruit: '#f2af55',
     royal: '#b8b2fc',
     gender: '#ff9fa9',
@@ -436,8 +436,8 @@ function SemanticMap() {
     <div className="card">
       <div className="hscroll-inner diagram-scroll">
         <svg role="img" aria-label="2차원으로 줄인 임베딩 지도: 비슷한 의미의 토큰이 가까이 놓임" viewBox={`0 0 ${W} ${H}`} style={{ minWidth: 510, width: '100%', maxWidth: 720 }}>
-          <line x1={0} y1={H / 2} x2={W} y2={H / 2} stroke="#070f14" />
-          <line x1={W / 2} y1={0} x2={W / 2} y2={H} stroke="#070f14" />
+          <line x1={0} y1={H / 2} x2={W} y2={H / 2} stroke="#040907" />
+          <line x1={W / 2} y1={0} x2={W / 2} y2={H} stroke="#040907" />
   
           {/* king - man + woman = queen arrow */}
           <line x1={toX(-1)} y1={toY(-2.4)} x2={toX(1.2)} y2={toY(-2.6)} stroke="#b8b2fc55" strokeDasharray="4 4" />
@@ -500,11 +500,11 @@ function PatchDemo() {
 
       <div className="hstack" style={{ flexWrap: 'wrap', gap: 20, marginTop: 14, alignItems: 'center' }}>
         <svg viewBox="0 0 160 160" width="160" height="160" role="img" aria-label={`${perSide}×${perSide} 격자로 자른 이미지`}>
-          <rect x="0" y="0" width="160" height="160" fill="#070f14" stroke="var(--border-strong)" />
+          <rect x="0" y="0" width="160" height="160" fill="#040907" stroke="var(--border-strong)" />
           {Array.from({ length: drawn - 1 }, (_, i) => (
             <g key={i}>
-              <line x1={(i + 1) * cell} y1="0" x2={(i + 1) * cell} y2="160" stroke="#43d3e255" strokeWidth="0.6" />
-              <line x1="0" y1={(i + 1) * cell} x2="160" y2={(i + 1) * cell} stroke="#43d3e255" strokeWidth="0.6" />
+              <line x1={(i + 1) * cell} y1="0" x2={(i + 1) * cell} y2="160" stroke="#00ffb055" strokeWidth="0.6" />
+              <line x1="0" y1={(i + 1) * cell} x2="160" y2={(i + 1) * cell} stroke="#00ffb055" strokeWidth="0.6" />
             </g>
           ))}
         </svg>

@@ -388,13 +388,13 @@ function InjectionFlowPath({
                       <line x1="8" y1="0" x2="8" y2="26" stroke={
                         out.tone === 'fail' ? '#ff9fa9' :
                         out.tone === 'warn' ? '#f2af55' :
-                        out.tone === 'ok'   ? '#43d3e2' :
+                        out.tone === 'ok'   ? '#00ffb0' :
                         '#b0b8bd'
                       } strokeWidth="1.4" />
                       <polygon points="4,22 12,22 8,30" fill={
                         out.tone === 'fail' ? '#ff9fa9' :
                         out.tone === 'warn' ? '#f2af55' :
-                        out.tone === 'ok'   ? '#43d3e2' :
+                        out.tone === 'ok'   ? '#00ffb0' :
                         '#b0b8bd'
                       } />
                     </svg>

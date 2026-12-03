@@ -281,7 +281,7 @@ function TopKPDemo() {
                     width: `${width}%`,
                     height: '100%',
                     background: isKept
-                      ? 'linear-gradient(90deg, #43d3e2aa, #43d3e255)'
+                      ? 'linear-gradient(90deg, #00ffb0aa, #00ffb055)'
                       : 'linear-gradient(90deg, #1b242a55, #1b242a22)',
                     transition: 'width 200ms ease',
                   }}
@@ -373,7 +373,7 @@ function SamplingDemo() {
                   style={{
                     width: `${width}%`,
                     height: '100%',
-                    background: `linear-gradient(90deg, #43d3e2aa, #43d3e255)`,
+                    background: `linear-gradient(90deg, #00ffb0aa, #00ffb055)`,
                     transition: 'width 200ms ease',
                   }}
                 />

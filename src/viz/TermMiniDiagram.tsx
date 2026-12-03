@@ -113,7 +113,7 @@ export function TermMiniDiagram({ termId, caption }: Props) {
         {NODES.map((n, i) => {
           const isHot = highlight === i || (termId === 'inference' && i >= 0)
           const isTarget = highlight === i
-          const strokeColor = isTarget ? '#43d3e2' : '#ced7dc'
+          const strokeColor = isTarget ? '#00ffb0' : '#ced7dc'
           return (
             <g key={n.label}>
               {isTarget && (
@@ -124,7 +124,7 @@ export function TermMiniDiagram({ termId, caption }: Props) {
                   height={nodeH + 6}
                   rx={9}
                   fill="none"
-                  stroke="#43d3e2"
+                  stroke="#00ffb0"
                   strokeWidth={1.2}
                   strokeDasharray="3 3"
                 />
@@ -135,14 +135,14 @@ export function TermMiniDiagram({ termId, caption }: Props) {
                 width={nodeW}
                 height={nodeH}
                 rx={6}
-                fill={isHot ? '#081014' : '#070f14'}
+                fill={isHot ? '#050a08' : '#040907'}
                 stroke={strokeColor}
                 strokeWidth={isTarget ? 1.6 : 1}
               />
               <text
                 x={cx(i)}
                 y={nodeY + 17}
-                fill={isTarget ? '#43d3e2' : '#d9e2e7'}
+                fill={isTarget ? '#00ffb0' : '#d9e2e7'}
                 fontSize="10"
                 fontWeight={600}
                 textAnchor="middle"

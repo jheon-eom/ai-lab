@@ -190,7 +190,7 @@ function ExpandContractVisual() {
       style={{
         width: 12, height: 18, borderRadius: 3, flex: '0 0 auto',
         background: on ? color : '#1d252b',
-        border: `1px solid ${on ? color : '#182737'}`,
+        border: `1px solid ${on ? color : '#1a4434'}`,
         opacity: on ? 0.85 : 1,
       }}
     />
@@ -211,8 +211,8 @@ function ExpandContractVisual() {
       </div>
       <div style={{ display: 'grid', gap: 14 }}>
         {row('입력', '· 숫자 4,096개', Array.from({ length: EC_NARROW }, (_, i) => cell(true, '#b8b2fc', i)))}
-        {row('① 펼치기', '· 14,336개. 칸마다 패턴 하나의 점수', Array.from({ length: EC_WIDE }, (_, i) => cell(true, '#43d3e2', i)))}
-        {row('② 걸러내기', '· 점수가 낮은 칸은 꺼짐', Array.from({ length: EC_WIDE }, (_, i) => cell(!EC_OFF.has(i), '#43d3e2', i)))}
+        {row('① 펼치기', '· 14,336개. 칸마다 패턴 하나의 점수', Array.from({ length: EC_WIDE }, (_, i) => cell(true, '#00ffb0', i)))}
+        {row('② 걸러내기', '· 점수가 낮은 칸은 꺼짐', Array.from({ length: EC_WIDE }, (_, i) => cell(!EC_OFF.has(i), '#00ffb0', i)))}
         {row('③ 접기', '· 다시 4,096개. 입력에 더해짐', Array.from({ length: EC_NARROW }, (_, i) => cell(true, '#f2af55', i)))}
       </div>
     </div>
@@ -307,7 +307,7 @@ function MlpTokenIndependence() {
         {tokens.map((x, ti) => {
           const y = outputs[ti]
           const isSelected = selectedToken === ti
-          const rowColor = ti === 0 ? '#43d3e2' : ti === 1 ? '#b8b2fc' : '#f2af55'
+          const rowColor = ti === 0 ? '#00ffb0' : ti === 1 ? '#b8b2fc' : '#f2af55'
           return (
             <button
               key={ti}
@@ -464,7 +464,7 @@ function SwiGluDiagram() {
           </defs>
   
           {/* input x */}
-          <rect x={xIn} y={yMid - boxH / 2} width={boxW} height={boxH} rx={6} fill="#070f14" stroke="#b8b2fc" />
+          <rect x={xIn} y={yMid - boxH / 2} width={boxW} height={boxH} rx={6} fill="#040907" stroke="#b8b2fc" />
           <text x={xIn + boxW / 2} y={yMid + 4} textAnchor="middle" fill="#bbaffd" fontSize="13" fontWeight="600">
             x
           </text>
@@ -477,8 +477,8 @@ function SwiGluDiagram() {
           <line x1={xIn + boxW} y1={yMid} x2={xW - 5} y2={yUp} stroke="#b6bfc4" markerEnd="url(#arr)" />
   
           {/* W_gate */}
-          <rect x={xW} y={yGate - boxH / 2} width={boxW} height={boxH} rx={6} fill="#081014" stroke="#43d3e2" />
-          <text x={xW + boxW / 2} y={yGate + 4} textAnchor="middle" fill="#43d3e2" fontSize="13" fontWeight="600">
+          <rect x={xW} y={yGate - boxH / 2} width={boxW} height={boxH} rx={6} fill="#050a08" stroke="#00ffb0" />
+          <text x={xW + boxW / 2} y={yGate + 4} textAnchor="middle" fill="#00ffb0" fontSize="13" fontWeight="600">
             W_gate
           </text>
           <text x={xW + boxW / 2} y={yGate + 20} textAnchor="middle" fill="#b0b8bd" fontSize="10" fontFamily="ui-monospace">
@@ -486,8 +486,8 @@ function SwiGluDiagram() {
           </text>
   
           {/* W_up */}
-          <rect x={xW} y={yUp - boxH / 2} width={boxW} height={boxH} rx={6} fill="#081014" stroke="#43d3e2" />
-          <text x={xW + boxW / 2} y={yUp + 4} textAnchor="middle" fill="#43d3e2" fontSize="13" fontWeight="600">
+          <rect x={xW} y={yUp - boxH / 2} width={boxW} height={boxH} rx={6} fill="#050a08" stroke="#00ffb0" />
+          <text x={xW + boxW / 2} y={yUp + 4} textAnchor="middle" fill="#00ffb0" fontSize="13" fontWeight="600">
             W_up
           </text>
           <text x={xW + boxW / 2} y={yUp + 20} textAnchor="middle" fill="#b0b8bd" fontSize="10" fontFamily="ui-monospace">
@@ -496,7 +496,7 @@ function SwiGluDiagram() {
   
           {/* SiLU */}
           <line x1={xW + boxW} y1={yGate} x2={xMid - 60 - 5} y2={yGate} stroke="#b6bfc4" markerEnd="url(#arr)" />
-          <rect x={xMid - 60} y={yGate - 18} width={60} height={36} rx={6} fill="#070f14" stroke="#f2af55" />
+          <rect x={xMid - 60} y={yGate - 18} width={60} height={36} rx={6} fill="#040907" stroke="#f2af55" />
           <text x={xMid - 30} y={yGate + 5} textAnchor="middle" fill="#f2af55" fontSize="12" fontWeight="600">
             SiLU
           </text>
@@ -506,7 +506,7 @@ function SwiGluDiagram() {
           <line x1={xW + boxW} y1={yUp} x2={xMid + 30} y2={yMul + 10} stroke="#b6bfc4" markerEnd="url(#arr)" />
   
           {/* multiplication ⊙ */}
-          <circle cx={xMid + 50} cy={yMul} r={18} fill="#070f14" stroke="#ff9fa9" strokeWidth="2" />
+          <circle cx={xMid + 50} cy={yMul} r={18} fill="#040907" stroke="#ff9fa9" strokeWidth="2" />
           <text x={xMid + 50} y={yMul + 6} textAnchor="middle" fill="#ff9fa9" fontSize="18" fontWeight="700">⊙</text>
           <text x={xMid + 50} y={yMul + 40} textAnchor="middle" fill="#ff9fa9" fontSize="10" fontFamily="ui-monospace">
             elementwise
@@ -516,8 +516,8 @@ function SwiGluDiagram() {
           <line x1={xMid + 68} y1={yMul} x2={xDown - 5} y2={yMul} stroke="#b6bfc4" markerEnd="url(#arr)" />
   
           {/* W_down */}
-          <rect x={xDown} y={yMid - boxH / 2} width={boxW} height={boxH} rx={6} fill="#081014" stroke="#43d3e2" />
-          <text x={xDown + boxW / 2} y={yMid + 4} textAnchor="middle" fill="#43d3e2" fontSize="13" fontWeight="600">
+          <rect x={xDown} y={yMid - boxH / 2} width={boxW} height={boxH} rx={6} fill="#050a08" stroke="#00ffb0" />
+          <text x={xDown + boxW / 2} y={yMid + 4} textAnchor="middle" fill="#00ffb0" fontSize="13" fontWeight="600">
             W_down
           </text>
           <text x={xDown + boxW / 2} y={yMid + 20} textAnchor="middle" fill="#b0b8bd" fontSize="10" fontFamily="ui-monospace">
@@ -526,7 +526,7 @@ function SwiGluDiagram() {
   
           {/* output y */}
           <line x1={xDown + boxW} y1={yMid} x2={xOut - 5} y2={yMid} stroke="#b6bfc4" markerEnd="url(#arr)" />
-          <rect x={xOut} y={yMid - boxH / 2} width={38} height={boxH} rx={6} fill="#070f14" stroke="#b8b2fc" />
+          <rect x={xOut} y={yMid - boxH / 2} width={38} height={boxH} rx={6} fill="#040907" stroke="#b8b2fc" />
           <text x={xOut + 19} y={yMid + 5} textAnchor="middle" fill="#bbaffd" fontSize="13" fontWeight="600">
             y
           </text>
@@ -539,7 +539,7 @@ function SwiGluDiagram() {
           {/* Activation curve inset */}
           <g transform={`translate(${xMid - 90}, ${H - 90})`}>
             <text x={0} y={-4} fill="#b0b8bd" fontSize="10" fontFamily="ui-monospace">SiLU: x · sigmoid(x)</text>
-            <rect x={0} y={0} width={180} height={70} fill="#070f14" stroke="#070f14" rx={6} />
+            <rect x={0} y={0} width={180} height={70} fill="#040907" stroke="#040907" rx={6} />
             <line x1={0} y1={50} x2={180} y2={50} stroke="#1b2429" />
             <line x1={90} y1={0} x2={90} y2={70} stroke="#1b2429" />
             <path
@@ -634,7 +634,7 @@ function BlockParamBreakdown() {
       <ParamBar
         label="FFN / MLP (SwiGLU)"
         pct={(mlpParams / total) * 100}
-        color="#43d3e2"
+        color="#00ffb0"
         formula={`3·d·intermediate = 3·${cfg.d}·${cfg.intermediate}`}
         count={mlpParams}
       />

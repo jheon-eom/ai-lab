@@ -29,7 +29,7 @@ import type { LocalDevice, MemoryPool, Placement, SizingResult } from './engine'
  */
 
 const COLOR = {
-  weights: '#43d3e2',
+  weights: '#00ffb0',
   kv: '#b8b2fc',
   overhead: '#b5b6fd',
 }

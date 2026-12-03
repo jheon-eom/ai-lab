@@ -263,14 +263,14 @@ function QuantGridDemo() {
           ))}
   
           {/* axes */}
-          <line x1={padL} y1={toY(0)} x2={W - padR} y2={toY(0)} stroke="#182737" />
-          <line x1={toX(0)} y1={padT} x2={toX(0)} y2={H - padB} stroke="#182737" />
+          <line x1={padL} y1={toY(0)} x2={W - padR} y2={toY(0)} stroke="#1a4434" />
+          <line x1={toX(0)} y1={padT} x2={toX(0)} y2={H - padB} stroke="#1a4434" />
   
           {/* identity line (original x) */}
           <line
             x1={toX(-range)} y1={toY(-range)}
             x2={toX(range)} y2={toY(range)}
-            stroke="#43d3e255" strokeWidth="1.5"
+            stroke="#00ffb055" strokeWidth="1.5"
           />
   
           {/* quantized step function */}
@@ -283,7 +283,7 @@ function QuantGridDemo() {
                 key={`step${i}`}
                 x1={toX(x0)} y1={toY(g)}
                 x2={toX(x1)} y2={toY(g)}
-                stroke="#43d3e2"
+                stroke="#00ffb0"
                 strokeWidth="2.5"
               />
             )
@@ -322,7 +322,7 @@ function QuantGridDemo() {
 
       <div className="hstack" style={{ marginTop: 8 }}>
         <span className="mono mute" style={{ fontSize: 11 }}>
-          <span style={{ color: '#43d3e2' }}>■</span> 양자값
+          <span style={{ color: '#00ffb0' }}>■</span> 양자값
           <span style={{ marginLeft: 12, color: '#b8b2fc' }}>┈</span> 격자선
           <span style={{ marginLeft: 12, color: '#ff9fa9' }}>│</span> 반올림 오차
         </span>

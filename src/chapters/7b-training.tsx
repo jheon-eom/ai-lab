@@ -241,7 +241,7 @@ export function TrainingChapter() {
             data="수만~수십만 예시"
             loss="같은 손실을 답변 부분에만"
             outcome="user/assistant 대화 형식을 지키고 지시를 따르는 습관."
-            color="#43d3e2"
+            color="#00ffb0"
           />
           <Stage
             name="선호 정렬 (RLHF · DPO 등)"
@@ -467,18 +467,18 @@ function SGDDemo() {
 
       <div className="hscroll-inner diagram-scroll">
         <svg role="img" aria-label="손실 곡선 위에서 가중치가 최솟값 쪽으로 이동하는 경로" viewBox={`0 0 ${W} ${H}`} style={{ minWidth: 540, width: '100%', maxWidth: 720 }}>
-          <line x1={padL} y1={H - padB} x2={W - padR} y2={H - padB} stroke="#182737" />
+          <line x1={padL} y1={H - padB} x2={W - padR} y2={H - padB} stroke="#1a4434" />
           <line x1={toX(3)} y1={padT} x2={toX(3)} y2={H - padB} stroke="#b8b2fc44" strokeDasharray="3 4" />
           <text x={toX(3) + 4} y={padT + 12} fill="#bbaffd" fontSize="10" fontFamily="ui-monospace">min at w=3</text>
-          <path d={curve} fill="none" stroke="#43d3e2" strokeWidth="2" />
+          <path d={curve} fill="none" stroke="#00ffb0" strokeWidth="2" />
           {history.map((h, i) => (
             <g key={i}>
-              <circle cx={toX(h)} cy={toY(f(h))} r={i === history.length - 1 ? 6 : 3} fill={i === history.length - 1 ? '#f2af55' : '#43d3e2'} />
+              <circle cx={toX(h)} cy={toY(f(h))} r={i === history.length - 1 ? 6 : 3} fill={i === history.length - 1 ? '#f2af55' : '#00ffb0'} />
               {i > 0 && (
                 <line
                   x1={toX(history[i - 1])} y1={toY(f(history[i - 1]))}
                   x2={toX(h)} y2={toY(f(h))}
-                  stroke="#43d3e266" strokeWidth="1"
+                  stroke="#00ffb066" strokeWidth="1"
                 />
               )}
             </g>
@@ -606,8 +606,8 @@ function BackpropTiny() {
     s === 'bwdActive' ? '#bbaffd' :
     s === 'bwdDone'   ? '#b8b2fc' :
     s === 'fwdActive' ? 'var(--accent)' :
-    s === 'fwdDone'   ? '#43d3e266' :
-    '#182737'
+    s === 'fwdDone'   ? '#00ffb066' :
+    '#1a4434'
   const widthFor  = (s: EdgeState) => (s === 'bwdActive' || s === 'fwdActive' ? 3.2 : 1.6)
 
   // 메인 경로 에지 (수평)
@@ -626,9 +626,9 @@ function BackpropTiny() {
 
   function nodeFill(kind: 'input' | 'inter' | 'loss' | 'weight' | 'const', updated: boolean) {
     if (updated) return '#281e08'
-    if (kind === 'loss') return '#081014'
-    if (kind === 'weight') return '#070f14'
-    return '#070f14'
+    if (kind === 'loss') return '#050a08'
+    if (kind === 'weight') return '#040907'
+    return '#040907'
   }
   function nodeStroke(kind: 'input' | 'inter' | 'loss' | 'weight' | 'const', updated: boolean) {
     if (updated) return 'var(--warn)'
@@ -654,7 +654,7 @@ function BackpropTiny() {
           <button onClick={goPrev} disabled={gStep === 0}>◀ prev</button>
           <button className="primary" onClick={goNext} disabled={gStep === 10}>next ▶</button>
           {gStep === 10 && (
-            <button className="primary" onClick={applyUpdate} style={{ background: 'var(--warn)', color: '#081014' }}>
+            <button className="primary" onClick={applyUpdate} style={{ background: 'var(--warn)', color: '#050a08' }}>
               ✔ Apply w 갱신
             </button>
           )}
@@ -662,7 +662,7 @@ function BackpropTiny() {
       </div>
 
       <div className="hstack" style={{ marginBottom: 10, gap: 6, flexWrap: 'wrap' }}>
-        <span className="chip" style={{ background: phase === 'forward' ? '#081014' : 'transparent', color: phase === 'forward' ? 'var(--accent)' : 'var(--text-dim)' }}>순전파</span>
+        <span className="chip" style={{ background: phase === 'forward' ? '#050a08' : 'transparent', color: phase === 'forward' ? 'var(--accent)' : 'var(--text-dim)' }}>순전파</span>
         <span className="chip" style={{ background: phase === 'backward' ? '#261c33' : 'transparent', color: phase === 'backward' ? '#bbaffd' : 'var(--text-dim)' }}>역전파</span>
         <span className="chip" style={{ background: phase === 'update' ? '#080f14' : 'transparent', color: phase === 'update' ? 'var(--warn)' : 'var(--text-dim)' }}>갱신</span>
         <span className="mute" style={{ fontSize: 12 }}>step {gStep} / 10</span>
@@ -682,7 +682,7 @@ function BackpropTiny() {
                 <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)" />
               </marker>
               <marker id="arr-fwd-dim" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M0,0 L10,5 L0,10 z" fill="#43d3e266" />
+                <path d="M0,0 L10,5 L0,10 z" fill="#00ffb066" />
               </marker>
               <marker id="arr-bwd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
                 <path d="M0,0 L10,5 L0,10 z" fill="#bbaffd" />
@@ -748,7 +748,7 @@ function BackpropTiny() {
                   {/* op 라벨 (에지 위) */}
                   <text
                     x={(x1 + x2) / 2} y={yl - 12}
-                    fill={st === 'fwdActive' ? 'var(--accent)' : st === 'fwdDone' ? '#43d3e2aa' : '#b0b8bd'}
+                    fill={st === 'fwdActive' ? 'var(--accent)' : st === 'fwdDone' ? '#00ffb0aa' : '#b0b8bd'}
                     fontSize="11" fontFamily="ui-monospace" textAnchor="middle"
                   >
                     {e.op}
@@ -757,7 +757,7 @@ function BackpropTiny() {
                   {(st === 'fwdActive' || st === 'fwdDone' || st === 'bwdActive' || st === 'bwdDone') && (
                     <text
                       x={(x1 + x2) / 2} y={yl - 2}
-                      fill={st === 'fwdActive' ? 'var(--accent)' : '#43d3e288'}
+                      fill={st === 'fwdActive' ? 'var(--accent)' : '#00ffb088'}
                       fontSize="10" fontFamily="ui-monospace" textAnchor="middle"
                     >
                       {e.fwdVal}
@@ -812,7 +812,7 @@ function BackpropTiny() {
           marginTop: 8,
           padding: '10px 12px',
           borderLeft: `3px solid ${cur.color}`,
-          background: '#070f14',
+          background: '#040907',
           borderRadius: 6,
           fontSize: 12,
           lineHeight: 1.7,
@@ -939,7 +939,7 @@ function TeacherForceVsGen() {
                 padding: '6px 4px', fontSize: 12,
                 border: '1px solid',
                 borderColor: leakSrc ? 'var(--danger)' : active ? 'var(--accent)' : visible ? 'var(--border-strong)' : 'var(--border)',
-                background: leakSrc ? '#311921' : active ? '#081014' : visible ? '#070f14' : '#070f14',
+                background: leakSrc ? '#311921' : active ? '#050a08' : visible ? '#040907' : '#040907',
                 color: visible ? 'var(--text)' : 'var(--text-mute)',
                 borderRadius: 6,
                 textAlign: 'center',
@@ -961,7 +961,7 @@ function TeacherForceVsGen() {
             style={{
               padding: '6px 4px', fontSize: 12, textAlign: 'center',
               color: pos === i ? 'var(--accent)' : 'var(--text-dim)',
-              background: pos === i ? '#081014' : 'transparent',
+              background: pos === i ? '#050a08' : 'transparent',
               border: '1px solid var(--border)', borderRadius: 6,
             }}
           >
@@ -984,7 +984,7 @@ function TeacherForceVsGen() {
       </div>
 
       {/* mask 상태 요약 */}
-      <div className="mono" style={{ fontSize: 11, marginTop: 8, padding: '8px 10px', background: '#070f14', borderRadius: 6, borderLeft: `3px solid ${maskOn ? 'var(--accent)' : 'var(--danger)'}` }}>
+      <div className="mono" style={{ fontSize: 11, marginTop: 8, padding: '8px 10px', background: '#040907', borderRadius: 6, borderLeft: `3px solid ${maskOn ? 'var(--accent)' : 'var(--danger)'}` }}>
         위치 {pos}에서 볼 수 있는 과거 입력: {tfInputs.slice(0, pos + 1).map((t, i) => (
           <span key={i} className="chip" style={{ padding: '1px 6px', fontSize: 11, marginRight: 3 }}>{t}</span>
         ))}
@@ -1028,7 +1028,7 @@ function TeacherForceVsGen() {
                 padding: '6px 4px', fontSize: 12, textAlign: 'center',
                 border: '1px solid',
                 borderColor: inputFromFlip ? 'var(--danger)' : 'var(--border-strong)',
-                background: inputFromFlip ? '#070f14' : '#070f14',
+                background: inputFromFlip ? '#040907' : '#040907',
                 borderRadius: 6,
               }}
             >
@@ -1176,7 +1176,7 @@ function NextTokenLoss() {
               fontSize: 12,
               textAlign: 'center',
               color: i < targets.length ? (pos === i ? 'var(--accent)' : 'var(--text-dim)') : 'var(--text-mute)',
-              background: pos === i ? '#081014' : 'transparent',
+              background: pos === i ? '#050a08' : 'transparent',
               border: '1px solid var(--border)',
               borderRadius: 6,
             }}

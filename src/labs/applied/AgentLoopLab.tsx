@@ -40,7 +40,7 @@ const KIND_META: Record<LoopItemKind, { label: string; color: string }> = {
   tools: { label: '도구 정의', color: '#b6bfc4' },
   user: { label: '사용자 요청·작업 지시', color: '#88c1fe' },
   call: { label: '모델의 도구 요청', color: '#b8b2fc' },
-  result: { label: '도구 결과', color: '#43d3e2' },
+  result: { label: '도구 결과', color: '#00ffb0' },
   stub: { label: '비워진 결과', color: '#ced7dc' },
   summary: { label: '요약', color: '#f2af55' },
   report: { label: '서브에이전트 보고서', color: '#fda581' },

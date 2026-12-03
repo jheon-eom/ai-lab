@@ -191,7 +191,7 @@ function TilingDemo() {
       <div className="grid-2">
         <div>
           <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>Output C · tile grid</div>
-          <div style={{ position: 'relative', width: '100%', aspectRatio: `${N / M}`, background: '#070f14', border: '1px solid var(--border)', borderRadius: 8, overflow: 'hidden' }}>
+          <div style={{ position: 'relative', width: '100%', aspectRatio: `${N / M}`, background: '#040907', border: '1px solid var(--border)', borderRadius: 8, overflow: 'hidden' }}>
             <div style={{
               display: 'grid',
               gridTemplateColumns: `repeat(${previewCols}, 1fr)`,
@@ -305,7 +305,7 @@ function MatMulDemo() {
                   style={{
                     aspectRatio: '1 / 1',
                     borderRadius: 6,
-                    background: ii === i && jj === j ? '#002528' : '#070f14',
+                    background: ii === i && jj === j ? '#00261a' : '#040907',
                     border: `1px solid ${ii === i && jj === j ? 'var(--accent)' : 'var(--border)'}`,
                     display: 'flex',
                     alignItems: 'center',
@@ -371,7 +371,7 @@ function MatEditor({
                   textAlign: 'center',
                   padding: 0,
                   fontFamily: 'var(--mono)',
-                  background: hot ? '#081014' : 'var(--bg-elev)',
+                  background: hot ? '#050a08' : 'var(--bg-elev)',
                   borderColor: hot ? 'var(--accent-dim)' : 'var(--border)',
                 }}
               />

@@ -78,7 +78,7 @@ const W_HEAD: number[][] = [
 const STAGE_COLORS = {
   token: '#b8b2fc',
   embed: '#bbaffd',
-  attn: '#43d3e2',
+  attn: '#00ffb0',
   mlp: '#f2af55',
   logits: '#fda581',
   probs: '#ff9fa9',
@@ -289,13 +289,13 @@ function AttentionBlock({
   return (
     <div className="sent-trace-attn">
       <div className="sent-trace-attn-grid">
-        <MatrixInline label="Q" rows={q} color="#43d3e2" />
+        <MatrixInline label="Q" rows={q} color="#00ffb0" />
         <MatrixInline label="K" rows={k} color="#b8b2fc" />
         <MatrixInline label="V" rows={v} color="#f2af55" />
       </div>
       <div className="sent-trace-attn-grid">
-        <MatrixInline label="attn (row sum = 1)" rows={attn} color="#43d3e2" percent />
-        <MatrixInline label="out = attn · V" rows={out} color="#43d3e2" />
+        <MatrixInline label="attn (row sum = 1)" rows={attn} color="#00ffb0" percent />
+        <MatrixInline label="out = attn · V" rows={out} color="#00ffb0" />
       </div>
       <div className="dim sent-trace-note">
         pos 1(subject) 행의 attn = [{attn[1].map((v) => v.toFixed(2)).join(', ')}] — pad 위치에 얼마나 주의를

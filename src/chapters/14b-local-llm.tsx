@@ -312,7 +312,7 @@ OLLAMA_CONTEXT_LENGTH=8192 ollama serve`}</pre>
 
 /** 네 조각의 연결. 본문의 번호 목록(1~4)이 같은 내용을 글로 담는다. */
 function LocalStackDiagram() {
-  const box = { fill: '#070f14', stroke: 'var(--border-strong)' }
+  const box = { fill: '#040907', stroke: 'var(--border-strong)' }
   return (
     <div className="loop-cycle hscroll-inner">
       <svg viewBox="0 0 760 150" role="img" aria-label="로컬 실행의 네 조각: 가중치 파일을 실행기가 읽어 메모리에 올리고, 로컬 서버로 열면, 내 프로그램이 요청을 보낸다. 양자화 수준은 파일을 고를 때 정해진다.">
@@ -326,7 +326,7 @@ function LocalStackDiagram() {
         <text x={90} y={44} fill="var(--text)" fontSize="13" textAnchor="middle">① 가중치 파일</text>
         <text x={90} y={62} fill="var(--text-mute)" fontSize="10" textAnchor="middle" fontFamily="ui-monospace">가중치 · 토크나이저 · 구성값</text>
 
-        <rect x={210} y={20} width={160} height={58} rx={8} fill="#070f14" stroke="#b8b2fc" />
+        <rect x={210} y={20} width={160} height={58} rx={8} fill="#040907" stroke="#b8b2fc" />
         <text x={290} y={44} fill="var(--text)" fontSize="13" textAnchor="middle">③ 실행기</text>
         <text x={290} y={62} fill="var(--text-mute)" fontSize="10" textAnchor="middle" fontFamily="ui-monospace">토큰화 · 행렬 곱 · 샘플링</text>
 
@@ -334,7 +334,7 @@ function LocalStackDiagram() {
         <text x={490} y={44} fill="var(--text)" fontSize="13" textAnchor="middle">④ 로컬 서버</text>
         <text x={490} y={62} fill="var(--text-mute)" fontSize="10" textAnchor="middle" fontFamily="ui-monospace">127.0.0.1 · HTTP</text>
 
-        <rect x={610} y={20} width={140} height={58} rx={8} fill="#081014" stroke="#43d3e2" />
+        <rect x={610} y={20} width={140} height={58} rx={8} fill="#050a08" stroke="#00ffb0" />
         <text x={680} y={44} fill="var(--text)" fontSize="13" textAnchor="middle">내 프로그램</text>
         <text x={680} y={62} fill="var(--text-mute)" fontSize="10" textAnchor="middle" fontFamily="ui-monospace">채팅 화면 · 스크립트</text>
 
@@ -343,7 +343,7 @@ function LocalStackDiagram() {
         <line x1={608} y1={49} x2={572} y2={49} stroke="#b6bfc4" strokeWidth={1.6} markerEnd="url(#local-stack-arr)" />
 
         {/* 양자화: 파일을 고를 때 정해진다 */}
-        <rect x={10} y={102} width={160} height={34} rx={8} fill="#081014" stroke="#f2af55" />
+        <rect x={10} y={102} width={160} height={34} rx={8} fill="#050a08" stroke="#f2af55" />
         <text x={90} y={123} fill="var(--text)" fontSize="12" textAnchor="middle">② 양자화 수준</text>
         <line x1={90} y1={102} x2={90} y2={80} stroke="#f2af55" strokeWidth={1.4} markerEnd="url(#local-stack-arr)" />
 

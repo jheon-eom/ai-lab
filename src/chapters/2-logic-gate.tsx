@@ -63,25 +63,25 @@ export function LogicGateChapter() {
 
           <div className="hscroll-inner diagram-scroll">
             <svg role="img" aria-label="논리 게이트: 입력 A, B와 그 출력" viewBox="0 0 500 220" style={{ minWidth: 420, width: '100%', height: 220, marginTop: 24 }}>
-              <line x1="20" y1="70" x2="180" y2="70" stroke={a ? '#43d3e2' : '#2b3a45'} strokeWidth="2" />
-              <line x1="20" y1="150" x2="180" y2="150" stroke={b ? '#43d3e2' : '#2b3a45'} strokeWidth="2" />
-              <line x1="330" y1="110" x2="480" y2="110" stroke={y ? '#43d3e2' : '#2b3a45'} strokeWidth="2" />
+              <line x1="20" y1="70" x2="180" y2="70" stroke={a ? '#00ffb0' : '#2b3a45'} strokeWidth="2" />
+              <line x1="20" y1="150" x2="180" y2="150" stroke={b ? '#00ffb0' : '#2b3a45'} strokeWidth="2" />
+              <line x1="330" y1="110" x2="480" y2="110" stroke={y ? '#00ffb0' : '#2b3a45'} strokeWidth="2" />
   
-              <rect x="180" y="50" width="150" height="120" rx="14" fill="#070f14" stroke="#182737" />
+              <rect x="180" y="50" width="150" height="120" rx="14" fill="#040907" stroke="#1a4434" />
               <text x="255" y="115" textAnchor="middle" fill="#d9e2e7" fontSize="20" fontWeight="700">
                 {g}
               </text>
   
               <text x="20" y="60" fill="#b6bfc4" fontSize="12">A = {a}</text>
               <text x="20" y="170" fill="#b6bfc4" fontSize="12">B = {b}</text>
-              <text x="480" y="100" fill={y ? '#43d3e2' : '#b6bfc4'} fontSize="12" textAnchor="end">
+              <text x="480" y="100" fill={y ? '#00ffb0' : '#b6bfc4'} fontSize="12" textAnchor="end">
                 Y = {y}
               </text>
   
               {/* electrons */}
               {a
                 ? [0, 1, 2].map((i) => (
-                    <circle key={`a${i}`} r="3" fill="#43d3e2">
+                    <circle key={`a${i}`} r="3" fill="#00ffb0">
                       <animate attributeName="cx" from="20" to="180" dur="1s" begin={`${i * 0.3}s`} repeatCount="indefinite" />
                       <animate attributeName="cy" from="70" to="70" dur="1s" begin={`${i * 0.3}s`} repeatCount="indefinite" />
                     </circle>
@@ -89,7 +89,7 @@ export function LogicGateChapter() {
                 : null}
               {b
                 ? [0, 1, 2].map((i) => (
-                    <circle key={`b${i}`} r="3" fill="#43d3e2">
+                    <circle key={`b${i}`} r="3" fill="#00ffb0">
                       <animate attributeName="cx" from="20" to="180" dur="1s" begin={`${i * 0.3}s`} repeatCount="indefinite" />
                       <animate attributeName="cy" from="150" to="150" dur="1s" begin={`${i * 0.3}s`} repeatCount="indefinite" />
                     </circle>
@@ -97,7 +97,7 @@ export function LogicGateChapter() {
                 : null}
               {y
                 ? [0, 1, 2].map((i) => (
-                    <circle key={`y${i}`} r="3" fill="#43d3e2">
+                    <circle key={`y${i}`} r="3" fill="#00ffb0">
                       <animate attributeName="cx" from="330" to="480" dur="1s" begin={`${i * 0.3}s`} repeatCount="indefinite" />
                       <animate attributeName="cy" from="110" to="110" dur="1s" begin={`${i * 0.3}s`} repeatCount="indefinite" />
                     </circle>
@@ -228,7 +228,7 @@ function HalfAdderDemo() {
   const sum = a ^ b
   const carry = a & b
 
-  const wireColor = (v: number) => (v ? '#43d3e2' : '#2b3a45')
+  const wireColor = (v: number) => (v ? '#00ffb0' : '#2b3a45')
 
   return (
     <div className="card padded">
@@ -264,26 +264,26 @@ function HalfAdderDemo() {
           <line x1="150" y1="200" x2="180" y2="200" stroke={wireColor(b)} strokeWidth="2" />
   
           {/* XOR gate */}
-          <rect x="180" y="65" width="120" height="60" rx="8" fill="#070f14" stroke="#b8b2fc" />
+          <rect x="180" y="65" width="120" height="60" rx="8" fill="#040907" stroke="#b8b2fc" />
           <text x="240" y="102" textAnchor="middle" fill="#bbaffd" fontSize="16" fontWeight="700">
             XOR
           </text>
   
           {/* AND gate */}
-          <rect x="180" y="170" width="120" height="50" rx="8" fill="#070f14" stroke="#43d3e2" />
-          <text x="240" y="202" textAnchor="middle" fill="#43d3e2" fontSize="16" fontWeight="700">
+          <rect x="180" y="170" width="120" height="50" rx="8" fill="#040907" stroke="#00ffb0" />
+          <text x="240" y="202" textAnchor="middle" fill="#00ffb0" fontSize="16" fontWeight="700">
             AND
           </text>
   
           {/* output Sum */}
           <line x1="300" y1="95" x2="500" y2="95" stroke={wireColor(sum)} strokeWidth="2" />
-          <text x="510" y="99" fill={sum ? '#43d3e2' : '#b6bfc4'} fontSize="13" fontWeight="600">
+          <text x="510" y="99" fill={sum ? '#00ffb0' : '#b6bfc4'} fontSize="13" fontWeight="600">
             Sum = {sum}
           </text>
   
           {/* output Carry */}
           <line x1="300" y1="195" x2="500" y2="195" stroke={wireColor(carry)} strokeWidth="2" />
-          <text x="510" y="199" fill={carry ? '#43d3e2' : '#b6bfc4'} fontSize="13" fontWeight="600">
+          <text x="510" y="199" fill={carry ? '#00ffb0' : '#b6bfc4'} fontSize="13" fontWeight="600">
             Carry = {carry}
           </text>
         </svg>
@@ -323,7 +323,7 @@ function RippleAdderDemo() {
     borderRadius: 6,
     fontFamily: 'var(--mono)',
     fontSize: 13,
-    background: hot && v ? '#002528' : hot ? '#081015' : '#070f14',
+    background: hot && v ? '#00261a' : hot ? '#050a08' : '#040907',
     color: hot && v ? 'var(--accent)' : hot ? 'var(--warn)' : v ? 'var(--text)' : 'var(--text-mute)',
     border: `1px solid ${hot ? (v ? 'var(--accent-dim)' : '#251e06') : 'var(--border)'}`,
     fontWeight: 600,

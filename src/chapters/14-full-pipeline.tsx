@@ -49,7 +49,7 @@ const stages: Stage[] = [
     title: '③ Attention',
     where: 'GPU 텐서 코어',
     detail: '각 토큰이 앞 토큰들과 점수를 매기고(Q·K), 그 비율대로 내용(V)을 섞습니다. 여러 헤드가 동시에 돕니다. 만든 K, V는 KV 캐시에 저장합니다.',
-    color: '#43d3e2',
+    color: '#00ffb0',
   },
   {
     id: 'ffn',
@@ -63,7 +63,7 @@ const stages: Stage[] = [
     title: '× N 블록 반복',
     where: 'GPU',
     detail: '위 두 단계를 32~80번 반복합니다. 반복할 때마다 그 층의 가중치를 GPU 메모리에서 읽어 옵니다.',
-    color: '#43d3e2',
+    color: '#00ffb0',
   },
   {
     id: 'logits',
@@ -84,7 +84,7 @@ const stages: Stage[] = [
     title: '토큰 내보내기 · 다음 토큰으로',
     where: 'CPU + GPU',
     detail: '뽑은 토큰 번호를 글자로 되돌려 사용자에게 보냅니다. 그 토큰을 입력 끝에 붙이고, 새 토큰 하나의 K, V만 계산해 KV 캐시에 추가합니다. 앞부분은 다시 계산하지 않고, 이 한 토큰짜리 단계(decode)만 반복합니다.',
-    color: '#43d3e2',
+    color: '#00ffb0',
   },
 ]
 
@@ -162,14 +162,14 @@ export function FullPipelineChapter() {
                 className={`pipeline-stage${active ? ' active' : ''}${done ? ' done' : ''}`}
                 aria-current={active ? 'step' : undefined}
                 style={{
-                  background: active ? '#081014' : 'transparent',
+                  background: active ? '#050a08' : 'transparent',
                   borderColor: active ? s.color + '77' : 'transparent',
                 }}
               >
                 <div
                   className="mono pipeline-stage-num"
                   style={{
-                    background: active ? s.color : '#070f14',
+                    background: active ? s.color : '#040907',
                     color: active ? '#03121a' : 'var(--text-mute)',
                   }}
                 >
@@ -463,17 +463,17 @@ function PrefillDecodeCompare() {
           {prefillMs.toFixed(0)} ms
         </div>
 
-        <div className="mono" style={{ fontSize: 12, color: '#43d3e2' }}>Decode</div>
+        <div className="mono" style={{ fontSize: 12, color: '#00ffb0' }}>Decode</div>
         <div style={{ height: 22, background: '#13202a', borderRadius: 4, overflow: 'hidden' }}>
           <div
             style={{
               width: `${(decodeMs / totalWidth) * 100}%`,
               height: '100%',
-              background: 'linear-gradient(90deg, #43d3e2aa, #43d3e255)',
+              background: 'linear-gradient(90deg, #00ffb0aa, #00ffb055)',
             }}
           />
         </div>
-        <div className="mono" style={{ fontSize: 12, textAlign: 'right', color: '#43d3e2' }}>
+        <div className="mono" style={{ fontSize: 12, textAlign: 'right', color: '#00ffb0' }}>
           {decodeMs.toFixed(0)} ms
         </div>
       </div>
@@ -482,7 +482,7 @@ function PrefillDecodeCompare() {
         <span className="chip" style={{ color: '#ff9fa9', borderColor: '#ff9fa955' }}>
           TTFT = {ttft.toFixed(0)} ms
         </span>
-        <span className="chip" style={{ color: '#43d3e2', borderColor: '#43d3e255' }}>
+        <span className="chip" style={{ color: '#00ffb0', borderColor: '#00ffb055' }}>
           TPOT = {tpot.toFixed(0)} ms / token (개별 응답)
         </span>
         <span className="chip" data-testid="decode-throughput">전체 decode 처리량 ≈ {decodeThroughput.toFixed(1)} tokens/s</span>
@@ -496,7 +496,7 @@ function PrefillDecodeCompare() {
             <tr style={{ color: 'var(--text-mute)' }}>
               <th style={cellTh} scope="col">비교 항목</th>
               <th style={{ ...cellTh, color: '#ff9fa9' }}>Prefill</th>
-              <th style={{ ...cellTh, color: '#43d3e2' }}>Decode</th>
+              <th style={{ ...cellTh, color: '#00ffb0' }}>Decode</th>
             </tr>
           </thead>
           <tbody>
@@ -756,10 +756,10 @@ function KvCacheReuseDiagram() {
 
   function stateColor(s: CellState) {
     switch (s) {
-      case 'unused':        return { fill: '#1b2429', stroke: '#182737', label: '·' }
+      case 'unused':        return { fill: '#1b2429', stroke: '#1a4434', label: '·' }
       case 'fresh-prefill': return { fill: '#b8b2fc', stroke: '#bbaffd', label: 'P' } // prefill fresh
-      case 'fresh-append':  return { fill: '#43d3e2', stroke: '#43d3e2', label: 'A' } // append
-      case 'reused':        return { fill: '#081014', stroke: '#43d3e255', label: 'R' } // reused
+      case 'fresh-append':  return { fill: '#00ffb0', stroke: '#00ffb0', label: 'A' } // append
+      case 'reused':        return { fill: '#050a08', stroke: '#00ffb055', label: 'R' } // reused
       case 'recompute':     return { fill: '#33191a', stroke: '#ff9fa9', label: 'X' } // recomputed
     }
   }
@@ -861,10 +861,10 @@ function KvLegend() {
   return (
     <div className="hstack" style={{ flexWrap: 'wrap', gap: 8, fontSize: 11 }}>
       <LegendItem color="#b8b2fc" label="prefill 계산 (신규)" />
-      <LegendItem color="#43d3e2" label="append (신규)" />
-      <LegendItem color="#081014" label="재사용" stroke="#43d3e255" />
+      <LegendItem color="#00ffb0" label="append (신규)" />
+      <LegendItem color="#050a08" label="재사용" stroke="#00ffb055" />
       <LegendItem color="#33191a" label="재계산 (캐시 미사용)" stroke="#ff9fa9" />
-      <LegendItem color="#1b2429" label="미사용" stroke="#182737" />
+      <LegendItem color="#1b2429" label="미사용" stroke="#1a4434" />
     </div>
   )
 }
@@ -948,7 +948,7 @@ function KvCellRow({
           const qx = 20 + currentPos * (cellW + gap) + cellW / 2
           return (
             <g>
-              <text x={qx} y={arrowY + 14} fill="#43d3e2" fontSize="10" textAnchor="middle" fontFamily="ui-monospace">
+              <text x={qx} y={arrowY + 14} fill="#00ffb0" fontSize="10" textAnchor="middle" fontFamily="ui-monospace">
                 새 Q (pos {currentPos})
               </text>
               {Array.from({ length: totalLenNow }, (_, pos) => {
@@ -958,7 +958,7 @@ function KvCellRow({
                     key={pos}
                     x1={qx} y1={arrowY + 4}
                     x2={kx} y2={cellH + 5}
-                    stroke="#43d3e266" strokeWidth={1}
+                    stroke="#00ffb066" strokeWidth={1}
                   />
                 )
               })}
@@ -1115,11 +1115,11 @@ function TinyModelDemo() {
               <div key={i} className="mono" style={{
                 fontSize: 12,
                 padding: '6px 10px',
-                borderLeft: `3px solid ${s.kind === 'prefill' ? '#b8b2fc' : '#43d3e2'}`,
+                borderLeft: `3px solid ${s.kind === 'prefill' ? '#b8b2fc' : '#00ffb0'}`,
                 background: '#13202a',
                 borderRadius: 4,
               }}>
-                <span className="chip" style={{ marginRight: 8, color: s.kind === 'prefill' ? '#bbaffd' : '#43d3e2', borderColor: (s.kind === 'prefill' ? '#b8b2fc' : '#43d3e2') + '55' }}>
+                <span className="chip" style={{ marginRight: 8, color: s.kind === 'prefill' ? '#bbaffd' : '#00ffb0', borderColor: (s.kind === 'prefill' ? '#b8b2fc' : '#00ffb0') + '55' }}>
                   {s.kind}
                 </span>
                 pos={s.pos} · token={s.tokenId} ({model.vocab[s.tokenId]}) · KV cache size = <b>{s.cacheSize}</b>

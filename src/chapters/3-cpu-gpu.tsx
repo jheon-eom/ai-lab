@@ -248,7 +248,7 @@ function ParallelismDemo() {
 
       <div className="grid-2" style={{ marginTop: 20 }}>
         <Grid label={`CPU · ${cpuDone}/${N} 완료`} done={cpuDone} n={N} accent="#f2af55" />
-        <Grid label={`GPU · ${gpuDone}/${N} 완료`} done={gpuDone} n={N} accent="#43d3e2" />
+        <Grid label={`GPU · ${gpuDone}/${N} 완료`} done={gpuDone} n={N} accent="#00ffb0" />
       </div>
 
       <div className="dim" style={{ fontSize: 13, marginTop: 12 }}>
@@ -302,15 +302,15 @@ function WarpDivergenceDemo() {
             title={`thread ${t.i}`}
             style={{
               aspectRatio: '1 / 1',
-              background: t.takesIf ? '#43d3e255' : '#b8b2fc55',
-              border: `1px solid ${t.takesIf ? '#43d3e2' : '#b8b2fc'}`,
+              background: t.takesIf ? '#00ffb055' : '#b8b2fc55',
+              border: `1px solid ${t.takesIf ? '#00ffb0' : '#b8b2fc'}`,
               borderRadius: 3,
             }}
           />
         ))}
       </div>
       <div className="hstack" style={{ marginTop: 8, fontSize: 12 }}>
-        <span className="chip" style={{ color: '#43d3e2', borderColor: '#43d3e255' }}>Path A · {ifCount}</span>
+        <span className="chip" style={{ color: '#00ffb0', borderColor: '#00ffb055' }}>Path A · {ifCount}</span>
         <span className="chip" style={{ color: '#b8b2fc', borderColor: '#b8b2fc55' }}>Path B · {elseCount}</span>
       </div>
 
@@ -321,15 +321,15 @@ function WarpDivergenceDemo() {
           {Array.from({ length: cycles / (mode === 'divergent' ? 2 : 1) }, (_, i) => (
             <div key={i} style={{
               flex: 1, height: 22,
-              background: '#43d3e233',
-              border: '1px solid #43d3e255',
+              background: '#00ffb033',
+              border: '1px solid #00ffb055',
               borderRadius: 4,
             }} />
           ))}
           {mode === 'divergent' && Array.from({ length: 4 }, (_, i) => (
             <div key={`idle-a${i}`} style={{
               flex: 1, height: 22,
-              background: '#070f14', border: '1px dashed #2b3a45', borderRadius: 4,
+              background: '#040907', border: '1px dashed #2b3a45', borderRadius: 4,
             }} />
           ))}
         </div>
@@ -338,7 +338,7 @@ function WarpDivergenceDemo() {
           {mode === 'divergent' && Array.from({ length: 4 }, (_, i) => (
             <div key={`idle-b${i}`} style={{
               flex: 1, height: 22,
-              background: '#070f14', border: '1px dashed #2b3a45', borderRadius: 4,
+              background: '#040907', border: '1px dashed #2b3a45', borderRadius: 4,
             }} />
           ))}
           {mode === 'divergent' && Array.from({ length: 4 }, (_, i) => (
@@ -405,9 +405,9 @@ function CoalescingDemo() {
                 key={i}
                 style={{
                   aspectRatio: '1 / 2',
-                  background: isAccessed ? '#43d3e2' : isInAccessedTx ? '#43d3e222' : '#13202a',
+                  background: isAccessed ? '#00ffb0' : isInAccessedTx ? '#00ffb022' : '#13202a',
                   border: (i + 1) % perTx === 0 ? '1px solid #1b2429' : 'none',
-                  borderRight: (i + 1) % perTx === 0 ? '2px solid #182737' : 'none',
+                  borderRight: (i + 1) % perTx === 0 ? '2px solid #1a4434' : 'none',
                 }}
               />
             )
@@ -444,7 +444,7 @@ function Grid({ label, done, n, accent }: { label: string; done: number; n: numb
           gridTemplateColumns: `repeat(${side}, 1fr)`,
           gap: 4,
           padding: 8,
-          background: '#070f14',
+          background: '#040907',
           border: '1px solid var(--border)',
           borderRadius: 10,
         }}
@@ -454,7 +454,7 @@ function Grid({ label, done, n, accent }: { label: string; done: number; n: numb
             key={i}
             style={{
               aspectRatio: '1 / 1',
-              background: i < done ? accent : '#070f14',
+              background: i < done ? accent : '#040907',
               borderRadius: 4,
               transition: 'background 200ms ease',
             }}

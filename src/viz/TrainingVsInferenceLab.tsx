@@ -250,7 +250,7 @@ function ProbRows({
                 className="tvsi-row-bar"
                 style={{
                   width: `${width}%`,
-                  background: v < 0 ? '#fda58155' : (isTarget ? '#43d3e255' : '#b8b2fc55'),
+                  background: v < 0 ? '#fda58155' : (isTarget ? '#00ffb055' : '#b8b2fc55'),
                   borderRight: `2px solid ${v < 0 ? '#fda581' : isTarget ? 'var(--accent)' : '#b8b2fc'}`,
                 }}
               />

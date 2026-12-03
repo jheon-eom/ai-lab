@@ -187,12 +187,12 @@ function ResidualDiagram() {
               <path d="M0,0 L10,5 L0,10 z" fill="#b6bfc4" />
             </marker>
             <marker id="arrowAccent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
-              <path d="M0,0 L10,5 L0,10 z" fill="#43d3e2" />
+              <path d="M0,0 L10,5 L0,10 z" fill="#00ffb0" />
             </marker>
           </defs>
   
           {/* input */}
-          <rect x={W / 2 - 60} y={16} width={120} height={30} rx={6} fill="#070f14" stroke="#b8b2fc" />
+          <rect x={W / 2 - 60} y={16} width={120} height={30} rx={6} fill="#040907" stroke="#b8b2fc" />
           <text x={W / 2} y={36} textAnchor="middle" fill="#bbaffd" fontSize="12">x</text>
   
           {/* main vertical */}
@@ -204,34 +204,34 @@ function ResidualDiagram() {
           {/* skip connection (right side, curved) */}
           <path
             d={`M ${W / 2} 82 C ${W - 60} 82, ${W - 60} 180, ${W / 2 + 66} 190`}
-            fill="none" stroke="#43d3e2" strokeWidth="2" strokeDasharray="6 4"
+            fill="none" stroke="#00ffb0" strokeWidth="2" strokeDasharray="6 4"
             markerEnd="url(#arrowAccent)"
           />
-          <text x={W - 100} y={130} fill="#43d3e2" fontSize="11" fontFamily="ui-monospace">
+          <text x={W - 100} y={130} fill="#00ffb0" fontSize="11" fontFamily="ui-monospace">
             skip (identity)
           </text>
-          <text x={W - 100} y={144} fill="#43d3e2" fontSize="11" fontFamily="ui-monospace">
+          <text x={W - 100} y={144} fill="#00ffb0" fontSize="11" fontFamily="ui-monospace">
             → x 그대로
           </text>
   
           {/* left path: LayerNorm → Attention */}
           <line x1={W / 2} y1={82} x2={W / 2} y2={100} stroke="#b6bfc4" strokeWidth="1.5" />
-          <rect x={W / 2 - 90} y={100} width={180} height={30} rx={6} fill="#070f14" stroke="#182737" />
+          <rect x={W / 2 - 90} y={100} width={180} height={30} rx={6} fill="#040907" stroke="#1a4434" />
           <text x={W / 2} y={120} textAnchor="middle" fill="#d9e2e7" fontSize="12">
             LayerNorm / RMSNorm
           </text>
   
           <line x1={W / 2} y1={130} x2={W / 2} y2={150} stroke="#b6bfc4" strokeWidth="1.5" markerEnd="url(#arrow)" />
   
-          <rect x={W / 2 - 90} y={150} width={180} height={34} rx={6} fill="#081014" stroke="#43d3e2" />
-          <text x={W / 2} y={172} textAnchor="middle" fill="#43d3e2" fontSize="13" fontWeight="700">
+          <rect x={W / 2 - 90} y={150} width={180} height={34} rx={6} fill="#050a08" stroke="#00ffb0" />
+          <text x={W / 2} y={172} textAnchor="middle" fill="#00ffb0" fontSize="13" fontWeight="700">
             Attention
           </text>
   
           {/* add */}
           <line x1={W / 2} y1={184} x2={W / 2} y2={200} stroke="#b6bfc4" strokeWidth="1.5" />
-          <circle cx={W / 2} cy={210} r="14" fill="#070f14" stroke="#43d3e2" strokeWidth="2" />
-          <text x={W / 2} y={215} textAnchor="middle" fill="#43d3e2" fontSize="18" fontWeight="700">+</text>
+          <circle cx={W / 2} cy={210} r="14" fill="#040907" stroke="#00ffb0" strokeWidth="2" />
+          <text x={W / 2} y={215} textAnchor="middle" fill="#00ffb0" fontSize="18" fontWeight="700">+</text>
   
           {/* -> second block */}
           <line x1={W / 2} y1={224} x2={W / 2} y2={240} stroke="#b6bfc4" strokeWidth="1.5" markerEnd="url(#arrow)" />
@@ -240,21 +240,21 @@ function ResidualDiagram() {
           <circle cx={W / 2} cy={242} r="4" fill="#b6bfc4" />
           <path
             d={`M ${W / 2} 242 C 60 242, 60 320, ${W / 2 - 66} 320`}
-            fill="none" stroke="#43d3e2" strokeWidth="2" strokeDasharray="6 4"
+            fill="none" stroke="#00ffb0" strokeWidth="2" strokeDasharray="6 4"
             markerEnd="url(#arrowAccent)"
           />
-          <text x={40} y={286} fill="#43d3e2" fontSize="11" fontFamily="ui-monospace">
+          <text x={40} y={286} fill="#00ffb0" fontSize="11" fontFamily="ui-monospace">
             skip
           </text>
   
           {/* second sub-layer: FFN */}
           <line x1={W / 2} y1={242} x2={W / 2} y2={260} stroke="#b6bfc4" strokeWidth="1.5" />
-          <rect x={W / 2 - 90} y={260} width={180} height={30} rx={6} fill="#070f14" stroke="#182737" />
+          <rect x={W / 2 - 90} y={260} width={180} height={30} rx={6} fill="#040907" stroke="#1a4434" />
           <text x={W / 2} y={280} textAnchor="middle" fill="#d9e2e7" fontSize="12">
             LayerNorm / RMSNorm
           </text>
           <line x1={W / 2} y1={290} x2={W / 2} y2={306} stroke="#b6bfc4" strokeWidth="1.5" markerEnd="url(#arrow)" />
-          <rect x={W / 2 - 90} y={306} width={180} height={30} rx={6} fill="#070f14" stroke="#b8b2fc" />
+          <rect x={W / 2 - 90} y={306} width={180} height={30} rx={6} fill="#040907" stroke="#b8b2fc" />
           <text x={W / 2} y={326} textAnchor="middle" fill="#bbaffd" fontSize="13" fontWeight="700">
             FFN (MLP)
           </text>
@@ -366,7 +366,7 @@ function NormDemo() {
           top: 0, bottom: 0,
           background: color, borderRadius: 3, opacity: 0.7,
         }} />
-        <div style={{ position: 'absolute', left: '50%', top: 0, bottom: 0, width: 1, background: '#182737' }} />
+        <div style={{ position: 'absolute', left: '50%', top: 0, bottom: 0, width: 1, background: '#1a4434' }} />
       </div>
     )
   }
@@ -403,7 +403,7 @@ function NormDemo() {
             {parsed.map((_, i) => (
               <div key={`ln-${i}`} style={{ display: 'contents' }}>
                 <div className="mono mute" style={{ fontSize: 11 }}>x{i}</div>
-                {bar(layerNormed.out[i] ?? 0, '#43d3e2')}
+                {bar(layerNormed.out[i] ?? 0, '#00ffb0')}
                 <div className="mono" style={{ fontSize: 11, textAlign: 'right', color: 'var(--accent)' }}>
                   {(layerNormed.out[i] ?? 0).toFixed(2)}
                 </div>
@@ -445,7 +445,7 @@ function NormDemo() {
             <div className="mono mute" style={{ fontSize: 11 }}>x{i}</div>
             {bar(residualIn[i] ?? 0, '#f2af55')}
             {bar(residualDelta[i] ?? 0, '#b8b2fc')}
-            {bar(residualOut[i] ?? 0, '#43d3e2')}
+            {bar(residualOut[i] ?? 0, '#00ffb0')}
           </div>
         ))}
       </div>

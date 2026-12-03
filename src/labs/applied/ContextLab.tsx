@@ -37,7 +37,7 @@ const BUDGET_MAX = 1400
 const BUDGET_STEP = 100
 const HIGHLIGHT_MS = 1600
 
-const DOC_COLORS = ['#43d3e2', '#b8b2fc', '#f2af55', '#fda581', '#88c1fe', '#bbaffd', '#ff9fa9']
+const DOC_COLORS = ['#00ffb0', '#b8b2fc', '#f2af55', '#fda581', '#88c1fe', '#bbaffd', '#ff9fa9']
 function docColor(docId: string): string {
   let hash = 0
   for (let i = 0; i < docId.length; i++) hash = (hash * 31 + docId.charCodeAt(i)) >>> 0

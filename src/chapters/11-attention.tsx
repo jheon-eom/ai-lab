@@ -344,8 +344,8 @@ function AttentionIntuition() {
               <div style={{ fontSize: 14, fontWeight: isFocus ? 700 : 400, color: isFocus ? 'var(--accent)' : 'var(--text)' }}>
                 {r.tok}
               </div>
-              <div style={{ height: 14, background: '#070f14', borderRadius: 4, overflow: 'hidden' }}>
-                <div style={{ width: `${r.w * 100}%`, height: '100%', background: '#43d3e2', opacity: 0.35 + r.w, borderRadius: 4 }} />
+              <div style={{ height: 14, background: '#040907', borderRadius: 4, overflow: 'hidden' }}>
+                <div style={{ width: `${r.w * 100}%`, height: '100%', background: '#00ffb0', opacity: 0.35 + r.w, borderRadius: 4 }} />
               </div>
               <div className="mono" style={{ fontSize: 12, textAlign: 'right' }}>{Math.round(r.w * 100)}%</div>
             </div>
@@ -376,7 +376,7 @@ function MultiHeadDiagram() {
   const numHeads = 8
   const kvHeads = mode === 'mha' ? 8 : 2
 
-  const headColors = ['#43d3e2', '#b8b2fc', '#f2af55', '#ff9fa9', '#51cff3', '#bbaffd', '#43d3e2', '#fda581']
+  const headColors = ['#00ffb0', '#b8b2fc', '#f2af55', '#ff9fa9', '#51cff3', '#bbaffd', '#00ffb0', '#fda581']
 
   return (
     <div className="card padded">
@@ -428,7 +428,7 @@ function MultiHeadDiagram() {
         </div>
       </div>
       <div style={{ height: 4 }} />
-      <div style={{ height: 18, background: 'linear-gradient(90deg, #43d3e255, #43d3e2)', borderRadius: 4 }} />
+      <div style={{ height: 18, background: 'linear-gradient(90deg, #00ffb055, #00ffb0)', borderRadius: 4 }} />
       <div className="mono dim" style={{ fontSize: 11, marginTop: 6 }}>output [seq, d]</div>
 
       <div className="hstack" style={{ marginTop: 14 }}>
@@ -532,7 +532,7 @@ function ExactAttentionDemo() {
                     width: 44, height: 30,
                     textAlign: 'center', padding: 0,
                     fontSize: 12, fontFamily: 'var(--mono)',
-                    background: hot ? '#081014' : 'var(--bg-elev)',
+                    background: hot ? '#050a08' : 'var(--bg-elev)',
                     borderColor: hot ? color : 'var(--border)',
                   }}
                 />
@@ -546,7 +546,7 @@ function ExactAttentionDemo() {
                   width: 44, height: 30,
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                   fontSize: 12, fontFamily: 'var(--mono)',
-                  background: hot ? '#081014' : '#070f14',
+                  background: hot ? '#050a08' : '#040907',
                   color: hot ? color : Number.isFinite(val) ? 'var(--text)' : 'var(--text-mute)',
                   border: `1px solid ${hot ? color : 'var(--border)'}`,
                   borderRadius: 4,
@@ -577,7 +577,7 @@ function ExactAttentionDemo() {
       </div>
 
       <div className="hstack" style={{ gap: 24, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-        {renderMatrix('Q · 질문 (행 = 토큰)', q, '#43d3e2', (i, j, val) => {
+        {renderMatrix('Q · 질문 (행 = 토큰)', q, '#00ffb0', (i, j, val) => {
           const next = q.map((r) => r.slice())
           next[i][j] = val
           setQ(next)
@@ -595,9 +595,9 @@ function ExactAttentionDemo() {
       </div>
 
       <div className="hstack" style={{ gap: 24, marginTop: 20, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-        {renderMatrix('① 점수 = Q·K ÷ √d', raw, '#43d3e2')}
+        {renderMatrix('① 점수 = Q·K ÷ √d', raw, '#00ffb0')}
         {renderMatrix(applyMask ? '② 미래 가리기 (causal mask)' : '② 마스크 끔', masked, '#bbaffd')}
-        {renderMatrix('③ 비율 = softmax(행)', attn, '#43d3e2', undefined, (_i, _j) => false)}
+        {renderMatrix('③ 비율 = softmax(행)', attn, '#00ffb0', undefined, (_i, _j) => false)}
       </div>
 
       <div className="hstack" style={{ gap: 24, marginTop: 20, alignItems: 'flex-start', flexWrap: 'wrap' }}>
@@ -817,17 +817,17 @@ function ComplexityChart() {
           {/* grid */}
           {[0, 4, 8, 12, 16].map((n) => (
             <g key={n}>
-              <line x1={toX(n)} y1={padT} x2={toX(n)} y2={H - padB} stroke="#070f14" />
+              <line x1={toX(n)} y1={padT} x2={toX(n)} y2={H - padB} stroke="#040907" />
               <text x={toX(n)} y={H - padB + 14} textAnchor="middle" fill="#b0b8bd" fontSize="10" fontFamily="ui-monospace">{n}k</text>
             </g>
           ))}
   
-          <line x1={padL} y1={H - padB} x2={W - padR} y2={H - padB} stroke="#182737" />
-          <line x1={padL} y1={padT} x2={padL} y2={H - padB} stroke="#182737" />
+          <line x1={padL} y1={H - padB} x2={W - padR} y2={H - padB} stroke="#1a4434" />
+          <line x1={padL} y1={padT} x2={padL} y2={H - padB} stroke="#1a4434" />
   
           {/* decode line */}
-          <path d={decodePath} fill="none" stroke="#43d3e2" strokeWidth="2.5" />
-          <text x={toX(maxN) - 10} y={toY(decode(maxN)) - 10} fill="#43d3e2" fontSize="12" textAnchor="end">
+          <path d={decodePath} fill="none" stroke="#00ffb0" strokeWidth="2.5" />
+          <text x={toX(maxN) - 10} y={toY(decode(maxN)) - 10} fill="#00ffb0" fontSize="12" textAnchor="end">
             Decode · O(N)
           </text>
   
@@ -841,7 +841,7 @@ function ComplexityChart() {
           {[4, 8, 16].map((n) => (
             <g key={`m${n}`}>
               <circle cx={toX(n)} cy={toY(prefill(n))} r="4" fill="#ff9fa9" />
-              <circle cx={toX(n)} cy={toY(decode(n))} r="4" fill="#43d3e2" />
+              <circle cx={toX(n)} cy={toY(decode(n))} r="4" fill="#00ffb0" />
             </g>
           ))}
   
@@ -866,7 +866,7 @@ function ComplexityChart() {
         <span className="chip" style={{ color: '#ff9fa9', borderColor: '#ff9fa955' }}>
           Prefill 4k → 16k: <b>16×</b> 연산
         </span>
-        <span className="chip" style={{ color: '#43d3e2', borderColor: '#43d3e255' }}>
+        <span className="chip" style={{ color: '#00ffb0', borderColor: '#00ffb055' }}>
           Decode 4k → 16k: <b>4×</b> KV 로드
         </span>
       </div>

@@ -17,8 +17,8 @@ type Layer = {
 }
 
 const layers: Layer[] = [
-  { name: '레지스터', latencyNs: 0.3, bandwidth: '수 TB/s', size: '수 KB', color: '#43d3e2', note: 'ALU 옆에 붙어있음. 한 클럭에 접근.' },
-  { name: 'L1 캐시', latencyNs: 1, bandwidth: '~1 TB/s', size: '32~128 KB', color: '#43d3e2', note: '코어 전용. 가장 뜨거운 데이터가 여기 산다.' },
+  { name: '레지스터', latencyNs: 0.3, bandwidth: '수 TB/s', size: '수 KB', color: '#00ffb0', note: 'ALU 옆에 붙어있음. 한 클럭에 접근.' },
+  { name: 'L1 캐시', latencyNs: 1, bandwidth: '~1 TB/s', size: '32~128 KB', color: '#00ffb0', note: '코어 전용. 가장 뜨거운 데이터가 여기 산다.' },
   { name: 'L2 캐시', latencyNs: 4, bandwidth: '~500 GB/s', size: '수 MB', color: '#b8b2fc', note: '코어별 or 클러스터 공유.' },
   { name: 'L3 캐시', latencyNs: 15, bandwidth: '~200 GB/s', size: '수십 MB', color: '#bbaffd', note: 'CPU에서는 공유 캐시. GPU는 L2까지가 보통.' },
   { name: 'HBM / VRAM', latencyNs: 100, bandwidth: '3.35~8 TB/s (HBM3/3e)', size: '80~192 GB', color: '#f2af55', note: 'GPU에 붙은 대형 메모리. 여기서 모델을 스트리밍한다.' },
@@ -230,7 +230,7 @@ function MemoryContentsCards() {
     {
       title: '① 모델 가중치 (Weights)',
       tag: '장기 기억',
-      color: '#43d3e2',
+      color: '#00ffb0',
       role: '모델이 학습으로 배운 지식. 임베딩 테이블, 각 층의 Q/K/V/O 행렬, FFN 행렬, LayerNorm, 마지막 출력 head까지 전부.',
       where: 'HBM에 상주 (모델 로딩 시 한 번 올림)',
       size: 'Llama 3 8B fp16 → 16 GB · 70B fp16 → 140 GB',
@@ -285,7 +285,7 @@ function MemoryBreakdownExample() {
   const overheadGB = 1.5
   const totalGB = weightsGB + kvGB + actGB + overheadGB
   const items = [
-    { label: '모델 가중치', gb: weightsGB, color: '#43d3e2' },
+    { label: '모델 가중치', gb: weightsGB, color: '#00ffb0' },
     { label: 'KV 캐시', gb: kvGB, color: '#b8b2fc' },
     { label: '활성값', gb: actGB, color: '#f2af55' },
     { label: 'CUDA/버퍼', gb: overheadGB, color: '#b0b8bd' },
@@ -336,7 +336,7 @@ function MemoryBreakdownExample() {
 
 function CacheVsWeightsVisual() {
   const items = [
-    { label: 'GPU L1 캐시', bytes: 0.128, color: '#43d3e2' },
+    { label: 'GPU L1 캐시', bytes: 0.128, color: '#00ffb0' },
     { label: 'GPU L2 캐시', bytes: 50, color: '#b8b2fc' },
     { label: 'Llama 3 8B 한 층 숫자', bytes: 500, color: '#f2af55' },
     { label: 'Llama 3 8B 전체', bytes: 16_000, color: '#fda581' },
@@ -407,12 +407,12 @@ function WeightStreamingFlow() {
         <svg role="img" aria-label="가중치 스트리밍: HBM의 가중치와 KV 캐시가 캐시를 거쳐 연산기로 흐르는 경로" viewBox="0 0 720 260" style={{ minWidth: 600, width: '100%', maxWidth: 800 }}>
           <defs>
             <marker id="ma" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
-              <path d="M0,0 L10,5 L0,10 z" fill="#43d3e2" />
+              <path d="M0,0 L10,5 L0,10 z" fill="#00ffb0" />
             </marker>
           </defs>
   
           {/* HBM box */}
-          <rect x={20} y={40} width={200} height={180} rx={10} fill="#070f14" stroke="#f2af55" strokeWidth={1.5} />
+          <rect x={20} y={40} width={200} height={180} rx={10} fill="#040907" stroke="#f2af55" strokeWidth={1.5} />
           <text x={120} y={30} textAnchor="middle" fill="#f2af55" fontSize="12" fontFamily="ui-monospace">HBM · 80 GB</text>
   
           {/* 32 layer weight blocks */}
@@ -428,8 +428,8 @@ function WeightStreamingFlow() {
               <g key={i}>
                 <rect
                   x={x} y={y} width={18} height={14} rx={3}
-                  fill={isCurrent ? '#43d3e2' : isRead ? '#002528' : '#070f14'}
-                  stroke={isCurrent ? '#43d3e2' : isRead ? '#43d3e255' : '#182737'}
+                  fill={isCurrent ? '#00ffb0' : isRead ? '#00261a' : '#040907'}
+                  stroke={isCurrent ? '#00ffb0' : isRead ? '#00ffb055' : '#1a4434'}
                 />
                 <text x={x + 9} y={y + 10} textAnchor="middle" fontSize="7" fill={isCurrent ? '#001' : '#b0b8bd'} fontFamily="ui-monospace">
                   L{i}
@@ -444,16 +444,16 @@ function WeightStreamingFlow() {
           <text x={120} y={200} textAnchor="middle" fill="#b0b8bd" fontSize="9" fontFamily="ui-monospace">(read every step too)</text>
   
           {/* arrow to L2/L1 */}
-          <line x1={230} y1={130} x2={310} y2={130} stroke="#43d3e2" strokeWidth={2} markerEnd="url(#ma)" strokeDasharray="4 4">
+          <line x1={230} y1={130} x2={310} y2={130} stroke="#00ffb0" strokeWidth={2} markerEnd="url(#ma)" strokeDasharray="4 4">
             <animate attributeName="stroke-dashoffset" from="0" to="16" dur="1s" repeatCount="indefinite" />
           </line>
-          <text x={270} y={122} textAnchor="middle" fill="#43d3e2" fontSize="10" fontFamily="ui-monospace">stream tile</text>
+          <text x={270} y={122} textAnchor="middle" fill="#00ffb0" fontSize="10" fontFamily="ui-monospace">stream tile</text>
   
           {/* L2/L1 cache */}
-          <rect x={320} y={90} width={140} height={80} rx={10} fill="#070f14" stroke="#b8b2fc" strokeWidth={1.5} />
+          <rect x={320} y={90} width={140} height={80} rx={10} fill="#040907" stroke="#b8b2fc" strokeWidth={1.5} />
           <text x={390} y={82} textAnchor="middle" fill="#bbaffd" fontSize="12" fontFamily="ui-monospace">L2/L1 · few MB</text>
-          <rect x={340} y={110} width={100} height={40} rx={4} fill="#43d3e222" stroke="#43d3e2" />
-          <text x={390} y={128} textAnchor="middle" fill="#43d3e2" fontSize="10" fontFamily="ui-monospace">
+          <rect x={340} y={110} width={100} height={40} rx={4} fill="#00ffb022" stroke="#00ffb0" />
+          <text x={390} y={128} textAnchor="middle" fill="#00ffb0" fontSize="10" fontFamily="ui-monospace">
             W tile (L{currentLayer})
           </text>
           <text x={390} y={142} textAnchor="middle" fill="#b0b8bd" fontSize="9" fontFamily="ui-monospace">
@@ -461,13 +461,13 @@ function WeightStreamingFlow() {
           </text>
   
           {/* arrow to Tensor Core */}
-          <line x1={470} y1={130} x2={550} y2={130} stroke="#43d3e2" strokeWidth={2} markerEnd="url(#ma)" />
-          <text x={510} y={122} textAnchor="middle" fill="#43d3e2" fontSize="10" fontFamily="ui-monospace">MMA</text>
+          <line x1={470} y1={130} x2={550} y2={130} stroke="#00ffb0" strokeWidth={2} markerEnd="url(#ma)" />
+          <text x={510} y={122} textAnchor="middle" fill="#00ffb0" fontSize="10" fontFamily="ui-monospace">MMA</text>
   
           {/* Tensor Core */}
-          <rect x={560} y={90} width={140} height={80} rx={10} fill="#081014" stroke="#43d3e2" strokeWidth={1.5} />
-          <text x={630} y={82} textAnchor="middle" fill="#43d3e2" fontSize="12" fontFamily="ui-monospace">Tensor Core</text>
-          <text x={630} y={128} textAnchor="middle" fill="#43d3e2" fontSize="18" fontWeight="700">× 곱셈</text>
+          <rect x={560} y={90} width={140} height={80} rx={10} fill="#050a08" stroke="#00ffb0" strokeWidth={1.5} />
+          <text x={630} y={82} textAnchor="middle" fill="#00ffb0" fontSize="12" fontFamily="ui-monospace">Tensor Core</text>
+          <text x={630} y={128} textAnchor="middle" fill="#00ffb0" fontSize="18" fontWeight="700">× 곱셈</text>
           <text x={630} y={148} textAnchor="middle" fill="#b0b8bd" fontSize="9" fontFamily="ui-monospace">
             결과만 남기고 W 폐기
           </text>
@@ -476,7 +476,7 @@ function WeightStreamingFlow() {
           <text x={20} y={244} fill="#b6bfc4" fontSize="11" fontFamily="ui-monospace">
             층 {currentLayer + 1} / {totalLayers}
           </text>
-          <text x={200} y={244} fill="#43d3e2" fontSize="11" fontFamily="ui-monospace">
+          <text x={200} y={244} fill="#00ffb0" fontSize="11" fontFamily="ui-monospace">
             누적 HBM 읽기: {cumulativeGB} GB
           </text>
           <text x={420} y={244} fill="#f2af55" fontSize="11" fontFamily="ui-monospace">
@@ -575,8 +575,8 @@ function MemoryBudgetCalc() {
   const maxAxisGiB = Math.max(totalGiB * 1.1, 220)
 
   const items = [
-    { label: '가중치', gib: breakdown.weightsGiB, color: '#43d3e2' },
-    { label: '양자화 메타', gib: breakdown.metaGiB, color: '#43d3e2' },
+    { label: '가중치', gib: breakdown.weightsGiB, color: '#00ffb0' },
+    { label: '양자화 메타', gib: breakdown.metaGiB, color: '#00ffb0' },
     { label: 'KV 캐시', gib: breakdown.kvGiB, color: '#b8b2fc' },
     { label: '활성값', gib: breakdown.actGiB, color: '#f2af55' },
     { label: 'CUDA/버퍼', gib: breakdown.overheadGiB, color: '#b0b8bd' },
@@ -630,7 +630,7 @@ function MemoryBudgetCalc() {
       <div className="mono dim" style={{ fontSize: 11, marginTop: 22, marginBottom: 6 }}>
         HBM 사용량 (GiB) · 축 최대 = {Math.round(maxAxisGiB)} GiB
       </div>
-      <div style={{ position: 'relative', height: 44, background: '#070f14', border: '1px solid var(--border)', borderRadius: 8, overflow: 'hidden' }}>
+      <div style={{ position: 'relative', height: 44, background: '#040907', border: '1px solid var(--border)', borderRadius: 8, overflow: 'hidden' }}>
         <div style={{ display: 'flex', height: '100%' }}>
           {items.map((it) => (
             <div
@@ -652,7 +652,7 @@ function MemoryBudgetCalc() {
               top: 0,
               bottom: 0,
               width: 2,
-              background: totalGiB > g.gib ? '#ff9fa9' : '#0a121744',
+              background: totalGiB > g.gib ? '#ff9fa9' : '#08110d44',
             }}
             title={g.name}
           >
@@ -753,8 +753,8 @@ function RooflinePlot() {
     { name: 'Attention (Q·Kᵀ, 짧은 seq)', ai: 10, achieved: 10 * bw * 0.7, color: '#b8b2fc', note: '메모리 바운드' },
     // compute-bound 두 커널은 우측 상단 knee/COMPUTE BOUND 라벨과 겹치므로 점 아래·왼쪽으로 오프셋
     // Prefill과 GEMM은 y가 거의 같은 지붕 위 점이라 서로 겹치지 않도록 vertical stagger를 크게 준다
-    { name: 'Prefill MatMul (긴 seq)', ai: 800, achieved: peak * 0.7, color: '#43d3e2', note: '연산 바운드', labelDx: -8, labelDy: 22, anchor: 'end' },
-    { name: 'GEMM (batch 32, 큰 d)', ai: 1500, achieved: peak * 0.75, color: '#43d3e2', note: '연산 바운드', labelDx: -8, labelDy: 46, anchor: 'end' },
+    { name: 'Prefill MatMul (긴 seq)', ai: 800, achieved: peak * 0.7, color: '#00ffb0', note: '연산 바운드', labelDx: -8, labelDy: 22, anchor: 'end' },
+    { name: 'GEMM (batch 32, 큰 d)', ai: 1500, achieved: peak * 0.75, color: '#00ffb0', note: '연산 바운드', labelDx: -8, labelDy: 46, anchor: 'end' },
   ]
 
   const format = (n: number) => (n < 1 ? n.toFixed(2) : n < 100 ? n.toFixed(0) : n >= 1000 ? `${(n / 1000).toFixed(1)}k` : n.toFixed(0))
@@ -769,7 +769,7 @@ function RooflinePlot() {
           {/* grid */}
           {[-2, -1, 0, 1, 2, 3, 4].map((lx) => (
             <g key={`gx${lx}`}>
-              <line x1={toX(lx)} y1={padT} x2={toX(lx)} y2={H - padB} stroke="#070f14" />
+              <line x1={toX(lx)} y1={padT} x2={toX(lx)} y2={H - padB} stroke="#040907" />
               <text x={toX(lx)} y={H - padB + 14} textAnchor="middle" fill="#b0b8bd" fontSize="10" fontFamily="ui-monospace">
                 {lx < 0 ? `${Math.pow(10, lx).toFixed(2)}` : `${Math.pow(10, lx)}`}
               </text>
@@ -777,7 +777,7 @@ function RooflinePlot() {
           ))}
           {[0, 1, 2, 3].map((ly) => (
             <g key={`gy${ly}`}>
-              <line x1={padL} y1={toY(ly)} x2={W - padR} y2={toY(ly)} stroke="#070f14" />
+              <line x1={padL} y1={toY(ly)} x2={W - padR} y2={toY(ly)} stroke="#040907" />
               <text x={padL - 8} y={toY(ly) + 3} textAnchor="end" fill="#b0b8bd" fontSize="10" fontFamily="ui-monospace">
                 {Math.pow(10, ly).toLocaleString()}
               </text>
@@ -785,8 +785,8 @@ function RooflinePlot() {
           ))}
   
           {/* axes */}
-          <line x1={padL} y1={H - padB} x2={W - padR} y2={H - padB} stroke="#182737" />
-          <line x1={padL} y1={padT} x2={padL} y2={H - padB} stroke="#182737" />
+          <line x1={padL} y1={H - padB} x2={W - padR} y2={H - padB} stroke="#1a4434" />
+          <line x1={padL} y1={padT} x2={padL} y2={H - padB} stroke="#1a4434" />
   
           {/* memory-bound shaded */}
           <path
@@ -795,15 +795,15 @@ function RooflinePlot() {
           />
   
           {/* roofline */}
-          <path d={roofPath} fill="none" stroke="#43d3e2" strokeWidth="2.5" />
+          <path d={roofPath} fill="none" stroke="#00ffb0" strokeWidth="2.5" />
   
           {/* knee — 라벨은 knee 점 왼쪽 위 대각으로 빼서 COMPUTE BOUND 라벨과 겹치지 않게 */}
-          <circle cx={toX(Math.log10(knee))} cy={toY(Math.log10(peak))} r="4" fill="#43d3e2" />
+          <circle cx={toX(Math.log10(knee))} cy={toY(Math.log10(peak))} r="4" fill="#00ffb0" />
           <text
             x={toX(Math.log10(knee)) - 10}
             y={toY(Math.log10(peak)) - 10}
             textAnchor="end"
-            fill="#43d3e2"
+            fill="#00ffb0"
             fontSize="11"
             fontFamily="ui-monospace"
           >
@@ -818,7 +818,7 @@ function RooflinePlot() {
             x={W - padR - 6}
             y={padT + 14}
             textAnchor="end"
-            fill="#43d3e2"
+            fill="#00ffb0"
             fontSize="11"
             fontFamily="ui-monospace"
           >

@@ -154,11 +154,11 @@ export function Quiz({ chapterId, title = '확인 문제', questions }: Props) {
                       padding: '8px 10px',
                       background:
                         state === 'correct'
-                          ? '#081014'
+                          ? '#050a08'
                           : state === 'wrong'
-                            ? '#070f14'
+                            ? '#040907'
                             : selected
-                              ? '#081014'
+                              ? '#050a08'
                               : 'transparent',
                       border: `1px solid ${color}`,
                       borderRadius: 8,

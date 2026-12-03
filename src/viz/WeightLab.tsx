@@ -379,7 +379,7 @@ function NetworkView({
                   y1={inputY[j]}
                   x2={hCol - 14}
                   y2={hiddenY[i]}
-                  stroke={isNeg ? '#fda581' : '#43d3e2'}
+                  stroke={isNeg ? '#fda581' : '#00ffb0'}
                   strokeWidth={strokeW(w)}
                   strokeDasharray={isNeg ? '6 4' : undefined}
                   opacity={0.85}
@@ -387,7 +387,7 @@ function NetworkView({
                 <text
                   x={midX}
                   y={midY - 4}
-                  fill={isNeg ? '#fda581' : '#43d3e2'}
+                  fill={isNeg ? '#fda581' : '#00ffb0'}
                   fontSize="10"
                   fontFamily="ui-monospace, monospace"
                   textAnchor="middle"
@@ -427,7 +427,7 @@ function NetworkView({
               cx={xCol}
               cy={inputY[i]}
               r={14}
-              fill="#070f14"
+              fill="#040907"
               stroke="#b8b2fc"
               strokeWidth={1.5}
             />
@@ -463,8 +463,8 @@ function NetworkView({
                 cx={hCol}
                 cy={hiddenY[i]}
                 r={16}
-                fill={isNeg ? '#311a15' : '#081014'}
-                stroke={isNeg ? '#fda581' : '#43d3e2'}
+                fill={isNeg ? '#311a15' : '#050a08'}
+                stroke={isNeg ? '#fda581' : '#00ffb0'}
                 strokeWidth={1.6}
               />
               <text
@@ -499,7 +499,7 @@ function NetworkView({
               cx={yCol}
               cy={outY[t]}
               r={13}
-              fill="#070f14"
+              fill="#040907"
               stroke="#f2af55"
               strokeWidth={1.5}
             />
@@ -521,7 +521,7 @@ function NetworkView({
 
         {/* legend */}
         <g>
-          <line x1={W - 155} y1={H - 8} x2={W - 135} y2={H - 8} stroke="#43d3e2" strokeWidth={2} />
+          <line x1={W - 155} y1={H - 8} x2={W - 135} y2={H - 8} stroke="#00ffb0" strokeWidth={2} />
           <text
             x={W - 130}
             y={H - 5}

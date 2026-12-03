@@ -357,7 +357,7 @@ function NetworkDiagram() {
                   key={`${li}-${i}-${j}`}
                   x1={colX(li)} y1={nodeY(li, i)}
                   x2={colX(li + 1)} y2={nodeY(li + 1, j)}
-                  stroke={hot ? '#43d3e2' : '#1b2429'}
+                  stroke={hot ? '#00ffb0' : '#1b2429'}
                   strokeWidth={hot ? 1.4 : 0.7}
                   opacity={hot ? 0.9 : 0.6}
                 />
@@ -372,7 +372,7 @@ function NetworkDiagram() {
             const isHot = highlight?.layer === li && highlight?.node === i
             const isInput = li === 0
             const isOutput = li === layers.length - 1
-            const color = isInput ? '#b8b2fc' : isOutput ? '#f2af55' : '#43d3e2'
+            const color = isInput ? '#b8b2fc' : isOutput ? '#f2af55' : '#00ffb0'
             return (
               <g key={`n-${li}-${i}`}>
                 <circle
@@ -402,14 +402,14 @@ function NetworkDiagram() {
 
       <div className="hstack" style={{ marginTop: 8 }}>
         <span className="chip" style={{ color: '#b8b2fc', borderColor: '#b8b2fc55' }}>input x</span>
-        <span className="chip" style={{ color: '#43d3e2', borderColor: '#43d3e255' }}>hidden h</span>
+        <span className="chip" style={{ color: '#00ffb0', borderColor: '#00ffb055' }}>hidden h</span>
         <span className="chip" style={{ color: '#f2af55', borderColor: '#f2af5555' }}>output y</span>
       </div>
 
       <div className="mono dim" style={{ fontSize: 12, marginTop: 14 }}>
-        <div>h1 = σ(<span style={{ color: '#43d3e2' }}>W1</span> · x + b1)  · W1 shape [6 × 4]</div>
-        <div>h2 = σ(<span style={{ color: '#43d3e2' }}>W2</span> · h1 + b2) · W2 shape [6 × 6]</div>
-        <div>y  =   <span style={{ color: '#43d3e2' }}>W3</span> · h2 + b3   · W3 shape [3 × 6]</div>
+        <div>h1 = σ(<span style={{ color: '#00ffb0' }}>W1</span> · x + b1)  · W1 shape [6 × 4]</div>
+        <div>h2 = σ(<span style={{ color: '#00ffb0' }}>W2</span> · h1 + b2) · W2 shape [6 × 6]</div>
+        <div>y  =   <span style={{ color: '#00ffb0' }}>W3</span> · h2 + b3   · W3 shape [3 × 6]</div>
         <div style={{ marginTop: 6, color: 'var(--text-mute)' }}>
           → 총 <b className="accent">4·6 + 6·6 + 6·3 = 78</b>개 가중치. LLM은 이 숫자가 층당 <b>수천만~수억</b>이 되는 거예요.
         </div>
@@ -494,8 +494,8 @@ function XorDecisionBoundary() {
           )}
           {/* 0.5 결정 경계 (approx by contour marching not implemented — 그리드 셀로 표현됨) */}
           {/* 축 */}
-          <line x1={10} y1={270} x2={270} y2={270} stroke="#182737" />
-          <line x1={10} y1={10} x2={10} y2={270} stroke="#182737" />
+          <line x1={10} y1={270} x2={270} y2={270} stroke="#1a4434" />
+          <line x1={10} y1={10} x2={10} y2={270} stroke="#1a4434" />
           <text x={140} y={278} fill="#b0b8bd" fontSize="9" textAnchor="middle" fontFamily="ui-monospace">x₁</text>
           <text x={6} y={140} fill="#b0b8bd" fontSize="9" textAnchor="end" fontFamily="ui-monospace">x₂</text>
           {/* XOR 4점 */}
@@ -578,7 +578,7 @@ function ActivationCurves() {
   const H = 200
   const xs = Array.from({ length: 200 }, (_, i) => -4 + (i / 199) * 8)
   const curves = [
-    { name: 'ReLU', color: '#43d3e2', fn: (z: number) => Math.max(0, z) },
+    { name: 'ReLU', color: '#00ffb0', fn: (z: number) => Math.max(0, z) },
     { name: 'GELU', color: '#b8b2fc', fn: (z: number) => applyAct('GELU', z) },
     { name: 'sigmoid', color: '#f2af55', fn: (z: number) => 1 / (1 + Math.exp(-z)) },
     { name: 'tanh', color: '#ff9fa9', fn: (z: number) => Math.tanh(z) },

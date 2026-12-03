@@ -15,7 +15,7 @@
   color: var(--text-dim);
 }
 .practice-lab {
-  background: #0a1217;
+  background: #08110d;
 }
 .practice-note {
   font-size: 13px;
@@ -31,7 +31,7 @@
 .practice-choices button {
   min-height: 44px;
   padding: 10px 14px;
-  background: #070f14;
+  background: #040907;
   border-color: transparent;
 }
 .practice-choices button[aria-pressed='true'] {
@@ -46,11 +46,11 @@
   margin: 16px 0;
 }
 .practice-evidence {
-  background: #070f13;
+  background: #040907;
   border-left: 3px solid #42d3dc;
 }
 .practice-claim {
-  background: #070f14;
+  background: #040907;
 }
 .practice-lab h3 {
   font-size: 18px;
@@ -122,7 +122,7 @@
 }
 .practice-result {
   padding: 20px;
-  background: #070e13;
+  background: #040907;
   border-radius: 16px;
   display: flex;
   flex-direction: column;
@@ -176,7 +176,7 @@
 }
 .practice-paper {
   border: 1px solid var(--border);
-  background: #081015;
+  background: #050a08;
   border-radius: 12px;
   padding: 22px;
   margin: 20px 0;
@@ -206,7 +206,7 @@
   color: var(--text-dim);
 }
 .practice-capstone {
-  background: #070f13;
+  background: #040907;
   border-radius: 22px;
   padding: 28px;
 }
@@ -275,4 +275,4 @@
   border: 0;
 }
 
-.practice-budget-summary { position:sticky; top:60px; z-index:5; background:#0a1217; padding:8px 0; box-shadow:0 6px 12px #00212208; border-radius:16px; }
+.practice-budget-summary { position:sticky; top:60px; z-index:5; background:#08110d; padding:8px 0; box-shadow:0 6px 12px #00212208; border-radius:16px; }

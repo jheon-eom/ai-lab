@@ -321,7 +321,7 @@ function eventEdge(ev: TraceEvent): { from: Actor; to: Actor; selfLoop: boolean 
 
 function statusStroke(status: TraceEvent['status']): string {
   switch (status) {
-    case 'ok':      return '#43d3e2'
+    case 'ok':      return '#00ffb0'
     case 'denied':  return '#f2af55'
     case 'error':   return '#ff9fa9'
     case 'pending': return '#b8b2fc'
@@ -347,13 +347,13 @@ function ToolSequenceDiagram({ trace, pendingActor }: { trace: TraceEvent[]; pen
         <ComputedBadge ariaLabel="다이어그램은 실제 트레이스 이벤트를 그린 것" />
       </div>
       <div className="tool-panel-hint">
-        모델·실행기·사용자·저장소 네 주체 사이의 요청·결과 화살표. 색은 상태(<span style={{ color: '#43d3e2' }}>정상</span> · <span style={{ color: '#f2af55' }}>거부/검증실패</span> · <span style={{ color: '#ff9fa9' }}>오류/취소</span> · <span style={{ color: '#b8b2fc' }}>대기</span>).
+        모델·실행기·사용자·저장소 네 주체 사이의 요청·결과 화살표. 색은 상태(<span style={{ color: '#00ffb0' }}>정상</span> · <span style={{ color: '#f2af55' }}>거부/검증실패</span> · <span style={{ color: '#ff9fa9' }}>오류/취소</span> · <span style={{ color: '#b8b2fc' }}>대기</span>).
       </div>
       <div style={{ overflowX: 'auto' }}>
         <svg viewBox={`0 0 ${svgW} ${svgH}`} width="100%" style={{ minWidth: 620, maxWidth: 780, display: 'block' }} role="group" aria-label="주체별 시퀀스 다이어그램">
           <defs>
             <marker id="tool-arr-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-              <path d="M0,0 L10,5 L0,10 z" fill="#43d3e2" />
+              <path d="M0,0 L10,5 L0,10 z" fill="#00ffb0" />
             </marker>
             <marker id="tool-arr-warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
               <path d="M0,0 L10,5 L0,10 z" fill="#f2af55" />
@@ -368,7 +368,7 @@ function ToolSequenceDiagram({ trace, pendingActor }: { trace: TraceEvent[]; pen
           {/* Lane headers */}
           {ACTOR_LANES.map((lane) => (
             <g key={lane.key}>
-              <rect x={lane.x - 62} y={8} width={124} height={30} rx={6} fill="#070f14" stroke="var(--border-strong)" />
+              <rect x={lane.x - 62} y={8} width={124} height={30} rx={6} fill="#040907" stroke="var(--border-strong)" />
               <text x={lane.x} y={22} fill="var(--text)" fontSize="12" textAnchor="middle" fontFamily="ui-sans-serif">{lane.label}</text>
               <text x={lane.x} y={34} fill="var(--text-mute)" fontSize="10" textAnchor="middle" fontFamily="ui-monospace">{lane.sub}</text>
               {/* Lifeline */}
@@ -396,7 +396,7 @@ function ToolSequenceDiagram({ trace, pendingActor }: { trace: TraceEvent[]; pen
                 aria-label={`이벤트 ${i + 1}: ${ev.kind} ${ev.status} · ${ev.summary}`}
               >
                 {/* Row background for hover */}
-                <rect x={0} y={y - rowH / 2 + 2} width={svgW} height={rowH - 4} fill={isSelected ? '#070f14' : isLast ? '#081015' : 'transparent'} rx={4} />
+                <rect x={0} y={y - rowH / 2 + 2} width={svgW} height={rowH - 4} fill={isSelected ? '#040907' : isLast ? '#050a08' : 'transparent'} rx={4} />
                 {/* Kind badge on left */}
                 <text x={4} y={y + 3} fill="var(--text-mute)" fontSize="9" fontFamily="ui-monospace">#{i}·{ev.kind}</text>
                 {selfLoop ? (
@@ -453,7 +453,7 @@ function ToolSequenceDiagram({ trace, pendingActor }: { trace: TraceEvent[]; pen
         </svg>
       </div>
       {selected !== null && trace[selected] && (
-        <div className="mono" style={{ marginTop: 8, padding: '8px 10px', background: '#070f14', borderRadius: 6, fontSize: 11, borderLeft: `3px solid ${statusStroke(trace[selected].status)}` }}>
+        <div className="mono" style={{ marginTop: 8, padding: '8px 10px', background: '#040907', borderRadius: 6, fontSize: 11, borderLeft: `3px solid ${statusStroke(trace[selected].status)}` }}>
           <b>#{selected} · {trace[selected].kind} · {trace[selected].status}</b> · 출처 {trace[selected].source}<br />
           {trace[selected].summary}
         </div>

@@ -156,12 +156,12 @@ function TransistorDemo() {
         <svg role="img" aria-label="MOSFET 단면도: 소스·게이트·드레인과 게이트 전압에 따라 열리는 채널" viewBox="0 0 520 220" style={{ minWidth: 440, width: '100%', height: 220, marginTop: 20 }}>
           <defs>
             <linearGradient id="wire" x1="0" x2="1">
-              <stop offset="0" stopColor={on ? '#43d3e2' : '#2b3a45'} />
-              <stop offset="1" stopColor={on ? '#43d3e2' : '#2b3a45'} />
+              <stop offset="0" stopColor={on ? '#00ffb0' : '#2b3a45'} />
+              <stop offset="1" stopColor={on ? '#00ffb0' : '#2b3a45'} />
             </linearGradient>
           </defs>
           {/* silicon */}
-          <rect x="60" y="140" width="400" height="40" fill="#070f14" stroke="#1d252b" />
+          <rect x="60" y="140" width="400" height="40" fill="#040907" stroke="#1d252b" />
           <text x="260" y="200" textAnchor="middle" fill="#b0b8bd" fontSize="11" fontFamily="ui-monospace">
             p-type substrate
           </text>
@@ -176,7 +176,7 @@ function TransistorDemo() {
   
           {/* oxide + gate */}
           <rect x="180" y="115" width="160" height="8" fill="#2b3a45" />
-          <rect x="200" y="80" width="120" height="30" fill={on ? '#002528' : '#1b2429'} stroke={on ? '#43d3e2' : '#182737'} />
+          <rect x="200" y="80" width="120" height="30" fill={on ? '#00261a' : '#1b2429'} stroke={on ? '#00ffb0' : '#1a4434'} />
           <text x="260" y="70" textAnchor="middle" fill="#b6bfc4" fontSize="12">Gate</text>
   
           {/* channel */}
@@ -185,14 +185,14 @@ function TransistorDemo() {
             y="128"
             width="160"
             height="4"
-            fill={on ? '#43d3e2' : '#2b3a45'}
+            fill={on ? '#00ffb0' : '#2b3a45'}
             opacity={on ? 1 : 0.3}
           />
   
           {/* electrons */}
           {on &&
             [0, 1, 2, 3, 4, 5].map((i) => (
-              <circle key={i} r="3" fill="#43d3e2">
+              <circle key={i} r="3" fill="#00ffb0">
                 <animate
                   attributeName="cx"
                   from="170"
@@ -224,10 +224,10 @@ function TransistorDemo() {
 type ScaleItem = { name: string; nm: number; color: string; note: string }
 
 const scaleItems: ScaleItem[] = [
-  { name: '트랜지스터 게이트 (3nm 노드 실제 채널)', nm: 15, color: '#43d3e2', note: '최신 공정' },
+  { name: '트랜지스터 게이트 (3nm 노드 실제 채널)', nm: 15, color: '#00ffb0', note: '최신 공정' },
   { name: '실리콘 원자 지름', nm: 0.22, color: '#b8b2fc', note: '원자 하나' },
   { name: 'DNA 두께', nm: 2, color: '#bbaffd', note: '유전자' },
-  { name: '리보솜', nm: 25, color: '#43d3e2', note: '단백질 합성' },
+  { name: '리보솜', nm: 25, color: '#00ffb0', note: '단백질 합성' },
   { name: '코로나 바이러스', nm: 100, color: '#f2af55', note: '~120 nm' },
   { name: '박테리아 (E. coli)', nm: 2_000, color: '#fda581', note: '2 μm' },
   { name: '적혈구', nm: 7_000, color: '#ff9fa9', note: '7 μm' },
@@ -252,7 +252,7 @@ function ScaleComparison() {
       </div>
 
       <div style={{ position: 'relative', height: 22, marginBottom: 22 }}>
-        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, #081014, #070f14)', borderRadius: 6, border: '1px solid var(--border)' }} />
+        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, #050a08, #040907)', borderRadius: 6, border: '1px solid var(--border)' }} />
         {[0.1, 1, 10, 100, 1000, 10_000, 100_000].map((tick) => (
           <div
             key={tick}
@@ -288,7 +288,7 @@ function ScaleComparison() {
             <div key={it.name} className="scale-row">
               <div className="scale-row-name">{it.name}</div>
               <div style={{ position: 'relative', height: 12 }}>
-                <div style={{ position: 'absolute', inset: 0, background: '#070f14', border: '1px solid var(--border)', borderRadius: 4 }} />
+                <div style={{ position: 'absolute', inset: 0, background: '#040907', border: '1px solid var(--border)', borderRadius: 4 }} />
                 <div
                   style={{
                     position: 'absolute',

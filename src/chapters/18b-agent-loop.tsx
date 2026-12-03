@@ -236,7 +236,7 @@ export function AgentLoopChapter() {
 
 /** 루프 한 바퀴. 본문의 번호 목록(1~4)이 같은 내용을 글로 담는다. */
 function LoopCycleDiagram() {
-  const box = { fill: '#070f14', stroke: 'var(--border-strong)' }
+  const box = { fill: '#040907', stroke: 'var(--border-strong)' }
   return (
     <div className="loop-cycle hscroll-inner">
       <svg viewBox="0 0 760 210" role="img" aria-label="에이전트 루프 한 바퀴: 컨텍스트 조립, 모델 호출, 도구 요청이면 하네스가 실행하고 결과를 컨텍스트 끝에 붙여 다시 호출, 도구 요청이 없으면 답변하고 종료">
@@ -245,7 +245,7 @@ function LoopCycleDiagram() {
             <path d="M0,0 L10,5 L0,10 z" fill="#b6bfc4" />
           </marker>
           <marker id="loop-cycle-arr-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-            <path d="M0,0 L10,5 L0,10 z" fill="#43d3e2" />
+            <path d="M0,0 L10,5 L0,10 z" fill="#00ffb0" />
           </marker>
         </defs>
 
@@ -254,7 +254,7 @@ function LoopCycleDiagram() {
         <text x={85} y={43} fill="var(--text)" fontSize="13" textAnchor="middle">① 컨텍스트 조립</text>
         <text x={85} y={61} fill="var(--text-mute)" fontSize="10" textAnchor="middle" fontFamily="ui-monospace">하네스</text>
 
-        <rect x={205} y={20} width={150} height={54} rx={8} fill="#070f14" stroke="#b8b2fc" />
+        <rect x={205} y={20} width={150} height={54} rx={8} fill="#040907" stroke="#b8b2fc" />
         <text x={280} y={43} fill="var(--text)" fontSize="13" textAnchor="middle">② 모델 호출</text>
         <text x={280} y={61} fill="var(--text-mute)" fontSize="10" textAnchor="middle" fontFamily="ui-monospace">전체를 읽고 출력 1개</text>
 
@@ -262,14 +262,14 @@ function LoopCycleDiagram() {
         <text x={475} y={43} fill="var(--text)" fontSize="13" textAnchor="middle">③ 도구 요청인가?</text>
         <text x={475} y={61} fill="var(--text-mute)" fontSize="10" textAnchor="middle" fontFamily="ui-monospace">하네스가 확인</text>
 
-        <rect x={610} y={20} width={140} height={54} rx={8} fill="#081014" stroke="#43d3e2" />
+        <rect x={610} y={20} width={140} height={54} rx={8} fill="#050a08" stroke="#00ffb0" />
         <text x={680} y={43} fill="var(--text)" fontSize="13" textAnchor="middle">답변 · 루프 종료</text>
         <text x={680} y={61} fill="var(--text-mute)" fontSize="10" textAnchor="middle" fontFamily="ui-monospace">도구 요청 없음</text>
 
         <line x1={160} y1={47} x2={203} y2={47} stroke="#b6bfc4" strokeWidth={1.6} markerEnd="url(#loop-cycle-arr)" />
         <line x1={355} y1={47} x2={398} y2={47} stroke="#b6bfc4" strokeWidth={1.6} markerEnd="url(#loop-cycle-arr)" />
-        <line x1={550} y1={47} x2={608} y2={47} stroke="#43d3e2" strokeWidth={1.6} markerEnd="url(#loop-cycle-arr-accent)" />
-        <text x={579} y={39} fill="#43d3e2" fontSize="10" textAnchor="middle" fontFamily="ui-monospace">아니오</text>
+        <line x1={550} y1={47} x2={608} y2={47} stroke="#00ffb0" strokeWidth={1.6} markerEnd="url(#loop-cycle-arr-accent)" />
+        <text x={579} y={39} fill="#00ffb0" fontSize="10" textAnchor="middle" fontFamily="ui-monospace">아니오</text>
 
         {/* 아랫줄: 실행 → 붙이기 → 다시 호출 */}
         <rect x={400} y={136} width={150} height={54} rx={8} {...box} />

@@ -1,0 +1,557 @@
+/* CRT terminal layer: black screen, mint phosphor, amber secondary, scanlines.
+   Loaded last so it settles the tokens every earlier layer reads.
+   Unlike the earlier sci-fi layer, the effect reaches reading text too (glow + monospace):
+   that is the intended look. Diagrams keep --mono, the narrower face they were sized for. */
+:root {
+  --bg: #000000;
+  --bg-elev: #050a08;
+  --bg-elev-2: #08110d;
+  --border: #0f2a20;
+  --border-strong: #1a4434;
+  --text: #c8ffe9;
+  --text-dim: #8fcfb6;
+  --text-mute: #6fae96;
+  --accent: #00ffb0;
+  --accent-dim: #00c78a;
+  /* Amber is decoration only (section labels, panel titles). Warnings move to orange
+     so the two never read as the same signal. */
+  --accent-2: #ffb000;
+  --amber: #ffb000;
+  --warn: #ff7a45;
+  --danger: #ff5c7c;
+  --on-accent: #001911;
+  --hud-line: rgba(0, 255, 176, 0.16);
+  --hud-line-strong: rgba(0, 255, 176, 0.42);
+  --glow: 0 0 0 1px rgba(0, 255, 176, 0.35), 0 0 22px rgba(0, 255, 176, 0.22);
+  --glow-soft: 0 0 18px rgba(0, 255, 176, 0.12);
+  --text-glow: 0 0 4px rgba(0, 255, 176, 0.35);
+  --panel: linear-gradient(180deg, rgba(6, 16, 12, 0.9), rgba(2, 8, 6, 0.94));
+  /* Latin from JetBrains Mono, Hangul falls through to Nanum Gothic Coding. */
+  --font-crt: 'JetBrains Mono', 'Nanum Gothic Coding', ui-monospace, 'SF Mono', Menlo,
+    'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', monospace;
+  --font-display: var(--font-crt);
+  --font-hud: var(--font-crt);
+  color-scheme: dark;
+  font-family: var(--font-crt);
+}
+
+/* The screen: faint phosphor grid + two soft glows. .content scrolls over it. */
+html,
+body {
+  background-color: var(--bg);
+}
+body {
+  font-family: var(--font-crt);
+  text-shadow: var(--text-glow);
+  background-image:
+    radial-gradient(1100px 620px at 88% -8%, rgba(0, 255, 176, 0.09), transparent 62%),
+    radial-gradient(900px 600px at -10% 110%, rgba(255, 176, 0, 0.06), transparent 60%),
+    linear-gradient(rgba(0, 255, 176, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 255, 176, 0.035) 1px, transparent 1px);
+  background-size: auto, auto, 44px 44px, 44px 44px;
+  background-attachment: fixed;
+}
+button,
+input,
+select,
+textarea {
+  font-family: var(--font-crt);
+}
+/* Scanlines + darkened edges over everything; pointer-events off so it never blocks input. */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.3) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at center, transparent 62%, rgba(0, 0, 0, 0.5));
+}
+#root,
+.app,
+.content {
+  background: transparent;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+  text-shadow: none;
+}
+* {
+  scrollbar-color: var(--border-strong) transparent;
+  scrollbar-width: thin;
+}
+
+/* Square corners on rectangular chrome. Round markers (dots, avatars, knobs) stay round. */
+:where(
+    button,
+    input,
+    select,
+    textarea,
+    pre,
+    code,
+    kbd,
+    details,
+    .nav-item,
+    .group-title,
+    [class*='panel'],
+    [class*='card'],
+    [class*='chip'],
+    [class*='badge'],
+    [class*='pill'],
+    [class*='box'],
+    [class*='tab'],
+    [class*='toolbar'],
+    [class*='lab'],
+    [class*='palette'],
+    [class*='quiz'],
+    [class*='option'],
+    [class*='experiment'],
+    [class*='section-nav'],
+    [class*='learning'],
+    [class*='reading'],
+    [class*='path'],
+    [class*='harness'],
+    [class*='home-']
+  ):not([class*='dot']):not([class*='avatar']):not([class*='knob']):not([class*='circle']) {
+  border-radius: 0 !important;
+}
+
+/* ---------- Typography ---------- */
+h1,
+h2,
+.home-hero-title,
+.chapter-header h1 {
+  color: #e6fff5;
+}
+.chapter-header h1,
+.home-intro-grid .home-hero-title {
+  text-shadow: 0 0 6px rgba(0, 255, 176, 0.55), 0 0 28px rgba(0, 255, 176, 0.2);
+}
+/* Prompt + blinking block cursor. Alt text '' keeps screen readers from announcing them. */
+.chapter-header h1::before {
+  content: '> ' / '';
+  color: var(--accent);
+}
+.chapter-header h1::after {
+  content: '\2588' / '';
+  display: inline-block;
+  margin-left: 0.15em;
+  font-size: 0.8em;
+  color: var(--accent);
+  animation: crt-blink 1s steps(1) infinite;
+}
+.home-hero-title .accent {
+  color: var(--accent);
+  text-shadow: 0 0 8px rgba(0, 255, 176, 0.6), 0 0 24px rgba(0, 255, 176, 0.3);
+}
+.home-hero-eyebrow,
+.chapter-header .eyebrow,
+.eyebrow-label,
+.home-section-heading > span {
+  font-family: var(--font-hud);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.chapter-header .eyebrow,
+.home-hero-eyebrow {
+  color: var(--accent);
+  text-shadow: 0 0 10px rgba(0, 255, 176, 0.55);
+}
+.hero-eyebrow-line {
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+}
+.section > h2 {
+  border-bottom: 1px solid transparent;
+  border-image: linear-gradient(90deg, var(--hud-line-strong), transparent 70%) 1;
+}
+.section > p,
+.advanced-body > p,
+.section > ul,
+.section > ol {
+  color: #b4e6d3;
+}
+.section strong {
+  color: #e6fff5;
+}
+a {
+  color: var(--accent);
+}
+code {
+  color: #7dffd2;
+}
+pre {
+  background: #030806;
+  border-color: var(--border);
+  border-left: 2px solid var(--accent);
+}
+
+/* Numbers read as instrument readouts. */
+.home-at-a-glance strong,
+.path-number,
+.example-result strong {
+  font-family: var(--font-display);
+  letter-spacing: 0.02em;
+}
+.home-at-a-glance strong {
+  color: var(--accent);
+  text-shadow: 0 0 14px rgba(0, 255, 176, 0.5);
+}
+.home-at-a-glance strong span {
+  font-family: inherit;
+  color: var(--text-dim);
+  text-shadow: none;
+}
+
+/* Amber labels: lab panel titles and sidebar groups, bracketed like terminal headings. */
+.tool-panel-title,
+.perm-panel-title,
+.inj-panel-title,
+.context-panel-title,
+.tvsi-panel-title {
+  color: var(--amber);
+  text-shadow: 0 0 6px rgba(255, 176, 0, 0.55);
+}
+.tool-panel-title::before,
+.perm-panel-title::before,
+.inj-panel-title::before,
+.context-panel-title::before,
+.tvsi-panel-title::before {
+  content: '[ ' / '';
+}
+.tool-panel-title::after,
+.perm-panel-title::after,
+.inj-panel-title::after,
+.context-panel-title::after,
+.tvsi-panel-title::after {
+  content: ' ]' / '';
+}
+
+/* ---------- Controls ---------- */
+button {
+  color: var(--text);
+  background: rgba(3, 10, 7, 0.75);
+  border-color: var(--border-strong);
+}
+button:hover:not(:disabled) {
+  background: rgba(0, 255, 176, 0.08);
+  border-color: var(--hud-line-strong);
+  box-shadow: var(--glow-soft);
+}
+button.primary,
+.home-cta-primary {
+  color: var(--on-accent);
+  background: var(--accent);
+  border: 1px solid #80ffd6;
+  box-shadow: 0 0 24px rgba(0, 255, 176, 0.35);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-shadow: none;
+}
+/* Brackets only on single-line buttons; the home CTAs stack a sub-line and would wrap them. */
+button.primary:not(.home-cta-primary):not(.home-cta-secondary)::before {
+  content: '[ ' / '';
+}
+button.primary:not(.home-cta-primary):not(.home-cta-secondary)::after {
+  content: ' ]' / '';
+}
+button.primary:hover:not(:disabled),
+.home-cta-primary:hover:not(:disabled) {
+  background: #80ffd6;
+  box-shadow: 0 0 34px rgba(0, 255, 176, 0.55);
+}
+:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(0, 255, 176, 0.18);
+}
+input[type='text'],
+input[type='number'],
+input[type='search'],
+textarea,
+select {
+  color: var(--text);
+  background: #030806;
+  border-color: var(--border-strong);
+}
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--accent);
+  box-shadow: var(--glow-soft);
+}
+input[type='range'] {
+  accent-color: var(--accent);
+}
+
+/* ---------- Sidebar / top bars ---------- */
+.sidebar {
+  background: linear-gradient(180deg, rgba(2, 8, 6, 0.94), rgba(0, 4, 3, 0.97));
+  border-right: 1px solid transparent;
+  border-image: linear-gradient(180deg, transparent, var(--hud-line-strong) 30%, var(--hud-line) 80%, transparent) 1;
+  backdrop-filter: blur(10px);
+}
+.sidebar-brand {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 700;
+  color: #e6fff5;
+}
+.sidebar-home-btn .dot,
+.top-bar .dot {
+  background: transparent;
+  border: 1.5px solid var(--accent);
+  border-radius: 0;
+  transform: scale(0.8);
+  box-shadow: 0 0 12px rgba(0, 255, 176, 0.6), inset 0 0 8px rgba(0, 255, 176, 0.4);
+}
+.sidebar-home-btn .dot::after,
+.top-bar .dot::after {
+  inset: 5px;
+  border: 0;
+  border-radius: 0;
+  background: var(--accent);
+}
+.sidebar .group-title {
+  color: var(--amber);
+  text-shadow: 0 0 6px rgba(255, 176, 0, 0.45);
+}
+.sidebar .group-title:hover {
+  background: rgba(255, 176, 0, 0.06);
+  color: #ffc94d;
+}
+.sidebar .nav-item {
+  color: var(--text-dim);
+}
+.sidebar .nav-item:hover {
+  background: rgba(0, 255, 176, 0.06);
+  color: var(--text);
+}
+/* Active row is a solid phosphor bar, like a selected line on a terminal menu. */
+.sidebar .nav-item.active {
+  color: var(--on-accent);
+  background: var(--accent);
+  box-shadow: 0 0 14px rgba(0, 255, 176, 0.45);
+  text-shadow: none;
+  font-weight: 700;
+}
+.sidebar .nav-item.active *,
+.sidebar .nav-item.active .idx {
+  color: var(--on-accent);
+  text-shadow: none;
+}
+/* Text inside a mint primary button must stay dark (an earlier layer set it light). */
+.home-cta-secondary.primary .home-cta-sub,
+button.primary .home-cta-sub {
+  color: var(--on-accent);
+  opacity: 0.8;
+}
+.palette-open-btn {
+  background: rgba(2, 8, 6, 0.85);
+  border-color: var(--border-strong);
+  font-family: var(--font-hud);
+}
+.progress-bar,
+.path-meter {
+  background: #0a1a14;
+}
+.progress-fill,
+.path-meter > span {
+  background: var(--accent);
+  box-shadow: 0 0 10px rgba(0, 255, 176, 0.7);
+}
+.top-bar,
+.section-nav {
+  background: rgba(0, 4, 3, 0.88);
+  backdrop-filter: blur(12px);
+  border-color: var(--border);
+}
+
+/* ---------- Panels: corner brackets drawn with gradients (no pseudo-elements,
+   so components that already use ::before/::after keep working) ---------- */
+.home-intro-grid .first-experiment,
+.learning-start,
+.path-card,
+.lab-shortcut,
+.section .card,
+.learning-objectives {
+  --bracket: var(--hud-line-strong);
+  background:
+    linear-gradient(var(--bracket), var(--bracket)) top left / 14px 1px no-repeat,
+    linear-gradient(var(--bracket), var(--bracket)) top left / 1px 14px no-repeat,
+    linear-gradient(var(--bracket), var(--bracket)) top right / 14px 1px no-repeat,
+    linear-gradient(var(--bracket), var(--bracket)) top right / 1px 14px no-repeat,
+    linear-gradient(var(--bracket), var(--bracket)) bottom left / 14px 1px no-repeat,
+    linear-gradient(var(--bracket), var(--bracket)) bottom left / 1px 14px no-repeat,
+    linear-gradient(var(--bracket), var(--bracket)) bottom right / 14px 1px no-repeat,
+    linear-gradient(var(--bracket), var(--bracket)) bottom right / 1px 14px no-repeat,
+    var(--panel);
+  border: 1px solid var(--border);
+}
+.path-card:hover:not(:disabled),
+.lab-shortcut:hover {
+  --bracket: var(--accent);
+  border-color: var(--hud-line-strong);
+  box-shadow: var(--glow-soft);
+}
+.path-number,
+.support-icon {
+  background: rgba(0, 255, 176, 0.08);
+  color: var(--accent);
+  border: 1px solid var(--hud-line-strong);
+  border-radius: 0;
+}
+.path-arrow {
+  color: var(--accent);
+}
+.learning-recommendation,
+.section.advanced,
+.home-harness-entry {
+  background: rgba(3, 10, 7, 0.8);
+  border-color: var(--border);
+}
+.learning-goals button[aria-pressed='true'],
+.reading-size[aria-pressed='true'] {
+  color: var(--accent);
+  background: rgba(0, 255, 176, 0.1);
+  border-color: var(--accent);
+  box-shadow: var(--glow-soft);
+}
+.reading-size {
+  background: rgba(3, 10, 7, 0.75);
+}
+.quiz-section {
+  border-top: 1px solid var(--accent);
+  box-shadow: 0 -1px 12px rgba(0, 255, 176, 0.25);
+}
+
+/* ---------- Home hero experiment ---------- */
+.home-intro-grid .first-experiment {
+  color: var(--text);
+  padding: 30px;
+  box-shadow: 0 0 0 1px rgba(0, 255, 176, 0.08), 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 60px rgba(0, 255, 176, 0.07);
+  position: relative;
+  overflow: hidden;
+}
+.first-experiment .eyebrow-label {
+  color: var(--accent);
+  font-size: 11px;
+}
+.experiment-live-dot {
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  animation: crt-pulse 1.8s ease-in-out infinite;
+}
+.home-intro-grid .experiment-heading h2,
+.home-intro-grid .example-sentence {
+  color: #e6fff5;
+}
+.experiment-input p,
+.example-sentence > span,
+.home-intro-grid .experiment-footer > span {
+  color: var(--text-dim);
+}
+.example-choices button {
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--border-strong);
+}
+.example-choices button:hover:not(:disabled) {
+  background: rgba(0, 255, 176, 0.08);
+  border-color: var(--accent);
+}
+.example-choices button[aria-pressed='true'] {
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: var(--glow);
+  text-shadow: none;
+}
+.example-result {
+  color: var(--text-dim);
+}
+.example-result.winner {
+  color: #e6fff5;
+}
+.example-track {
+  background: #0a1a14;
+  border-radius: 0;
+}
+.example-track > div {
+  background: #1d5a45;
+}
+.example-result.winner .example-track > div {
+  background: var(--accent);
+  box-shadow: 0 0 10px rgba(0, 255, 176, 0.7);
+}
+.experiment-insight {
+  color: #c0ecdb;
+  background: rgba(0, 255, 176, 0.05);
+  border: 1px solid var(--hud-line);
+  border-left: 2px solid var(--accent);
+}
+.experiment-footer {
+  border-color: var(--border);
+}
+.experiment-footer .text-action {
+  color: var(--accent);
+}
+.experiment-footer .text-action:hover {
+  color: var(--on-accent);
+  background: var(--accent);
+  text-shadow: none;
+}
+.first-experiment :focus-visible {
+  outline-color: var(--accent);
+}
+
+@keyframes crt-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes crt-blink {
+  50% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .experiment-live-dot,
+  .chapter-header h1::after {
+    animation: none;
+  }
+}
+
+.skip-link {
+  color: var(--on-accent);
+  background: var(--accent);
+  text-shadow: none;
+}
+
+/* The monospace face is wider; let form rows shrink instead of pushing past narrow screens. */
+.context-meta-controls,
+.context-meta-controls label {
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+select {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Segmented tabs reuse .primary for the selected tab but stay dark; keep them out of the
+   mint fill so the mint label stays readable on hover. */
+.weight-lab-mode button.primary,
+.weight-lab-mode button.primary:hover:not(:disabled) {
+  color: var(--accent);
+  background: #08110d;
+  border-color: var(--hud-line-strong);
+  box-shadow: inset 0 0 0 1px var(--hud-line-strong);
+  text-shadow: var(--text-glow);
+}

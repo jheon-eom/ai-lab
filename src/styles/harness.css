@@ -1,6 +1,6 @@
 .harness-bridge {
   padding: 16px 20px;
-  background: #070e13;
+  background: #040907;
   border-radius: 14px;
   margin: 8px 0 20px;
   font-size: 14px;
@@ -21,12 +21,12 @@
 }
 .harness-role-card {
   padding: 22px;
-  background: #0a1217;
+  background: #08110d;
   border: 1px solid var(--border);
   border-radius: 18px;
 }
 .harness-role-card h3 {
-  color: #3fcfdf;
+  color: #00ffb0;
   margin: 0 0 10px;
   font-size: 20px;
 }
@@ -38,7 +38,7 @@
   margin: 10px 0 0;
 }
 .harness-lab {
-  background: #0a1217;
+  background: #08110d;
 }
 .harness-status {
   display: flex;
@@ -48,7 +48,7 @@
   margin: 20px 0;
   padding: 16px 18px;
   border-radius: 14px;
-  background: #070e13;
+  background: #040907;
   color: #3dd0d8;
 }
 .harness-status strong {
@@ -110,7 +110,7 @@
 .harness-artifact {
   padding: 20px;
   border: 1px solid var(--border);
-  background: #081015;
+  background: #050a08;
   border-radius: 16px;
 }
 .harness-artifact p,
@@ -135,7 +135,7 @@
 }
 .harness-example {
   padding: 22px;
-  background: #070e13;
+  background: #040907;
   border-radius: 16px;
   margin-top: 20px;
 }
@@ -146,7 +146,7 @@
 }
 .harness-vocabulary dt {
   font-weight: 600;
-  color: #3fcfdf;
+  color: #00ffb0;
 }
 .harness-vocabulary dd {
   margin: 0;
