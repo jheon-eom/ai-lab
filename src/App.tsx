@@ -351,6 +351,7 @@ export default function App() {
           <div className="dim sidebar-intro">
             작은 원리부터, AI를 이해하는 여정.
           </div>
+          <VisitorCount />
 
           <div className="palette-open-control">
           <button
@@ -503,7 +504,6 @@ export default function App() {
             <span className="mute mono" style={{ fontSize: 11 }}>
               AI Lab · 하드웨어부터 이해하는 AI · 오픈소스 학습 자료
             </span>
-            <VisitorCount />
           </footer>
         </div>
       </main>
