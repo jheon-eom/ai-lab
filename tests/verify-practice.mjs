@@ -13,7 +13,7 @@ try {
     assert.equal(await page.locator('.chapter-header h1').textContent(), lesson.title)
     assert.equal(await page.locator('.practice-sources a').count(), lesson.sources.length)
     for (const [i, q] of lesson.questions.entries())
-      await page.locator(`input[name="${id}-q${i}"]`).nth(q.answer).check()
+      await page.locator(`input[name="${id}-q${i}"][value="${q.answer}"]`).check()
     await page.getByRole('button', { name: '정답 확인', exact: true }).click()
     assert.ok(
       (

@@ -148,7 +148,7 @@ record('용어 카드 5개', (await page.locator('.chapter-terms-item').count())
   )
   record('확인 문제 4문항', qCount === 4, `count=${qCount}`)
   for (let i = 0; i < answers.length; i++) {
-    await page.locator(`input[type="radio"][name="local-llm-q${i}"]`).nth(answers[i]).check()
+    await page.locator(`input[type="radio"][name="local-llm-q${i}"][value="${answers[i]}"]`).check()
   }
   await page.locator('button', { hasText: '정답 확인' }).click()
   await page.waitForTimeout(150)

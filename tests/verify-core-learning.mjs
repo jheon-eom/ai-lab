@@ -24,7 +24,7 @@ try {
   assert.equal(await choices.nth(2).getAttribute('aria-pressed'), 'false')
   await choices.nth(0).click()
   assert.match(await feedback.innerText(), /더 나은 후보/)
-  assert.equal(await page.locator('.quiz-question').count(), 3)
+  assert.equal(await page.locator('.quiz-question').count(), 5)
 
   await page.goto(`${BASE}/#full`)
   const timing = page.locator('#full-prefill-decode')

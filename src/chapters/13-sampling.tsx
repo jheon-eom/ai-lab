@@ -33,6 +33,10 @@ export function SamplingChapter() {
           <span className="mono">softmax(logits / T)</span>. 온도 T가 낮을수록 <b>상위 후보에 집중된(뾰족한)</b> 분포,
           T가 높을수록 <b>다양한(평탄한)</b> 분포가 됩니다.
         </p>
+        <div className="callout" style={{ marginBottom: 12 }}>
+          <b>먼저 예측해 보세요.</b> T=1에서 1위 후보 '맛있다'의 확률은 37.3%입니다. T를 0.1로 낮추면 이 값은 얼마쯤이 될까요?
+          반대로 T=3으로 올리면요? 슬라이더로 확인하세요.
+        </div>
         <SamplingDemo />
         <div className="callout">
           <b>토큰 확률은 사실일 확률이 아닙니다.</b> ‘서울’ 토큰의 확률이 90%라는 말은 이 문맥에서
@@ -60,7 +64,7 @@ export function SamplingChapter() {
           </div>
         </div>
         <div className="callout">
-          <b>구현 노트</b>: <span className="mono">T=0</span>은 수식상 softmax의 분모를 0으로 나누는 값이라, 이를 지원하는 서빙 구현에서는 대개
+          <b>구현 노트</b>: <span className="mono">T=0</span>은 수식상 <span className="mono">logits / T</span>가 0으로 나누기가 되는 값이라, 이를 지원하는 서빙 구현에서는 대개
           <b> softmax를 건너뛰고 argmax</b>로 처리합니다. 즉 T=0은 "온도 0인 softmax"라기보다 "<b>greedy 모드</b>로 전환"에 가까워요.
           그래서 슬라이더로 T→0 근처를 다뤄도 실제 API의 <span className="mono">temperature: 0</span>과는 미묘하게 다릅니다.
         </div>
@@ -69,7 +73,8 @@ export function SamplingChapter() {
       <section id="sampling-topk-topp" className="section">
         <h2>Top-p, Top-k, 그리고 실전 파라미터</h2>
         <p>
-          랜덤성을 다루는 도구는 temperature 하나가 아닙니다. 서빙 API가 보통 함께 제공하는 파라미터들:
+          랜덤성을 다루는 도구는 temperature 하나가 아닙니다. 서빙 API나 로컬 실행기가 흔히 함께 제공하는 파라미터들입니다.
+          서비스와 모델에 따라 일부만 열어 두거나 값을 고정해 두기도 하므로, 실제로 쓸 수 있는 항목은 쓰려는 곳의 문서에서 확인하세요.
         </p>
         <div className="card padded">
           <ul className="dim" style={{ margin: 0, paddingLeft: 20, lineHeight: 1.9 }}>
@@ -93,7 +98,7 @@ export function SamplingChapter() {
           샘플링을 재현하려면 난수 상태뿐 아니라 모델 버전·입력 토큰·정밀도·실행 환경을 맞춰야 합니다.
           비결정적 연산이나 배치·커널 변경으로 미세한 수치 차이가 생기면 greedy에서도 답이 갈릴 수 있습니다.
         </p>
-        <pre>{`# 한 번의 토큰 생성 (개념 코드) — 순서 주의
+        <pre>{`# 한 번의 토큰 생성 (개념 코드) — 순서는 아래 '순서가 결과를 바꾼다' 참고
 logits = model(input_ids)                            # [vocab]
 
 # 1) 이 예시는 반복 페널티를 먼저 적용해 top-p 후보 선택에도 반영한다
@@ -112,6 +117,38 @@ input_ids = input_ids + [next_id]                    # 다음 스텝: 새 토큰
           이 코드는 확률 합이 1인 입력을 받는 sample 함수를 가정합니다. 라이브러리에 따라 정규화하지 않은 가중치도 허용하며,
           필터·페널티의 종류와 순서 역시 구현에서 확인해야 합니다.
           {' '}<a href="https://docs.pytorch.org/docs/stable/notes/randomness.html" target="_blank" rel="noreferrer">PyTorch · 재현성의 조건</a>.
+        </p>
+      </section>
+
+      <section id="sampling-order" className="section">
+        <h3>순서가 결과를 바꾼다</h3>
+        <p>
+          <b>페널티는 필터보다 먼저.</b> top-p와 top-k는 "지금 분포에서 누구를 후보로 남길지"를 정합니다.
+          페널티를 그 뒤에 걸면 후보 집합은 이미 페널티가 반영되지 않은 분포로 정해진 뒤입니다.
+          반복 토큰은 후보 자리를 그대로 차지하고, 페널티 덕분에 후보에 들어올 수 있었던 다른 토큰은 이미 잘려 나가 있습니다.
+        </p>
+        <div className="card padded">
+          <div className="dim" style={{ fontSize: 13, lineHeight: 1.8 }}>
+            위 실습의 분포에서 <span className="mono">top-p = 0.3</span>이면 1위 '맛있다'(37.3%) 하나만 남습니다. '맛있다'가 방금 나온 단어라고 합시다.
+            <ul style={{ margin: '6px 0 0', paddingLeft: 20 }}>
+              <li><b>필터 → 페널티</b>: 후보가 '맛있다' 하나뿐이라, 확률을 아무리 깎아도 재정규화하면 다시 100%입니다. 반복을 막지 못합니다.</li>
+              <li><b>페널티 → 필터</b>: '맛있다'의 logit을 4.2에서 3.2로만 깎아도 '먹었다'(32.8%)가 1위가 되어, 남는 후보가 '먹었다'로 바뀝니다.</li>
+            </ul>
+          </div>
+        </div>
+        <p>
+          <b>temperature와 필터의 순서는 구현마다 다릅니다.</b> 페널티를 먼저 거는 구현이 흔하지만, 그다음 순서는 갈립니다.
+          위 개념 코드는 temperature를 먼저 적용한 뒤 top-p로 자릅니다. 반면 로컬 LLM 구축 장에서 쓰는 llama.cpp의 기본 순서는
+          <span className="mono"> penalties → … → top_k → typ_p → top_p → min_p → … → temperature</span>로, temperature가 맨 뒤입니다.
+        </p>
+        <ul className="dim" style={{ margin: '0 0 10px', paddingLeft: 20, lineHeight: 1.8 }}>
+          <li><b>temperature → 필터</b>: T를 올리면 분포가 평탄해져 top-p 후보가 늘어납니다. 이 장의 분포에서 T=1.5, p=0.9이면 6개가 남습니다.</li>
+          <li><b>필터 → temperature</b>: 후보는 T=1 분포로 먼저 정해져 T와 무관합니다(같은 설정에서 5개). T는 남은 후보 사이의 비율만 바꿉니다.</li>
+        </ul>
+        <p className="dim" style={{ fontSize: 12 }}>
+          그래서 같은 temperature·top-p 값이라도 도구를 바꾸면 결과 분포가 달라질 수 있습니다.
+          llama.cpp의 순서는 2026-11-28에 llama-server 문서의 <span className="mono">--samplers</span> 기본값으로 확인했고, 옵션으로 바꿀 수 있습니다.
+          쓰는 도구의 순서는 그 도구의 문서에서 확인하세요.
         </p>
       </section>
 
@@ -151,38 +188,38 @@ input_ids = input_ids + [next_id]                    # 다음 스텝: 새 토큰
           {
             q: 'API의 temperature=0 옵션은 실제 구현에서 대개 어떻게 처리되는가?',
             options: [
-              'logits / 0 을 계산해 NaN을 만든다',
-              'softmax를 건너뛰고 argmax로 대체',
-              '아주 큰 값으로 나눠 균등 분포로',
-              '항상 두 번째 확률 후보를 뽑음',
+              'logits를 0으로 나눈 값을 그대로 softmax에 넣어 계산한다',
+              'softmax를 건너뛰고 logit이 가장 큰 토큰을 고른다',
+              'logits를 아주 큰 값으로 나눠 균등 분포에 가깝게 만든다',
+              'temperature 설정만 무시하고 T=1 분포에서 그대로 샘플링한다',
             ],
             answer: 1,
-            explain: '0 나눗셈을 피하려고 서빙 라이브러리는 T=0을 greedy(argmax)로 특수 처리한다.',
+            explain: '0 나눗셈을 피하려고 서빙 라이브러리는 T=0을 greedy(argmax)로 특수 처리한다. 균등 분포에 가까워지는 것은 반대로 T가 아주 클 때다.',
             review: { label: '탐욕 vs 샘플링 · 구현 노트', href: 'sampling-greedy' },
           },
           {
             q: '이 개념 코드에서 합이 1인 확률 분포를 요구하는 sample 함수에, top-p로 자른 값을 그대로 넣으면?',
             options: [
-              '결과가 달라지지 않음',
-              '남은 후보들의 확률 합이 1 미만이라 sample 함수가 잘못 동작',
-              '항상 첫 후보만 뽑힘',
-              'softmax와 동치',
+              '필터가 이미 합을 1로 맞춰 두므로 샘플링 결과는 전혀 달라지지 않는다',
+              '남은 확률의 합이 1보다 작아, 합이 1이라 가정한 샘플링이 어긋난다',
+              '확률이 가장 높은 후보 하나만 매번 뽑혀 greedy와 같아진다',
+              '잘라 낸 후보들이 원래 확률을 되찾아 다시 뽑힐 수 있는 상태가 된다',
             ],
             answer: 1,
             explain: '후보를 자르면 남은 확률의 합이 1보다 작아질 수 있습니다. 이 코드의 sample 입력 조건에 맞추려면 재정규화해야 합니다. 정규화하지 않은 가중치를 받는 라이브러리 함수도 있으므로 실제 API 계약을 확인하세요.',
             review: { label: '한 번의 토큰 생성 · 개념 코드', href: 'sampling-determinism' },
           },
           {
-            q: 'repetition penalty를 top-p 이후에 걸면 생기는 문제는?',
+            q: 'repetition penalty를 top-p 필터 이후에 걸면 생기는 문제는?',
             options: [
-              '동일한 결과',
-              '이미 필터된 후보에는 영향이 없어서 반복 억제가 반쪽만 작동',
-              '샘플링 결과가 항상 EOS',
-              'softmax가 폭발',
+              '순서와 상관없이 최종 확률 분포가 같아서 아무 문제도 생기지 않는다',
+              '후보가 페널티 반영 전 분포로 이미 정해져, 반복 토큰이 그대로 남는다',
+              '페널티가 필터 전후로 두 번 적용되어 반복 토큰의 확률이 지나치게 낮아진다',
+              '재정규화가 생략되어 남은 후보들의 확률 합이 1을 넘어 샘플링이 실패한다',
             ],
             answer: 1,
-            explain: 'penalty는 logits 단계에서 걸어야 후보 컷오프까지 함께 반영된다. 순서가 뒤바뀌면 이미 잘린 반복 후보에 대한 벌이 무의미해짐.',
-            review: { label: '한 번의 토큰 생성 · 개념 코드', href: 'sampling-determinism' },
+            explain: '필터는 지금 분포로 후보를 정한다. 페널티가 그 뒤에 오면 반복 토큰은 후보 자리를 차지한 채 남고, 페널티 덕에 들어올 수 있었던 다른 후보는 이미 잘려 있다. 극단적으로 반복 토큰 하나만 남았다면 확률을 깎아도 재정규화 후 다시 100%가 된다. 그래서 페널티는 필터보다 먼저 logits에 건다.',
+            review: { label: '순서가 결과를 바꾼다', href: 'sampling-order' },
           },
         ]}
       />
@@ -387,7 +424,8 @@ function SamplingDemo() {
       </div>
 
       <div className="dim" style={{ fontSize: 12, marginTop: 14 }}>
-        T&lt;1 → 뾰족 (top-1이 지배) · T=1 → 원본 확률 · T&gt;1 → 평탄 (희귀 단어도 가능성이 커짐)
+        T&lt;1 → 뾰족 (top-1이 지배) · T=1 → 원본 확률 · T&gt;1 → 평탄 (희귀 단어도 가능성이 커짐)<br />
+        <b>예측 확인.</b> T=0.1이면 '맛있다'가 약 98%를 차지하고, T=3이면 약 20%로 내려가 2위(약 17%)와 비슷해집니다. 순위는 바뀌지 않고 격차만 달라집니다.
       </div>
     </div>
   )

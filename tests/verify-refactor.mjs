@@ -40,8 +40,8 @@ await page.evaluate(() => document.querySelector('.content').scrollTo({ top: 999
 await page.waitForTimeout(200)
 const answers = [1, 1, 1]
 for (let qi = 0; qi < answers.length; qi++) {
-  const radios = await page.$$(`input[type="radio"][name="memory-q${qi}"]`)
-  if (radios[answers[qi]]) await radios[answers[qi]].click()
+  // 보기 순서는 매번 섞이므로 화면 위치가 아니라 원래 인덱스(value)로 고른다.
+  await page.locator(`input[type="radio"][name="memory-q${qi}"][value="${answers[qi]}"]`).check()
 }
 await page.getByRole('button', { name: '정답 확인' }).click()
 await page.waitForTimeout(400)
@@ -105,7 +105,7 @@ await page.waitForTimeout(400)
 
 // intentionally answer all wrong (correct index for every question is 1, so pick 0)
 for (let qi = 0; qi < 3; qi++) {
-  await page.locator(`input[type="radio"][name="memory-q${qi}"]`).nth(0).check()
+  await page.locator(`input[type="radio"][name="memory-q${qi}"][value="0"]`).check()
 }
 // wait for check button to enable
 await page.waitForSelector('button.primary:not([disabled]):has-text("정답 확인")', { timeout: 5000 })

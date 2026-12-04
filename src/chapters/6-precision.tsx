@@ -26,7 +26,7 @@ export function PrecisionChapter() {
         '왜 학습은 16비트, 로컬 실행은 4비트가 흔한지 이유를 말한다.',
       ]} />
 
-      <ChapterTerms ids={['quantization', 'weight', 'parameter', 'bandwidth']} />
+      <ChapterTerms ids={['quantization', 'floating-point', 'weight', 'parameter', 'bandwidth']} />
 
       <section id="precision-why" className="section">
         <h2>숫자 하나를 몇 칸에 적을까</h2>
@@ -82,7 +82,7 @@ export function PrecisionChapter() {
       <section id="precision-where" className="section">
         <h2>어디에 무엇을 쓰나</h2>
         <div className="callout">
-          <b>4비트가 어디에나 쓰이는 것은 아닙니다.</b> 학습은 16비트(fp16/bf16)가 표준이고, 일부에 8비트(FP8)를 섞어 씁니다.
+          <b>4비트가 어디에나 쓰이는 것은 아닙니다.</b> 학습은 16비트(fp16/bf16)가 표준이고(합산처럼 정밀도가 꼭 필요한 곳은 32비트), 일부에 8비트(FP8)를 섞어 씁니다.
           가중치를 아주 조금씩 고쳐 가야 해서 촘촘한 눈금이 필요하기 때문입니다.
           클라우드의 대형 모델 서비스도 16비트나 8비트가 많습니다. 4비트(INT4, Q4라고도 씁니다)는
           <b> 내 컴퓨터에서 직접 돌릴 때</b>와 GPU 한 대로 서비스할 때 널리 씁니다.
@@ -111,6 +111,14 @@ export function PrecisionChapter() {
           <span className="mono"> z</span>(zero-point)는 0이 몇 번 눈금에 오는지를 맞추는 값입니다.
           비트가 적을수록 눈금 수가 줄고, 간격이 넓어지고, 오차가 커집니다. 아래에서 직접 바꿔 보세요.
         </p>
+        <p>
+          z는 실수 0이 어느 정수 칸에 놓이는지를 정합니다(0은 항상 정확히 한 칸에 떨어집니다).
+          아래 데모들은 0을 가운데 둔 가장 단순한 <b>대칭 눈금(z = 0)</b>을 씁니다. b비트라면 −(2^(b−1) − 1)부터 +(2^(b−1) − 1)까지의 정수를 써요.
+        </p>
+        <div className="callout">
+          <b>먼저 예측해 보세요.</b> 4비트에서 3비트로 한 비트만 줄이면 계단 폭(스텝 크기)은 몇 배쯤 될까요?
+          아래에서 두 버튼을 번갈아 눌러 "스텝 크기" 칩을 비교해 보세요.
+        </div>
         <QuantGridDemo />
         <QuantDemo />
       </section>
@@ -140,7 +148,7 @@ export function PrecisionChapter() {
           <p>
             아주 큰 수와 아주 작은 수를 같은 칸 수로 적으려고, 컴퓨터는 과학에서 쓰는 표기법(예: 6.02 × 10²³)과 같은 방식을 씁니다.
             32칸을 세 부분으로 나눕니다. <b>부호</b> 1칸은 양수인지 음수인지, <b>지수</b> 8칸은 수의 크기 규모(소수점의 위치),
-            <b> 가수</b> 23칸은 유효숫자를 담습니다. 소수점의 위치가 수에 따라 움직여서 floating point(부동소수점)라고 부릅니다.
+            <b> 가수</b> 23칸은 유효숫자를 담습니다. 소수점의 위치가 수에 따라 움직여서 floating point(<Term id="floating-point">부동소수점</Term>)라고 부릅니다.
             16비트 형식 둘의 차이도 이 나눔에 있습니다. BF16은 지수에 8칸, 가수에 7칸을 써서 fp16보다 표현 범위가 넓고 정밀도는 낮습니다.
           </p>
           <Fp32Demo />
@@ -184,10 +192,10 @@ export function PrecisionChapter() {
           {
             q: '같은 4비트 양자화인데, 가중치 행렬에 유난히 큰 값 하나가 섞이자 출력 오차가 크게 늘었습니다. 가장 알맞은 이유는?',
             options: [
-              '큰 값은 양자화할 수 없어서 0으로 바뀌기 때문',
-              '눈금 간격이 가장 큰 값에 맞춰 넓어져, 나머지 작은 가중치들이 거칠게 표현되기 때문',
-              '비트 수가 자동으로 줄어들기 때문',
-              '입력 벡터가 함께 양자화되기 때문',
+              '큰 값은 눈금 범위를 벗어나 0으로 잘리고 그 오차가 출력에 남기 때문',
+              '눈금 간격이 큰 값에 맞춰 넓어져 작은 가중치들이 거칠게 표현되기 때문',
+              '큰 값을 담느라 나머지 가중치에 배정되는 비트 수가 줄어들기 때문',
+              '큰 가중치와 곱해지는 입력 벡터까지 함께 4비트로 양자화되기 때문',
             ],
             answer: 1,
             explain: '눈금 간격은 가장 큰 절댓값을 기준으로 정해집니다. 큰 값 하나 때문에 간격이 넓어지면 작은 가중치 여러 개가 같은 눈금이나 0으로 뭉개지고, 그 오차가 입력과 곱해져 출력에 쌓입니다. 그래서 실제로는 작은 묶음마다 눈금을 따로 잡습니다.',
@@ -201,10 +209,12 @@ export function PrecisionChapter() {
 
 function QuantGridDemo() {
   const [bits, setBits] = useState(4)
-  const levels = 2 ** bits
+  // 본문의 q = round(x / s) + z 에서 z = 0인 대칭 눈금: 정수 −qmax … +qmax, 0이 정확히 한 칸에 놓인다.
+  const qmax = 2 ** (bits - 1) - 1
+  const levels = 2 * qmax + 1
   const range = 4 // ±4
-  const scale = range / (levels / 2 - 0.5)
-  const gridValues = Array.from({ length: levels }, (_, i) => (i - levels / 2 + 0.5) * scale)
+  const scale = range / qmax
+  const gridValues = Array.from({ length: levels }, (_, i) => (i - qmax) * scale)
 
   // sample continuous points
   const samples = 60
@@ -229,7 +239,8 @@ function QuantGridDemo() {
   const toX = (v: number) => padL + ((v + range) / (2 * range)) * (W - padL - padR)
   const toY = (v: number) => H - padB - ((v + range) / (2 * range)) * (H - padT - padB)
 
-  const maxErr = Math.max(...points.map((p) => Math.abs(p.err)))
+  // 가장 가까운 눈금까지의 거리는 최대 간격의 절반
+  const maxErr = scale / 2
 
   return (
     <div className="card padded">
@@ -313,7 +324,7 @@ function QuantGridDemo() {
       </div>
 
       <div className="hstack" style={{ marginTop: 10 }}>
-        <span className="chip">레벨 수: {levels}</span>
+        <span className="chip">레벨 수: {levels} (−{qmax} … +{qmax})</span>
         <span className="chip">스텝 크기: {scale.toFixed(3)}</span>
         <span className="chip" style={{ color: maxErr > 0.3 ? 'var(--danger)' : maxErr > 0.1 ? 'var(--warn)' : 'var(--accent)' }}>
           최대 오차: ±{maxErr.toFixed(3)}
@@ -345,7 +356,7 @@ const formats = [
     bits: 16,
     desc: '지금 학습과 추론의 표준. BF16은 정밀도를 조금 내주고 표현 범위를 넓힌 변형입니다.',
     range: '±6.5×10⁴ (fp16) / ±3.4×10³⁸ (bf16)',
-    precision: '~3~4자리',
+    precision: '~3자리 (fp16) / ~2자리 (bf16)',
     model70b: '140 GB',
   },
   {
@@ -353,8 +364,16 @@ const formats = [
     bits: 8,
     desc: '최신 GPU(H100/H200)가 회로 수준에서 지원합니다. 학습에도 쓰이기 시작했습니다.',
     range: '±448 (E4M3)',
-    precision: '~2자리',
+    precision: '~1자리',
     model70b: '70 GB',
+  },
+  {
+    name: 'INT8',
+    bits: 8,
+    desc: '실수가 아니라 정수 256단계. 스케일을 곱해 실수를 근사하는 양자화의 오래된 기본형.',
+    range: '−128 ~ 127',
+    precision: '정수 256단계',
+    model70b: '70 GB (weight만·이론값)',
   },
   {
     name: 'INT4 (Q4)',
@@ -378,6 +397,12 @@ function Fp32Demo() {
   const sign = bits[0]
   const exp = bits.slice(1, 9)
   const mant = bits.slice(9)
+
+  // 세 구역을 다시 값으로 읽기: (−1)^sign × 1.mantissa × 2^(exponent − 127)
+  const expRaw = parseInt(exp, 2)
+  const mantValue = 1 + parseInt(mant, 2) / 2 ** 23
+  const stored = Math.fround(val)
+  const isNormal = expRaw > 0 && expRaw < 255
 
   return (
     <div className="card padded">
@@ -405,6 +430,26 @@ function Fp32Demo() {
         <span style={{ color: '#b8b2fc' }}>exponent 8bit</span> ·{' '}
         <span style={{ color: 'var(--accent)' }}>mantissa 23bit</span>
       </div>
+
+      {isNormal ? (
+        <div className="mono dim" style={{ fontSize: 12, marginTop: 12, lineHeight: 1.8 }}>
+          <span style={{ color: '#b8b2fc' }}>지수 비트 = {expRaw}</span> → {expRaw} − 127 = {expRaw - 127}
+          {' · '}
+          <span style={{ color: 'var(--accent)' }}>가수 = {mantValue.toFixed(7)}</span>
+          <br />
+          값 = {sign === '1' ? '−' : '+'}{mantValue.toFixed(7)} × 2^{expRaw - 127} = <b>{stored}</b>
+          <br />
+          <span className="mute">
+            {stored === val
+              ? '이 값은 FP32로 정확히 담깁니다.'
+              : `입력한 값(${val})과 미세하게 다릅니다. 가수 23비트로 담을 수 있는 가장 가까운 수이기 때문입니다.`}
+          </span>
+        </div>
+      ) : (
+        <div className="mono mute" style={{ fontSize: 12, marginTop: 12 }}>
+          지수 비트가 모두 0이거나 모두 1인 값(0, 아주 작은 수, 무한대 등)은 위 공식과 다른 특수 규칙으로 읽습니다.
+        </div>
+      )}
     </div>
   )
 }
@@ -433,7 +478,7 @@ function QuantDemo() {
             {b}
           </button>
         ))}
-        <span className="chip">levels: {levels}</span>
+        <span className="chip">쓰는 눈금: {bits === 1 ? '2개 (±1)' : `${2 * denom + 1}개 (−${denom} … +${denom})`}</span>
         <span className="chip">scale: {(bits === 1 ? max : scale).toFixed(3)}</span>
         {bits === 1 && <span className="chip" style={{ color: 'var(--warn)' }}>binary · sign(x)</span>}
       </div>

@@ -194,7 +194,7 @@ record('시작 전: 호출 기록 없음 안내', (await lab.locator('.loop-empt
   )
   record('확인 문제 4문항', qCount === 4, `count=${qCount}`)
   for (let i = 0; i < answers.length; i++) {
-    await page.locator(`input[type="radio"][name="agent-loop-q${i}"]`).nth(answers[i]).check()
+    await page.locator(`input[type="radio"][name="agent-loop-q${i}"][value="${answers[i]}"]`).check()
   }
   await page.locator('button', { hasText: '정답 확인' }).click()
   await page.waitForTimeout(150)

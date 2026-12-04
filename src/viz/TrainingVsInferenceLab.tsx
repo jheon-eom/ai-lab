@@ -28,7 +28,7 @@ const W_INIT: number[][] = [
   [0.2, 0.2],
 ]
 
-type State = { W: number[][]; history: { probs: number[]; W: number[][]; step: number }[] }
+type State = { W: number[][]; steps: number; history: { probs: number[]; W: number[][]; step: number }[] }
 
 function computeProbs(W: number[][], x: [number, number]) {
   const logits = W.map((row) => row[0] * x[0] + row[1] * x[1])
@@ -53,6 +53,7 @@ export function TrainingVsInferenceLab() {
   // 두 패널이 <b>같은 W</b>를 공유한다. 학습 패널에서 가중치를 바꾸면 추론 패널의 확률도 함께 갱신된다.
   const [state, setState] = useState<State>(() => ({
     W: W_INIT.map((r) => r.slice()),
+    steps: 0,
     history: [],
   }))
   const [inferInputId, setInferInputId] = useState('a')
@@ -71,13 +72,14 @@ export function TrainingVsInferenceLab() {
       const { nextW, probsBefore } = crossEntropyStep(prev.W, trainInput.x, target, lr)
       const nextHist = [
         ...prev.history.slice(-3),
-        { probs: probsBefore, W: prev.W.map((r) => r.slice()), step: prev.history.length + 1 },
+        { probs: probsBefore, W: prev.W.map((r) => r.slice()), step: prev.steps + 1 },
       ]
-      return { W: nextW, history: nextHist }
+      // history는 최근 몇 개만 남기므로, 누적 스텝 수는 따로 센다.
+      return { W: nextW, steps: prev.steps + 1, history: nextHist }
     })
   }
 
-  const reset = () => setState({ W: W_INIT.map((r) => r.slice()), history: [] })
+  const reset = () => setState({ W: W_INIT.map((r) => r.slice()), steps: 0, history: [] })
 
   const lastHist = state.history[state.history.length - 1]
 
@@ -88,7 +90,7 @@ export function TrainingVsInferenceLab() {
         <span className="dim tvsi-banner-text">
           입력 2차원 · 후보 3개인 단일 층 모형. 두 패널은 <b>같은 가중치</b>를 공유합니다.
           왼쪽은 <b>추론</b>: 입력이 바뀌면 활성값과 확률만 새로 계산됩니다. 오른쪽은 <b>학습</b>: 정답을 정해 1 스텝 눌러 보세요.
-          실제 LLM은 수십억 개의 가중치를 수십조 번 이 절차로 옮깁니다.
+          실제 LLM은 수십억 개의 가중치를, 수조 개가 넘는 토큰을 읽으며 수십만~수백만 번 이 절차로 옮깁니다.
         </span>
       </div>
 
@@ -174,7 +176,7 @@ export function TrainingVsInferenceLab() {
 
           <div className="tvsi-loss">
             <span className="chip">
-              step {state.history.length}
+              step {state.steps}
             </span>
             <span className="chip" style={{ color: 'var(--accent)', borderColor: 'var(--accent-dim)' }}>
               p(정답 "{VOCAB[target]}") = {(trainView.probs[target] * 100).toFixed(1)}%
@@ -211,7 +213,7 @@ export function TrainingVsInferenceLab() {
         추론에서는 입력이 바뀌면 <b>활성값</b>(logits)만 매번 다시 계산됩니다.
         학습에서는 정답과의 오차로 계산한 gradient가 <b>가중치</b>를 살짝 옮기며,
         같은 입력이라도 다음 스텝의 확률 분포가 달라집니다.
-        LLM 학습이 하는 일은 이 절차를 <b>수십억 개 가중치·수십조 스텝</b>으로 확장한 것입니다.
+        LLM 학습이 하는 일은 이 절차를 <b>수십억 개 가중치 · 수십만~수백만 스텝</b>(읽는 토큰은 수조 개 이상)으로 확장한 것입니다.
       </div>
     </div>
   )

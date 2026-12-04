@@ -28,9 +28,8 @@ await page.waitForTimeout(200)
 const correctIdx = [1, 1, 1]
 for (let qi = 0; qi < correctIdx.length; qi++) {
   const oi = correctIdx[qi]
-  // click nth radio in quiz block. Each question has 4 options.
-  const radios = await page.$$('input[type="radio"][name="memory-q' + qi + '"]')
-  if (radios[oi]) await radios[oi].click()
+  // 보기 순서는 매번 섞이므로 화면 위치가 아니라 원래 인덱스(value)로 고른다.
+  await page.locator('input[type="radio"][name="memory-q' + qi + '"][value="' + oi + '"]').check()
 }
 // hit '정답 확인'
 await page.getByRole('button', { name: '정답 확인' }).click()

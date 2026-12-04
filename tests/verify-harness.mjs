@@ -40,7 +40,7 @@ try{
  await audit()
  for(const [id,answers] of [['harness-basics',[1,2,0,1]],['harness-engineering',[0,1,2,0]]]){
   await page.goto(`${BASE}/#${id}`)
-  for(const [i,answer] of answers.entries())await page.locator(`input[name="${id}-q${i}"]`).nth(answer).check()
+  for(const [i,answer] of answers.entries())await page.locator(`input[name="${id}-q${i}"][value="${answer}"]`).check()
   await page.getByRole('button',{name:'정답 확인',exact:true}).click()
   assert.ok((await page.evaluate(()=>JSON.parse(localStorage.getItem('ai-lab.understood.v1')))).includes(id))
   for(const width of [320,390,768,1440]){

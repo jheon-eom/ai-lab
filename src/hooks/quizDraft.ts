@@ -1,6 +1,12 @@
 export const QUIZ_DRAFT_PREFIX = 'ai-lab.quiz-draft.v1.'
 export const PROGRESS_RESET_EVENT = 'ai-lab.progress.reset'
-type Draft = { signature: string; answers: number[]; checked: boolean }
+// `orders` keeps the shuffled option order, so coming back to a quiz shows the same layout.
+type Draft = { signature: string; answers: number[]; checked: boolean; orders?: number[][]; revealed?: boolean }
+
+function isPermutation(order: unknown, length: number): boolean {
+  return Array.isArray(order) && order.length === length
+    && [...order].sort((a, b) => a - b).every((value, index) => value === index)
+}
 
 // Keep answers in this tab while looking up a term or reloading. A changed quiz
 // invalidates its draft so an old answer index cannot silently mean a new option.
@@ -12,6 +18,11 @@ export function readQuizDraft(chapterId: string, signature: string, optionCounts
       || !draft.answers.every((answer: unknown, index: number) =>
         typeof answer === 'number' && Number.isInteger(answer) && answer >= -1 && answer < optionCounts[index])
       || (draft.checked && draft.answers.includes(-1))) return undefined
+    // An invalid saved order is dropped on its own; the answers are still usable.
+    if (draft.orders !== undefined && !(Array.isArray(draft.orders) && draft.orders.length === optionCounts.length
+      && draft.orders.every((order: unknown, index: number) => isPermutation(order, optionCounts[index])))) {
+      delete draft.orders
+    }
     return draft
   } catch { return undefined }
 }

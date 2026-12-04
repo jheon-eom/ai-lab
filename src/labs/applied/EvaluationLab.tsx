@@ -80,6 +80,22 @@ export function EvaluationLab() {
     }
   }, [setForMode])
 
+  // 두 세트의 통과 수를 나란히 놓기 위한 값. 검증 세트를 열었을 때 개발 세트와 순위가 같은지 비교한다.
+  const bothSets = useMemo(() => {
+    const of = (set: CaseSet) => ({
+      A: summarizeEval('A', set, evalCases, prewrittenOutputs),
+      B: summarizeEval('B', set, evalCases, prewrittenOutputs),
+    })
+    return { dev: of('dev'), holdout: of('holdout') }
+  }, [])
+  const rank = (x: { A: { contentPassed: number }; B: { contentPassed: number } }) =>
+    Math.sign(x.B.contentPassed - x.A.contentPassed)
+  const devRank = rank(bothSets.dev)
+  const holdoutRank = rank(bothSets.holdout)
+  // 한쪽이 동점이면 '반대'가 아니라 '달라짐'이다. 반대라고 말하는 건 두 세트의 승자가 서로 다를 때뿐.
+  const setsReversed = devRank !== 0 && holdoutRank !== 0 && devRank !== holdoutRank
+  const setsDiffer = devRank !== holdoutRank
+
   const casesInSet = useMemo(() => {
     if (!setForMode) return []
     return evalCases.filter((c) => c.set === setForMode)
@@ -161,6 +177,15 @@ export function EvaluationLab() {
         <div className="eval-holdout-warning" role="note">
           검증(holdout) 세트를 지금 열었습니다. 이후 A/B를 계속 고쳐가며 이 세트로 다시 판단하면 과적합 위험이 생깁니다.
           다음 판단이 필요하면 새 독립 세트를 준비하세요.
+          <div className="eval-holdout-compare">
+            내용 통과 수 · 개발 세트 A {bothSets.dev.A.contentPassed}/{bothSets.dev.A.total} · B {bothSets.dev.B.contentPassed}/{bothSets.dev.B.total}
+            {' → '}검증 세트 A {bothSets.holdout.A.contentPassed}/{bothSets.holdout.A.total} · B {bothSets.holdout.B.contentPassed}/{bothSets.holdout.B.total}.{' '}
+            {setsReversed
+              ? `두 세트에서 A와 B의 순위가 반대입니다. 사례가 ${bothSets.holdout.A.total}건뿐이면 한 건 차이로 순위가 뒤집히므로, 이 숫자만으로 어느 쪽이 낫다고 결론짓기 어렵습니다. 합계보다 어떤 유형의 사례에서 실패했는지를 아래 표에서 확인하세요.`
+              : setsDiffer
+              ? `한 세트에서는 A와 B가 동점이고 다른 세트에서는 차이가 납니다. 사례가 ${bothSets.holdout.A.total}건뿐이면 한 건 차이로 순위가 달라지므로, 이 숫자만으로 결론짓기 어렵습니다. 어떤 유형의 사례에서 실패했는지를 아래 표에서 확인하세요.`
+              : '두 세트에서 A와 B의 순위가 같습니다. 그래도 합계보다 어떤 유형의 사례에서 실패했는지를 아래 표에서 확인하세요.'}
+          </div>
         </div>
       ) : null}
 

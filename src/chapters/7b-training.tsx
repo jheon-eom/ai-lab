@@ -14,7 +14,7 @@ export function TrainingChapter() {
       <ChapterHeader
         eyebrow="07b · 신경망"
         title="학습: 손실 · 기울기 · 경사하강"
-        lead="추론은 가중치를 그대로 쓰는 계산이고, 학습은 그 가중치를 고쳐 가는 과정입니다. 방법은 단순합니다. 문제를 풀게 하고, 틀린 만큼 가중치를 조금 고치고, 이것을 셀 수 없이 반복합니다. 이 장에서는 텍스트 생성 모델의 기본 사전학습인 '다음 토큰 예측'부터 살펴봅니다."
+        lead="추론은 가중치를 그대로 쓰는 계산이고, 학습은 그 가중치를 고쳐 가는 과정입니다. 방법은 단순합니다. 문제를 풀게 하고, 틀린 만큼 가중치를 조금 고치고, 이것을 셀 수 없이 반복합니다(큰 LLM은 수조 개가 넘는 토큰을 읽으며 수십만~수백만 번 고칩니다). 이 장에서는 텍스트 생성 모델의 기본 사전학습인 '다음 토큰 예측'부터 살펴봅니다."
       />
 
       <LabShortcut anchor="training-vs-inference" label="학습 vs 추론 실습으로 바로가기" />
@@ -253,7 +253,7 @@ export function TrainingChapter() {
           />
           <Stage
             name="추가 학습 (파인튜닝)"
-            what="특정 분야의 자료로 조금 더 학습합니다. 가중치의 일부만 고치는 방법(LoRA 등)도 씁니다."
+            what="특정 분야의 자료로 조금 더 학습합니다. 원래 가중치는 그대로 두고 작은 보조 행렬만 학습하는 방법(LoRA 등)도 씁니다."
             data="분야 자료 수억~수십억 토큰"
             loss="위 손실 중 하나"
             outcome="분야 전문성과 문체. 설정에 따라 결과가 크게 흔들릴 수 있음."
@@ -266,6 +266,7 @@ export function TrainingChapter() {
         <h2>왜 학습은 추론보다 훨씬 무거운가</h2>
         <ul style={{ color: 'var(--text-dim)', lineHeight: 1.9, paddingLeft: 20, maxWidth: 780 }}>
           <li><b>기울기도 저장해야 합니다.</b> 가중치마다 기울기가 하나씩 있으므로, 가중치와 같은 개수의 숫자가 더 필요합니다.</li>
+          <li><b>가중치를 얼마나 옮길지 정하는 보조 값도 둡니다.</b> 널리 쓰는 Adam은 가중치마다 숫자 두 개(m, v)를 더 기억합니다.</li>
           <li><b>중간 계산값을 버리지 못합니다.</b> 역전파가 거슬러 올라갈 때 각 층의 중간값을 다시 쓰기 때문에, 보관하거나, 메모리를 아끼기 위해 일부를 나중에 재계산합니다.</li>
           <li><b>반복 횟수가 많습니다.</b> 추론은 질문 하나에 답 하나를 만들면 끝나지만, 대규모 사전학습은 방대한 토큰을 처리하며, 규모와 반복 횟수는 학습 계획에 따라 달라집니다.</li>
         </ul>
@@ -335,24 +336,58 @@ export function TrainingChapter() {
         questions={[
           {
             q: '손실이 (w−3)²이고 기울기가 2(w−3)일 때, w=7에서 학습률 1.0으로 경사하강을 돌리면?',
-            options: ['빠르게 w=3으로 수렴', 'w=−1과 w=7 사이를 오감', '즉시 발산', 'w는 그대로 7'],
+            options: ['한 스텝 만에 w=3에 도달해 멈춘다', 'w=−1과 w=7 사이를 계속 오간다', '스텝마다 3에서 더 멀어지며 발산한다', '조금씩 줄어들며 w=3으로 수렴한다'],
             answer: 1,
-            explain: '새 w = w − 학습률 × 기울기. w=7 → 기울기 8 → 7 − 8 = −1 → 기울기 −8 → −1 + 8 = 7. 보폭이 너무 커서 골짜기 양쪽을 오갑니다.',
+            explain: '새 w = w − 학습률 × 기울기. w=7 → 기울기 8 → 7 − 8 = −1 → 기울기 −8 → −1 + 8 = 7. 보폭이 너무 커서 골짜기 양쪽을 오갑니다. 한 스텝에 도달하는 것은 학습률 0.5, 발산은 1보다 클 때예요.',
             review: { label: '손실 → 기울기 → 경사하강', href: 'training-sgd' },
           },
           {
             q: 'LLM의 손실을 정답 토큰의 확률 p에 대해 −log p로 잡으면 어떤 성질이 생기는가?',
-            options: ['p와 상관없이 손실이 일정하다', '정답에 낮은 확률을 줄수록, 곧 자신 있게 틀릴수록 손실이 가파르게 커진다', '정답을 맞히면 손실이 커진다', '손실이 항상 0과 1 사이에 있다'],
+            options: [
+              '−log를 씌워야만 확률을 미분할 수 있게 되어, 그때부터 기울기가 생긴다',
+              '정답에 낮은 확률을 줄수록, 곧 자신 있게 틀릴수록 손실이 가파르게 커진다',
+              '위치마다 손실 크기가 같아져, 평균을 내기 쉬워진다',
+              '손실이 항상 0과 1 사이에 들어와 학습이 안정된다',
+            ],
             answer: 1,
             explain: 'p가 1이면 손실 0, p가 0에 가까워지면 손실이 한없이 커집니다. 다만 실제 가중치 변화량은 손실값 자체가 아니라 기울기·학습률·최적화 방식에 의해 정해집니다.',
             review: { label: 'LLM의 손실: 정답 토큰에 준 확률', href: 'training-loss' },
           },
           {
             q: 'causal mask 없이 학습하면 어떻게 되는가?',
-            options: ['학습이 빨라지고 실제 사용에도 이득', '학습 중 손실은 낮아 보이지만, 실제로 글을 쓸 때 무너진다 (답을 보고 베끼는 법만 배움)', '기울기를 구할 수 없게 된다', '상관없다. mask는 추론 때만 쓴다'],
+            options: [
+              '학습 손실이 빨리 줄고, 그만큼 추론 품질도 함께 좋아진다',
+              '학습 중 손실은 낮아 보이지만, 실제로 글을 쓸 때 무너진다 (답을 보고 베끼는 법만 배움)',
+              '모든 위치를 한꺼번에 보느라 기울기가 폭발해 학습이 멈춘다',
+              '차이가 없다. mask는 생성(추론)할 때만 필요한 장치다',
+            ],
             answer: 1,
             explain: '학습 때는 문장 전체가 입력에 들어 있어서, 가리지 않으면 각 위치가 바로 뒤의 정답을 볼 수 있습니다. 실제 생성에서는 뒤 토큰이 아직 없습니다.',
             review: { label: '답을 미리 못 보게 가린다 (causal mask)', href: 'training-causal-mask' },
+          },
+          {
+            q: '같은 모델인데 학습이 추론보다 메모리를 훨씬 많이 쓰는 주된 이유는?',
+            options: [
+              '학습 데이터 전체를 GPU 메모리에 한꺼번에 올려 두어야 하기 때문',
+              '학습 때는 KV 캐시를 모든 층에서 훨씬 길게 유지해야 하기 때문',
+              '가중치 외에 기울기·optimizer 상태와 역전파용 활성값까지 들고 있기 때문',
+              '학습 때는 가중치를 층마다 여러 벌 복사해 두고 번갈아 쓰기 때문',
+            ],
+            answer: 2,
+            explain: '학습은 파라미터마다 기울기와 Adam의 m·v를 더 두고, backward를 위해 층별 활성값도 저장합니다. 추론은 가중치를 읽기만 하고 활성값은 흘려보내요.',
+            review: { label: '왜 학습은 추론보다 훨씬 무거운가', href: 'training-cost' },
+          },
+          {
+            q: '지시튜닝(SFT)이 사전학습과 다른 점으로 알맞은 것은?',
+            options: [
+              '(지시, 답변) 쌍을 쓰고, 다음 토큰 손실을 답변 부분에만 건다',
+              '좋은 답과 나쁜 답을 비교하는 선호 손실로 손실 자체를 바꾼다',
+              '가중치는 그대로 두고 채팅 템플릿만 토크나이저에 추가한다',
+              '수조 토큰의 웹 문서로 다음 토큰 예측을 처음부터 다시 한다',
+            ],
+            answer: 0,
+            explain: 'SFT도 여전히 다음 토큰 예측(cross-entropy)이지만, 데이터가 (지시, 답변) 쌍이고 손실을 답변 부분에만 겁니다. 좋은 답·나쁜 답 비교는 선호 정렬(RLHF·DPO) 단계의 일입니다.',
+            review: { label: '사전학습 · 지시 튜닝 · 선호 정렬', href: 'training-stages' },
           },
         ]}
       />
@@ -462,7 +497,7 @@ function SGDDemo() {
         <span className="dim">학습률</span>
         <input aria-label="학습률" type="range" min="0.02" max="1.1" step="0.02" value={lr} onChange={(e) => setLr(Number(e.target.value))} style={{ width: 240 }} />
         <span className="chip accent">lr = {lr.toFixed(2)}</span>
-        {lr > 1 && <span className="chip" style={{ color: 'var(--danger)' }}>발산 가능 (2를 넘으면 확정)</span>}
+        {lr > 1 && <span className="chip" style={{ color: 'var(--danger)' }}>발산 (이 함수에서는 lr &gt; 1이면 항상)</span>}
       </div>
 
       <div className="hscroll-inner diagram-scroll">
@@ -496,7 +531,7 @@ function SGDDemo() {
         <span className="chip">|w − 3| = {Math.abs(w - 3).toFixed(3)}</span>
       </div>
       <div className="dim" style={{ fontSize: 12, marginTop: 8 }}>
-        lr ≈ 0.2 → 부드럽게 수렴 · lr = 1.0 → 두 점 사이 진동 · lr &gt; 1 → 발산.
+        매 스텝 (w − 3)이 (1 − 2·lr)배가 됩니다. 그래서 lr ≈ 0.2 → 부드럽게 수렴 · lr = 0.5 → 한 스텝에 도달 · lr = 1.0 → 두 점 사이 진동 · lr &gt; 1 → 발산.
         실제 LLM 학습은 이걸 <b>수십~수백억 개 파라미터에</b> 동시에 적용합니다.
       </div>
     </div>
@@ -670,7 +705,8 @@ function BackpropTiny() {
 
       {/* 관찰 질문 */}
       <div className="callout" style={{ marginBottom: 12 }}>
-        <b>먼저 예측해 보세요.</b> w₂의 부호를 뒤집으면 w₁의 기울기 부호는 어떻게 될까요? 그림에서 곱해지는 항을 따라가면 답이 보입니다.
+        <b>먼저 예측해 보세요.</b> 기본값에서 w₂만 −1.2 → +1.2로 뒤집으면 ∂L/∂w₁의 부호도 뒤집힐까요?
+        힌트: w₂는 ∂L/∂w₁에 곱해지는 항이면서, ŷ = w₂·h를 거쳐 (ŷ − t)도 함께 바꿉니다. 슬라이더로 확인한 뒤 아래 답과 비교해 보세요.
       </div>
 
       {/* SVG 계산 그래프 */}
@@ -853,8 +889,11 @@ function BackpropTiny() {
       {/* 확인 문제 */}
       <div className="callout" style={{ marginTop: 12 }}>
         <b>이 노드에서 왜 이 값을 곱하는가?</b> ∂L/∂w₁을 계산할 때 σ'(zh), w₂, x, (ŷ−t)가 모두 곱해집니다.
-        하나라도 0에 가까우면 그 경로의 기울기는 사라져요. 역전파 5단계까지 지나야 w₁의 값이 바뀌기 시작한다는 점,
+        하나라도 0에 가까우면 그 경로의 기울기는 사라져요. 역전파 5단계까지 지나야 w₁의 기울기가 구해진다는 점,
         갱신 단계 전까지는 <b>가중치가 아직 바뀌지 않았다는 것</b>도 확인하세요.
+        <br />
+        <b>예측의 답.</b> 기본값(x = 1, w₁ = 0.7, target = 0.5)에서는 뒤집히지 않습니다. w₂ = −1.2일 때 (ŷ − t) = −1.302, w₂ = +1.2일 때 (ŷ − t) = +0.302로
+        두 항의 부호가 함께 바뀌어, ∂L/∂w₁은 +0.3464 → +0.0803으로 크기만 줄어요. (ŷ − t)의 부호가 그대로일 때만 w₂의 부호를 따라 뒤집힙니다.
       </div>
     </div>
   )
@@ -989,7 +1028,7 @@ function TeacherForceVsGen() {
           <span key={i} className="chip" style={{ padding: '1px 6px', fontSize: 11, marginRight: 3 }}>{t}</span>
         ))}
         <br />
-        가려진 미래 입력: {tfInputs.slice(pos + 1).map((t, i) => {
+        {maskOn ? '가려진 미래 입력' : '가려지지 않은 미래 입력'}: {tfInputs.slice(pos + 1).length === 0 && <span className="mute">(없음 · 마지막 위치)</span>}{tfInputs.slice(pos + 1).map((t, i) => {
           const globalIdx = pos + 1 + i
           const isLeak = !maskOn && globalIdx === pos + 1
           return (
@@ -1010,8 +1049,18 @@ function TeacherForceVsGen() {
       </div>
       {!maskOn && (
         <div className="callout warn" style={{ fontSize: 12, marginTop: 8 }}>
-          <b>Mask OFF.</b> 위치 {pos}가 다음 입력 "{tfInputs[pos + 1] ?? '(문장 끝)'}"을 볼 수 있습니다.
-          그런데 그 입력은 <b>바로 이 위치의 정답</b>이라, 모델이 답을 미리 보고 손실을 낮춥니다. 학습·추론 분포가 무너지는 지점이에요.
+          <b>Mask OFF.</b>{' '}
+          {pos + 1 < N ? (
+            <>
+              위치 {pos}가 다음 입력 "{tfInputs[pos + 1]}"을 볼 수 있습니다.
+              그런데 그 입력은 <b>바로 이 위치의 정답</b>이라, 모델이 답을 미리 보고 손실을 낮춥니다. 학습·추론 분포가 무너지는 지점이에요.
+            </>
+          ) : (
+            <>
+              위치 {pos}는 마지막 입력이라 뒤에 볼 입력이 없습니다(정답 "{tfTargets[pos]}"는 입력 줄에 없음).
+              커닝은 그 앞의 위치들에서 일어나요 — 다른 위치를 눌러 보세요.
+            </>
+          )}
           <br /><span className="mute" style={{ fontSize: 11 }}>이 데모는 실제 재학습을 돌리지 않습니다.</span>
         </div>
       )}

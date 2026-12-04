@@ -121,9 +121,13 @@ export function AttentionChapter() {
           <pre>{`# 학습 파라미터 (고정): W_Q, W_K, W_V, W_O
 # 입력마다 동적으로 계산되는 것: Q, K, V, 그리고 attention 점수
 
-Q = x @ W_Q      # 이 토큰이 '무엇을 찾고 있는가'  · shape [B, T, d_model]
-K = x @ W_K      # 다른 토큰이 '무엇을 제공하는가'· head마다 d_head (GQA면 kv_heads 만큼만)
-V = x @ W_V      # 실제로 전달할 정보
+Q = x @ W_Q      # 이 토큰이 '무엇을 찾고 있는가'    · [B, T, H·d_head] (= d_model)
+K = x @ W_K      # 다른 토큰이 '무엇을 제공하는가'  · [B, T, kv_heads·d_head] (MHA면 kv_heads = H)
+V = x @ W_V      # 실제로 전달할 정보               · K와 같은 shape
+
+# head 축 분리: [B, T, H·d_head] → [B, H, T, d_head]
+# (GQA면 K, V는 kv_heads개뿐이고, Q 헤드 여러 개가 같은 K, V를 나눠 씀)
+Q, K, V = split_heads(Q), split_heads(K), split_heads(V)
 
 # 스케일된 내적 → causal mask 적용(미래를 -inf로) → softmax → V 가중합
 scores = Q @ K.transpose(-1, -2) / sqrt(d_head)   # [B, H, T_q, T_k]
@@ -189,6 +193,15 @@ out    = out.transpose(1, 2).reshape(B, T_q, d_model) @ W_O`}</pre>
           아래 그림에서 두 방식을 바꿔 보세요.
         </p>
         <MultiHeadDiagram />
+        <pre>{`KV 캐시 크기 = 2(K와 V) × 층 수 × kv_heads × d_head × 토큰 수 × 값 하나의 바이트(fp16이면 2)
+
+# Llama 3 70B: 80층, d_head = 128
+GQA (kv_heads = 8)  : 2 × 80 ×  8 × 128 × 2바이트 = 토큰당 320 KiB → 8,192토큰이면 2.5 GiB
+MHA였다면 (64)      : 2 × 80 × 64 × 128 × 2바이트 = 토큰당 2.5 MiB → 8,192토큰이면 20 GiB`}</pre>
+        <p>
+          식에 Q 헤드 수는 나오지 않습니다. 캐시에 저장되는 것은 K와 V뿐이라 크기는 <span className="mono">kv_heads</span>에만 비례하고,
+          그래서 64 → 8이면 정확히 1/8이 됩니다.
+        </p>
         <div className="callout">
           <b>캐시는 문맥에 묶인 계산 기록입니다.</b> 앞부분의 지시나 문서를 바꾸면 그 지점 이후의 K/V도 다시 계산해야 합니다.
           모델을 바꾸거나 토큰 위치를 옮긴 뒤에 기존 값을 그대로 쓸 수도 없습니다.
@@ -251,10 +264,10 @@ out    = out.transpose(1, 2).reshape(B, T_q, d_model) @ W_O`}</pre>
           {
             q: '학습된 행렬 W_Q, W_K와, 계산 결과인 Q, K의 관계로 옳은 것은?',
             options: [
-              'W_Q, W_K는 매 입력마다 학습되고 Q, K는 고정',
-              'W_Q, W_K는 학습 파라미터로 고정, Q·K는 입력 x에서 매번 계산',
-              'Q=W_Q, K=W_K (동일한 값)',
-              '둘 다 고정 상수',
+              'W_Q, W_K는 입력이 들어올 때마다 새로 학습되고, Q와 K는 한 번 정해지면 고정된다',
+              'W_Q, W_K는 학습이 끝나면 고정되고, Q와 K는 입력 x에서 매번 새로 계산된다',
+              'Q는 W_Q와, K는 W_K와 같은 값이며 같은 텐서를 이름만 다르게 부르는 것이다',
+              'W_Q, W_K와 Q, K 모두 학습이 끝나면 고정되어 어떤 입력에도 같은 값이다',
             ],
             answer: 1,
             explain: 'W_Q, W_K, W_V는 학습으로 고정. 그 W들과 입력 x의 행렬곱으로 Q, K, V가 입력이 들어올 때마다 새로 만들어진다.',
@@ -264,19 +277,19 @@ out    = out.transpose(1, 2).reshape(B, T_q, d_model) @ W_O`}</pre>
             q: 'Llama 3 70B는 Q 헤드 64개, K/V 헤드 8개입니다. 같은 컨텍스트에서 MHA(Q 64, K/V 64) 대비 KV 캐시 크기 비율은?',
             options: ['같음', '1/2', '1/4', '1/8'],
             answer: 3,
-            explain: 'KV 캐시 크기는 K/V 헤드 수에 비례. 64 → 8이면 정확히 1/8.',
+            explain: 'KV 캐시 크기 = 2 × 층 수 × kv_heads × d_head × 토큰 수 × 바이트. Q 헤드 수는 식에 없고 kv_heads에만 비례하므로 64 → 8이면 정확히 1/8.',
             review: { label: 'KV 캐시와 GQA', href: 'attn-kv-cache' },
           },
           {
             q: '미래 가리기(causal mask)는 어느 시점에 적용하는가?',
             options: [
-              'softmax 이전, 점수에서 미래 위치를 −∞로',
-              'softmax 이후, 비율에서 미래 위치를 0으로 곱하기',
-              'V를 섞은 뒤 결과에 적용',
-              '어느 시점이든 결과 동일',
+              'softmax 이전에, 미래 위치의 점수를 −∞로 채운다',
+              'softmax 이후에, 비율 표의 미래 위치에 0을 곱해 지운다',
+              'V를 섞은 뒤에, 출력 벡터에서 미래 토큰의 몫을 빼 준다',
+              'softmax 전과 후 어느 쪽에 적용해도 최종 결과는 같다',
             ],
             answer: 0,
-            explain: 'softmax 이전에 −∞로 채워야 그 자리의 비율이 정확히 0이 되고 나머지의 합이 1로 유지된다. 나중에 0을 곱하면 남은 비율의 합이 1이 아니게 된다.',
+            explain: 'softmax 이전에 −∞로 채워야 그 자리의 비율이 정확히 0이 되고 나머지의 합이 1로 유지된다. 나중에 0을 곱하면 남은 비율의 합이 1보다 작아지고, V를 섞은 뒤에는 이미 섞인 미래 정보를 떼어 낼 수 없다.',
             review: { label: '네 단계 · 미래 가리기', href: 'attn-qkv' },
           },
         ]}
@@ -750,7 +763,7 @@ function OneCellCalculator({
             </div>
             <div className="mono one-cell-step-body">
               j={j}, i={i} → {isMasked ? '미래 위치 → −∞ (softmax 후 0)' : '통과'} ·{' '}
-              raw score = <b className="accent">{scoreFmt(finalScore)}</b>
+              mask 후 score = <b className="accent">{scoreFmt(finalScore)}</b>
             </div>
           </div>
         </li>
@@ -761,7 +774,7 @@ function OneCellCalculator({
               비율로 바꾸기 · 행 전체에 softmax
             </div>
             <div className="mono one-cell-step-body">
-              raw row = [{masked[i].map(scoreFmt).join(', ')}]<br />
+              mask 후 row = [{masked[i].map(scoreFmt).join(', ')}]<br />
               softmax = [{attnRow.map((a) => a.toFixed(3)).join(', ')}] · 합 ={' '}
               <b className="accent">{attnRow.reduce((a, b) => a + b, 0).toFixed(3)}</b>
               <br />
@@ -807,13 +820,14 @@ function ComplexityChart() {
 
   return (
     <div className="card padded" style={{ marginTop: 16 }}>
-      <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 6 }}>길이에 따른 계산량: prefill과 decode</div>
+      <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 6 }}>어텐션 점수 계산만 떼어 보면</div>
       <div className="dim" style={{ fontSize: 13, marginBottom: 12 }}>
-        Prefill(프롬프트 읽기)은 길이 N의 제곱 <b>O(N²)</b>에, Decode(한 토큰씩 쓰기)는 토큰 하나당 N <b>O(N)</b>에 비례합니다. 길이 4배 → prefill 16배, decode 4배.
+        토큰 쌍에 점수를 매기는 계산만 그린 그래프입니다. Prefill(프롬프트 읽기)은 길이 N의 제곱 <b>O(N²)</b>에, Decode(한 토큰씩 쓰기)는 토큰 하나당 N <b>O(N)</b>에 비례합니다.
+        길이 4배 → 이 계산은 prefill 16배, decode 4배. MLP처럼 토큰 수에 비례하는 나머지 계산은 그리지 않았습니다.
       </div>
 
       <div className="hscroll-inner diagram-scroll">
-        <svg role="img" aria-label="시퀀스 길이에 따라 어텐션 계산량이 늘어나는 그래프" viewBox={`0 0 ${W} ${H}`} style={{ minWidth: 540, width: '100%', maxWidth: 780 }}>
+        <svg role="img" aria-label="시퀀스 길이에 따라 어텐션 점수 항의 계산량이 늘어나는 그래프" viewBox={`0 0 ${W} ${H}`} style={{ minWidth: 540, width: '100%', maxWidth: 780 }}>
           {/* grid */}
           {[0, 4, 8, 12, 16].map((n) => (
             <g key={n}>
@@ -828,7 +842,7 @@ function ComplexityChart() {
           {/* decode line */}
           <path d={decodePath} fill="none" stroke="#00ffb0" strokeWidth="2.5" />
           <text x={toX(maxN) - 10} y={toY(decode(maxN)) - 10} fill="#00ffb0" fontSize="12" textAnchor="end">
-            Decode · O(N)
+            Decode 한 스텝 · O(N)
           </text>
   
           {/* prefill curve */}
@@ -857,22 +871,23 @@ function ComplexityChart() {
             fill="#b6bfc4"
             fontSize="12"
           >
-            상대 계산량
+            점수 계산의 상대 연산량
           </text>
         </svg>
       </div>
 
       <div className="hstack" style={{ marginTop: 10 }}>
         <span className="chip" style={{ color: '#ff9fa9', borderColor: '#ff9fa955' }}>
-          Prefill 4k → 16k: <b>16×</b> 연산
+          Prefill 점수 계산 4k → 16k: <b>16×</b>
         </span>
         <span className="chip" style={{ color: '#00ffb0', borderColor: '#00ffb055' }}>
-          Decode 4k → 16k: <b>4×</b> KV 로드
+          Decode 한 스텝의 KV 읽기 4k → 16k: <b>4×</b>
         </span>
       </div>
 
       <div className="dim" style={{ fontSize: 12, marginTop: 10 }}>
-        128k처럼 긴 컨텍스트에서 첫 토큰이 유독 오래 걸리는 이유가 빨간 곡선입니다.
+        전체 시간이 16배가 되는 것은 아닙니다. 수천 토큰에서는 MLP 같은 나머지 계산(decode에서는 가중치 읽기)이 훨씬 커서
+        전체는 길이에 대체로 비례하고, 128k처럼 아주 긴 컨텍스트에서 이 제곱 항이 첫 토큰 시간을 눈에 띄게 끌어올립니다.
       </div>
     </div>
   )

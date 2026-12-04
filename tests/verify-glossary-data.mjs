@@ -58,11 +58,11 @@ check('용어 id 중복 없음', dupIds.length === 0, dupIds.length ? `dup=${dup
 const missing = terms.filter((t) => !t.category || !t.ko || !t.id)
 check('모든 용어에 id/ko/category 존재', missing.length === 0, missing.map((m) => m.id).join(','))
 
-// category 값은 4개 중 하나
+// category 값은 5개 중 하나
 const cats = new Set(terms.map((t) => t.category))
-const validCats = new Set(['math', 'nn', 'llm', 'hw'])
+const validCats = new Set(['math', 'nn', 'llm', 'applied', 'hw'])
 const badCats = [...cats].filter((c) => !validCats.has(c))
-check('category 값이 모두 유효 (math/nn/llm/hw)', badCats.length === 0, `bad=${badCats.join(',')}`)
+check('category 값이 모두 유효 (math/nn/llm/applied/hw)', badCats.length === 0, `bad=${badCats.join(',')}`)
 
 // 명세에 명시된 필수 id 존재 확인
 const required = [

@@ -5,6 +5,7 @@ import { ChapterHeader } from '../components/ChapterHeader'
 import { ChapterTerms } from '../components/ChapterTerms'
 import { LearningObjectives } from '../components/LearningObjectives'
 import { Quiz } from '../components/Quiz'
+import { Term } from '../components/Term'
 
 export function CpuGpuChapter() {
   return (
@@ -24,7 +25,7 @@ export function CpuGpuChapter() {
         '(심화) GPU가 스레드를 32개씩 묶어 실행하는 방식과, 그 때문에 느려지는 두 가지 경우를 안다.',
       ]} />
 
-      <ChapterTerms ids={['latency', 'bandwidth', 'batch']} />
+      <ChapterTerms ids={['latency', 'bandwidth', 'batch', 'flops', 'hbm']} />
 
       <section id="cpu-gpu-design" className="section">
         <h2>일꾼 몇 명 vs 일꾼 수천 명</h2>
@@ -61,6 +62,10 @@ export function CpuGpuChapter() {
           CPU는 한 박자(틱)에 한 칸씩 순서대로, GPU는 한 박자에 16칸을 한꺼번에 처리합니다.
           이렇게 여러 계산을 동시에 하는 것을 <b>병렬 처리</b>라고 합니다.
         </p>
+        <div className="callout">
+          <b>먼저 예측해 보세요.</b> 16픽셀을 모두 끝내는 데 CPU는 몇 틱, GPU는 몇 틱이 걸릴까요?
+          답을 정한 뒤 start를 눌러 tick 숫자를 세어 보세요.
+        </div>
         <ParallelismDemo />
       </section>
 
@@ -85,20 +90,20 @@ export function CpuGpuChapter() {
       <section id="cpu-gpu-numbers" className="section">
         <h2>숫자로 보면 (대략)</h2>
         <p>
-          계산 장치의 성능은 흔히 <b>FLOPS</b>로 나타냅니다. 1초에 할 수 있는 소수 계산(곱셈이나 덧셈)의 횟수입니다.
+          계산 장치의 성능은 흔히 <Term id="flops">FLOPS</Term>로 나타냅니다. 1초에 할 수 있는 소수 계산(곱셈이나 덧셈)의 횟수입니다.
           앞에 붙는 G는 10억, T는 1조입니다. 1,000 GFLOPS는 초당 1조 번, 989 TFLOPS는 초당 989조 번입니다.
         </p>
         <div className="grid-2">
           <Chip
-            title="Apple M4 Pro (CPU)"
+            title="Apple M4 Pro (CPU · 2024)"
             rows={[
-              ['코어 수', '10~14'],
+              ['코어 수', '12 또는 14 (성능 코어 + 효율 코어)'],
               ['초당 계산 횟수', '~1,000 GFLOPS (약 1조 번)'],
               ['잘하는 일', '조건에 따라 갈라지는 복잡한 일, 빠른 응답'],
             ]}
           />
           <Chip
-            title="NVIDIA H100 SXM (GPU)"
+            title="NVIDIA H100 SXM (GPU · 2022)"
             rows={[
               ['코어 수', '16,896'],
               ['초당 계산 횟수', '~989 TFLOPS (약 989조 번)'],
@@ -108,9 +113,13 @@ export function CpuGpuChapter() {
         </div>
         <div className="callout warn">
           <b>표의 숫자는 제조사가 밝힌 최댓값입니다.</b> 가장 잘 맞는 작업(크기가 큰 행렬 곱)을 이상적인 조건에서 돌릴 때의 값이고,
-          실제 작업에서는 이보다 낮게 나옵니다. "약 1,000배 차이"는 <b>상한끼리의 비교</b>로 받아들이세요.
+          실제 작업에서는 이보다 낮게 나옵니다. 게다가 CPU 쪽은 32비트 소수, GPU 쪽은 16비트 소수로 계산할 때의 값이라 조건부터 다릅니다. "약 1,000배 차이"는 <b>상한끼리의 비교</b>로 받아들이세요.
           GPU 쪽 숫자는 일반 코어가 아니라 AI 계산 전용 회로(텐서 코어)를 기준으로 한 값이고, 이 회로는 행렬 곱 장에서 다룹니다.
         </div>
+        <p className="dim" style={{ fontSize: 13 }}>
+          GPU의 "코어"는 CPU 코어처럼 독립된 프로세서가 아니라 <b>연산기 한 줄</b>에 가까워, 코어 개수를 1:1로 비교할 수는 없습니다.
+          두 칩 모두 뒤 세대가 나와 있지만 숫자만 커질 뿐, "강한 코어 소수 대 단순한 연산기 다수"라는 대비는 그대로입니다.
+        </p>
       </section>
 
       <AdvancedSection
@@ -133,8 +142,8 @@ export function CpuGpuChapter() {
                 GPU는 분기를 <b>하나씩 차례로</b> 실행합니다. 32개 스레드가 모두 다른 길을 타면 사실상 병렬성이 사라집니다.
                 그래서 GPU에서 도는 함수(커널)는 데이터에 따라 갈라지는 분기를 최대한 피하도록 짭니다.</li>
               <li><b>Memory coalescing (메모리 접근 묶기)</b>: 같은 warp의 스레드들이 <b>연속된 메모리 주소</b>를 읽으면
-                GPU 메모리(HBM)에 보내는 읽기 요청 하나로 묶여 최대 대역폭이 나옵니다.
-                반대로 흩어진 주소를 읽으면 요청이 여러 번으로 쪼개져 실제 대역폭이 크게 떨어집니다.
+                GPU 메모리(<Term id="hbm">HBM</Term>)에 보내는 요청이 적은 수의 읽기 묶음(트랜잭션)으로 합쳐져 대역폭을 온전히 씁니다.
+                반대로 흩어진 주소를 읽으면 스레드마다 요청이 따로 나가, 같은 양의 데이터를 얻으려고 훨씬 많은 바이트를 옮기게 됩니다.
                 LLM용 커널이 데이터를 메모리에 어떤 순서로 놓는지에 예민한 이유입니다.</li>
             </ul>
           </div>
@@ -365,16 +374,19 @@ function WarpDivergenceDemo() {
 
 function CoalescingDemo() {
   const [mode, setMode] = useState<'coalesced' | 'strided'>('coalesced')
-  const stride = mode === 'coalesced' ? 1 : 8
-  const threads = 16
+  // warp 하나 = 32 스레드. 연속이면 주소 0..31, 스트라이드면 4칸 간격으로 0..124
+  const stride = mode === 'coalesced' ? 1 : 4
+  const threads = 32
   const memCells = 128
   const accessedIdx = Array.from({ length: threads }, (_, i) => i * stride)
   const accessed = new Set(accessedIdx)
-  // group by 32-byte transaction (4 cells per transaction here for visibility)
+  // 그림에서는 주소 4칸을 트랜잭션 하나로 묶어 보여 준다 (실제 묶음 크기는 더 크다)
   const perTx = 4
   const txIds = new Set<number>()
   accessedIdx.forEach((i) => txIds.add(Math.floor(i / perTx)))
   const txCount = txIds.size
+  const minTx = threads / perTx
+  const coalescedOk = txCount <= minTx
 
   return (
     <div className="card padded" style={{ marginTop: 16 }}>
@@ -382,7 +394,7 @@ function CoalescingDemo() {
         <div>
           <div style={{ fontSize: 15, fontWeight: 600 }}>Memory Coalescing 시각화</div>
           <div className="dim" style={{ fontSize: 13 }}>
-            16개 스레드가 HBM을 읽습니다. 연속 주소를 읽으면 트랜잭션 하나로, 흩어지면 여러 번으로.
+            warp 하나(32개 스레드)가 GPU 메모리를 읽습니다. 연속 주소를 읽으면 트랜잭션이 최소 개수로 묶이고, 흩어지면 스레드 수만큼 늘어납니다.
           </div>
         </div>
         <div className="hstack">
@@ -392,7 +404,7 @@ function CoalescingDemo() {
       </div>
 
       <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>
-        HBM · 128 addresses (4 addr/transaction) <span className="mute">· 좁은 화면에선 좌우로 밀어서 볼 수 있어요.</span>
+        GPU 메모리 · 128 addresses (그림에서는 4 addr = 트랜잭션 1개) <span className="mute">· 좁은 화면에선 좌우로 밀어서 볼 수 있어요.</span>
       </div>
       <div className="hscroll-inner">
         <div style={{ display: 'grid', gridTemplateColumns: `repeat(${memCells}, minmax(3px, 1fr))`, gap: 1, minWidth: 480 }}>
@@ -417,17 +429,17 @@ function CoalescingDemo() {
 
       <div className="hstack" style={{ marginTop: 14 }}>
         <span className="chip">읽은 스레드: {threads}</span>
-        <span className="chip" style={{ color: txCount <= 4 ? 'var(--accent)' : 'var(--danger)' }}>
-          HBM 트랜잭션: {txCount}
+        <span className="chip" style={{ color: coalescedOk ? 'var(--accent)' : 'var(--danger)' }}>
+          메모리 트랜잭션: {txCount}
         </span>
-        <span className="chip" style={{ color: txCount <= 4 ? 'var(--accent)' : 'var(--danger)' }}>
+        <span className="chip" style={{ color: coalescedOk ? 'var(--accent)' : 'var(--danger)' }}>
           실효 대역폭: {Math.round((threads / (txCount * perTx)) * 100)}%
         </span>
       </div>
 
       <div className="dim" style={{ fontSize: 12, marginTop: 10 }}>
-        연속 접근이면 16 스레드 요청이 <b>4개 트랜잭션</b>에 다 담기지만,
-        스트라이드로 흩어지면 <b>{mode === 'strided' ? txCount : 16}개 트랜잭션</b>이 필요해 대역폭이 뚝 떨어집니다.
+        연속 접근이면 {threads} 스레드 요청이 <b>{minTx}개 트랜잭션</b>에 다 담기지만,
+        스트라이드로 흩어지면 <b>{threads}개 트랜잭션</b>이 필요합니다. 가져온 주소 4칸 중 1칸만 쓰이므로 실효 대역폭이 25%로 떨어집니다.
       </div>
     </div>
   )

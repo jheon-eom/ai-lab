@@ -5,6 +5,7 @@ import { ChapterHeader } from '../components/ChapterHeader'
 import { ChapterTerms } from '../components/ChapterTerms'
 import { LearningObjectives } from '../components/LearningObjectives'
 import { Quiz } from '../components/Quiz'
+import { Term } from '../components/Term'
 
 export function MatMulChapter() {
   return (
@@ -33,6 +34,10 @@ export function MatMulChapter() {
           <b> "A의 i번째 행"과 "B의 j번째 열"의 점곱</b>입니다. 아래에서 결과 셀 하나를 눌러 어떤 값들이
           곱해져 더해졌는지 확인해 보세요.
         </p>
+        <div className="callout">
+          <b>먼저 예측해 보세요.</b> A = [[1,2],[3,4]], B = [[5,6],[7,8]]일 때 C[1][0]은 얼마일까요?
+          A의 1행 [3, 4]와 B의 0열 [5, 7]을 짝지어 곱하고 더한 뒤, 아래에서 C의 왼쪽 아래 칸을 눌러 확인해 보세요.
+        </div>
         <MatMulDemo />
       </section>
 
@@ -41,7 +46,8 @@ export function MatMulChapter() {
         <p>
           한 셀 <span className="mono">C[i,j]</span>는 <span className="mono">Σ A[i,k] · B[k,j]</span>입니다.
           이 <b>곱하고 → 누적</b> 한 쌍이 하드웨어의 기본 오퍼레이션 <b>MAC</b>입니다.
-          곱셈만 있는 회로보다, "곱하고 누적기에 더하기까지 한 클럭에 처리하는" 회로가 훨씬 효율적이에요.
+          곱셈 결과를 따로 꺼내 다시 더하는 대신, <b>곱셈기 안의 덧셈 단계에 누적값을 함께 넣어</b> 한 번에 끝내는 회로입니다.
+          중간 결과를 옮기는 단계가 사라지고 반올림도 한 번만 하면 되어, 따로 하는 것보다 빠르고 정확해요.
         </p>
         <pre>{`# 한 셀 계산
 acc = 0
@@ -62,20 +68,23 @@ C[i,j] = acc`}</pre>
             <div className="mono dim" style={{ fontSize: 11 }}>CPU FMA (scalar)</div>
             <div style={{ fontSize: 18, fontWeight: 600 }}>2 FLOP/cycle</div>
             <div className="dim" style={{ fontSize: 13 }}>
-              한 번의 곱셈+덧셈. SIMD 확장(AVX-512, Apple AMX)으로는 코어당 16~64 FLOP/cycle까지 나옵니다.
+              MAC 한 번 = 곱셈 1 + 덧셈 1 = 2 <Term id="flops">FLOP</Term>(실수 연산 2번). CPU에서는 이 명령을 FMA라고 부릅니다.
+              SIMD 확장(AVX-512 등)으로 여러 개를 한꺼번에 하면 코어당 16~64 FLOP/cycle까지 나옵니다.
             </div>
           </div>
           <div className="card">
-            <div className="mono dim" style={{ fontSize: 11 }}>Tensor Core (SM 1개)</div>
-            <div style={{ fontSize: 18, fontWeight: 600, color: 'var(--accent)' }}>~1,024 FMA/cycle</div>
+            <div className="mono dim" style={{ fontSize: 11 }}>Tensor Core (SM 1개 = GPU의 연산 블록 하나)</div>
+            <div style={{ fontSize: 18, fontWeight: 600, color: 'var(--accent)' }}>~7.5 TFLOPS / SM</div>
             <div className="dim" style={{ fontSize: 13 }}>
-              H100 SM 하나가 fp16 dense에서 대략 이 수준. 132 SM × 1.83 GHz로 ≈ <b>989.5 TFLOPS(dense)</b>가 나옵니다.
+              H100 전체의 fp16 peak <b>989.5 TFLOPS(dense)</b>를 SM 132개로 나눈 값입니다.
+              GPU 클럭을 1~2 GHz대로 보면 SM 하나가 한 사이클에 <b>수천 FLOP</b>을 처리한다는 뜻으로, CPU 코어의 16~64와 자릿수가 다릅니다.
             </div>
           </div>
         </div>
         <div className="callout">
-          "GPU가 AI에 좋다"의 가장 뾰족한 이유는 이 <b>텐서 코어</b>입니다.
-          실리콘의 상당한 면적이 이 대량 MAC 회로에 배정되어 있어요.
+          오늘날 "GPU가 AI에 좋다"의 뾰족한 이유 가운데 하나가 이 <b>텐서 코어</b>입니다.
+          실리콘의 상당한 면적이 이 대량 MAC 회로에 배정되어 있어요. 텐서 코어가 없던 시절에도 GPU는
+          대규모 병렬(3장)과 넓은 메모리 대역폭(4장) 덕분에 신경망에 쓰였고, 텐서 코어는 그 위에 얹은 행렬 곱 전용 가속입니다.
         </div>
       </section>
 
@@ -90,27 +99,27 @@ C[i,j] = acc`}</pre>
             review: { label: '2×2 손 계산', href: 'matmul-hand' },
           },
           {
-            q: 'MAC(Multiply-Accumulate)이 CPU의 곱셈 명령보다 회로 관점에서 더 효율적인 이유는?',
+            q: 'MAC(Multiply-Accumulate) 회로가 "곱셈 따로, 덧셈 따로" 하는 것보다 유리한 이유는?',
             options: [
-              '곱셈만 따로 하면 되니까',
-              '곱셈과 누적 덧셈을 한 명령에 묶어 파이프라인·에너지를 절약하기 때문',
-              '메모리를 안 쓰기 때문',
-              '반드시 실수로만 동작하기 때문',
+              '곱셈을 덧셈으로 바꿔 곱셈기 자체가 필요 없어지기 때문',
+              '곱셈과 누적 덧셈을 한 회로·한 명령으로 묶어 처리하기 때문',
+              '결과를 메모리에 쓰지 않아 메모리 대역폭이 필요 없기 때문',
+              '정수 대신 실수만 다루도록 회로를 단순하게 줄였기 때문',
             ],
             answer: 1,
-            explain: '두 연산을 한 클럭에 처리하면 명령 페치·디코드·데이터 이동 오버헤드가 절반이 됩니다.',
+            explain: '곱셈기 안의 덧셈 단계에 누적값을 함께 넣으면, 중간 결과를 꺼내 다시 더하는 단계가 사라지고 반올림도 한 번만 합니다. 행렬 곱은 이 "곱하고 누적"의 반복이라 이 묶음이 곧 처리량이 됩니다.',
             review: { label: 'MAC 정의', href: 'matmul-mac' },
           },
           {
-            q: 'GPU가 CPU보다 LLM 학습·추론에 유리한 가장 직접적인 이유로 가장 알맞은 것은?',
+            q: 'GPU가 CPU보다 행렬 곱을 훨씬 많이 처리할 수 있는 이유로 가장 알맞은 것은?',
             options: [
-              '클럭 속도가 훨씬 높기 때문',
-              '작은 행렬 타일 곱셈을 한 명령에 처리하는 전용 회로(Tensor Core)를 대량으로 갖췄기 때문',
-              '메모리가 하나뿐이라 간단하기 때문',
-              'OS를 직접 돌리기 때문',
+              '코어 하나하나의 클럭 속도가 CPU보다 훨씬 높기 때문',
+              '타일 단위 행렬 곱 전용 회로(Tensor Core)를 대량으로 갖췄기 때문',
+              '분기 예측이 CPU보다 정교해 명령을 더 빨리 넘기기 때문',
+              '곱셈 결과를 캐시에 저장해 두고 다시 계산하지 않기 때문',
             ],
             answer: 1,
-            explain: 'GPU의 클럭은 오히려 CPU보다 낮습니다. 이점은 "대량의 MAC 회로"를 한 다이에 몰아넣은 데서 옵니다.',
+            explain: 'GPU의 클럭은 오히려 CPU보다 낮고, 복잡한 분기 처리는 CPU가 더 잘합니다. 이점은 "대량의 MAC 회로"를 한 다이에 몰아넣어 같은 연산을 한꺼번에 하는 데서 옵니다.',
             review: { label: '텐서 코어', href: 'matmul-why-tensor-core' },
           },
         ]}
@@ -139,7 +148,8 @@ C[i,j] = acc`}</pre>
       >
         <section className="section">
           <p>
-            Llama 3 8B의 FFN 확대 행렬 하나만 해도 <b>4096 × 14336</b>입니다. GPU는 이걸 통째로 처리하지 않고,
+            Llama 3 8B의 FFN 확대 행렬 W 하나만 해도 <b>4096 × 14336</b>입니다. 여기에 토큰 4,096개 분량의 입력 A[4096 × 4096]
+            (토큰 수 × 벡터 길이)을 곱하면 출력 C는 [토큰 4096 × 14336]이 됩니다. GPU는 이 출력을 통째로 계산하지 않고,
             <b>작은 타일</b>로 쪼개서 각 SM(streaming multiprocessor)이 하나씩 맡습니다. 각 SM 안에서 텐서 코어가
             그 타일을 다시 잘라서 MMA 명령으로 처리해요.
           </p>
@@ -190,7 +200,9 @@ function TilingDemo() {
 
       <div className="grid-2">
         <div>
-          <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>Output C · tile grid</div>
+          <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>
+            Output C · tile grid{previewRows * previewCols < totalTiles ? ` (전체 ${tilesRow}×${tilesCol} 중 ${previewRows}×${previewCols}칸만 표시)` : ''}
+          </div>
           <div style={{ position: 'relative', width: '100%', aspectRatio: `${N / M}`, background: '#040907', border: '1px solid var(--border)', borderRadius: 8, overflow: 'hidden' }}>
             <div style={{
               display: 'grid',
@@ -221,17 +233,18 @@ function TilingDemo() {
         <div>
           <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>계산 예산 (개략)</div>
           <div className="kv">
-            <div>행렬 M × N</div><b className="mono">{M.toLocaleString()} × {N.toLocaleString()}</b>
+            <div>출력 C (토큰 수 M × 폭 N)</div><b className="mono">{M.toLocaleString()} × {N.toLocaleString()}</b>
+            <div>안쪽 차원 K (벡터 길이)</div><b className="mono">{K.toLocaleString()}</b>
             <div>Tile M × N</div><b className="mono">{tileM} × {tileN}</b>
             <div>Tile 수</div><b className="mono">{totalTiles.toLocaleString()}</b>
-            <div>Tile 하나의 FLOPs</div><b className="mono">{(flopsPerTile / 1e9).toFixed(2)} G</b>
+            <div>Tile 하나의 FLOPs (2 · 타일 M · 타일 N · K)</div><b className="mono">{(flopsPerTile / 1e9).toFixed(2)} G</b>
             <div>H100 SM 수</div><b className="mono">132</b>
             <div>SM당 처리 회차</div><b className="mono">~{Math.ceil(totalTiles / 132)}회</b>
           </div>
           <div className="dim" style={{ fontSize: 12, marginTop: 12 }}>
             타일이 <b>너무 작으면</b> 스케줄링 오버헤드가 커지고 텐서 코어가 놀아요.
             <b>너무 크면</b> SM 레지스터/공유메모리를 넘어 스필이 나거나 병렬성이 부족해집니다.
-            그래서 커널마다 최적 타일 shape가 다르고 CUTLASS/Triton이 이걸 탐색합니다.
+            그래서 커널마다 최적 타일 shape가 다르고, CUTLASS 같은 라이브러리가 여러 shape의 커널을 갖춰 두고 골라 씁니다.
           </div>
         </div>
       </div>

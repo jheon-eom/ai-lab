@@ -46,6 +46,12 @@ function fmtSpeed(tokensPerSec: number): string {
   return tokensPerSec >= 10 ? `약 ${Math.round(tokensPerSec)} 토큰/초` : `약 ${tokensPerSec.toFixed(1)} 토큰/초`
 }
 
+/** 장치 부류에 가정한 대역폭을 한 줄로. 분할이 가능한 장치는 느린 쪽(시스템 RAM)도 함께 적는다. */
+function bandwidthNote(device: LocalDevice): string {
+  const fast = `${fastName(device)} 약 ${device.fast.bandwidthGBs} GB/s`
+  return device.slow ? `${fast} · 시스템 RAM 약 ${device.slow.bandwidthGBs} GB/s` : fast
+}
+
 function fastName(device: LocalDevice): string {
   if (device.kind === 'gpu') return 'GPU 메모리(VRAM)'
   if (device.kind === 'unified') return '통합 메모리'
@@ -172,7 +178,7 @@ export function LocalSizingLab() {
         />
         <ChoiceRow
           label="장치"
-          hint={device.note}
+          hint={`${device.note} 대역폭(가정): ${bandwidthNote(device)}.`}
           options={localDevices.map((d) => ({ id: d.id, label: d.label }))}
           value={deviceId}
           onChange={setDeviceId}
@@ -239,6 +245,18 @@ export function LocalSizingLab() {
                 {result.placement === 'partial' ? ` (${result.fastLayers}/${model.layers}층)` : ''}
               </dd>
             </div>
+            {result.placement !== 'slow-only' && result.placement !== 'no-fit' ? (
+              <div>
+                <dt>{fastName(device)} 대역폭 (가정)</dt>
+                <dd>약 {device.fast.bandwidthGBs} GB/s</dd>
+              </div>
+            ) : null}
+            {spilled && device.slow ? (
+              <div>
+                <dt>시스템 RAM 대역폭 (가정)</dt>
+                <dd>약 {device.slow.bandwidthGBs} GB/s</dd>
+              </div>
+            ) : null}
             <div className="local-total">
               <dt>속도 상한 = 대역폭 ÷ 가중치</dt>
               <dd>{fmtSpeed(result.tokensPerSecBound)}</dd>
@@ -246,6 +264,7 @@ export function LocalSizingLab() {
           </dl>
           <div className="dim" style={{ fontSize: 11, lineHeight: 1.6 }}>
             속도 상한은 "토큰 하나를 만들 때마다 가중치 전체를 메모리에서 한 번 읽는다"는 가정의 이론값입니다.
+            분할 상태에서는 GPU 쪽 바이트 ÷ GPU 대역폭과 RAM 쪽 바이트 ÷ RAM 대역폭을 더한 시간으로 계산합니다.
             실제 속도는 이보다 낮고, 입력이 길면 첫 토큰이 나오기까지의 시간이 따로 듭니다.
           </div>
           <ul className="local-suggestions">

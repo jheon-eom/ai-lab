@@ -16,11 +16,11 @@ try {
   const questions = page.locator('.quiz-question')
   await questions.first().waitFor()
   for (const [i, answer] of [1, 0, 1].entries()) {
-    await questions.nth(i).locator('input').nth(answer).check()
+    await questions.nth(i).locator(`input[value="${answer}"]`).check()
   }
   await page.getByRole('button', { name: '정답 확인', exact: true }).click()
   await page.getByRole('button', { name: /관련 설명 다시 보기/ }).click()
-  assert.equal(await page.evaluate(() => document.activeElement.id), 'transistor-scale')
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'transistor-node')
   assert.deepEqual((await new AxeBuilder({ page }).analyze()).violations, [], 'Review-return accessibility')
   await page.getByRole('button', { name: 'Q2 확인 문제로 돌아가기 ↓', exact: true }).click()
   await page.waitForFunction(() => document.querySelectorAll('.quiz-question')[1] === document.activeElement)
@@ -30,7 +30,7 @@ try {
   assert.equal(await questions.nth(1).locator('input:checked').count(), 0)
   assert.equal(await questions.nth(2).locator('input:checked').count(), 1)
   assert.equal(await page.getByRole('button', { name: '정답 확인', exact: true }).isEnabled(), false)
-  await questions.nth(1).locator('input').nth(1).check()
+  await questions.nth(1).locator('input[value="1"]').check()
   await page.getByRole('button', { name: '정답 확인', exact: true }).click()
   assert.ok(await page.evaluate(() => JSON.parse(localStorage.getItem('ai-lab.understood.v1')).includes('transistor')))
   await page.getByRole('button', { name: '다시 풀기', exact: true }).click()

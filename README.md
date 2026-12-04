@@ -88,10 +88,10 @@ src/
     CommandPalette.tsx     # ⌘K 검색 팔레트 (챕터 제목 + keywords + glossary)
     ErrorBoundary.tsx      # 챕터 렌더 오류 격리
     LearningObjectives.tsx # 각 챕터 상단 목표 카드
-    Quiz.tsx               # 짧은 확인 문제 · 오답 시 관련 설명 링크 · ★ 저장
+    Quiz.tsx               # 짧은 확인 문제 · 보기 순서 섞기 · 오답 시 정답 대신 관련 설명 링크 · ★ 저장
     Term.tsx / ChapterTerms.tsx / LabShortcut.tsx
   glossary/
-    data.ts                # 공용 용어 사전 + 챕터별 맥락 오버라이드
+    data.ts                # 공용 용어 사전(기초 수학 · 신경망 · LLM · 활용·안전 · 하드웨어·성능) + 챕터별 맥락 오버라이드
   hooks/
     useProgress.ts         # visited + understood 두 축 localStorage 저장
   styles/

@@ -81,6 +81,10 @@ export function MlpChapter() {
           그래서 토큰 하나의 입력을 바꾸면 그 토큰의 출력만 바뀌고, 가중치를 조금 바꾸면 <b>모든 토큰의 출력이 함께</b> 바뀝니다.
           아래에서 두 경우를 직접 확인해 보세요.
         </p>
+        <div className="callout" style={{ marginBottom: 12 }}>
+          <b>먼저 예측해 보세요.</b> 아래에서 T2의 입력 x[0]만 움직이면 T1·T3의 출력 막대도 움직일까요?
+          반대로 함께 쓰는 가중치에 Δw를 더하면 세 토큰 중 몇 개의 출력이 바뀔까요? 두 슬라이더를 차례로 움직여 확인하세요.
+        </div>
         <MlpTokenIndependence />
       </section>
 
@@ -138,7 +142,7 @@ y    = h @ W_down    # [k·d] → [d]`}</pre>
           <p>
             d=4096, intermediate=14336(Llama 3 8B 기준), 배치 1이면 <b>SwiGLU MLP 한 번은 세 개의 큰 행렬 곱</b>입니다
             — <span className="mono">x @ W_gate</span>, <span className="mono">x @ W_up</span>,
-            그리고 <span className="mono">h @ W_down</span>. 이 가중치를 HBM에서 텐서 코어로 흘려보내면서 곱합니다.
+            그리고 <span className="mono">h @ W_down</span>. 이 가중치를 <Term id="hbm">HBM</Term>에서 텐서 코어로 흘려보내면서 곱합니다.
             앞서 배운 <b>HBM 대역폭 병목</b>과 <b>텐서 코어의 존재 이유</b>가 만나는 지점입니다.
           </p>
         </section>
@@ -150,10 +154,10 @@ y    = h @ W_down    # [k·d] → [d]`}</pre>
           {
             q: 'MLP(FFN)의 계산은 문장 안의 다른 토큰과 어떻게 상호작용하는가?',
             options: [
-              '모든 토큰이 서로를 참조한다',
+              '모든 토큰이 서로의 벡터를 참조해 가중합을 만든 뒤 함께 통과한다',
               '토큰마다 따로, 같은 가중치를 통과할 뿐 다른 토큰의 정보는 섞지 않는다',
-              '앞 토큰만 참조한다',
-              '뒤 토큰만 참조한다',
+              '자기보다 앞에 있는 토큰의 벡터만 참조해 그 값을 더한 뒤 통과한다',
+              '토큰 위치마다 따로 학습해 둔 전용 가중치 행렬을 각자 통과한다',
             ],
             answer: 1,
             explain: '토큰 사이의 정보를 섞는 것은 어텐션의 몫입니다. MLP는 각 토큰 벡터를 따로 펼치고, 걸러내고, 접습니다.',
@@ -162,14 +166,26 @@ y    = h @ W_down    # [k·d] → [d]`}</pre>
           {
             q: '전체 파라미터에서 MLP가 가장 큰 비중을 차지하는 이유로 가장 알맞은 것은?',
             options: [
-              '어텐션에 학습 파라미터가 아예 없어서',
+              '어텐션에는 학습되는 파라미터가 없고 MLP에만 가중치가 있어서',
               '벡터를 몇 배로 펼치는 큰 행렬이 여러 개(Llama 계열은 세 개) 있기 때문',
-              'MLP가 무한 반복돼서',
-              '이름이 길어서',
+              'MLP는 토큰마다 가중치를 따로 두어 토큰 수만큼 행렬이 늘어나서',
+              'MLP 가중치만 어텐션보다 더 많은 비트의 정밀도로 저장되어서',
             ],
             answer: 1,
             explain: '행렬의 크기는 입력 개수 × 출력 개수입니다. Llama 3 8B에서 MLP는 4,096 × 14,336짜리 행렬 세 개(약 1억 7,600만), 어텐션은 다 합쳐 약 4,200만입니다. 이 블록이 층 수만큼 쌓입니다.',
             review: { label: '파라미터 대부분이 여기 있는 이유', href: 'mlp-params' },
+          },
+          {
+            q: '실제 트랜스포머 블록 안에서, MLP가 토큰마다 독립으로 적용된다면 앞 토큰 T1을 바꿔도 T2 위치의 MLP 출력은 그대로인가?',
+            options: [
+              '그렇다. MLP는 토큰마다 독립이므로 T1을 바꿔도 T2의 MLP 출력은 달라질 수 없다',
+              '아니다. 같은 블록의 어텐션이 먼저 T1의 정보를 T2의 입력 벡터에 섞어 넣을 수 있다',
+              '아니다. MLP의 W_down이 이웃 토큰의 은닉 벡터까지 함께 읽어 축소하기 때문이다',
+              '그렇다. 어텐션과 MLP는 서로 다른 토큰을 나눠 맡아 서로의 결과를 쓰지 않는다',
+            ],
+            answer: 1,
+            explain: 'MLP 층만 놓고 보면 T1을 바꿔도 T2의 출력은 그대로입니다. 하지만 실제 블록에서는 MLP 앞의 어텐션이 T1의 정보를 T2의 벡터에 섞어 둘 수 있어, T2의 MLP 입력 자체가 달라집니다. 독립이라는 말은 MLP가 토큰 사이에 정보를 새로 섞지 않는다는 뜻입니다.',
+            review: { label: '가중치는 함께 쓰고, 계산은 따로 한다', href: 'mlp-token-independence' },
           },
         ]}
       />
@@ -272,7 +288,7 @@ function MlpTokenIndependence() {
   function setTokenDim(t: number, d: number, v: number) {
     setTokens((prev) => prev.map((row, i) => i !== t ? row : row.map((x, j) => j === d ? v : x)))
   }
-  // 공유 가중치를 한 슬라이더로 조절 (W_down[0][0] 대신 여러 원소를 함께 스케일)
+  // 공유 가중치를 한 슬라이더로 조절 (W_down의 모든 원소에 같은 값을 더한다)
   function applySharedWeightScale(scale: number) {
     setSharedWeightSlider(scale)
     setWDown(() => {
@@ -376,7 +392,7 @@ function MlpTokenIndependence() {
               value={sharedWeightSlider}
               onChange={(e) => applySharedWeightScale(Number(e.target.value))}
               style={{ flex: 1 }}
-              aria-label="공유 가중치 스케일"
+              aria-label="공유 가중치에 더할 값 Δw"
             />
             <span className="mono" style={{ width: 50, fontSize: 12, textAlign: 'right' }}>
               {sharedWeightSlider >= 0 ? '+' : ''}{sharedWeightSlider.toFixed(2)}
@@ -563,7 +579,7 @@ y    = h @ W_down          # [14336] → [d]`}</pre>
 
       <div className="dim" style={{ fontSize: 12 }}>
         · <b>SiLU(gate)</b>이 "얼마나 통과시킬지" 문 역할, <b>up</b>이 "실제 값". 곱해서 <b>정보에 게이팅</b>을 겁니다.<br />
-        · 원조 ReLU MLP는 행렬 2개(W1, W2)였는데, SwiGLU는 3개(W_gate, W_up, W_down)입니다. 그래서 파라미터 계산이 <b>3 · d · 4d</b>가 아니라 <b>3 · d · (~2.7d)</b> 같은 형태예요.<br />
+        · 원조 ReLU MLP는 행렬 2개(W1, W2)였는데, SwiGLU는 3개(W_gate, W_up, W_down)입니다. 같은 파라미터 예산이면 중간 폭을 4d의 2/3인 <b>약 2.7d</b>로 줄이는 것이 출발점이고(3 · d · 2.7d ≈ 2 · d · 4d), 모델마다 여기서 조정합니다 — Llama 3 8B는 <b>3.5d</b>(14336)로 잡았어요.<br />
         · Llama 3 8B: d=4096, intermediate=14336 → SwiGLU 한 층 파라미터 ≈ <b>176M</b>. 이게 32번 쌓입니다.
       </div>
     </div>
@@ -588,11 +604,11 @@ function ParamBar({ label, pct, color, formula, count }: { label: string; pct: n
   )
 }
 
-// Ref: Meta Llama 3 config.json — d, n_heads, n_kv_heads, head_dim, intermediate_size.
+// Ref: Meta Llama 3 / 3.1 config.json — d, n_heads, n_kv_heads, head_dim, intermediate_size. (405B는 Llama 3.1에서 나온 크기)
 const MLP_MODELS = {
   'Llama 3 8B':   { d: 4096,  qHeads: 32,  kvHeads: 8, headDim: 128, intermediate: 14336 },
   'Llama 3 70B':  { d: 8192,  qHeads: 64,  kvHeads: 8, headDim: 128, intermediate: 28672 },
-  'Llama 3 405B': { d: 16384, qHeads: 128, kvHeads: 8, headDim: 128, intermediate: 53248 },
+  'Llama 3.1 405B': { d: 16384, qHeads: 128, kvHeads: 8, headDim: 128, intermediate: 53248 },
 } as const
 
 function BlockParamBreakdown() {

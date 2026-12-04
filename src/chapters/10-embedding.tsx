@@ -30,7 +30,7 @@ export function EmbeddingChapter() {
       <section id="embedding-lookup" className="section">
         <h2>표에서 꺼내기 (lookup)</h2>
         <p>
-          <Term id="embedding">임베딩</Term> 층은 큰 표 하나입니다. 행은 토큰의 종류 수(vocab)만큼 있고, 행마다 숫자가 d개 적혀 있습니다.
+          <Term id="embedding">임베딩</Term> 층은 큰 표 하나입니다. 행은 토큰의 종류 수(vocab)만큼 있고, 행마다 숫자가 d개(8장에서 본 벡터 크기, 코드에서는 <span className="mono">d_model</span>) 적혀 있습니다.
           이 크기를 <span className="mono">[vocab, d]</span>라고 적습니다. Llama 3 8B라면 약 12만 8천 행에, 행마다 숫자 4,096개입니다.
         </p>
         <p>
@@ -38,7 +38,14 @@ export function EmbeddingChapter() {
           이렇게 꺼낸 숫자 묶음이 <Term id="vector">벡터</Term>이고, 이후 모든 층의 입력이 됩니다.
           표에 적힌 숫자는 사람이 정한 것이 아니라 <b>학습으로 정해진 가중치</b>입니다.
         </p>
+        <div className="callout">
+          <b>먼저 예측해 보세요.</b> token id를 42에서 43으로 1만 바꾸면, 꺼내지는 벡터는 조금만 달라질까요, 전혀 다른 벡터가 될까요?
+        </div>
         <EmbeddingDemo />
+        <p className="dim" style={{ fontSize: 13, marginTop: 12 }}>
+          <b>예측의 답.</b> 전혀 다른 벡터가 나옵니다(첫 칸만 봐도 −0.407 → −0.870, 넷째 칸은 부호까지 바뀝니다). 이 데모의 값은 임의로 만든 것이지만 요점은 같습니다 —
+          id는 표의 몇 번째 행인지 가리키는 번호일 뿐이라, 번호가 가깝다고 벡터나 의미가 가까운 것은 아닙니다. 가까움은 학습된 벡터의 방향에서 생깁니다.
+        </p>
       </section>
 
       <section id="embedding-semantic" className="section">
@@ -92,7 +99,8 @@ export function EmbeddingChapter() {
         <h2>+ 위치 정보</h2>
         <p>
           "dog bites man"과 "man bites dog"는 토큰이 완전히 같고 <b>순서만</b> 다릅니다. 뜻은 정반대입니다.
-          그런데 표에서 꺼낸 벡터에는 "몇 번째 자리인지"가 들어 있지 않습니다. 그래서 위치 정보를 따로 넣어 줘야 합니다.
+          그런데 표에서 꺼낸 벡터에는 "몇 번째 자리인지"가 들어 있지 않습니다. 뒤에서 이 벡터들을 섞는 <Term id="attention">어텐션</Term>(11장)의 계산식에도 순서를 나타내는 항이 없습니다.
+          그래서 위치 정보를 따로 넣어 줘야 합니다.
           방법은 크게 두 가지입니다.
         </p>
         <ul style={{ color: 'var(--text-dim)', lineHeight: 1.9, paddingLeft: 20, maxWidth: 780 }}>
@@ -116,19 +124,47 @@ export function EmbeddingChapter() {
 x = TokenEmbedding[token_id] + PositionEncoding[position]
 # shape: [d]  (예: [4096])
 
-# ② 요즘 방식(Llama 등): RoPE 를 Attention 내부의 Q, K 에 회전으로 적용
-Q_rot = rotate(Q, position)   # 각 head 의 (짝수,홀수) 쌍을 각도 θ_p 만큼 회전
-K_rot = rotate(K, position)
-attn  = softmax(Q_rot @ K_rotᵀ / √d) @ V
-# → 위치 정보가 "더해지는" 게 아니라 Q·K 내적이 상대 위치에 의존하도록 만든다`}</pre>
+# ② 요즘 방식(Llama 등): RoPE — 더하지 않고, attention 안에서 벡터를 위치만큼 "회전"시킨다
+#    (수식은 아래 심화 · attention을 배운 뒤에 읽으면 됩니다)`}</pre>
         <div className="callout">
-          RoPE(Rotary Position Embedding)는 위치를 <b>입력 벡터에 더하지 않고</b>, 각 attention head 안에서
-          Q와 K를 <b>토큰 위치별 각도만큼 회전</b>시켜 적용합니다. 그 결과 Q·K 내적이 자연스럽게
-          <b> 상대 위치</b>에 의존하게 되고, 학습 때 본 것보다 긴 컨텍스트로 확장할 때 유리합니다.
+          <Term id="rope">RoPE</Term>(Rotary Position Embedding)는 위치를 <b>입력 벡터에 더하지 않고</b>, attention이 두 토큰을 비교하는 순간에
+          각 토큰의 벡터를 <b>위치에 비례한 각도만큼 회전</b>시킵니다. 두 토큰이 같은 만큼 떨어져 있으면 회전 차이도 같으므로,
+          비교 결과가 "몇 번째인가"보다 <b>"얼마나 떨어져 있는가"(상대 위치)</b>에 의존하게 됩니다.
           Llama, Qwen 등 대부분의 최신 오픈 LLM이 RoPE를 쓰고, ALiBi는 attention score에 거리 편향을 더하는
           또 다른 계열입니다.
         </div>
         <RopeDemo />
+        </section>
+      </AdvancedSection>
+
+      <AdvancedSection
+        id="embedding-rope-math"
+        title="RoPE 수식 — Q·K 회전과 상대 위치"
+        summary="회전이 어떻게 상대 위치가 되는지 수식과 숫자로 확인합니다."
+        prereq="어텐션 챕터(11장)에서 Q·K 내적을 배운 뒤에 오면 읽힙니다."
+      >
+        <section className="section">
+          <p>
+            Attention은 토큰마다 Q(무엇을 찾는지)와 K(무엇을 갖고 있는지) 벡터를 만들고, 둘의 내적으로 "얼마나 주목할지"를 정합니다
+            (<Term id="qkv">Q·K·V</Term> · 11장). RoPE는 이 내적 직전에 Q와 K를 <b>각자의 위치만큼</b> 회전시킵니다.
+          </p>
+          <pre>{`# Q, K의 (2i, 2i+1) 차원 쌍을 각 위치 p마다 p · θ_i 만큼 회전
+# θ_i = base^(-2i/d_head)   (base ≈ 10000, d_head = 헤드 하나의 차원)
+def rope(x, p):
+    for i in range(0, d_head, 2):
+        angle = p * base ** (-i / d_head)
+        c, s = cos(angle), sin(angle)
+        x[i], x[i+1] = x[i]*c - x[i+1]*s, x[i]*s + x[i+1]*c
+    return x
+
+Q_rot = rope(Q, position_of_query)
+K_rot = rope(K, position_of_key)
+attn  = softmax(Q_rot @ K_rot.T / √d_head) @ V`}</pre>
+          <RopeRelativeCheck />
+          <p className="dim" style={{ fontSize: 13 }}>
+            다만 상대 위치를 쓴다는 것과, 학습 때 본 것보다 <b>긴 컨텍스트에서도 잘 동작한다</b>는 것은 별개의 문제입니다.
+            길이 확장이 저절로 보장되지는 않아서, 위치 스케일을 조정하는 별도 기법(예: YaRN)이 따로 연구되어 있습니다.
+          </p>
         </section>
       </AdvancedSection>
 
@@ -179,10 +215,10 @@ x = concat(x_text_앞, x_image, x_text_뒤)      # [T + N, d]`}</pre>
           {
             q: '임베딩 층에서 실제로 일어나는 연산은?',
             options: [
-              '큰 행렬 곱 W·x',
+              '토큰 id 숫자의 크기에 비례하도록 벡터 값을 계산하는 연산',
               '토큰 id를 번호 삼아 [vocab, d] 표의 한 행을 그대로 꺼내기 (lookup)',
-              'FFT',
-              '정수를 실수로 캐스팅만 한다',
+              '주변 토큰과의 관계를 보고 그때그때 벡터를 새로 계산하는 연산',
+              '정수 id를 같은 값의 실수로 바꿔 d칸에 똑같이 채워 넣는 연산',
             ],
             answer: 1,
             explain: '임베딩은 lookup 테이블이에요. 곱셈이 아니라 인덱싱. 그 테이블 자체는 학습으로 조정됩니다.',
@@ -191,10 +227,10 @@ x = concat(x_text_앞, x_image, x_text_뒤)      # [T + N, d]`}</pre>
           {
             q: '"현대 LLM의 표현은 문맥에 따라 계속 바뀐다"는 문장을 가장 잘 설명하는 것은?',
             options: [
-              '토크나이저가 매번 다르게 자른다',
+              '토크나이저가 문맥을 보고 같은 단어를 매번 다른 토큰 id로 바꾸기 때문이다',
               '표에서 막 꺼낸 벡터는 늘 같지만, 트랜스포머 블록의 어텐션이 주변 토큰의 정보를 섞어 문장마다 다른 벡터로 바꾼다',
-              '가중치가 입력이 들어올 때마다 다시 학습된다',
-              '입력이 매번 랜덤이다',
+              '임베딩 표의 값이 문장을 처리할 때마다 그 문장에 맞게 다시 학습되기 때문이다',
+              '샘플링의 무작위성 때문에 같은 토큰도 실행할 때마다 다른 행을 꺼내기 때문이다',
             ],
             answer: 1,
             explain: '고정된 정적 임베딩(word2vec 등)과 달리, LLM은 층을 통과할수록 같은 토큰도 문장에 따라 다른 벡터가 됩니다.',
@@ -203,13 +239,13 @@ x = concat(x_text_앞, x_image, x_text_뒤)      # [T + N, d]`}</pre>
           {
             q: '위치 정보를 넣는 이유로 가장 알맞은 것은?',
             options: [
-              '입력을 압축하기 위해',
+              '토큰 id가 클수록 문장 뒤쪽에 오는 토큰이라, 그 크기를 보정해 주어야 하기 때문',
               '표에서 꺼낸 벡터에는 몇 번째 자리인지가 없어, 그대로 두면 순서가 다른 문장을 구별하지 못하기 때문',
-              'GPU 활용도를 높이기 위해',
-              '토큰 개수를 줄이기 위해',
+              '컨텍스트 윈도우를 넘는 입력을 어디서 잘라낼지 모델에게 알려 주어야 하기 때문',
+              '같은 토큰이 여러 번 나오면 임베딩 표에서 같은 행을 다시 꺼낼 수 없기 때문',
             ],
             answer: 1,
-            explain: 'attention은 기본적으로 위치 무관 연산이라, 별도의 위치 인코딩(absolute/relative/RoPE 등)이 필요합니다.',
+            explain: 'lookup은 토큰을 하나씩 따로 벡터로 바꾸고, attention 계산식에도 순서를 나타내는 항이 없습니다. 그래서 별도의 위치 인코딩(absolute/relative/RoPE 등)으로 순서를 알려 줘야 해요.',
             review: { label: '+ 위치 정보', href: 'embedding-position' },
           },
         ]}
@@ -270,10 +306,10 @@ function RopeDemo() {
           const rx = cx + rotated[0] * scale
           const ry = cy - rotated[1] * scale
 
-          // arc
-          const startAngle = 0
-          const endAngle = angle
-          const largeArc = Math.abs(endAngle - startAngle) > Math.PI ? 1 : 0
+          // arc: 기준 벡터(점선) 방향에서 회전된 벡터 방향까지. 한 바퀴를 넘으면 남은 각만 그린다.
+          const startAngle = Math.atan2(p.base[1], p.base[0])
+          const endAngle = startAngle + angle
+          const largeArc = angle % (2 * Math.PI) > Math.PI ? 1 : 0
           const arcR = 32
           const arcStart = { x: cx + arcR * Math.cos(startAngle), y: cy - arcR * Math.sin(startAngle) }
           const arcEnd = { x: cx + arcR * Math.cos(endAngle), y: cy - arcR * Math.sin(endAngle) }
@@ -320,22 +356,46 @@ function RopeDemo() {
         })}
       </div>
 
-      <pre style={{ marginTop: 20 }}>{`# Q, K의 (2i, 2i+1) 차원 쌍을 각 위치 p마다
-# θ_i = base^(-2i/d) 만큼 회전 (base ≈ 10000)
-def rope(x, p):
-    for i in range(0, d, 2):
-        θ = p * base ** (-i/d)
-        c, s = cos(θ), sin(θ)
-        x[i], x[i+1] = x[i]*c - x[i+1]*s, x[i]*s + x[i+1]*c
-    return x
+      <div className="dim" style={{ fontSize: 12, marginTop: 20 }}>
+        점선은 회전 전, 실선은 회전 후의 벡터입니다. 핵심: 두 토큰을 비교할 때는 각자의 회전이 서로 상쇄되어 <b>위치의 차이</b>만 남습니다.
+        위치 3과 1을 비교하든 12와 10을 비교하든 차이는 똑같이 2예요(수식과 숫자 확인은 아래 심화).
+      </div>
+    </div>
+  )
+}
 
-Q_rot = rope(Q, position)
-K_rot = rope(K, position)
-attn  = softmax(Q_rot @ K_rot.T / √d) @ V`}</pre>
+// RoPE의 상대 위치 성질을 숫자로 확인: 한 쌍(2차원)만 놓고 Q·K를 각자 위치만큼 돌린 뒤 내적한다.
+function RopeRelativeCheck() {
+  const theta = 0.3
+  const qv = [1, 0]
+  const kv = [0.7, 0.7]
+  const rot = (v: number[], a: number) => [v[0] * Math.cos(a) - v[1] * Math.sin(a), v[0] * Math.sin(a) + v[1] * Math.cos(a)]
+  const rows = [
+    { m: 3, n: 1 },
+    { m: 7, n: 5 },
+    { m: 12, n: 10 },
+    { m: 3, n: 2 },
+  ].map(({ m, n }) => {
+    const a = rot(qv, m * theta)
+    const b = rot(kv, n * theta)
+    return { m, n, dot: a[0] * b[0] + a[1] * b[1] }
+  })
 
-      <div className="dim" style={{ fontSize: 12, marginTop: 10 }}>
-        핵심: 두 토큰의 <b>Q·K 내적이 상대 위치 (p_q − p_k)에만 의존</b>하도록 회전이 상쇄됩니다.
-        그래서 학습 때 본 길이보다 긴 컨텍스트에서도 <b>상대 거리 감각</b>이 살아 있어요.
+  return (
+    <div className="card padded" style={{ marginBottom: 12 }}>
+      <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 6 }}>숫자로 확인 — 위치 차이가 같으면 내적도 같다</div>
+      <div className="dim" style={{ fontSize: 13, marginBottom: 10 }}>
+        차원 쌍 하나(θ = {theta})에서 Q = ({qv.join(', ')}), K = ({kv.join(', ')})를 각자 위치만큼 회전시킨 뒤의 내적입니다.
+      </div>
+      <div className="mono" style={{ fontSize: 12, lineHeight: 1.9 }}>
+        {rows.map((r) => (
+          <div key={`${r.m}-${r.n}`}>
+            Q 위치 {r.m} · K 위치 {r.n} (차이 {r.m - r.n}) → 내적 <b className={r.m - r.n === 2 ? 'accent' : ''}>{r.dot.toFixed(3)}</b>
+          </div>
+        ))}
+      </div>
+      <div className="dim" style={{ fontSize: 12, marginTop: 8 }}>
+        위치가 3·1이든 12·10이든 차이가 2이면 값이 같고, 차이가 1로 바뀌면 값이 달라집니다. 절대 위치는 사라지고 상대 위치만 남는 것입니다.
       </div>
     </div>
   )

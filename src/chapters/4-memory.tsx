@@ -21,7 +21,7 @@ const layers: Layer[] = [
   { name: 'L1 캐시', latencyNs: 1, bandwidth: '~1 TB/s', size: '32~128 KB', color: '#00ffb0', note: '코어 전용. 가장 뜨거운 데이터가 여기 산다.' },
   { name: 'L2 캐시', latencyNs: 4, bandwidth: '~500 GB/s', size: '수 MB', color: '#b8b2fc', note: '코어별 or 클러스터 공유.' },
   { name: 'L3 캐시', latencyNs: 15, bandwidth: '~200 GB/s', size: '수십 MB', color: '#bbaffd', note: 'CPU에서는 공유 캐시. GPU는 L2까지가 보통.' },
-  { name: 'HBM / VRAM', latencyNs: 100, bandwidth: '3.35~8 TB/s (HBM3/3e)', size: '80~192 GB', color: '#f2af55', note: 'GPU에 붙은 대형 메모리. 여기서 모델을 스트리밍한다.' },
+  { name: 'HBM / VRAM', latencyNs: 100, bandwidth: '수 TB/s (H100 3.35 · H200 4.8)', size: '80 GB~ (세대마다 증가)', color: '#f2af55', note: 'GPU에 붙은 대형 메모리. 여기서 모델을 스트리밍한다.' },
   { name: 'DRAM (호스트)', latencyNs: 100, bandwidth: '~100 GB/s', size: '수백 GB', color: '#fda581', note: '메인 메모리. PCIe로 GPU와 오간다.' },
   { name: 'SSD', latencyNs: 100_000, bandwidth: '~7 GB/s', size: 'TB급', color: '#ff9fa9', note: '체크포인트, 모델 로딩. 추론 중엔 안 건드림.' },
 ]
@@ -44,7 +44,7 @@ export function MemoryChapter() {
         '(심화) LLM 추론이 계산이 아니라 메모리 대역폭에 걸리는 상황을 뉴런·어텐션 챕터 후에 다시 볼 수 있다.',
       ]} />
 
-      <ChapterTerms ids={['weight', 'bandwidth', 'latency', 'activation', 'kv-cache', 'decode']} />
+      <ChapterTerms ids={['weight', 'bandwidth', 'latency', 'hbm', 'activation', 'kv-cache', 'decode']} />
 
       <section id="memory-pyramid" className="section">
         <h2>1) 피라미드: 빠르면 작고, 크면 느리다</h2>
@@ -57,11 +57,16 @@ export function MemoryChapter() {
           {layers.map((l, i) => (
             <MemoryBar key={l.name} l={l} i={i} />
           ))}
+          <div className="mono mute" style={{ fontSize: 11, marginTop: 6 }}>
+            막대 폭은 용량 순서를 나타낸 개념도입니다(비례 아님). 위로 갈수록 좁고 빠르고, 아래로 갈수록 넓고 느립니다.
+            CPU 쪽 계층(레지스터~L3·호스트 DRAM)과 GPU 쪽 메모리(HBM)를 한 줄에 세워 둔 그림이에요.
+          </div>
         </div>
         <div className="callout">
           <b>왜 GPU에는 HBM이 붙어 있나?</b> LLM은 매 계산마다 어마어마한 양의 숫자(=<Term id="weight">가중치</Term>)를 읽어야 합니다.
-          일반 DRAM(~100 GB/s)으로는 계산 유닛이 놀아버려요. 그래서 GPU 다이(die) 옆에 <b>초고대역폭 메모리(HBM)</b>를
-          바로 붙여, 3~8 TB/s로 숫자를 퍼올려 넣습니다 — 이 초당 처리량을 <Term id="bandwidth">대역폭</Term>이라 부릅니다.
+          일반 DRAM(~100 GB/s)으로는 계산 유닛이 놀아버려요. 그래서 GPU 다이(die) 옆에 <b>초고대역폭 메모리(<Term id="hbm">HBM</Term>)</b>를
+          바로 붙여, 초당 수 TB로 숫자를 퍼올려 넣습니다 — 이 초당 처리량을 <Term id="bandwidth">대역폭</Term>이라 부릅니다.
+          HBM도 DRAM의 한 종류입니다. 칩을 수직으로 쌓고 GPU와 잇는 통로를 아주 넓게 내어 대역폭을 키운 것이에요.
         </div>
       </section>
 
@@ -76,6 +81,10 @@ export function MemoryChapter() {
           <b>모델 전체는커녕 한 층의 숫자도 캐시에 안 들어갑니다.</b>
           그래서 GPU는 매번 필요한 조각만 HBM에서 <b>스트리밍</b>해서 계산 유닛에 흘려보내고, 다 쓰면 버리고 다음 조각을 또 읽어옵니다.
         </p>
+        <div className="callout">
+          <b>먼저 예측해 보세요.</b> 16 GB짜리 모델의 한 층(약 500 MB)은 50 MB짜리 GPU L2 캐시에 통째로 들어갈까요?
+          아래 막대에서 두 줄의 값을 비교해 확인해 보세요.
+        </div>
         <CacheVsWeightsVisual />
       </section>
 
@@ -92,20 +101,25 @@ export function MemoryChapter() {
           {
             q: 'GPU에 HBM이 붙어 있는 주된 이유는?',
             options: [
-              '가격이 가장 싸서',
-              '계산 유닛이 놀지 않도록 초당 수 TB의 숫자를 공급하기 위해',
-              '용량이 SSD보다 커서',
-              'CPU가 접근하기 편해서',
+              '같은 용량이면 일반 DRAM보다 값이 싸기 때문에',
+              '계산 유닛이 놀지 않게 초당 수 TB의 숫자를 대기 위해',
+              'SSD보다 용량이 커서 모델을 오래 보관하기 좋아서',
+              'CPU가 PCIe 없이 가중치를 바로 읽게 하기 위해',
             ],
             answer: 1,
-            explain: 'GPU의 연산 처리량이 워낙 커서, 일반 DRAM 대역폭으로는 데이터를 대주지 못해요. HBM은 GPU 다이 옆에 붙어 3~8 TB/s로 공급합니다.',
+            explain: 'GPU의 연산 처리량이 워낙 커서, 일반 DRAM 대역폭(~100 GB/s)으로는 데이터를 대주지 못해요. HBM은 GPU 다이 옆에 붙어 초당 수 TB로 공급합니다. 값은 오히려 비싸고, 용량은 SSD보다 훨씬 작습니다.',
             review: { label: '피라미드', href: 'memory-pyramid' },
           },
           {
             q: '16 GB짜리 LLM 가중치를 GPU L2 캐시(수십 MB)에 통째로 담을 수 있을까?',
-            options: ['가능하다', '불가능하다 — 캐시가 수천 배 작아서 조각 단위로만 재사용 가능', '아무 관계 없다', '캐시가 오히려 더 크다'],
+            options: [
+              '가능하다 — 압축해서 넣으면 전부 캐시에 상주시킬 수 있다',
+              '불가능하다 — 캐시가 수백 배 작아 작은 조각만 잠깐 머문다',
+              '가능하다 — 자주 쓰는 층부터 올리면 결국 전부 캐시에 남는다',
+              '불가능하다 — 캐시는 가중치가 아니라 명령어만 담을 수 있다',
+            ],
             answer: 1,
-            explain: 'L2가 수십 MB 수준이라 16 GB는 통째로 못 담아요. 대신 "지금 곱하고 있는 작은 조각"만 잠깐 캐시에 머무를 수 있습니다.',
+            explain: 'L2가 수십 MB 수준이라 16 GB는 통째로 못 담아요(50 MB 기준 약 320배 차이). 한 층(약 500 MB)도 넘칩니다. 대신 "지금 곱하고 있는 작은 조각"만 잠깐 캐시에 머무를 수 있습니다.',
             review: { label: '캐시 vs 가중치 시각화', href: 'memory-scale' },
           },
         ]}
@@ -154,7 +168,7 @@ export function MemoryChapter() {
               <li><b>Prefill</b>은 프롬프트 전체 토큰을 한꺼번에 처리하는 큰 MatMul 덩어리 → compute-bound에 가까움.
                 여기서는 오히려 <b>Tensor Core FLOPs</b>가 병목이 될 수 있습니다.</li>
               <li><b>Decode</b>는 한 토큰씩 뽑는 memory-bound 상황 → 매 스텝 <b>가중치 + KV 캐시</b>를 HBM에서 읽습니다.</li>
-              <li><b>KV 캐시</b>는 컨텍스트가 길수록 커집니다(레이어 수 × 2 × head 수 × head 차원 × 시퀀스 길이).
+              <li><b>KV 캐시</b>는 컨텍스트가 길수록 커집니다(레이어 수 × 2 × KV head 수 × head 차원 × 시퀀스 길이).
                 긴 컨텍스트 decode에서 KV 캐시 로드가 가중치 로드에 맞먹거나 넘어서기도 합니다.</li>
               <li><b>Batch</b>가 커지면 같은 가중치 로드를 여러 시퀀스가 공유하므로 <b>처리량이 거의 배수로</b> 뜁니다.
                 단, 각 시퀀스의 KV 캐시는 공유되지 않아 메모리 소비는 그대로 늘어납니다.</li>
@@ -166,13 +180,18 @@ export function MemoryChapter() {
           <h3>왜 이게 중요한가 — batch=1 decode 예시</h3>
           <p>
             <b>전제</b>: batch=1로 토큰 한 개를 decode하는 상황에서, 캐시에 못 담기는 <b>모델 가중치</b>는
-            매 스텝 HBM에서 다시 읽어야 합니다. 70B fp16이면 그 무게가 <b>약 140 GB</b>.
-            H100 SXM(HBM3, 3.35 TB/s)으로 나누면 이론 하한이 대략 <b>42 ms/token</b> 수준입니다.
+            매 스텝 HBM에서 다시 읽어야 합니다. Llama 3 8B fp16이면 그 무게가 <b>약 16 GB</b>.
+            H100 SXM(HBM3, 3.35 TB/s)으로 나누면 이론 하한이 대략 <b>4.8 ms/token</b> 수준입니다.
             계산량이 아니라 <b>메모리를 읽어오는 속도</b>가 답을 결정하는 순간입니다.
           </p>
           <pre>{`토큰당 이론 하한 ≈ (모델 파라미터 바이트) / (HBM 대역폭)
-                ≈ 140 GB / 3.35 TB/s
-                ≈ ~42 ms   ← batch=1, decode, 가중치만 고려한 매우 단순화된 계산`}</pre>
+                ≈ 16 GB / 3.35 TB/s
+                ≈ ~4.8 ms   ← batch=1, decode, 가중치만 고려한 매우 단순화된 계산`}</pre>
+          <p>
+            70B fp16(약 140 GB)은 80 GB인 H100 한 장에 들어가지 않습니다. 층을 순서대로 여러 GPU에 나눠 올리는 단순한 구성이라면
+            토큰 하나가 모든 층을 차례로 지나가므로 읽어야 할 총량은 그대로 140 GB이고, 같은 대역폭 기준 하한은 약 <b>42 ms/token</b>입니다.
+            모델이 약 9배 커지면 이 하한도 약 9배가 됩니다.
+          </p>
           <div className="callout warn">
             위 수식은 <b>배치=1, decode 스텝, 활성화·KV 캐시·오버헤드 무시</b>라는 강한 전제 아래의 감각용 근사입니다.
             실제로는 KV 캐시 로드, 커널 오버헤드, 커널 fusion, 통신, 정밀도 등에 따라 결과가 달라져요.
@@ -184,9 +203,10 @@ export function MemoryChapter() {
             <ul style={{ margin: '8px 0 0', paddingLeft: 18, lineHeight: 1.8 }}>
               <li>H100 SXM · HBM3 80 GB · <b>3.35 TB/s</b></li>
               <li>H200 · HBM3e 141 GB · <b>4.8 TB/s</b></li>
-              <li>B200 · HBM3e 최대 <b>~192 GB · 8 TB/s</b></li>
+              <li>B200 · HBM3e · <b>8 TB/s</b> (용량은 발표 스펙 기준 최대 192 GB. 실제 출하 구성의 값은 스펙 시트로 확인하세요)</li>
             </ul>
-            같은 70B 모델이라도 어느 GPU에서 돌리느냐에 따라 하한이 몇 배씩 바뀌는 이유입니다.
+            같은 모델이라도 어느 세대 GPU에서 돌리느냐에 따라 이 하한이 달라지는 이유입니다(3.35 → 8 TB/s면 약 2.4배).
+            위 목록은 2025년까지 공개된 세대 기준이고, 뒤 세대는 다음 규격의 HBM으로 대역폭을 더 키우는 방향입니다.
           </div>
         </section>
       </AdvancedSection>
@@ -201,6 +221,10 @@ export function MemoryChapter() {
           <p>
             GPU 용량 선을 넘으면 그 조합은 <b>한 GPU에 안 들어가는</b> 상황입니다 (실제로는 멀티-GPU로 나누거나 오프로드하죠).
           </p>
+          <div className="callout">
+            <b>먼저 예측해 보세요.</b> Llama 3 8B · FP16 · Decode에서 컨텍스트 길이를 끝(131,072 토큰)까지 올리면,
+            KV 캐시와 가중치 중 어느 쪽이 더 커질까요? 슬라이더를 끝까지 밀어 두 칩의 GiB 값을 비교해 보세요.
+          </div>
           <MemoryBudgetCalc />
         </section>
       </AdvancedSection>
@@ -214,8 +238,10 @@ export function MemoryChapter() {
         <section className="section">
           <p>
             H100 기준 <b>fp16 Tensor 코어 ~989 TFLOPS(dense)</b>, HBM3 <b>3.35 TB/s</b>.
-            비율은 대략 <b>~300 FLOP/byte</b>. 이 지점을 <b>roofline</b>이라 부르고,
-            이보다 낮은 연산 밀도의 커널은 무조건 <b>메모리 바운드</b>입니다.
+            둘의 비율은 대략 <b>~300 <Term id="flops">FLOP</Term>/byte</b>입니다. 메모리에서 1바이트를 읽어 올 때마다 연산을 이만큼 해야
+            연산기가 놀지 않는다는 뜻이에요. 그래프에서 경사면과 평평한 지붕을 합친 선 전체가 <b>roofline</b>이고,
+            둘이 만나 꺾이는 이 지점을 <b>knee</b>(ridge point)라고 부릅니다.
+            knee보다 연산 밀도(FLOP/byte)가 낮은 커널은 무조건 <b>메모리 바운드</b>입니다.
             Attention의 softmax, LayerNorm, 그리고 batch=1 decode의 대부분이 여기 걸립니다.
           </p>
           <RooflinePlot />
@@ -251,7 +277,7 @@ function MemoryContentsCards() {
       color: '#f2af55',
       role: '한 층에서 계산된 중간 결과 (임베딩 벡터, attention 출력, FFN 중간 h 등). 다음 층으로 흘러가면 곧 사라짐.',
       where: 'HBM + 캐시/레지스터 (계산 중인 타일)',
-      size: '보통 수백 MB ~ 수 GB · seq·batch에 비례',
+      size: 'decode(새 토큰 1개)는 MB 이하 · prefill·큰 배치는 수백 MB~수 GB',
       access: '한 스텝의 forward가 끝나면 <b>버려짐</b>. 학습 때는 backward를 위해 남기지만 추론은 안 남김.',
     },
   ]
@@ -281,7 +307,8 @@ function MemoryBreakdownExample() {
   // Llama 3 8B example, ctx=4k, batch=1, fp16
   const weightsGB = 16
   const kvGB = 0.5
-  const actGB = 0.4
+  // decode(T=1)의 활성값은 벡터 몇 개와 logits 정도라 MB 단위다 → GB로는 0.0
+  const actGB = 0.001
   const overheadGB = 1.5
   const totalGB = weightsGB + kvGB + actGB + overheadGB
   const items = [
@@ -290,22 +317,23 @@ function MemoryBreakdownExample() {
     { label: '활성값', gb: actGB, color: '#f2af55' },
     { label: 'CUDA/버퍼', gb: overheadGB, color: '#b0b8bd' },
   ]
+  const fmtGB = (gb: number) => (gb > 0 && gb < 0.05 ? '<0.1' : gb.toFixed(1))
 
   return (
     <div className="card padded" style={{ marginTop: 16 }}>
       <div className="hstack" style={{ justifyContent: 'space-between', marginBottom: 6 }}>
-        <div style={{ fontSize: 15, fontWeight: 600 }}>H100 80GB에 Llama 3 8B를 올렸을 때 HBM 사용 예 (fp16 · 4k ctx · batch 1)</div>
+        <div style={{ fontSize: 15, fontWeight: 600 }}>H100 80GB에 Llama 3 8B를 올렸을 때 HBM 사용 예 (fp16 · 4k ctx · batch 1 · decode)</div>
       </div>
       <div className="dim" style={{ fontSize: 12, marginBottom: 12 }}>
-        16 GB짜리 모델 하나를 로딩했을 뿐인데도, KV 캐시·활성값·CUDA 오버헤드가 합쳐지면 <b>~18 GB</b>를 씁니다.
-        컨텍스트나 배치가 커지면 KV 캐시가 급격히 부풀어 오릅니다.
+        16 GB짜리 모델 하나를 로딩했을 뿐인데도, KV 캐시·CUDA 오버헤드가 합쳐지면 <b>~18 GB</b>를 씁니다.
+        decode 한 스텝의 활성값은 MB 단위라 거의 보이지 않지만, 컨텍스트나 배치가 커지면 KV 캐시가 급격히 부풀어 오릅니다.
       </div>
 
       <div style={{ display: 'flex', height: 40, borderRadius: 8, overflow: 'hidden', border: '1px solid var(--border)' }}>
         {items.map((it) => (
           <div
             key={it.label}
-            title={`${it.label}: ${it.gb.toFixed(1)} GB`}
+            title={`${it.label}: ${fmtGB(it.gb)} GB`}
             style={{
               width: `${(it.gb / totalGB) * 100}%`,
               background: `linear-gradient(180deg, ${it.color}dd, ${it.color}88)`,
@@ -325,7 +353,7 @@ function MemoryBreakdownExample() {
       <div className="hstack" style={{ marginTop: 10 }}>
         {items.map((it) => (
           <span key={it.label} className="chip" style={{ color: it.color, borderColor: it.color + '55' }}>
-            {it.label} · {it.gb.toFixed(1)} GB
+            {it.label} · {fmtGB(it.gb)} GB
           </span>
         ))}
         <span className="chip">합계 ≈ {totalGB.toFixed(1)} GB / 80 GB</span>
@@ -335,8 +363,9 @@ function MemoryBreakdownExample() {
 }
 
 function CacheVsWeightsVisual() {
-  const items = [
-    { label: 'GPU L1 캐시', bytes: 0.128, color: '#00ffb0' },
+  // bytes 단위는 MB. L1은 세대·집계 방식에 따라 달라 "수백 KB급"으로만 표시한다(막대 위치는 0.25 MB).
+  const items: { label: string; bytes: number; color: string; display?: string }[] = [
+    { label: 'GPU L1 캐시 (연산 블록당)', bytes: 0.25, color: '#00ffb0', display: '수백 KB' },
     { label: 'GPU L2 캐시', bytes: 50, color: '#b8b2fc' },
     { label: 'Llama 3 8B 한 층 숫자', bytes: 500, color: '#f2af55' },
     { label: 'Llama 3 8B 전체', bytes: 16_000, color: '#fda581' },
@@ -349,12 +378,13 @@ function CacheVsWeightsVisual() {
     <div className="card padded">
       <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 6 }}>모델 크기 vs 캐시 크기 (로그 스케일)</div>
       <div className="dim" style={{ fontSize: 13, marginBottom: 12 }}>
-        LLM의 숫자 뭉치는 <b>캐시보다 수만~수백만 배</b> 큽니다. 캐시 히트로 통째 재사용할 수 있는 크기가 아니에요.
+        LLM의 숫자 뭉치는 L2 캐시와 비교해도 <b>수백~수천 배</b>, L1과 비교하면 <b>수만 배 이상</b> 큽니다.
+        캐시 히트로 통째 재사용할 수 있는 크기가 아니에요. (Llama 3는 2024년 공개 모델로, 크기 감각을 위한 예시입니다.)
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
         {items.map((it) => {
           const w = ((Math.log10(it.bytes) - minLog) / (maxLog - minLog)) * 100
-          const display = it.bytes < 1 ? `${(it.bytes * 1024).toFixed(0)} KB` : it.bytes < 1000 ? `${it.bytes.toFixed(0)} MB` : `${(it.bytes / 1000).toFixed(0)} GB`
+          const display = it.display ?? (it.bytes < 1 ? `${(it.bytes * 1000).toFixed(0)} KB` : it.bytes < 1000 ? `${it.bytes.toFixed(0)} MB` : `${(it.bytes / 1000).toFixed(0)} GB`)
           return (
             <div key={it.label} className="memory-size-row">
               <span style={{ fontSize: 13 }}>{it.label}</span>
@@ -393,7 +423,8 @@ function WeightStreamingFlow() {
           <div style={{ fontSize: 15, fontWeight: 600 }}>한 토큰을 만들기 위한 가중치 스트리밍</div>
           <div className="dim" style={{ fontSize: 13 }}>
             Llama 3 8B, 32개 층. 층마다 <b>~500 MB의 가중치</b>를 HBM에서 읽어 텐서 코어로 흘려보냅니다.
-            한 토큰당 <b>총 16 GB</b>가 HBM → 캐시 → 레지스터를 관통해 흐르고, 곧바로 <b>버려집니다</b> (다음 토큰에서 또 읽어야 함).
+            한 토큰당 <b>총 16 GB 가까이</b>가 HBM → 캐시 → 레지스터를 관통해 흐르고, 곧바로 <b>버려집니다</b> (다음 토큰에서 또 읽어야 함).
+            입력 임베딩 표처럼 한 줄만 읽는 부분이 있어 실제로 읽는 양은 이보다 조금 적습니다.
           </div>
         </div>
         <div className="hstack">
@@ -509,7 +540,7 @@ type ModelSpec = {
 const MODELS: Record<string, ModelSpec> = {
   'Llama 3 8B':   { params: 8.03e9,  layers: 32,  dModel: 4096,  qHeads: 32,  kvHeads: 8, headDim: 128, intermediate: 14336, vocab: 128256 },
   'Llama 3 70B':  { params: 70.6e9,  layers: 80,  dModel: 8192,  qHeads: 64,  kvHeads: 8, headDim: 128, intermediate: 28672, vocab: 128256 },
-  'Llama 3 405B': { params: 405e9,   layers: 126, dModel: 16384, qHeads: 128, kvHeads: 8, headDim: 128, intermediate: 53248, vocab: 128256 },
+  'Llama 3.1 405B': { params: 405e9,  layers: 126, dModel: 16384, qHeads: 128, kvHeads: 8, headDim: 128, intermediate: 53248, vocab: 128256 },
 }
 
 const PRECISION: Record<string, { bytes: number; note: string }> = {
@@ -518,12 +549,13 @@ const PRECISION: Record<string, { bytes: number; note: string }> = {
   'INT4':        { bytes: 0.5, note: 'group-wise + scale/zp 오버헤드' },
 }
 
-// vendor spec sheets. 대부분 "80 GB"는 실제로는 GiB(1024^3) 단위임에 유의.
+// vendor spec sheets. 스펙 시트의 "80 GB"는 GiB(1024^3)에 가까운 값인 경우가 많아 여기서는 GiB로 취급한다.
+// B200은 발표 스펙(192 GB) 기준이며, 출하 구성의 실제 용량은 다를 수 있다.
 const GPUS = [
   { name: 'A100 40GB',  gib: 40 },
   { name: 'H100 80GB',  gib: 80 },
   { name: 'H200 141GB', gib: 141 },
-  { name: 'B200 192GB', gib: 192 },
+  { name: 'B200 192GB(발표 스펙)', gib: 192 },
 ]
 
 const GiB = 1024 ** 3
@@ -549,13 +581,14 @@ function MemoryBudgetCalc() {
 
     // ── activations
     //   prefill: 새로 처리하는 토큰 전체 T의 중간 텐서가 살아 있어야 함.
-    //     주요 항: Q [B,T,d], attention scores [B,H,T,T], FFN intermediate [B,T,4d].
-    //     실제로는 커널 fusion으로 상당 부분 재활용되므로 ~2배 여유 계수만.
-    //   decode: T_new = 1 → 활성값은 대개 수백 MB 수준
+    //     주요 항: 층 입력 [B,T,d] + FFN intermediate [B,T,FFN], fp16(2 bytes), ~2배 여유 계수.
+    //     attention scores [B,H,T,T]는 통째로 만들지 않는 구현(FlashAttention류)을 가정해 넣지 않는다.
+    //     (통째로 만들면 T²로 불어나 8B·128k에서 이 항만 수백 GiB가 된다.)
+    //   decode: T_new = 1 → 벡터 몇 개뿐이라 MB 이하 (GiB로는 0.00)
     const d = model.dModel
     const inter = model.intermediate
     const actBytes = phase === 'prefill'
-      ? batch * ctx * (d + inter) * 2 * 2 + batch * model.qHeads * ctx * ctx * 2 * 0.25
+      ? batch * ctx * (d + inter) * 2 * 2
       : batch * (d + inter) * 2 * 4
 
     // ── CUDA context / cuBLAS workspace / 프레임워크 오버헤드
@@ -694,10 +727,11 @@ function MemoryBudgetCalc() {
 
       <div className="dim" style={{ fontSize: 12, marginTop: 12 }}>
         · 위 상태는 <b>이 계산 조합에서의 감각용 근사</b>입니다 — 실제 서빙에서는 PagedAttention·연속 배칭·커널 fusion·오프로드 여부에 따라 크게 달라져 "서빙 가능" 여부의 확답은 아닙니다.<br />
-        · <b>GiB</b>(2³⁰ byte)로 표시. GPU 스펙 시트의 "80 GB"는 대부분 실제로는 <b>80 GiB</b>입니다.<br />
+        · <b>GiB</b>(2³⁰ byte)로 표시. GPU 스펙 시트의 "80 GB"는 <b>GiB에 가까운 값</b>인 경우가 많아 여기서는 GiB로 취급합니다. B200 선은 발표 스펙 기준입니다.<br />
         · <b>가중치</b> = params × bytes/param. INT4는 group-wise scale/zero-point 오버헤드(~3%) 반영.<br />
         · <b>KV 캐시</b> = 2 · layers · kv_heads · head_dim · ctx · batch · 2 bytes (fp16 유지 가정). GQA로 kv_heads가 Q_heads보다 작아 크기가 줄어듭니다.<br />
-        · <b>활성값</b>: Prefill은 [B,T,d]+[B,T,4d]+[B,H,T,T] 근사, Decode는 T=1로 훨씬 작음. 실측은 fusion으로 더 작아집니다.<br />
+        · <b>활성값</b>: Prefill은 [B,T,d]+[B,T,FFN] 근사(×2 여유), Decode는 T=1이라 MB 이하(0.00 GiB로 표시).
+        어텐션 점수 [B,H,T,T]는 통째로 만들지 않고 조각내어 계산하는 구현을 가정해 뺐습니다 — 통째로 만들면 T²로 불어나 긴 컨텍스트에서는 이 항이 전체를 압도합니다.<br />
         · KV 캐시 정밀도(INT8 KV 등), tied embedding, activation checkpoint 등에 따라 실제 사용량은 위 표에서 ±20~50% 편차가 정상입니다.
       </div>
     </div>
@@ -715,8 +749,8 @@ function RooflinePlot() {
   // log10 x: 0.01 ~ 10000 FLOP/byte
   const xMin = -2
   const xMax = 4
-  // log10 y: 1 ~ 2000 TFLOPS
-  const yMin = 0
+  // log10 y: 0.1 ~ 2500 TFLOPS
+  const yMin = -1
   const yMax = 3.4
 
   const peak = 989 // TFLOPS
@@ -726,9 +760,10 @@ function RooflinePlot() {
   const toX = (log10AI: number) => padL + ((log10AI - xMin) / (xMax - xMin)) * (W - padL - padR)
   const toY = (log10TFlops: number) => H - padB - ((log10TFlops - yMin) / (yMax - yMin)) * (H - padT - padB)
 
-  // roofline shape: min(peak, AI * BW)
+  // roofline shape: min(peak, AI * BW). 경사면이 y축 하한(10^yMin)과 만나는 곳부터 그린다.
+  const roofStart = yMin - Math.log10(bw)
   const roofPoints: [number, number][] = []
-  for (let lx = xMin; lx <= xMax; lx += 0.05) {
+  for (let lx = roofStart; lx <= xMax + 1e-9; lx += 0.05) {
     const ai = Math.pow(10, lx)
     const perf = Math.min(peak, ai * bw)
     roofPoints.push([lx, Math.log10(perf)])
@@ -747,14 +782,17 @@ function RooflinePlot() {
     anchor?: 'start' | 'end' | 'middle'
   }
   const kernels: Kernel[] = [
-    { name: 'LayerNorm', ai: 0.5, achieved: 0.5 * bw * 0.7, color: '#ff9fa9', note: '메모리 바운드' },
-    { name: 'Softmax', ai: 1, achieved: 1 * bw * 0.7, color: '#f2af55', note: '메모리 바운드' },
-    { name: 'Decode MatMul (batch=1)', ai: 2, achieved: 2 * bw * 0.75, color: '#fda581', note: 'HBM 병목' },
+    // MatMul 계열의 x좌표는 "가중치 한 번 읽기를 토큰 몇 개가 나눠 쓰는가"에서 나온다:
+    //   fp16 가중치 2 byte당 곱셈 1 + 덧셈 1 = 2 FLOP → 토큰 1개면 1 FLOP/byte, N개면 약 N FLOP/byte.
+    // LayerNorm·Softmax·Attention의 x좌표는 "아주 낮다"는 감각을 위한 예시값이다.
+    { name: 'LayerNorm', ai: 0.25, achieved: 0.25 * bw * 0.7, color: '#ff9fa9', note: '메모리 바운드' },
+    { name: 'Softmax', ai: 0.5, achieved: 0.5 * bw * 0.7, color: '#f2af55', note: '메모리 바운드' },
+    { name: 'Decode MatMul (batch=1)', ai: 1, achieved: 1 * bw * 0.75, color: '#fda581', note: 'HBM 병목' },
     { name: 'Attention (Q·Kᵀ, 짧은 seq)', ai: 10, achieved: 10 * bw * 0.7, color: '#b8b2fc', note: '메모리 바운드' },
     // compute-bound 두 커널은 우측 상단 knee/COMPUTE BOUND 라벨과 겹치므로 점 아래·왼쪽으로 오프셋
     // Prefill과 GEMM은 y가 거의 같은 지붕 위 점이라 서로 겹치지 않도록 vertical stagger를 크게 준다
-    { name: 'Prefill MatMul (긴 seq)', ai: 800, achieved: peak * 0.7, color: '#00ffb0', note: '연산 바운드', labelDx: -8, labelDy: 22, anchor: 'end' },
-    { name: 'GEMM (batch 32, 큰 d)', ai: 1500, achieved: peak * 0.75, color: '#00ffb0', note: '연산 바운드', labelDx: -8, labelDy: 46, anchor: 'end' },
+    { name: 'Prefill MatMul (토큰 ~800)', ai: 800, achieved: peak * 0.7, color: '#00ffb0', note: '연산 바운드', labelDx: -8, labelDy: 22, anchor: 'end' },
+    { name: 'GEMM (토큰 ~1,500 묶음)', ai: 1500, achieved: peak * 0.75, color: '#00ffb0', note: '연산 바운드', labelDx: -8, labelDy: 46, anchor: 'end' },
   ]
 
   const format = (n: number) => (n < 1 ? n.toFixed(2) : n < 100 ? n.toFixed(0) : n >= 1000 ? `${(n / 1000).toFixed(1)}k` : n.toFixed(0))
@@ -775,7 +813,7 @@ function RooflinePlot() {
               </text>
             </g>
           ))}
-          {[0, 1, 2, 3].map((ly) => (
+          {[-1, 0, 1, 2, 3].map((ly) => (
             <g key={`gy${ly}`}>
               <line x1={padL} y1={toY(ly)} x2={W - padR} y2={toY(ly)} stroke="#040907" />
               <text x={padL - 8} y={toY(ly) + 3} textAnchor="end" fill="#b0b8bd" fontSize="10" fontFamily="ui-monospace">
@@ -788,9 +826,9 @@ function RooflinePlot() {
           <line x1={padL} y1={H - padB} x2={W - padR} y2={H - padB} stroke="#1a4434" />
           <line x1={padL} y1={padT} x2={padL} y2={H - padB} stroke="#1a4434" />
   
-          {/* memory-bound shaded */}
+          {/* memory-bound shaded: 경사면(대역폭 상한) 아래, knee 왼쪽 */}
           <path
-            d={`M${toX(xMin)} ${toY(yMin)} L${toX(Math.log10(knee))} ${toY(Math.log10(peak))} L${toX(xMin)} ${toY(Math.log10(peak))} Z`}
+            d={`M${toX(roofStart)} ${toY(yMin)} L${toX(Math.log10(knee))} ${toY(Math.log10(peak))} L${toX(Math.log10(knee))} ${toY(yMin)} Z`}
             fill="#f2af5510"
           />
   
@@ -810,8 +848,8 @@ function RooflinePlot() {
             knee ≈ {knee.toFixed(0)} FLOP/byte
           </text>
   
-          {/* labels: bandwidth region — MEMORY는 좌하단 음영 위, COMPUTE는 우상단 안전 지대 */}
-          <text x={toX(-1.6)} y={toY(1.4)} fill="#f2af55" fontSize="11" fontFamily="ui-monospace">
+          {/* labels: bandwidth region — MEMORY는 경사면 아래 음영 안, COMPUTE는 우상단 안전 지대 */}
+          <text x={toX(0.6)} y={toY(-0.55)} fill="#f2af55" fontSize="11" fontFamily="ui-monospace">
             MEMORY BOUND
           </text>
           <text
@@ -830,7 +868,8 @@ function RooflinePlot() {
             const cx = toX(Math.log10(k.ai))
             const cy = toY(Math.log10(k.achieved))
             const dx = k.labelDx ?? 8
-            const dy = k.labelDy ?? -6
+            // 기본 라벨 위치는 점의 오른쪽 아래 — 위쪽에 두면 경사면(roofline)과 겹친다
+            const dy = k.labelDy ?? 14
             return (
               <g key={k.name}>
                 <circle cx={cx} cy={cy} r="5" fill={k.color} stroke="#000" strokeWidth="1" />
@@ -868,15 +907,21 @@ function RooflinePlot() {
 
       <div className="dim" style={{ fontSize: 12, marginTop: 10 }}>
         경사면(왼쪽)은 <b>대역폭 상한</b>, 평평한 지붕(오른쪽)은 <b>연산 상한</b>. 커널의 arithmetic intensity가
-        knee(~{knee.toFixed(0)} FLOP/byte)보다 작으면 아무리 최적화해도 <b>HBM 대역폭이 천장</b>이에요.
+        knee(~{knee.toFixed(0)} FLOP/byte)보다 작으면 아무리 최적화해도 <b>HBM 대역폭이 천장</b>이에요(음영 구간).
         Decode·softmax·LayerNorm은 여기 몰려 있고, 대형 배치 prefill GEMM만 오른쪽 지붕에 닿습니다.
+        <br />
+        MatMul 점의 위치는 계산에서 나옵니다. fp16 가중치 2바이트를 읽어 곱셈 1번·덧셈 1번을 하면 1 FLOP/byte이고,
+        같은 가중치를 토큰 N개가 나눠 쓰면 약 N FLOP/byte로 오른쪽으로 옮겨 갑니다. 그래서 batch 32 decode(약 32 FLOP/byte)도 아직 knee 왼쪽이고,
+        지붕에 닿으려면 토큰 수백 개가 한 번의 가중치 읽기를 함께 써야 합니다. LayerNorm·Softmax·Attention 점의 위치는 감각용 예시값입니다.
       </div>
     </div>
   )
 }
 
 function MemoryBar({ l, i }: { l: Layer; i: number }) {
-  const widthPct = Math.max(6, 100 - i * 12)
+  // 피라미드: 위(빠르고 작은 층)가 좁고 아래(느리고 큰 층)가 넓다
+  const widthPct = Math.min(100, 45 + i * 9)
+  const latency = l.latencyNs < 1 ? '<1 ns' : l.latencyNs < 1000 ? `${l.latencyNs} ns` : `${Math.round(l.latencyNs / 1000)} μs`
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '10px 0' }}>
       <div style={{ width: 130, fontSize: 14 }}>
@@ -899,7 +944,7 @@ function MemoryBar({ l, i }: { l: Layer; i: number }) {
             fontFamily: 'var(--mono)',
           }}
         >
-          {l.latencyNs < 1 ? '<1' : l.latencyNs < 1000 ? l.latencyNs : `${Math.round(l.latencyNs / 1000)}μ`} ns
+          {latency}
           <span style={{ marginLeft: 12, color: 'var(--text-dim)' }}>· {l.bandwidth}</span>
         </div>
       </div>

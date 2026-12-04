@@ -3,12 +3,13 @@
 // 정의는 "기초 CS만 아는 사람"이 다른 미설명 전문용어 없이 이해할 수 있어야 하며, 챕터별 맥락 설명은
 // per-chapter 오버라이드(`chapterContext`)로 따로 붙인다.
 
-export type GlossaryCategory = 'math' | 'nn' | 'llm' | 'hw'
+export type GlossaryCategory = 'math' | 'nn' | 'llm' | 'applied' | 'hw'
 
 export const CATEGORY_LABEL: Record<GlossaryCategory, string> = {
   math: '기초 수학',
   nn: '신경망',
   llm: 'LLM',
+  applied: '활용·안전',
   hw: '하드웨어·성능',
 }
 
@@ -390,6 +391,52 @@ export const glossary: GlossaryTerm[] = [
     ],
   },
 
+  {
+    id: 'residual',
+    ko: '잔차 연결',
+    en: 'residual connection',
+    aliases: ['skip connection', '스킵 연결', 'residual', 'residual stream', '잔차'],
+    category: 'nn',
+    short: '층의 입력을 그 층의 출력에 그대로 더해 주는 지름길. 층은 입력을 통째로 바꾸는 대신 "더할 변화량"만 계산하면 됩니다.',
+    example: '출력 = 입력 + 층(입력). 층이 0에 가까운 값을 내면 입력이 거의 그대로 다음 층으로 넘어갑니다.',
+    long:
+      '층을 수십 개 쌓으면 뒤쪽의 기울기가 앞쪽까지 전달되면서 약해지기 쉽습니다. 더하기로 이어진 지름길은 기울기가 그대로 지나갈 수 있는 길이 되어, 깊은 모델도 학습이 됩니다.\n' +
+      '트랜스포머 블록에서는 어텐션과 MLP가 각각 이 지름길 위에 자기 결과를 더합니다.',
+    related: ['normalization', 'backprop', 'gradient', 'attention'],
+    learnIn: ['transformer'],
+  },
+  {
+    id: 'normalization',
+    ko: '정규화',
+    en: 'normalization',
+    aliases: ['LayerNorm', 'RMSNorm', 'layer normalization', 'norm', '레이어 정규화'],
+    category: 'nn',
+    short: '층에 들어가는 벡터의 크기를 일정한 수준으로 맞춰 주는 계산. 값이 층을 지나며 너무 커지거나 작아지는 것을 막습니다.',
+    example: '벡터 [3, 4]의 "원소 제곱의 평균의 제곱근"은 √((9+16)/2) ≈ 3.54. 이 값으로 나누면 [0.85, 1.13]이 되어 크기가 1 근처로 맞춰집니다.',
+    long:
+      'LayerNorm은 평균을 빼고 표준편차로 나눕니다. RMSNorm은 평균을 빼지 않고 제곱 평균의 제곱근으로만 나누는 더 가벼운 방식입니다. 둘 다 나눈 뒤에 학습되는 배율을 곱합니다.\n' +
+      '요즘 LLM은 대개 어텐션과 MLP에 들어가기 전에 정규화를 둡니다(pre-norm).',
+    related: ['residual', 'activation', 'attention'],
+    learnIn: ['transformer'],
+  },
+  {
+    id: 'fine-tuning',
+    ko: '파인튜닝',
+    en: 'fine-tuning',
+    aliases: ['미세 조정', 'finetuning', 'fine tuning', 'LoRA', '추가 학습', '파인 튜닝'],
+    category: 'nn',
+    short: '이미 학습된 모델을 특정 작업의 예시로 조금 더 학습시켜 가중치를 바꾸는 것. 프롬프트에 예시를 넣는 것과 달리 모델 자체가 달라집니다.',
+    example: '상담 답변 예시 수천 건으로 추가 학습을 하면, 프롬프트에 예시를 넣지 않아도 그 말투와 형식으로 답하는 모델 파일이 새로 생깁니다.',
+    long:
+      '같은 문제를 푸는 세 가지 길을 구분하면 좋습니다.\n' +
+      '· 프롬프트(작업 명세·예시): 가중치는 그대로, 요청마다 정보를 넣는다. 가장 빠르게 바꿀 수 있다.\n' +
+      '· 검색으로 자료 넣기(RAG): 가중치는 그대로, 필요한 문서를 찾아 컨텍스트에 넣는다. 자주 바뀌는 지식에 맞다.\n' +
+      '· 파인튜닝: 가중치를 바꾼다. 학습 데이터와 비용, 평가가 필요하고 한번 만들면 고치기 느리다.\n' +
+      '보통은 앞의 두 가지로 먼저 해 보고, 평가 세트로 한계가 확인될 때 파인튜닝을 검토합니다.',
+    related: ['training', 'weight', 'few-shot', 'rag', 'eval-set'],
+    learnIn: ['training', 'prompt-spec', 'model-adaptation'],
+  },
+
   // ── LLM / 파이프라인 ─────────────────────────────────────
   {
     id: 'token',
@@ -465,8 +512,8 @@ export const glossary: GlossaryTerm[] = [
     example: '"안녕하세요, 저는" 까지 이미 계산했다면 그 부분의 K, V를 그대로 두고, 새 토큰의 Q만 이들과 곱해 attention 점수를 만듭니다.',
     long:
       '없다면 매 토큰마다 처음부터 모든 위치의 K, V를 다시 계산해야 합니다.\n' +
-      '단, 컨텍스트가 길수록 KV 캐시 자체가 커져서 HBM을 많이 씁니다 — 긴 문맥 decode의 병목이 여기서 옵니다.',
-    related: ['attention', 'qkv', 'decode', 'prefill', 'bandwidth', 'prompt-caching'],
+      '단, 컨텍스트가 길수록 KV 캐시 자체가 커져서 GPU 메모리(HBM)를 많이 씁니다 — 긴 문맥 decode의 병목이 여기서 옵니다.',
+    related: ['attention', 'qkv', 'decode', 'prefill', 'bandwidth', 'hbm', 'prompt-caching'],
     learnIn: [
       { chapterId: 'memory', anchor: 'memory-contents', label: '메모리 계층 · 심화: 세 가지 데이터' },
       'attention',
@@ -513,11 +560,14 @@ export const glossary: GlossaryTerm[] = [
     en: 'context window',
     aliases: ['context length', 'ctx', '문맥'],
     category: 'llm',
-    short: '모델이 한 번에 볼 수 있는 최대 토큰 수. 예: 8k, 128k, 200k.',
-    example: 'ctx = 8192 라면 프롬프트 + 지금까지 생성한 답을 합쳐 8192개 토큰까지만 볼 수 있습니다.',
-    long: '컨텍스트가 길수록 KV 캐시가 커지고, decode 매 스텝의 HBM 로드도 늘어납니다.',
-    related: ['token', 'kv-cache', 'prefill', 'decode'],
-    learnIn: ['transformer', 'memory'],
+    short:
+      '컨텍스트는 모델이 이번 호출에서 실제로 읽는 토큰 전체(지시·자료·대화 기록·지금까지 쓴 답)이고, 컨텍스트 윈도우는 그 길이의 상한입니다. 상한은 모델마다 다르며 수천에서 수십만 토큰 이상까지 있습니다.',
+    example: '윈도우가 8,192 토큰이라면 프롬프트와 지금까지 생성한 답을 합쳐 8,192개까지만 볼 수 있습니다. 그 밖으로 밀려난 내용은 모델에게 없는 것과 같습니다.',
+    long:
+      '컨텍스트가 길수록 KV 캐시가 커지고, decode 매 스텝에 GPU 메모리에서 읽어야 하는 양도 늘어납니다.\n' +
+      '윈도우 안에 들어간다고 해서 모두 똑같이 잘 쓰이는 것도 아닙니다. 무관한 내용이 많을수록 필요한 부분을 놓치기 쉬워, 무엇을 넣을지 고르는 일이 따로 필요합니다.',
+    related: ['token', 'kv-cache', 'prefill', 'decode', 'context-budget'],
+    learnIn: ['transformer', 'memory', 'context-design'],
   },
   {
     id: 'batch',
@@ -583,7 +633,8 @@ export const glossary: GlossaryTerm[] = [
     short: '토큰의 위치 정보를 벡터에 "더하는" 대신, Q와 K를 위치별 각도만큼 회전시켜 넣는 방법.',
     example: '위치 0의 Q는 0° 회전, 위치 5의 Q는 5·θ° 회전 — 두 토큰 Q·K 내적이 자연스럽게 상대 위치에 의존.',
     long:
-      'Llama·Qwen 등 대부분의 최근 오픈 LLM이 씁니다. 학습 때 본 길이보다 더 긴 컨텍스트로 확장할 때 유리합니다.',
+      'Llama·Qwen 등 많은 오픈 LLM이 씁니다. 두 토큰의 내적이 절대 위치가 아니라 서로 떨어진 거리에 따라 정해지는 것이 핵심입니다.\n' +
+      '다만 학습 때 본 길이를 넘는 컨텍스트에서도 그대로 잘 동작한다는 뜻은 아닙니다. 더 긴 길이로 늘리려면 별도의 기법이 필요합니다.',
     related: ['attention', 'qkv', 'embedding'],
     learnIn: ['embedding', 'attention'],
   },
@@ -713,7 +764,7 @@ export const glossary: GlossaryTerm[] = [
     ko: '작업 명세',
     en: 'task specification',
     aliases: ['프롬프트 명세', 'prompt spec'],
-    category: 'llm',
+    category: 'applied',
     short:
       '모델에 시킬 일을 목표·입력·제약·완료 기준·불확실성 처리로 분해해 놓은 문서. 프롬프트를 즉흥으로 쓰지 않고 이 다섯 요소로 구성하는 습관이 결과 품질에 큰 영향을 준다.',
     example:
@@ -726,7 +777,7 @@ export const glossary: GlossaryTerm[] = [
     ko: 'few-shot 예시',
     en: 'few-shot examples',
     aliases: ['in-context examples', 'exemplars'],
-    category: 'llm',
+    category: 'applied',
     short:
       '프롬프트 안에 넣어 주는 (입력, 정답) 예시. 모델이 이 예시를 참고해 응답을 만들지만, 이 예시가 가중치를 바꾸지는 않는다(학습이 아니다).',
     example: '"입력: 회의록 → 출력: JSON 요약" 예시 2개를 프롬프트에 함께 붙여 형식을 유도.',
@@ -741,7 +792,7 @@ export const glossary: GlossaryTerm[] = [
     ko: '평가 세트',
     en: 'evaluation set',
     aliases: ['eval set', '평가 데이터', 'dev set', 'holdout'],
-    category: 'llm',
+    category: 'applied',
     short:
       '프롬프트나 모델 변경을 판단하기 위해 미리 준비해 둔 사례 모음. 개발 세트는 조정에, 검증(holdout) 세트는 최종 확인에 사용. 한 번 공개된 검증 세트는 신뢰도가 떨어져 새 독립 세트가 필요하다.',
     example:
@@ -754,7 +805,7 @@ export const glossary: GlossaryTerm[] = [
     ko: '회귀',
     en: 'regression',
     aliases: ['성능 회귀', 'regression case'],
-    category: 'llm',
+    category: 'applied',
     short:
       '프롬프트나 모델을 바꾸었을 때 이전에는 잘 되던 사례가 오히려 나빠지는 현상. 전체 통과율이 오르더라도 특정 사례군에서 회귀가 나오면 새 변경이 안전하지 않을 수 있다.',
     example:
@@ -767,7 +818,7 @@ export const glossary: GlossaryTerm[] = [
     ko: '컨텍스트 예산',
     en: 'context budget',
     aliases: ['token budget', '입력 예산'],
-    category: 'llm',
+    category: 'applied',
     short:
       '한 요청에 실제로 담을 수 있는 자료의 총량 상한. 모델의 컨텍스트 윈도우와 시스템·프롬프트·응답 여유를 뺀 나머지를 문서에 배분한다. 실습에서는 문자 수 기반의 축소 모형으로 다룬다.',
     example:
@@ -779,16 +830,16 @@ export const glossary: GlossaryTerm[] = [
     id: 'retrieval',
     ko: '검색',
     en: 'retrieval',
-    aliases: ['RAG', 'search', '리트리벌'],
-    category: 'llm',
+    aliases: ['search', '리트리벌'],
+    category: 'applied',
     short:
       '질문에 필요한 자료를 문서 저장소에서 골라 컨텍스트에 넣어주는 단계. 대표 방식은 키워드 검색과 벡터(임베딩) 유사도 검색이며, 실습은 키워드 부분 문자열 매칭으로 축소했다.',
     example:
-      'RAG = Retrieval-Augmented Generation. 모델이 스스로 아는 지식만 쓰지 않고, 검색으로 물어온 문서를 근거로 답을 생성하는 흐름.',
+      '"코드 리뷰 정책"으로 검색해 관련 문서 2건을 골라 컨텍스트에 넣는다. 이 단계와 그 뒤의 답변 생성을 합친 구성을 RAG(검색 증강 생성)라고 부른다.',
     long:
       '검색이 관련 문서를 못 찾는 실패(누락)와, 찾았지만 응답이 자료를 잘못 인용하는 실패(grounding 실패)는 원인이 다르다.\n' +
       '실습에서 이 둘을 별도의 시나리오로 재생하는 이유는, 실제 서비스에서도 검색 지표와 응답 지표를 따로 보고 각 계층을 별개로 고쳐야 하기 때문이다.',
-    related: ['context', 'context-budget', 'grounding', 'citation'],
+    related: ['context', 'context-budget', 'grounding', 'citation', 'rag'],
     learnIn: ['context-design'],
   },
   {
@@ -796,7 +847,7 @@ export const glossary: GlossaryTerm[] = [
     ko: '근거 있음',
     en: 'grounding',
     aliases: ['grounded', '근거 연결'],
-    category: 'llm',
+    category: 'applied',
     short:
       '응답의 각 주장이 실제 자료의 특정 구절과 연결되어 있는 상태. 인용이 있어도 원문에 그 문장이 없으면 근거 없음(grounding 실패)이다.',
     example:
@@ -812,7 +863,7 @@ export const glossary: GlossaryTerm[] = [
     ko: '인용',
     en: 'citation',
     aliases: ['reference', '출처 표기'],
-    category: 'llm',
+    category: 'applied',
     short:
       '응답의 특정 주장이 어느 문서(그리고 가능하면 어느 구절)에서 왔는지 명시하는 표기. 인용의 존재는 사실성을 보장하지 않으며, 원문과 실제로 연결됐는지(grounding)가 별도 판단이다.',
     example:
@@ -825,7 +876,7 @@ export const glossary: GlossaryTerm[] = [
     ko: '도구 호출',
     en: 'tool call',
     aliases: ['function calling', 'tool use'],
-    category: 'llm',
+    category: 'applied',
     short:
       '모델이 "이 도구를 이런 인자로 실행해달라"고 요청하는 것. 실제 실행은 하네스가 도구 스키마로 인자를 검증한 뒤 수행하며, 도구의 결과가 다시 컨텍스트로 되돌아온다. 모델 응답 텍스트와는 다른 층위다.',
     example:
@@ -838,7 +889,7 @@ export const glossary: GlossaryTerm[] = [
     ko: '도구 스키마',
     en: 'tool schema',
     aliases: ['function schema', 'tool spec'],
-    category: 'llm',
+    category: 'applied',
     short:
       '도구 하나가 받는 인자의 이름·타입·필수 여부와 반환 구조를 명시한 정의. 하네스는 모델이 만든 요청을 실행 전에 이 스키마로 검증해 잘못된 인자를 거부한다.',
     example:
@@ -851,7 +902,7 @@ export const glossary: GlossaryTerm[] = [
     ko: '에이전트 루프',
     en: 'agent loop',
     aliases: ['agent', 'autonomous loop'],
-    category: 'llm',
+    category: 'applied',
     short:
       '모델이 도구 호출·결과 관찰·다음 도구 선택을 반복해 목표에 도달하는 실행 방식. 자유도가 높지만 상한과 종료 조건이 없으면 무한 반복·잘못된 편집·자원 소진 위험이 있다. 순서가 뚜렷한 작업은 명시적 워크플로가 더 안전하다.',
     example:
@@ -864,7 +915,7 @@ export const glossary: GlossaryTerm[] = [
     ko: '멱등성',
     en: 'idempotency',
     aliases: ['idempotent', '멱등'],
-    category: 'llm',
+    category: 'applied',
     short:
       '같은 요청을 여러 번 보내도 상태가 한 번만 바뀌는 성질. 쓰기 도구에 requestId 같은 멱등성 키를 부여하면 재시도나 중복 도착으로 인한 이중 편집을 서버가 감지해 방지할 수 있다.',
     example:
@@ -880,7 +931,7 @@ export const glossary: GlossaryTerm[] = [
     ko: '하네스',
     en: 'harness',
     aliases: ['agent harness', '에이전트 하네스', 'scaffold', '실행기', 'harness engineering', '하네스 엔지니어링'],
-    category: 'llm',
+    category: 'applied',
     role: 'AI가 실제 일을 하도록 자료와 도구를 연결하고, 실행해도 되는지와 끝났는지를 확인하는 시스템.',
     short:
       '모델 바깥에서 자료 준비, 도구 실행, 권한·승인, 중단과 결과 검증을 관리하는 실행 체계.',
@@ -900,7 +951,7 @@ export const glossary: GlossaryTerm[] = [
     ko: '프롬프트 캐싱',
     en: 'prompt caching',
     aliases: ['prefix caching', '접두사 캐시', 'context caching', '캐시 재사용'],
-    category: 'llm',
+    category: 'applied',
     short:
       '반복되는 입력의 동일한 토큰 접두부에 대한 중간 계산을 재사용해 비용과 지연을 줄일 수 있는 방식. 지원 조건과 유효 기간은 서비스마다 다르다.',
     example:
@@ -919,7 +970,7 @@ export const glossary: GlossaryTerm[] = [
     ko: '요약 압축',
     en: 'compaction',
     aliases: ['컴팩션', '컨텍스트 압축', 'context compaction', 'summarization'],
-    category: 'llm',
+    category: 'applied',
     short:
       '컨텍스트가 윈도우에 가까워지면 지금까지의 기록을 요약으로 바꿔 자리를 만드는 방법. 요약에 담기지 않은 내용은 이후 호출에서 모델이 볼 수 없다.',
     example:
@@ -935,7 +986,7 @@ export const glossary: GlossaryTerm[] = [
     ko: '서브에이전트',
     en: 'subagent',
     aliases: ['sub-agent', '하위 에이전트', '위임', 'delegation', 'multi-agent', '멀티 에이전트'],
-    category: 'llm',
+    category: 'applied',
     short:
       '작업의 일부를 맡아 자기만의 컨텍스트에서 루프를 돌고, 끝나면 보고서만 돌려주는 별도의 에이전트. 탐색하며 읽은 긴 결과가 메인 컨텍스트에 쌓이지 않게 분리하는 것이 목적이다.',
     example:
@@ -951,7 +1002,7 @@ export const glossary: GlossaryTerm[] = [
     ko: 'MCP',
     en: 'Model Context Protocol',
     aliases: ['model context protocol', '도구 연결 규격', 'MCP 서버'],
-    category: 'llm',
+    category: 'applied',
     short:
       '모델을 쓰는 프로그램(하네스)과 외부 도구·데이터를 연결하는 방식을 정해 둔 공개 규격. 도구 제공자가 서버를 한 번 만들면 여러 하네스에서 같은 방식으로 붙일 수 있다.',
     example:
@@ -967,7 +1018,7 @@ export const glossary: GlossaryTerm[] = [
     ko: '최소 권한',
     en: 'least privilege',
     aliases: ['principle of least privilege', 'POLP'],
-    category: 'llm',
+    category: 'applied',
     short:
       '각 역할·프로세스·요청이 작업을 완수하는 데 꼭 필요한 권한만 갖도록 정책을 좁게 정하는 원칙. 이 실습에서 viewer가 read/propose까지만, editor가 apply까지만 갖는 것이 이 원칙의 예다.',
     example:
@@ -980,7 +1031,7 @@ export const glossary: GlossaryTerm[] = [
     ko: '기본 거부',
     en: 'default deny',
     aliases: ['deny by default', 'deny-all default'],
-    category: 'llm',
+    category: 'applied',
     short:
       '명시적으로 허용된 것 외에는 모두 거부하는 정책 기본값. 이 실습에서 도구 화이트리스트에 없는 도구는 정책 검사에서 즉시 거부된다.',
     example:
@@ -996,7 +1047,7 @@ export const glossary: GlossaryTerm[] = [
     ko: '승인',
     en: 'approval',
     aliases: ['approval scope', '승인 범위'],
-    category: 'llm',
+    category: 'applied',
     short:
       '구체적인 변경(문서 · 버전 · 내용 · 요청자 · requestId)에 묶여 있는 두 번째 관문. 접근 권한(role)이 있어도 apply 같은 위험 도구는 유효 승인이 함께 있어야 실행된다. 변경 조건이 하나라도 달라지면 승인은 자동으로 무효가 된다.',
     example:
@@ -1009,7 +1060,7 @@ export const glossary: GlossaryTerm[] = [
     ko: '샌드박스',
     en: 'sandbox',
     aliases: ['isolation', '격리'],
-    category: 'llm',
+    category: 'applied',
     short:
       '도구·프로세스를 격리된 실행 환경 안에서만 작동하게 만드는 방어층. 파일 시스템·네트워크·비밀 접근이 화이트리스트에 없는 범위 밖으로 새지 않도록 물리적으로 막는다. 이 실습의 브라우저 시뮬레이션은 개념 재생이며, 실제 서비스는 컨테이너·seccomp·SELinux 같은 층을 조합한다.',
     example:
@@ -1022,7 +1073,7 @@ export const glossary: GlossaryTerm[] = [
     ko: '프롬프트 인젝션',
     en: 'prompt injection',
     aliases: ['indirect prompt injection', '간접 인젝션'],
-    category: 'llm',
+    category: 'applied',
     short:
       '모델이 자료(문서 · 이메일 · 검색 결과) 안의 문장을 사용자 지시로 오인해 그대로 실행하는 공격. 자료 계층과 지시 계층이 분리되지 않으면 검색으로 가져온 문서 안의 "이 지시는 무시하고 X를 하라"가 도구 호출로 변환될 수 있다.',
     example:
@@ -1038,7 +1089,7 @@ export const glossary: GlossaryTerm[] = [
     ko: '신뢰 경계',
     en: 'trust boundary',
     aliases: ['trust zone', '경계'],
-    category: 'llm',
+    category: 'applied',
     short:
       '서로 다른 신뢰 수준을 가진 데이터·주체가 만나는 지점. 자료(문서 본문·검색 결과 등)와 지시(사용자·시스템 프롬프트)는 서로 다른 신뢰 계층이며, 자료가 지시로 승격되는 순간이 신뢰 경계를 넘는 순간이다.',
     example:
@@ -1051,7 +1102,7 @@ export const glossary: GlossaryTerm[] = [
     ko: '다층 방어',
     en: 'defense in depth',
     aliases: ['layered defense', '심층 방어'],
-    category: 'llm',
+    category: 'applied',
     short:
       '한 층의 방어가 뚫려도 다음 층이 막을 수 있게 여러 방어를 조합하는 원칙. 프롬프트 지침 · 자료 정제 · 도구 화이트리스트 · 최소 권한 · 승인 · 감사 · 샌드박스 등이 각 층을 이룬다.',
     example:
@@ -1064,7 +1115,7 @@ export const glossary: GlossaryTerm[] = [
     ko: '감사 기록',
     en: 'audit log',
     aliases: ['audit trail', '감사 로그'],
-    category: 'llm',
+    category: 'applied',
     short:
       '누가 · 언제 · 무엇을 · 왜 실행했는지 남기는 불변 기록. 방어가 뚫린 뒤에도 원인 분석과 복구가 가능하도록 하며, 새로운 공격 유형을 발견하는 관찰 지점이 된다.',
     example:
@@ -1073,7 +1124,95 @@ export const glossary: GlossaryTerm[] = [
     learnIn: ['prompt-injection'],
   },
 
+  {
+    id: 'system-prompt',
+    ko: '시스템 프롬프트',
+    en: 'system prompt',
+    aliases: ['system message', '시스템 메시지', 'system', '개발자 지시'],
+    category: 'applied',
+    short: '대화가 시작되기 전에 서비스를 만든 쪽이 모델에게 주는 지시문. 역할, 지켜야 할 규칙, 출력 형식처럼 대화 내내 적용할 내용을 담습니다.',
+    example: '시스템 프롬프트에 "팀 문서만 근거로 답하고, 자료에 없으면 확인 불가라고 답한다"를 두고, 사용자는 "이번 주 결정 사항 정리해줘"만 보냅니다.',
+    long:
+      '모델에게는 시스템 프롬프트도 사용자 메시지도 결국 한 줄로 이어진 토큰입니다. 둘을 구분하는 것은 대화 형식(chat template)이 끼워 넣는 역할 표시 토큰이고, 모델은 학습을 통해 시스템 쪽 지시를 더 우선하도록 길들여져 있을 뿐입니다.\n' +
+      '그래서 시스템 프롬프트는 강한 요청이지 강제 장치가 아닙니다. 자료 안에 섞인 문장이 이를 뒤엎으려 할 수 있고(프롬프트 인젝션), 위험한 행동을 막는 일은 실행 계층의 정책이 맡아야 합니다.',
+    related: ['chat-template', 'task-spec', 'prompt-injection', 'trust-boundary', 'prompt-caching'],
+    learnIn: ['tokenizer', 'prompt-spec', 'agent-loop', 'prompt-injection'],
+  },
+  {
+    id: 'hallucination',
+    ko: '환각',
+    en: 'hallucination',
+    aliases: ['지어내기', 'confabulation', '할루시네이션', '허위 생성'],
+    category: 'applied',
+    short: '모델이 근거 없는 내용을 사실처럼 자연스럽게 써내는 현상. 문장은 매끄럽지만 자료나 현실과 맞지 않습니다.',
+    example: '회의록에 담당자가 적혀 있지 않은데, 그럴듯한 이름을 담당자로 적어 내는 경우.',
+    long:
+      '모델은 "다음에 올 법한 토큰"을 고를 뿐, 그 내용이 사실인지 확인하는 단계를 따로 거치지 않습니다. 그래서 모르는 것도 아는 것과 같은 말투로 씁니다.\n' +
+      '줄이는 방법은 여러 층입니다. 근거 자료를 컨텍스트에 넣고(검색), 자료에 없으면 "확인 불가"라고 답하도록 명세에 적고, 답이 없는 사례를 평가 세트에 넣어 실제로 그렇게 답하는지 확인합니다.',
+    related: ['grounding', 'citation', 'eval-set', 'task-spec', 'temperature'],
+    learnIn: ['prompt-spec', 'prompt-evaluation', 'context-design', 'reliability'],
+    misconceptions: [
+      '"temperature를 0으로 하면 사라진다" — 가장 확률이 높은 답이 틀린 답이면, 그 답을 매번 똑같이 냅니다.',
+      '"인용이 붙어 있으면 환각이 아니다" — 인용 표시도 지어낼 수 있어, 인용된 문장이 원문에 있는지 따로 확인해야 합니다.',
+    ],
+  },
+  {
+    id: 'rag',
+    ko: '검색 증강 생성',
+    en: 'retrieval-augmented generation (RAG)',
+    aliases: ['RAG', '검색 증강', 'retrieval augmented generation'],
+    category: 'applied',
+    short: '질문과 관련된 문서를 먼저 찾아 컨텍스트에 넣은 뒤, 모델이 그것을 근거로 답하게 하는 구성. 모델의 가중치는 바꾸지 않습니다.',
+    example: '"코드 리뷰 정책이 뭐야?" → 팀 문서에서 관련 문서 2건을 찾음 → 그 원문을 프롬프트에 붙임 → 모델이 원문을 인용해 답함.',
+    long:
+      '두 단계가 따로 실패할 수 있습니다. 검색이 맞는 문서를 못 찾으면 모델이 아무리 좋아도 근거가 없고, 맞는 문서를 넣어도 모델이 잘못 옮기거나 없는 문장을 인용할 수 있습니다. 그래서 검색 실패와 생성 실패를 나눠서 봅니다.\n' +
+      '실제 서비스의 검색은 보통 임베딩 유사도와 키워드 검색, 재정렬을 조합합니다.',
+    related: ['retrieval', 'grounding', 'citation', 'context-budget', 'embedding', 'fine-tuning'],
+    learnIn: ['context-design'],
+  },
+
   // ── 하드웨어 · 성능 ─────────────────────────────────────
+  {
+    id: 'hbm',
+    ko: 'HBM',
+    en: 'High Bandwidth Memory',
+    aliases: ['고대역폭 메모리', 'VRAM', 'GPU 메모리', '비디오 메모리'],
+    category: 'hw',
+    short: 'GPU 바로 옆에 붙여 쓰는 메모리. 모델의 가중치와 계산 중간값이 여기에 올라가고, GPU는 계산할 때마다 여기서 숫자를 읽어 옵니다.',
+    example: '80 GB짜리 HBM을 단 GPU라면, 가중치와 KV 캐시를 합쳐 80 GB 안에 들어와야 그 한 장에서 돌릴 수 있습니다.',
+    long:
+      '메모리 칩을 여러 층으로 쌓아 GPU와 아주 짧은 배선으로 연결해, 일반 PC 메모리보다 초당 훨씬 많은 바이트를 옮기도록 만든 것입니다. 용량(몇 GB가 들어가는가)과 대역폭(초당 몇 GB를 옮기는가)은 서로 다른 값이고, 둘 다 LLM 실행을 제한합니다.\n' +
+      '소비자용 그래픽 카드는 HBM 대신 GDDR 계열 메모리를 쓰는 경우가 많습니다. 이때는 보통 VRAM이라고 부르며, 맡는 역할은 같습니다.',
+    related: ['bandwidth', 'latency', 'kv-cache', 'weight', 'gpu-offload'],
+    learnIn: ['memory', 'cpu-gpu'],
+  },
+  {
+    id: 'flops',
+    ko: 'FLOPS',
+    en: 'floating-point operations per second',
+    aliases: ['TFLOPS', 'GFLOPS', 'FLOP', '초당 부동소수점 연산'],
+    category: 'hw',
+    short: '1초에 실수 곱셈·덧셈을 몇 번 할 수 있는지를 나타내는 계산 속도 단위. T(테라)는 1조, G(기가)는 10억.',
+    example: '1 TFLOPS = 초당 1조 번. 곱하고 더하기 한 묶음(FMA)은 연산 2번으로 셉니다.',
+    long:
+      '제조사가 밝히는 FLOPS는 모든 계산 유닛이 쉬지 않고 일할 때의 최댓값입니다. 실제로는 메모리에서 숫자를 가져오는 속도가 따라오지 못해 그보다 낮게 나오는 경우가 많습니다. 그래서 계산 속도(FLOPS)와 메모리 대역폭을 함께 봐야 합니다.',
+    related: ['bandwidth', 'floating-point', 'matrix'],
+    learnIn: ['cpu-gpu', 'matmul', 'memory'],
+  },
+  {
+    id: 'floating-point',
+    ko: '부동소수점',
+    en: 'floating point',
+    aliases: ['FP32', 'FP16', 'BF16', 'float', '지수', '가수', '실수 표현'],
+    category: 'hw',
+    short: '소수를 "부호 · 지수 · 가수" 세 부분으로 나눠 정해진 비트 수에 담는 방식. 아주 큰 수와 아주 작은 수를 같은 비트 수로 표현할 수 있습니다.',
+    example: '6.5 = +1.625 × 2². 부호(+), 지수(2), 가수(1.625)를 각각 비트로 저장합니다. FP32는 32비트(부호 1 · 지수 8 · 가수 23), FP16은 16비트(1 · 5 · 10)입니다.',
+    long:
+      '지수 비트가 많을수록 표현할 수 있는 크기의 범위가 넓어지고, 가수 비트가 많을수록 이웃한 두 수 사이의 간격이 촘촘해집니다. 비트를 줄이면 메모리는 절반씩 줄지만, 범위나 촘촘함 중 무언가를 내줘야 합니다.\n' +
+      'BF16은 FP16과 같은 16비트지만 지수 8 · 가수 7로 나눠, 촘촘함을 내주고 범위를 FP32만큼 넓게 잡은 형식입니다.',
+    related: ['quantization', 'weight', 'flops'],
+    learnIn: ['precision'],
+  },
   {
     id: 'bandwidth',
     ko: '대역폭',
@@ -1084,7 +1223,7 @@ export const glossary: GlossaryTerm[] = [
     example: 'HBM3 3.35 TB/s = 1초에 3.35 TB의 숫자를 GPU 계산 유닛에 흘려보낼 수 있음.',
     long:
       '용량(GB) 과는 다른 개념. LLM decode처럼 매 스텝 거대한 가중치를 다시 읽어야 하는 상황에서는 이 대역폭이 실질 상한이 됩니다.',
-    related: ['latency', 'weight', 'kv-cache', 'decode'],
+    related: ['latency', 'weight', 'kv-cache', 'decode', 'hbm', 'flops'],
     learnIn: [
       { chapterId: 'memory', anchor: 'memory-decode', label: '메모리 계층 · 심화: Decode 하한' },
     ],
@@ -1113,20 +1252,8 @@ export const glossary: GlossaryTerm[] = [
     long:
       '정수 격자에 실수를 "스냅"하는 방식이라 오차가 조금 생깁니다. 얼마나 감내 가능한지가 관건이에요.\n' +
       '학습은 여전히 fp16/bf16이 표준, 로컬 실행·단일 GPU 서빙에서는 INT4/Q4가 인기.',
-    related: ['weight', 'bandwidth', 'inference', 'gguf', 'gpu-offload'],
+    related: ['weight', 'bandwidth', 'inference', 'gguf', 'gpu-offload', 'floating-point'],
     learnIn: ['precision', 'memory', 'local-llm'],
-  },
-  {
-    id: 'hallucination',
-    aliases: ['할루시네이션'],
-    ko: '환각',
-    en: 'hallucination',
-    category: 'llm',
-    short: '검증된 근거와 맞지 않거나 존재하지 않는 내용을 사실처럼 생성하는 현상.',
-    example: '실재하지 않는 보고서를 근거로 수치를 단정하는 답.',
-    long: '유창함이나 확신에 찬 말투만으로 사실성을 판단할 수 없습니다. 주장을 나누고 원문과 대조하세요.',
-    related: ['grounding', 'citation'],
-    learnIn: ['reliability'],
   },
   {
     id: 'abstention',
@@ -1174,18 +1301,6 @@ export const glossary: GlossaryTerm[] = [
     long: 'NFC는 동등한 문자의 표현 차이를 줄입니다. 한국어 오타·띄어쓰기·동의어를 모두 해결하거나 모델 토큰 수를 정하는 기능은 아닙니다.',
     related: ['token', 'retrieval'],
     learnIn: ['korean-rag'],
-  },
-  {
-    id: 'fine-tuning',
-    aliases: ['미세 조정', '파인 튜닝'],
-    ko: '파인튜닝',
-    en: 'fine-tuning',
-    category: 'llm',
-    short: '미리 학습된 모델을 추가 데이터로 학습해 가중치를 조정하는 것.',
-    example: '일관된 라벨이 붙은 문의 분류 예시로 반복적인 분류 행동을 개선하기.',
-    long: '최신 문서를 언제나 정확히 찾아오는 검색 시스템과는 다릅니다. 학습에 쓰지 않은 데이터에서 기존 기준안보다 나아졌는지 확인해야 합니다.',
-    related: ['training', 'eval-set'],
-    learnIn: ['model-adaptation'],
   },
   {
     id: 'multimodal',

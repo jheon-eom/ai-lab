@@ -14,6 +14,16 @@ export type QuizQuestion = {
   review?: { label: string; href: string }
 }
 
+/** 보기 순서를 섞는다. 반환값은 "화면 위치 → 원래 보기 인덱스". */
+function shuffledOrder(length: number): number[] {
+  const order = Array.from({ length }, (_, i) => i)
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[order[i], order[j]] = [order[j], order[i]]
+  }
+  return order
+}
+
 type Props = {
   chapterId: string
   title?: string
@@ -24,6 +34,12 @@ type Props = {
  * 챕터 하단에 두는 짧은 확인 문제 카드. 모든 문항을 맞추면 이 챕터를
  * "확인 문제 통과(understood)"로 표시하고 진행 상태를 저장한다. 스크롤에 의한
  * "방문(visited)"과는 별도의 신호로 관리한다.
+ *
+ * 보기 위치로 정답을 맞히지 못하게 두 가지를 한다.
+ *  - 보기 순서는 열 때마다, 그리고 다시 풀 때마다 섞는다. (선택값은 원래 인덱스로 저장하고,
+ *    라디오의 `value`에도 원래 인덱스를 둔다.)
+ *  - 틀린 문항은 정답과 해설을 바로 보여 주지 않고 관련 설명 링크만 준다.
+ *    학습자가 "정답과 해설 보기"를 직접 눌렀을 때만 공개한다.
  */
 export function Quiz({ chapterId, title = '확인 문제', questions }: Props) {
   const signature = JSON.stringify(questions)
@@ -33,6 +49,10 @@ export function Quiz({ chapterId, title = '확인 문제', questions }: Props) {
   const [draftSaved, setDraftSaved] = useState(true)
   const [progressSaved, setProgressSaved] = useState(() => hasUnderstoodRecord(chapterId))
   const [reviewing, setReviewing] = useState<number | null>(null)
+  const [orders, setOrders] = useState<number[][]>(
+    () => draft?.orders ?? questions.map((q) => shuffledOrder(q.options.length)),
+  )
+  const [revealed, setRevealed] = useState(() => draft?.checked === true && draft.revealed === true)
   const rootRef = useRef<HTMLElement>(null)
 
   const focusQuestion = (index: number) => {
@@ -50,11 +70,28 @@ export function Quiz({ chapterId, title = '확인 문제', questions }: Props) {
   )
   const allCorrect = correctness.every(Boolean)
 
-  const updateAttempt = (nextAnswers: number[], nextChecked: boolean) => {
+  const updateAttempt = (
+    nextAnswers: number[],
+    nextChecked: boolean,
+    nextOrders = orders,
+    nextRevealed = nextChecked && revealed,
+  ) => {
     setAnswers(nextAnswers)
     setChecked(nextChecked)
-    setDraftSaved(writeQuizDraft(chapterId, { signature, answers: nextAnswers, checked: nextChecked }))
+    setOrders(nextOrders)
+    setRevealed(nextRevealed)
+    setDraftSaved(
+      writeQuizDraft(chapterId, {
+        signature,
+        answers: nextAnswers,
+        checked: nextChecked,
+        orders: nextOrders,
+        revealed: nextRevealed,
+      }),
+    )
   }
+  // A new attempt gets a new option order and hides answers again.
+  const freshOrders = () => questions.map((q) => shuffledOrder(q.options.length))
 
   useEffect(() => {
     const clear = () => {
@@ -62,6 +99,8 @@ export function Quiz({ chapterId, title = '확인 문제', questions }: Props) {
       setChecked(false)
       setReviewing(null)
       setProgressSaved(false)
+      setOrders(questions.map((q) => shuffledOrder(q.options.length)))
+      setRevealed(false)
     }
     window.addEventListener(PROGRESS_RESET_EVENT, clear)
     return () => window.removeEventListener(PROGRESS_RESET_EVENT, clear)
@@ -73,14 +112,14 @@ export function Quiz({ chapterId, title = '확인 문제', questions }: Props) {
   }
 
   const reset = () => {
-    updateAttempt(questions.map(() => -1), false)
+    updateAttempt(questions.map(() => -1), false, freshOrders())
     setReviewing(null)
     focusQuestion(0)
   }
 
   const retryMistakes = () => {
     const firstWrong = correctness.findIndex(correct => !correct)
-    updateAttempt(answers.map((answer, index) => correctness[index] ? answer : -1), false)
+    updateAttempt(answers.map((answer, index) => correctness[index] ? answer : -1), false, freshOrders())
     setReviewing(null)
     focusQuestion(firstWrong)
   }
@@ -106,7 +145,7 @@ export function Quiz({ chapterId, title = '확인 문제', questions }: Props) {
     <section className="section quiz-section" ref={rootRef}>
       <h2>{title}</h2>
       <div className="dim" style={{ fontSize: 13, marginBottom: 10 }}>
-        배운 내용을 확인해 보세요. 모두 맞히면 이 장의 이해 기록이 저장돼요.
+        배운 내용을 확인해 보세요. 모두 맞히면 이 장의 이해 기록이 저장돼요. 보기 순서는 풀 때마다 바뀝니다.
       </div>
       <p className="quiz-draft-note" role="status">
         {draftSaved ? '선택한 답과 채점 결과는 이 탭에서 유지돼요. 다른 장이나 사전을 보고 돌아와도 이어서 풀 수 있어요.' : '이 브라우저에서는 답을 임시 저장할 수 없어요. 페이지를 떠나거나 새로고침하면 선택한 답이 사라질 수 있어요.'}
@@ -114,10 +153,13 @@ export function Quiz({ chapterId, title = '확인 문제', questions }: Props) {
       <div
         className="card padded"
         style={{
-          borderColor: checked ? (allCorrect ? 'var(--accent-dim)' : '#f2af5555') : 'var(--border)',
+          borderColor: checked ? (allCorrect ? 'var(--accent-dim)' : '#ff7a4555') : 'var(--border)',
         }}
       >
-        {questions.map((q, qi) => (
+        {questions.map((q, qi) => {
+          // 맞힌 문항, 또는 학습자가 공개를 요청한 뒤에만 정답 표시와 해설을 보여 준다.
+          const showAnswer = checked && (correctness[qi] || revealed)
+          return (
           <fieldset key={qi} className="quiz-question" tabIndex={-1}>
             <legend>
               <span className="mono mute" style={{ marginRight: 8 }}>
@@ -126,13 +168,14 @@ export function Quiz({ chapterId, title = '확인 문제', questions }: Props) {
               {q.q}
             </legend>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              {q.options.map((opt, oi) => {
+              {(orders[qi] ?? q.options.map((_, i) => i)).map((oi) => {
+                const opt = q.options[oi]
                 const selected = answers[qi] === oi
                 const isCorrect = q.answer === oi
                 const state = checked
-                  ? isCorrect
+                  ? isCorrect && showAnswer
                     ? 'correct'
-                    : selected
+                    : selected && !isCorrect
                       ? 'wrong'
                       : 'idle'
                   : selected
@@ -168,6 +211,7 @@ export function Quiz({ chapterId, title = '확인 문제', questions }: Props) {
                     <input
                       type="radio"
                       name={`${chapterId}-q${qi}`}
+                      value={oi}
                       checked={selected}
                       disabled={checked}
                       onChange={() => {
@@ -177,12 +221,12 @@ export function Quiz({ chapterId, title = '확인 문제', questions }: Props) {
                       }}
                     />
                     <span className="quiz-option-label">{opt}</span>
-                    {checked && isCorrect && (
+                    {state === 'correct' && (
                       <span className="mono accent" style={{ marginLeft: 'auto', fontSize: 11 }}>
                         정답
                       </span>
                     )}
-                    {checked && selected && !isCorrect && (
+                    {state === 'wrong' && (
                       <span
                         className="mono"
                         style={{ marginLeft: 'auto', color: 'var(--danger)', fontSize: 11 }}
@@ -196,8 +240,17 @@ export function Quiz({ chapterId, title = '확인 문제', questions }: Props) {
             </div>
             {checked && (
               <div className="quiz-explanation">
-                <b style={{ color: correctness[qi] ? 'var(--accent)' : 'var(--warn)' }}>해설</b>:{' '}
-                {q.explain}
+                {showAnswer ? (
+                  <>
+                    <b style={{ color: correctness[qi] ? 'var(--accent)' : 'var(--warn)' }}>해설</b>:{' '}
+                    {q.explain}
+                  </>
+                ) : (
+                  <span>
+                    <b style={{ color: 'var(--warn)' }}>다시 생각해 보세요.</b> 정답은 아직 보여 주지 않습니다.
+                    {q.review ? ' 아래 설명을 다시 읽고 풀어 보세요.' : ''}
+                  </span>
+                )}
                 {!correctness[qi] && q.review && (
                   <div>
                     <button
@@ -212,7 +265,8 @@ export function Quiz({ chapterId, title = '확인 문제', questions }: Props) {
               </div>
             )}
           </fieldset>
-        ))}
+          )
+        })}
 
         <div className="hstack quiz-actions" style={{ marginTop: 18 }} aria-live="polite">
           {!checked && (
@@ -232,12 +286,15 @@ export function Quiz({ chapterId, title = '확인 문제', questions }: Props) {
               {allCorrect ? (
                 <span className="chip accent">★ 확인 문제 통과 {progressSaved ? '(진행 상태에 저장됨)' : '(기록 저장 실패)'}</span>
               ) : (
-                <span className="chip" style={{ color: 'var(--warn)', borderColor: '#f2af5555' }}>
-                  {correctness.filter(Boolean).length} / {questions.length} 정답 · 해설을 보고 다시
+                <span className="chip" style={{ color: 'var(--warn)', borderColor: '#ff7a4555' }}>
+                  {correctness.filter(Boolean).length} / {questions.length} 정답 · 관련 설명을 보고 다시
                   시도
                 </span>
               )}
               {!allCorrect && <button className="primary" onClick={retryMistakes}>틀린 문제만 다시 풀기</button>}
+              {!allCorrect && !revealed && (
+                <button type="button" onClick={() => updateAttempt(answers, checked, orders, true)}>정답과 해설 보기</button>
+              )}
               <button onClick={reset}>다시 풀기</button>
               {allCorrect && progressSaved === false && <button type="button" onClick={() => setProgressSaved(persistUnderstood(chapterId))}>통과 기록 다시 저장</button>}
             </>

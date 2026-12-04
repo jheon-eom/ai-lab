@@ -20,7 +20,7 @@ type Props = {
   activeTermId?: string
 }
 
-const CATEGORY_ORDER: GlossaryCategory[] = ['math', 'nn', 'llm', 'hw']
+const CATEGORY_ORDER: GlossaryCategory[] = ['math', 'nn', 'llm', 'applied', 'hw']
 
 /**
  * 독립 용어 사전 페이지. 사이드바의 "용어 사전" 진입점에서 열린다.

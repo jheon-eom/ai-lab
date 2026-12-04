@@ -67,8 +67,8 @@ export function NeuronChapter() {
       <section id="weight-flow" className="section">
         <h2>문장에서 확률까지 · 가중치는 어디에 있나</h2>
         <p>
-          LLM은 다음과 같은 여섯 단계를 거쳐 답을 만듭니다. <Term id="weight">가중치</Term>는 사람 눈에 보이지 않는 04단계
-          "여러 층의 계산" 안에 있고, 그 조합이 다음 토큰 후보의 점수와 확률을 정합니다.
+          LLM은 다음과 같은 여섯 단계를 거쳐 답을 만듭니다. <Term id="weight">가중치</Term>의 대부분은 사람 눈에 보이지 않는 04단계
+          "여러 층의 계산" 안에 있고(03단계의 임베딩 표와 05단계의 출력층도 학습된 가중치입니다), 그 조합이 다음 토큰 후보의 점수와 확률을 정합니다.
           음향 믹서를 떠올리면 편합니다. 입력은 들어오는 신호, 가중치는 손잡이들의 배치, 확률은 마지막에 나오는 소리입니다.
           다만 실제 가중치에는 "보컬", "저음"처럼 사람이 알아볼 이름이 붙어 있지 않고, 음수도 얼마든지 있습니다.
         </p>
@@ -80,7 +80,14 @@ export function NeuronChapter() {
         <p>
           문장을 바꾸거나 가중치를 움직여 보세요. 다음 단어의 확률이 어떻게 달라지는지 확인할 수 있어요.
         </p>
+        <div className="callout">
+          <b>먼저 예측해 보세요.</b> 가중치는 그대로 두고 입력만 "고양이가"에서 "선수가"로 바꾸면, 1위 후보는 그대로일까요, 바뀔까요?
+        </div>
         <WeightLab />
+        <p className="dim" style={{ fontSize: 13, marginTop: 12 }}>
+          <b>예측의 답.</b> 1위가 "잤어요"(약 60%)에서 "달렸어요"(약 65%)로 바뀝니다 — 가중치 숫자는 하나도 달라지지 않았는데도요.
+          입력이 바뀌면 활성값이 새로 계산되고, 그 결과로 확률이 달라집니다.
+        </p>
       </section>
 
       <section id="neuron-nonlinear" className="section">
@@ -136,7 +143,7 @@ h1 = σ(W1 @ x + b1)  # 확장 (in → k·in,  k는 모델별. 예전엔 4)
 h2 = W2 @ h1 + b2    # 축소 (k·in → in)`}</pre>
           <div className="callout">
             <b>실제 LLM MLP는 조금 다릅니다.</b> Llama, Mistral, Qwen 같은 최근 오픈 LLM은 대체로 <b>bias 없는 SwiGLU</b>를 씁니다.
-            두 개의 확장 행렬(<span className="mono">W_gate</span>, <span className="mono">W_up</span>)을 곱해 하나는 SiLU를 통과시키고 다른 하나와 곱한 뒤,
+            입력에 두 확장 행렬(<span className="mono">W_gate</span>, <span className="mono">W_up</span>)을 각각 곱해, 한쪽은 SiLU를 통과시킨 뒤 다른 쪽과 원소별로 곱하고,
             <span className="mono"> W_down</span>으로 다시 축소하는 세 행렬 구조예요.
             <b> bias 파라미터는 아예 없습니다</b>(성능·안정성상 크게 중요하지 않아서 뺀 경우가 많습니다). 자세한 구조는 MLP 장에서 다룹니다.
           </div>
@@ -149,10 +156,10 @@ h2 = W2 @ h1 + b2    # 축소 (k·in → in)`}</pre>
           {
             q: '뉴런 하나의 식 y = σ(Wx + b)에서 W와 b의 역할을 가장 정확하게 설명한 것은?',
             options: [
-              'W는 입력, b는 출력',
+              'W는 층에 들어오는 입력값이고, b는 활성화 함수를 거친 뒤의 출력값이다',
               'W(가중치)는 각 입력을 얼마나 크게 반영할지, b(편향)는 합계에 더하는 기본값. 둘 다 학습으로 조정되는 파라미터',
-              'W와 b는 항상 0',
-              'W는 데이터의 이름, b는 데이터의 값',
+              'W는 학습으로 정해지지만, b는 사람이 미리 정해 두는 고정 상수다',
+              'W는 입력이 바뀔 때마다 새로 계산되는 값이고, b만 파일에 저장된다',
             ],
             answer: 1,
             explain: 'W는 입력마다 곱하는 가중치, b는 합계에 더해 뉴런이 켜지는 기준을 옮기는 편향입니다. 메모리 계층 장에서 "메모리에 사는 가중치"가 바로 이 W들이에요.',
@@ -161,10 +168,10 @@ h2 = W2 @ h1 + b2    # 축소 (k·in → in)`}</pre>
           {
             q: '층을 여러 개 쌓기만 하고 사이에 비선형(σ)이 없으면?',
             options: [
-              '표현력이 층 수만큼 늘어난다',
+              '층을 쌓은 만큼 표현력은 늘지만, 학습 속도가 느려진다',
               '결국 한 번 곱하고 더한 것(W\'x + b\')과 같아져 층 수의 의미가 없어진다',
-              'GPU가 못 돌린다',
-              '메모리를 반만 쓴다',
+              '계산은 되지만 출력이 항상 0과 1 사이로 눌려 버린다',
+              '행렬 곱이 연달아 붙어 GPU에서 병렬로 계산할 수 없게 된다',
             ],
             answer: 1,
             explain: '곱하고 더하기를 여러 번 이어 붙여도 결과는 곱하고 더하기 한 번과 같습니다. ReLU/GELU/SiLU 같은 활성화 함수가 사이사이 있어야 층을 쌓는 의미가 생깁니다.',
@@ -173,10 +180,10 @@ h2 = W2 @ h1 + b2    # 축소 (k·in → in)`}</pre>
           {
             q: '여러 개의 뉴런을 한 층으로 묶는다는 것은 실제 계산에서 무엇과 같은가?',
             options: [
-              '순차 반복문',
-              '행렬 곱 h = σ(W @ x + b)',
-              '데이터베이스 조회',
-              'GPU를 통해 화면에 픽셀을 그리는 것',
+              '뉴런을 하나씩 차례로 계산해야만 하는 순차 반복문',
+              '입력 벡터에 행렬을 한 번 곱하는 것: h = σ(W @ x + b)',
+              '입력과 가장 비슷한 뉴런 하나를 골라내는 표 조회',
+              '뉴런들의 출력을 모두 더해 숫자 하나로 만드는 합산',
             ],
             answer: 1,
             explain: '한 층의 뉴런들은 같은 입력을 받고 가중치만 서로 다릅니다. 뉴런마다의 가중치를 한 줄씩 쌓으면 행렬 W가 되고, 층 전체가 행렬 곱 한 번이 됩니다. 그래서 GPU의 행렬 곱 회로가 이것을 그대로 처리합니다.',
@@ -185,10 +192,10 @@ h2 = W2 @ h1 + b2    # 축소 (k·in → in)`}</pre>
           {
             q: '사용자가 챗봇에 새 질문을 입력했습니다. 일반적인 추론 중에 무엇이 바뀔까요?',
             options: [
-              '가중치가 조금씩 바뀐다',
+              '가중치가 질문에 맞게 조금씩 바뀌고, 활성값은 그대로 유지된다',
               '가중치는 그대로이고, 그 질문에 대한 활성값이 새로 계산된다',
-              '가중치와 활성값이 함께 바뀐다',
-              '아무것도 바뀌지 않는다',
+              '가중치와 활성값이 함께 바뀌어, 다음 질문부터 답이 달라진다',
+              '둘 다 바뀌지 않고, 저장해 둔 답 가운데 하나를 꺼내 온다',
             ],
             answer: 1,
             explain:
@@ -198,10 +205,10 @@ h2 = W2 @ h1 + b2    # 축소 (k·in → in)`}</pre>
           {
             q: '같은 입력이더라도 가중치가 다르면 결과 확률이 달라질 수 있을까요?',
             options: [
-              '없다 · 확률은 입력만으로 정해진다',
-              '있다 · 층에서 입력을 조합하는 방식이 바뀌면 활성값과 확률도 함께 달라진다',
-              '있다 · 그러나 랜덤 샘플링이 바뀔 때만 그렇다',
-              '없다 · 가중치는 형식적인 이름일 뿐이다',
+              '없다 · 확률은 입력만으로 정해지고, 가중치는 계산 속도에만 영향을 준다',
+              '있다 · 입력을 조합하는 방식이 바뀌어 활성값과 확률이 함께 달라진다',
+              '있다 · 다만 가중치가 아니라 샘플링의 무작위성이 달라질 때만 그렇다',
+              '없다 · 가중치가 달라도 softmax가 확률을 다시 같은 값으로 맞춰 준다',
             ],
             answer: 1,
             explain:
@@ -211,10 +218,10 @@ h2 = W2 @ h1 + b2    # 축소 (k·in → in)`}</pre>
           {
             q: '"가중치 하나가 특정 지식 하나(예: 한국어 능력)를 전담한다"는 설명은 맞을까요?',
             options: [
-              '맞다 · 각 가중치에 이름이 붙어 있다',
-              '틀리다 · 개별 가중치는 여러 층의 다른 숫자들과 함께 모여야 하나의 능력·성향이 된다',
-              '맞다 · 학습이 끝난 뒤에는 하나의 가중치가 하나의 단어를 담당한다',
-              '틀리다 · 가중치는 실제로는 하나도 쓰이지 않는다',
+              '맞다 · 학습이 끝나면 가중치마다 담당하는 기능의 이름이 정해진다',
+              '틀리다 · 능력은 여러 층의 수많은 가중치가 함께 만들어 내는 결과다',
+              '맞다 · 다만 단어 하나가 아니라 문법 규칙 하나를 가중치 하나가 맡는다',
+              '틀리다 · 지식은 가중치가 아니라 추론 중의 활성값에만 저장된다',
             ],
             answer: 1,
             explain:
@@ -231,7 +238,7 @@ function NeuronDemo() {
   const [x, setX] = useState([0.5, -0.3, 0.8])
   const [w, setW] = useState([0.8, 0.4, -0.6])
   const [b, setB] = useState(0.1)
-  const [act, setAct] = useState<'ReLU' | 'GELU' | 'sigmoid' | 'tanh'>('GELU')
+  const [act, setAct] = useState<'ReLU' | 'GELU' | 'SiLU' | 'sigmoid' | 'tanh'>('GELU')
 
   const z = x[0] * w[0] + x[1] * w[1] + x[2] * w[2] + b
   const y = applyAct(act, z)
@@ -279,7 +286,7 @@ function NeuronDemo() {
             <div className="accent" style={{ fontSize: 16 }}>z = {z.toFixed(4)}</div>
             <div style={{ marginTop: 12 }}>
               <span className="dim">activation: </span>
-              {(['ReLU', 'GELU', 'sigmoid', 'tanh'] as const).map((a) => (
+              {(['ReLU', 'GELU', 'SiLU', 'sigmoid', 'tanh'] as const).map((a) => (
                 <button key={a} className={act === a ? 'primary' : ''} onClick={() => setAct(a)} style={{ marginRight: 6 }}>
                   {a}
                 </button>
@@ -317,6 +324,7 @@ function applyAct(a: string, z: number): number {
   if (a === 'ReLU') return Math.max(0, z)
   if (a === 'sigmoid') return 1 / (1 + Math.exp(-z))
   if (a === 'tanh') return Math.tanh(z)
+  if (a === 'SiLU') return z / (1 + Math.exp(-z)) // z · sigmoid(z)
   // GELU approx
   return 0.5 * z * (1 + Math.tanh(Math.sqrt(2 / Math.PI) * (z + 0.044715 * z ** 3)))
 }
@@ -431,9 +439,10 @@ function XorDecisionBoundary() {
     { x1: 1, x2: 0, cls: 1 },
   ]
 
-  // 단일 선형층: y = σ(w1·x1 + w2·x2 + b). 사전 구성된 값 (가장 좋게 배치해도 4개 중 2개까지만 분리 가능).
+  // 뉴런 한 개: y = σ(w1·x1 + w2·x2 + b). 사전 구성된 값.
+  // 직선 하나로는 XOR 4점 중 최대 3점까지만 맞는다 — 여기서는 경계 x1 + x2 = 0.5 (OR 모양)라 (1,1)만 틀린다.
   function linearPredict(x1: number, x2: number): number {
-    return sigmoid(6 * x1 - 6 * x2 + 0) // 대각선 경계 x1=x2 → (0,1) vs (1,0) 하나만 잘 분리
+    return sigmoid(6 * (x1 + x2) - 3)
   }
 
   // 2-은닉 유닛 MLP · 사전 구성된 가중치. 활성화 유무로 표현력 차이를 확인.
@@ -532,6 +541,7 @@ function XorDecisionBoundary() {
           <div style={{ fontSize: 15, fontWeight: 600 }}>결정 경계 — 선형 vs 비선형</div>
           <div className="dim" style={{ fontSize: 13 }}>
             같은 XOR 4점을 두 모형이 어떻게 나누는지 나란히 보세요. 파랑=클래스 0, 오렌지=클래스 1.
+            <b> 먼저 예측해 보세요.</b> 직선 하나로 네 점 중 몇 개까지 맞힐 수 있을까요?
           </div>
         </div>
         <label className="hstack" style={{ gap: 6, fontSize: 12 }}>
@@ -552,22 +562,23 @@ function XorDecisionBoundary() {
 
       <div className="grid-2" style={{ gap: 12 }}>
         {renderPanel(
-          '① 단일 선형층 · σ(Wx + b)',
+          '① 뉴런 한 개 · σ(Wx + b)',
           linearPredict,
-          '경계가 반드시 직선(하이퍼플레인)입니다. XOR의 대각선 두 점을 한 선으로 분리할 수 없어요.',
+          'σ는 단조 함수라 σ(z) ≥ 0.5는 z ≥ 0과 같습니다. 그래서 경계는 Wx + b = 0, 곧 직선 그대로예요. 어떤 직선을 골라도 네 점 중 최대 3점까지만 맞습니다(여기서는 (1,1)이 틀림).',
         )}
         {renderPanel(
           useActivation ? '② 2-은닉 MLP · ReLU 활성화 ON' : '② 2-은닉 MLP · 활성화 OFF (= 다시 선형)',
           (a, b) => mlpPredict(a, b, useActivation),
           useActivation
-            ? 'ReLU가 층을 진짜 두 층으로 만들어 곡선 경계를 그립니다. 4점 모두 분리 가능.'
-            : '활성화가 없으면 두 선형층의 합성이 다시 선형입니다. 결국 직선 경계 → XOR은 여전히 못 풀어요.',
+            ? 'ReLU가 층을 진짜 두 층으로 만들어 꺾인 경계(두 직선 사이의 띠)를 그립니다. 4점 모두 분리 가능.'
+            : '활성화가 없으면 두 선형층의 합성이 다시 선형입니다. 결국 직선 경계 하나 → ①과 마찬가지로 최대 3점(여기서는 (0,0)이 틀림).',
         )}
       </div>
 
       <div className="dim" style={{ fontSize: 12, marginTop: 10, lineHeight: 1.7 }}>
         <b>확인 문제.</b> 선을 여러 번 변환해도 이 네 점을 왜 분리하지 못하는가? →
-        선형 함수 여러 개의 합성은 다시 <b>하나의 선형 함수</b>이기 때문. 서로 다른 방향에서 오는 두 개의 판단을 <b>비선형 유닛</b>이 합쳐야 곡선(꺾이는 경계)이 만들어집니다.
+        선형 함수 여러 개의 합성은 다시 <b>하나의 선형 함수</b>이기 때문. 그래서 ①과 활성화를 끈 ②는 직선의 위치만 다를 뿐 둘 다 3 / 4에서 멈춥니다.
+        두 개의 판단을 <b>비선형 유닛</b>이 합쳐야 꺾이는 경계가 만들어져 4 / 4가 됩니다.
       </div>
     </div>
   )
@@ -580,6 +591,7 @@ function ActivationCurves() {
   const curves = [
     { name: 'ReLU', color: '#00ffb0', fn: (z: number) => Math.max(0, z) },
     { name: 'GELU', color: '#b8b2fc', fn: (z: number) => applyAct('GELU', z) },
+    { name: 'SiLU', color: '#88c1fe', fn: (z: number) => applyAct('SiLU', z) },
     { name: 'sigmoid', color: '#f2af55', fn: (z: number) => 1 / (1 + Math.exp(-z)) },
     { name: 'tanh', color: '#ff9fa9', fn: (z: number) => Math.tanh(z) },
   ]

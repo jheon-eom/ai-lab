@@ -5,6 +5,7 @@ import { ChapterHeader } from '../components/ChapterHeader'
 import { ChapterTerms } from '../components/ChapterTerms'
 import { LearningObjectives } from '../components/LearningObjectives'
 import { Quiz } from '../components/Quiz'
+import { Term } from '../components/Term'
 
 export function TransformerChapter() {
   return (
@@ -45,6 +46,12 @@ export function TransformerChapter() {
         <div className="card padded">
           <TransformerDiagram />
         </div>
+        <p className="dim" style={{ fontSize: 13, marginTop: 12 }}>
+          그림 속 낯선 이름 몇 개만 짚고 갑니다. <Term id="residual">residual</Term>은 서브층의 결과를 입력에 <b>더해 주는</b> 지름길이고,
+          LayerNorm은 벡터의 크기를 맞추는 <Term id="normalization">정규화</Term>입니다 — 둘 다 깊은 스택을 학습 가능하게 하는 장치로, 아래 심화에서 다룹니다.
+          마지막 Linear가 내는 어휘 크기만큼의 점수가 <Term id="logits">로짓</Term>, 이를 확률로 바꾸는 것이 <Term id="softmax">softmax</Term>입니다(13장).
+          위치 정보는 모델에 따라 임베딩에 더하기도 하고 attention 안에서 넣기도 합니다(10장).
+        </p>
       </section>
 
       <section id="transformer-sublayers" className="section">
@@ -84,14 +91,26 @@ export function TransformerChapter() {
         </p>
         <p>
           블록 하나의 파라미터 수는 대략 d × d에 비례합니다. 그래서 d가 2배면 블록 하나가 4배가 되고, 거기에 층 수가 곱해집니다.
-          모델 크기를 키우는 것은 주로 이 두 숫자입니다.
+          모델 크기를 키우는 것은 주로 이 두 숫자입니다. 어텐션 헤드 수는 d를 나눠 쓰는 방식이라, 헤드 수를 바꿔도 파라미터 수는 그대로입니다.
         </p>
+        <p>
+          조금 더 구체적으로 어림하면, 교과서 구조에서 블록 하나는 어텐션 4 × d × d와 FFN 8 × d × d를 합한 <b>약 12 × d × d개</b>입니다.
+          전체는 <b>층 수 × 12 × d × d</b>에 임베딩 표(어휘 수 × d)를 더한 값입니다.
+        </p>
+        <div className="callout">
+          <b>먼저 예측해 보세요.</b> GPT-2 Small(12층, d = 768)에 위 어림식 "층 수 × 12·d²"를 넣으면 실제 124M 가운데 얼마쯤이 나올까요?
+          아래 카드의 "어림" 값으로 확인해 보세요.
+        </div>
         <div className="grid-2">
           <ModelCard name="GPT-2 Small" layers={12} d={768} heads={12} params="124M" />
           <ModelCard name="GPT-3 175B" layers={96} d={12288} heads={96} params="175B" />
           <ModelCard name="Llama 3 8B" layers={32} d={4096} heads={32} params="8B" />
           <ModelCard name="Llama 3 70B" layers={80} d={8192} heads={64} params="70B" />
         </div>
+        <p className="dim" style={{ fontSize: 13, marginTop: 12 }}>
+          <b>예측의 답.</b> GPT-2 Small은 12 × 12 × 768² ≈ 85M이 나오고, 나머지 대부분은 임베딩 표(50,257 × 768 ≈ 39M)입니다 — 작은 모델일수록 임베딩 몫이 큽니다.
+          다른 카드에서 어림과 실제가 조금씩 다른 것도 임베딩 표와 구조 차이(FFN 폭, K·V 행렬 크기 등) 때문이에요.
+        </p>
       </section>
 
       <Quiz
@@ -112,10 +131,10 @@ export function TransformerChapter() {
           {
             q: '"attention"과 "컨텍스트 윈도우"의 관계로 가장 알맞은 것은?',
             options: [
-              '같은 말이다',
-              'attention이 컨텍스트 윈도우 크기를 정한다',
-              '컨텍스트 윈도우는 모델이 한 번에 볼 수 있는 최대 토큰 수이고, attention은 그 안에서 토큰을 섞는 연산이다',
-              '컨텍스트 윈도우가 클수록 attention이 필요없다',
+              '둘은 같은 것을 가리키는 말로, 모델이 한 번에 보는 토큰 범위를 뜻한다',
+              'attention 연산이 문장마다 컨텍스트 윈도우의 크기를 새로 정한다',
+              '컨텍스트 윈도우는 한 번에 볼 수 있는 최대 토큰 수, attention은 그 안에서 토큰 정보를 섞는 연산이다',
+              '컨텍스트 윈도우는 attention이 실제로 높은 점수를 준 토큰들의 개수를 뜻한다',
             ],
             answer: 2,
             explain: '윈도우는 상한, attention은 그 상한 안에서 매 스텝 정보를 섞는 연산입니다.',
@@ -124,13 +143,13 @@ export function TransformerChapter() {
           {
             q: 'Llama 3 70B(층 수 80, d_model 8192, 헤드 64)와 GPT-3 175B(층 96, d 12288, 헤드 96)를 비교했을 때, 파라미터 수 차이(약 2.5배)를 만드는 가장 큰 요인은?',
             options: [
-              '토크나이저 크기',
+              '어휘(vocab) 크기 차이로 생기는 임베딩 표의 증가',
               '층 수와 벡터 크기 d가 함께 커진 것 (블록 하나는 d × d에 비례하고, 거기에 층 수가 곱해짐)',
-              '학습 데이터의 언어 종류',
-              '어텐션 헤드 수 하나만',
+              '어텐션 헤드 수가 64개에서 96개로 늘어난 것',
+              '컨텍스트 윈도우(한 번에 보는 토큰 수)의 증가',
             ],
             answer: 1,
-            explain: '한 층의 가중치는 대략 O(d²)로 늘어나고, 층 수가 곱해집니다. d와 층 수가 함께 커지면 파라미터가 곱해서 뜁니다.',
+            explain: '한 층의 가중치는 대략 d²에 비례하고 층 수가 곱해집니다: (96 ÷ 80) × (12288 ÷ 8192)² = 1.2 × 2.25 = 2.7배로, 실제 차이와 비슷해요. 헤드 수는 d를 나눠 쓰는 방식이라 파라미터 수를 바꾸지 않습니다.',
             review: { label: '스케일 감각', href: 'transformer-scale' },
           },
         ]}
@@ -138,13 +157,13 @@ export function TransformerChapter() {
 
       <AdvancedSection
         title="왜 residual · normalize가 있나"
-        summary="깊은 스택을 학습 가능하게 만드는 두 장치. 학습 챕터 후에 오면 완벽히 이해됩니다."
-        prereq="학습·역전파 챕터를 통과하고 오면 '기울기 소실/폭발'이 자연스럽게 읽힙니다."
+        summary="깊은 스택을 학습 가능하게 만드는 두 장치. 앞의 학습 챕터(7b)에서 본 기울기 흐름을 떠올리며 읽으세요."
+        prereq="학습·역전파 챕터(7b)의 '여러 미분이 곱해진다'를 기억하면 '기울기 소실/폭발'이 자연스럽게 읽힙니다."
       >
         <section className="section">
           <p>
-            블록을 수십 번 쌓으면 <b>기울기가 사라지거나 폭발</b>합니다. 그래서 각 서브층 결과를 <b>원 입력에 더하고</b>(residual),
-            <b> LayerNorm</b>으로 스케일을 안정화합니다. 이 두 장치가 없으면 100층짜리 트랜스포머는 학습이 안 됩니다.
+            블록을 수십 번 쌓으면 <b>기울기가 사라지거나 폭발</b>합니다. 그래서 각 서브층 결과를 <b>원 입력에 더하고</b>(<Term id="residual">residual</Term>),
+            <b> LayerNorm</b> 같은 <Term id="normalization">정규화</Term>로 스케일을 안정화합니다. 이 두 장치가 없으면 100층짜리 트랜스포머는 학습이 안 됩니다.
           </p>
           <ResidualDiagram />
           <NormDemo />
@@ -159,9 +178,17 @@ export function TransformerChapter() {
         <section className="section">
           <p>
             트랜스포머 코드를 읽을 때 헷갈리는 대부분은 <b>텐서 shape</b>입니다. 아래 슬라이더로 값을 바꿔가며
-            한 층을 관통하는 shape 변화를 확인해 보세요.
+            한 층을 관통하는 shape 변화를 확인해 보세요. 표에 나오는 Q·K·V, 헤드, prefill/decode는 11장(어텐션)에서 다루는 이름입니다.
           </p>
+          <div className="callout">
+            <b>먼저 예측해 보세요.</b> 헤드 수 H를 8에서 16으로 올리면, 헤드를 다시 합친 뒤의 shape <span className="mono">[B, T, d_model]</span>은 달라질까요?
+            슬라이더를 옮겨 "concat heads" 행을 확인해 보세요.
+          </div>
           <TensorShapeTracker />
+          <p className="dim" style={{ fontSize: 13, marginTop: 12 }}>
+            <b>예측의 답.</b> 달라지지 않습니다. d_head만 절반(기본값에서 64 ÷ 8 = 8 → 64 ÷ 16 = 4)이 되고, 헤드를 합치면 다시 d_model = 64예요.
+            헤드 수가 파라미터 수를 바꾸지 않는 이유와 같습니다.
+          </p>
         </section>
       </AdvancedSection>
     </>
@@ -170,7 +197,7 @@ export function TransformerChapter() {
 
 function ResidualDiagram() {
   const W = 700
-  const H = 340
+  const H = 404
 
   return (
     <div className="card padded">
@@ -181,7 +208,7 @@ function ResidualDiagram() {
       </div>
 
       <div className="hscroll-inner diagram-scroll">
-        <svg role="img" aria-label="잔차 연결: 서브층의 출력을 원래 입력에 더하는 경로" viewBox={`0 0 ${W} ${H}`} style={{ minWidth: 600, width: '100%', maxWidth: 800 }}>
+        <svg role="img" aria-label="잔차 연결: 두 서브층 각각의 출력을 그 입력에 더하는 경로" viewBox={`0 0 ${W} ${H}`} style={{ minWidth: 600, width: '100%', maxWidth: 800 }}>
           <defs>
             <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
               <path d="M0,0 L10,5 L0,10 z" fill="#b6bfc4" />
@@ -203,7 +230,7 @@ function ResidualDiagram() {
   
           {/* skip connection (right side, curved) */}
           <path
-            d={`M ${W / 2} 82 C ${W - 60} 82, ${W - 60} 180, ${W / 2 + 66} 190`}
+            d={`M ${W / 2} 82 C ${W - 60} 82, ${W - 60} 210, ${W / 2 + 18} 210`}
             fill="none" stroke="#00ffb0" strokeWidth="2" strokeDasharray="6 4"
             markerEnd="url(#arrowAccent)"
           />
@@ -239,11 +266,11 @@ function ResidualDiagram() {
           {/* fork 2 */}
           <circle cx={W / 2} cy={242} r="4" fill="#b6bfc4" />
           <path
-            d={`M ${W / 2} 242 C 60 242, 60 320, ${W / 2 - 66} 320`}
+            d={`M ${W / 2} 242 C 60 242, 60 366, ${W / 2 - 18} 366`}
             fill="none" stroke="#00ffb0" strokeWidth="2" strokeDasharray="6 4"
             markerEnd="url(#arrowAccent)"
           />
-          <text x={40} y={286} fill="#00ffb0" fontSize="11" fontFamily="ui-monospace">
+          <text x={40} y={300} fill="#00ffb0" fontSize="11" fontFamily="ui-monospace">
             skip
           </text>
   
@@ -258,6 +285,13 @@ function ResidualDiagram() {
           <text x={W / 2} y={326} textAnchor="middle" fill="#bbaffd" fontSize="13" fontWeight="700">
             FFN (MLP)
           </text>
+
+          {/* add 2 */}
+          <line x1={W / 2} y1={336} x2={W / 2} y2={352} stroke="#b6bfc4" strokeWidth="1.5" />
+          <circle cx={W / 2} cy={366} r="14" fill="#040907" stroke="#00ffb0" strokeWidth="2" />
+          <text x={W / 2} y={371} textAnchor="middle" fill="#00ffb0" fontSize="18" fontWeight="700">+</text>
+          <line x1={W / 2} y1={380} x2={W / 2} y2={398} stroke="#b6bfc4" strokeWidth="1.5" markerEnd="url(#arrow)" />
+          <text x={W / 2 + 12} y={396} fill="#b0b8bd" fontSize="11" fontFamily="ui-monospace">z (다음 블록으로)</text>
         </svg>
       </div>
 
@@ -268,7 +302,7 @@ function ResidualDiagram() {
 
       <div className="dim" style={{ fontSize: 12, marginTop: 10 }}>
         · <b>Residual</b>이 없으면 100층에서 기울기가 층마다 곱해지며 소실/폭발. 있으면 기울기가 skip을 통해 그대로 전달됩니다.<br />
-        · <b>Norm</b>이 없으면 층마다 활성화 크기가 요동쳐 학습이 불안정. LayerNorm(예전) 또는 RMSNorm(Llama 등)이 이걸 잡아줍니다.<br />
+        · <b>Norm</b>이 없으면 층마다 활성값 크기가 요동쳐 학습이 불안정. LayerNorm(예전) 또는 RMSNorm(Llama 등)이 이걸 잡아줍니다.<br />
         · Pre-Norm(위 그림)은 서브층 <b>안</b>에서 norm하고 밖에서 add. 초창기 GPT는 Post-Norm이었지만 요즘은 대부분 Pre-Norm이에요.
       </div>
     </div>
@@ -289,9 +323,15 @@ function ModelCard({ name, layers, d, heads, params }: { name: string; layers: n
         <b>{d.toLocaleString()}</b>
         <div>어텐션 헤드</div>
         <b>{heads}</b>
+        <div>어림 (층 × 12·d²)</div>
+        <b>{formatParams(12 * d * d * layers)}</b>
       </div>
     </div>
   )
+}
+
+function formatParams(n: number): string {
+  return n >= 1e9 ? `${(n / 1e9).toFixed(1)}B` : `${Math.round(n / 1e6)}M`
 }
 
 function TransformerDiagram() {
@@ -451,8 +491,8 @@ function NormDemo() {
       </div>
 
       <div className="dim" style={{ fontSize: 12, marginTop: 10 }}>
-        · <b>LayerNorm</b>은 평균 0·분산 1로 정렬. GPT-2, T5 등 초기 트랜스포머의 표준.<br />
-        · <b>RMSNorm</b>은 평균은 안 뺴고 크기만 맞춰 파라미터·연산이 적음. Llama, Qwen 등 최근 오픈 LLM의 표준.<br />
+        · <b>LayerNorm</b>은 평균 0·분산 1로 정렬. 원조 Transformer, BERT, GPT-2 등 초기 트랜스포머의 표준.<br />
+        · <b>RMSNorm</b>은 평균은 안 빼고 크기만 맞춰 파라미터·연산이 적음. Llama, Qwen 등 최근 오픈 LLM의 표준.<br />
         · <b>Residual</b>은 원 입력을 항상 살려두므로, subnet이 "덧붙일 미세한 조정"만 학습하면 됨 (기울기가 skip으로 그대로 흐름).
       </div>
     </div>
@@ -463,9 +503,11 @@ function TensorShapeTracker() {
   const [B, setB] = useState(1)
   const [T, setT] = useState(4)
   const [dModel, setDModel] = useState(64)
-  const [H, setH] = useState(8)
+  // 헤드 수는 d_model을 나누어떨어뜨려야 한다. d_model이 16의 배수이므로 1·2·4·8·16은 항상 가능.
+  const [hIdx, setHIdx] = useState(3)
+  const H = HEAD_OPTIONS[hIdx]
   const [vocab] = useState(1024)
-  const dHead = Math.floor(dModel / H)
+  const dHead = dModel / H
   const intermediate = dModel * 4
 
   const steps = [
@@ -501,9 +543,9 @@ function TensorShapeTracker() {
         </div>
         <div>
           <SliderRow label="d_model" val={dModel} min={16} max={256} step={16} onChange={setDModel} />
-          <SliderRow label="H (heads)" val={H} min={1} max={16} step={1} onChange={setH} />
+          <SliderRow label="H (heads)" val={hIdx} min={0} max={HEAD_OPTIONS.length - 1} step={1} onChange={setHIdx} display={H} />
           <div className="mono mute" style={{ fontSize: 11, marginTop: 8 }}>
-            d_head = d_model / H = {dHead} · FFN intermediate = 4·d = {intermediate} · vocab = {vocab}
+            d_head = d_model / H = {dHead} · FFN intermediate = 4·d = {intermediate} (예시 값 · 실제 SwiGLU 모델은 8/3·d ~ 3.5·d 안팎) · vocab = {vocab}
           </div>
         </div>
       </div>
@@ -537,12 +579,14 @@ function TensorShapeTracker() {
 const cellHead: React.CSSProperties = { padding: '8px 10px', borderBottom: '1px solid var(--border)', fontWeight: 500, fontSize: 11, fontFamily: 'var(--mono)', letterSpacing: '0.08em', textTransform: 'uppercase' }
 const cell: React.CSSProperties = { padding: '8px 10px', borderBottom: '1px solid var(--border)', verticalAlign: 'top' }
 
-function SliderRow({ label, val, onChange, min, max, step }: { label: string; val: number; onChange: (v: number) => void; min: number; max: number; step: number }) {
+const HEAD_OPTIONS = [1, 2, 4, 8, 16]
+
+function SliderRow({ label, val, onChange, min, max, step, display }: { label: string; val: number; onChange: (v: number) => void; min: number; max: number; step: number; display?: number }) {
   return (
     <div className="hstack" style={{ marginBottom: 6 }}>
       <span className="mono dim" style={{ width: 80, fontSize: 12 }}>{label}</span>
-      <input aria-label={label} type="range" min={min} max={max} step={step} value={val} onChange={(e) => onChange(Number(e.target.value))} style={{ width: 180 }} />
-      <span className="mono" style={{ width: 40, fontSize: 12 }}>{val}</span>
+      <input aria-label={label} aria-valuetext={String(display ?? val)} type="range" min={min} max={max} step={step} value={val} onChange={(e) => onChange(Number(e.target.value))} style={{ width: 180 }} />
+      <span className="mono" style={{ width: 40, fontSize: 12 }}>{display ?? val}</span>
     </div>
   )
 }

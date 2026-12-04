@@ -5,6 +5,7 @@ import { ChapterTerms } from '../components/ChapterTerms'
 import { LabShortcut } from '../components/LabShortcut'
 import { LearningObjectives } from '../components/LearningObjectives'
 import { Quiz } from '../components/Quiz'
+import { Term } from '../components/Term'
 import { SentenceTrace } from '../viz/SentenceTrace'
 
 type Stage = {
@@ -76,7 +77,7 @@ const stages: Stage[] = [
     id: 'sample',
     title: '확률로 바꿔 하나 뽑기',
     where: 'GPU (또는 CPU)',
-    detail: '점수를 temperature로 조절해 확률로 바꾸고(softmax), 상위 후보만 남긴 뒤(top-p) 하나를 뽑습니다.',
+    detail: '점수를 temperature로 조절해 확률로 바꾸고(softmax), 상위 후보만 남긴 뒤(top-p) 하나를 뽑습니다. 이 순서는 도구마다 조금씩 다릅니다.',
     color: '#f2af55',
   },
   {
@@ -191,10 +192,10 @@ export function FullPipelineChapter() {
       <section id="full-why" className="section">
         <h2>정리: 왜 이런 구조인가</h2>
         <div className="grid-2">
-          <Q q="왜 첫 토큰이 오래 걸리나?" a="프롬프트 전체를 한꺼번에 읽는 단계(prefill)에서 모든 토큰의 K, V를 처음부터 계산해야 합니다. 점수를 매길 토큰 쌍의 수가 길이의 제곱으로 늘어나므로 프롬프트 길이에 민감합니다." />
+          <Q q="왜 첫 토큰이 오래 걸리나?" a="프롬프트 전체를 한꺼번에 읽는 단계(prefill)에서 모든 토큰을 모든 층에 통과시켜 K, V를 처음부터 계산해야 합니다. 계산량은 대체로 프롬프트 길이에 비례하고, 토큰 쌍에 점수를 매기는 부분은 길이의 제곱으로 늘어나 아주 긴 프롬프트에서는 그보다 가파르게 늘어납니다." />
           <Q q="왜 요청을 묶어서(배치) 처리하면 싸지나?" a="가중치를 메모리에서 한 번 읽어 여러 요청의 계산에 함께 씁니다. 한 토큰씩 쓰는 단계(decode)는 계산보다 메모리 읽기가 속도를 정하므로, 묶는 요청 수만큼 처리량이 거의 그대로 늘어납니다." />
           <Q q="왜 GPU가 없으면 느린가?" a="CPU에는 텐서 코어처럼 곱하고 더하기를 대량으로 동시에 하는 회로가 없습니다. 곱셈 하나가 느린 것이 아니라, 동시에 할 수 있는 양과 메모리를 읽는 속도(대역폭)가 모자랍니다." />
-          <Q q="왜 컨텍스트를 늘리면 급격히 느려지나?" a="모든 앞 토큰을 보는 어텐션은 프롬프트 길이의 제곱에 비례해 계산량이 늘어납니다. 전체 지연은 다른 층과 캐시·배치 구성에도 달려 있습니다. 생성 중에는 커진 KV 캐시를 토큰마다 읽어야 합니다." />
+          <Q q="왜 컨텍스트를 늘리면 느려지나?" a="프롬프트를 읽을 때는 늘어난 토큰만큼 계산이 늘고(토큰 쌍에 점수를 매기는 부분은 제곱으로), 생성 중에는 커진 KV 캐시를 토큰마다 더 읽어야 합니다. 수천 토큰에서는 대체로 길이에 비례하고, 수만 토큰을 넘으면 제곱으로 느는 부분이 눈에 띕니다. 전체 지연은 캐시·배치 구성에도 달려 있습니다." />
           <Q q="왜 양자화가 도움 되나?" a="가중치 읽기가 병목인 상황에서는 바이트 수를 줄이면 읽을 양이 줄어듭니다. 4비트의 기본 저장량은 16비트의 1/4이지만, 부가 정보와 계산 비용이 있어 실제 메모리와 속도가 정확히 4배 좋아지는 것은 아닙니다." />
           <Q q="왜 답이 매번 다를 수 있나?" a="모델의 계산 자체는 같은 조건이면 같은 점수를 냅니다. 답이 달라지는 것은 마지막에 확률에 따라 하나를 뽑는 단계가 무작위이기 때문입니다. 실제 서비스에서는 요청을 묶는 방식에 따라 소수 계산에 아주 작은 차이가 생겨, 완전히 같은 답을 재현하기 어려울 수도 있습니다." />
         </div>
@@ -206,6 +207,7 @@ export function FullPipelineChapter() {
           지금까지 본 개별 실습(가중치·어텐션·초소형 트랜스포머)은 <b>같은 그림의 서로 다른 확대</b>입니다.
           이 섹션은 한 입력을 골라 <b>토큰 → 임베딩 → 어텐션 → MLP → 로짓 → 확률</b>까지의 모든 값을 하나의
           흐름으로 잇습니다. 입력을 바꾸면 각 단계의 숫자와 마지막 확률 분포가 어떻게 함께 움직이는지 눈으로 확인해 보세요.
+          "졸린 아기가"와 "배고픈 아기가"는 마지막 토큰이 같습니다. 예측이 달라진다면, 마지막 토큰의 숫자는 몇 번째 단계부터 달라질까요?
         </p>
         <SentenceTrace />
       </section>
@@ -217,6 +219,11 @@ export function FullPipelineChapter() {
           임베딩 → 어텐션 블록 1개 → MLP → 후보 점수 → 하나 뽑기 → KV 캐시에 추가 → 다음 토큰의 순서로 돕니다.
           학습된 모델이 아니라 임의로 정한 가중치라서 나오는 글은 의미가 없지만, <b>계산의 흐름과 KV 캐시의 동작</b>은 실제와 같습니다.
         </p>
+        <div className="callout" style={{ marginBottom: 12 }}>
+          <b>먼저 예측해 보세요.</b> 기본 프롬프트는 "the cat" 2토큰입니다. prefill이 끝났을 때 KV cache size는 얼마이고,
+          decode 한 스텝마다 얼마씩 늘까요? 그리고 캐시를 쓴 계산과 캐시 없이 전체를 다시 계산한 결과의 차이는 얼마나 될까요?
+          <b> ▶ prefill + decode</b>를 눌러 확인하세요.
+        </div>
         <TinyModelDemo />
       </section>
 
@@ -249,13 +256,13 @@ export function FullPipelineChapter() {
         <div className="card padded">
           <div style={{ fontWeight: 600, marginBottom: 8 }}>진짜로 시간을 잡아먹는 곳</div>
           <ul className="dim" style={{ margin: 0, paddingLeft: 20, lineHeight: 1.9 }}>
-            <li><b>토큰마다 가중치 읽기 (decode)</b> — 토큰 하나를 만들 때마다 모델 가중치(수십~수백 GB) 전체를 GPU 메모리에서 다시 읽습니다.
+            <li><b>토큰마다 가중치 읽기 (decode)</b> — 토큰 하나를 만들 때마다 모델 가중치(수십~수백 GB) 전체를 GPU 메모리(<Term id="hbm">HBM</Term>)에서 다시 읽습니다.
               가중치가 140 GB인 70B 모델을 H100 한 대(초당 3.35 TB를 읽음)에서 요청 하나만 처리하면, 읽는 것만으로 토큰당 <b>수십 ms</b>가 듭니다.
               요청을 여러 개 묶으면 한 번 읽은 가중치를 함께 쓰므로 이 부담이 나뉩니다.</li>
             <li><b>커지는 KV 캐시 (decode)</b> — 대화가 길어질수록 KV 캐시가 커지고, 토큰마다 읽어야 할 양이 늘어납니다.
               긴 대화의 뒤쪽으로 갈수록 초당 토큰 수가 조금씩 줄어드는 주된 원인입니다.</li>
             <li><b>프롬프트 계산 (prefill)</b> — 프롬프트가 길면 큰 행렬 곱이 대량으로 필요합니다.
-              이 단계는 메모리 읽기보다 GPU가 초당 할 수 있는 계산량이 속도를 정합니다.</li>
+              이 단계는 메모리 읽기보다 GPU가 초당 할 수 있는 계산량(<Term id="flops">FLOPS</Term>)이 속도를 정합니다.</li>
           </ul>
         </div>
       </section>
@@ -291,39 +298,39 @@ export function FullPipelineChapter() {
         chapterId="full"
         questions={[
           {
-            q: '이 챕터의 Tiny 모델에서 "KV 캐시 사용/미사용 최대 차이"가 매우 작은(≈0) 이유는?',
+            q: '이 챕터의 Tiny 모델에서 "KV 캐시 정합성 체크"의 최대 차이가 매우 작은(≈0) 이유는?',
             options: [
-              '캐시가 결과에 영향을 주지 않기 때문',
-              'K, V가 이전 스텝의 값과 정확히 같아 재사용해도 forward가 등가',
-              'RMSNorm이 오차를 소거',
-              '샘플링 결과가 결정적이라서',
+              '캐시는 K, V를 근사해 저장하지만 그 오차가 평균적으로 서로 상쇄되기 때문',
+              '이전 위치의 K, V는 뒤에 토큰이 붙어도 바뀌지 않아, 다시 써도 같은 계산이기 때문',
+              'RMSNorm이 층을 지날 때마다 캐시 때문에 생긴 수치 오차를 0으로 되돌리기 때문',
+              '시드를 고정해 샘플링이 결정적이라, 어떻게 계산해도 같은 토큰이 뽑히기 때문',
             ],
             answer: 1,
-            explain: 'Causal 특성상 이전 위치의 K, V는 현재 위치와 무관하게 결정되므로, 매번 재계산과 캐시 재사용의 수치 결과가 동일해야 한다.',
+            explain: 'Causal mask 때문에 앞 위치는 뒤 토큰을 보지 못한다. 그래서 이전 위치의 K, V는 뒤에 무엇이 오든 같은 값이고, 한 번 계산해 저장한 것을 다시 쓰는 것과 전체를 다시 계산하는 것은 같은 식이다. 캐시는 근사가 아니라 같은 값을 다시 쓰는 것이다.',
             review: { label: '실제로 돌려보는 초소형 트랜스포머', href: 'tiny-transformer' },
           },
           {
             q: '실제 서비스에서 첫 토큰이 나올 때까지의 시간(TTFT)이 유독 긴 이유로 가장 적절한 것은?',
             options: [
-              'CPU→GPU PCIe로 토큰 id 전송이 오래 걸려서',
-              '프롬프트 전체에 대해 어텐션을 계산해야 하고(길이의 제곱에 비례), KV 캐시를 처음부터 채워야 하기 때문',
-              '샘플링 알고리즘이 무겁기 때문',
-              'HBM이 없어서',
+              'CPU에서 GPU로 토큰 id를 PCIe로 보내는 전송이 가장 오래 걸려서',
+              '프롬프트의 모든 토큰을 전 층에 통과시켜 KV 캐시를 처음 채워야 해서',
+              '첫 토큰을 뽑을 때만 어휘 전체에 대한 softmax와 샘플링을 수행해서',
+              '답 전체의 길이를 먼저 정한 뒤에야 첫 토큰을 내보낼 수 있어서',
             ],
             answer: 1,
-            explain: '토큰 id 전송은 KB 규모라 병목이 아님. Prefill의 큰 GEMM + attention이 TTFT의 대부분.',
+            explain: '토큰 id 전송은 KB 규모라 병목이 아님. Prefill은 프롬프트 토큰 수만큼의 큰 행렬 곱이라 길이를 따라 늘고, 그중 어텐션 점수 항(O(N²))은 아주 긴 프롬프트에서 비중이 커진다. softmax와 샘플링은 매 토큰마다 하는 가벼운 일이다.',
             review: { label: 'Prefill vs Decode — 시간·자원 비교', href: 'full-prefill-decode' },
           },
           {
             q: '요청을 여러 개 묶으면(batch) decode 처리량이 크게 늘어나는 근본 이유는?',
             options: [
-              '텐서 코어 FLOPs를 더 씀',
-              '메모리에서 한 번 읽은 가중치를 여러 요청이 함께 써서, 읽기 부담이 나뉘기 때문',
-              'KV 캐시가 작아지므로',
-              'sampling이 병렬화되므로',
+              '배치가 커지면 텐서 코어의 피크 FLOPs 자체가 배치 크기만큼 올라가서',
+              '한 번 읽은 가중치를 여러 시퀀스가 함께 써서, 바이트당 나오는 토큰이 늘어서',
+              'KV 캐시를 시퀀스들이 공유하게 되어 스텝마다 읽어야 할 양이 줄어들어서',
+              '요청 하나의 토큰 간 지연(TPOT)이 배치 크기에 반비례해 짧아져서',
             ],
             answer: 1,
-            explain: 'Decode는 memory-bound. weight를 여러 시퀀스가 함께 쓰면 스텝당 로드 바이트 대비 처리 토큰 수가 늘어 throughput이 개선.',
+            explain: 'Decode는 memory-bound. weight를 여러 시퀀스가 함께 쓰면 스텝당 로드 바이트 대비 처리 토큰 수가 늘어 전체 처리량이 개선된다. KV 캐시는 시퀀스마다 따로이고, 요청 하나의 TPOT은 줄지 않는다.',
             review: { label: '실제 병목은 어디에 있는가', href: 'full-bottleneck' },
           },
         ]}
@@ -337,10 +344,10 @@ const PDC_MODELS: Record<string, PdcModel> = {
   'Llama 3 8B':  { label: 'Llama 3 8B',  paramsB: 8.03,  layers: 32, d: 4096, qHeads: 32, kvHeads: 8, headDim: 128, intermediate: 14336 },
   'Llama 3 70B': { label: 'Llama 3 70B', paramsB: 70.6,  layers: 80, d: 8192, qHeads: 64, kvHeads: 8, headDim: 128, intermediate: 28672 },
 }
-type PdcGpu = { name: string; tflops: number; bwTBs: number; gib: number }
+type PdcGpu = { name: string; tflops: number; bwTBs: number; memGB: number }
 const PDC_GPUS: Record<string, PdcGpu> = {
-  'H100 SXM (fp16, dense)': { name: 'H100 SXM', tflops: 989, bwTBs: 3.35, gib: 80 },
-  'H200 (fp16, dense)':     { name: 'H200',     tflops: 989, bwTBs: 4.8,  gib: 141 },
+  'H100 SXM (fp16, dense)': { name: 'H100 SXM', tflops: 989, bwTBs: 3.35, memGB: 80 },
+  'H200 (fp16, dense)':     { name: 'H200',     tflops: 989, bwTBs: 4.8,  memGB: 141 },
 }
 
 function PrefillDecodeCompare() {
@@ -364,9 +371,13 @@ function PrefillDecodeCompare() {
   const weightBytesPerToken = model.paramsB * 1e9 * precBytes
   const kvBytesPerToken = (seq: number) => 2 * model.layers * model.kvHeads * model.headDim * seq * 2
 
-  // Prefill: compute-bound 근사 → time = (batch × T × flops_per_token) / (achieved TFLOPS)
-  // 실제로 attention은 T² 로 커지지만 대형 MatMul에서 완전 compute-bound 가정 하 러프 값
-  const prefillFlops = batch * promptLen * flopsPerToken
+  // Prefill: compute-bound 근사 → time = (선형 항 + 어텐션 항) / (achieved TFLOPS)
+  //  선형 항   : batch × T × flops_per_token (사영·FFN — 토큰마다 한 번)
+  //  어텐션 항 : 층마다 QKᵀ와 attn·V가 각각 d·T² 곱셈-덧셈 → 4·d·T² FLOPs (T×T 전체를 계산한 뒤 mask 한다고 가정)
+  const prefillLinearFlops = batch * promptLen * flopsPerToken
+  const prefillAttnFlops = batch * model.layers * 4 * model.d * promptLen * promptLen
+  const prefillFlops = prefillLinearFlops + prefillAttnFlops
+  const attnShare = prefillAttnFlops / prefillFlops
   const prefillMs = (prefillFlops / (gpu.tflops * 1e12 * efficiency)) * 1000
 
   // Decode: memory-bound 근사 → 각 새 토큰마다 weight + KV(seq) 로드
@@ -380,16 +391,19 @@ function PrefillDecodeCompare() {
   const tpot = decodeMs / Math.max(1, genLen)
   // 한 decode 스텝에서 각 시퀀스가 토큰 하나씩 생성: 처리량과 개별 지연을 구분한다.
   const decodeThroughput = batch * 1000 / tpot
+  // decode가 실제로 쓰는 연산량을 피크 FLOPs와 비교 (nvidia-smi의 GPU-Util과는 다른 지표)
+  const decodeFlopsPct = ((batch * flopsPerToken) / (tpot / 1000) / (gpu.tflops * 1e12)) * 100
+  const fmtPct = (v: number) => (v < 1 ? v.toFixed(2) : v.toFixed(1))
 
   const totalWidth = Math.max(prefillMs, decodeMs, 1)
 
   const rows: [string, string, string][] = [
     ['입력 크기', `프롬프트 ${promptLen} tokens (병렬)`, `이전 KV + 새 토큰의 Q·K·V`],
     ['연산 특성', 'compute-bound에 가까움', 'memory-bound (weight + KV 스트리밍)'],
-    ['Attention 복잡도', 'O(N²)', 'O(N) per new token'],
+    ['Attention 점수 항', `O(N²) · 이 설정에서 prefill 연산의 ${(attnShare * 100).toFixed(1)}%`, 'O(N) per new token'],
     ['주 병목', 'Tensor Core FLOPs', 'HBM 대역폭'],
-    ['GPU 활용률 근사', '높음 (~50~80%)', '낮음 (~10~30%)'],
-    ['배치 이득', '작음 (이미 큰 GEMM)', '큼 (여러 시퀀스가 W 공유)'],
+    ['피크 FLOPs 대비 실제 연산량', `약 ${(efficiency * 100).toFixed(0)}% (위 효율 계수로 가정)`, `약 ${fmtPct(decodeFlopsPct)}% (대역폭이 먼저 막힘)`],
+    ['배치의 처리량 이득', '작음 (이미 큰 GEMM)', '큼 (여러 시퀀스가 W 공유)'],
     ['KV 캐시', '이 단계에서 최초 계산', '스텝마다 재사용 · append'],
   ]
 
@@ -443,21 +457,18 @@ function PrefillDecodeCompare() {
       </div>
 
       <div className="callout warn" style={{ marginTop: 14 }}>
-        <b>단일 GPU 적합성</b>: 70B fp16의 가중치만 약 140 GB(약 130 GiB)로, 메모리 80 GB급 GPU 한 장에 들어가지 않습니다. 단일 GPU 예시가 필요하면 8B fp16이나 70B INT4를 선택하세요.
+        <b>단일 GPU 적합성</b>: 70B fp16의 가중치만 약 140 GB(약 130 GiB)로, 메모리 80 GB급 GPU 한 장에 들어가지 않습니다. 단일 GPU 예시가 필요하면 8B fp16이나 70B INT4(약 35 GB)를 선택하세요.
         아래 시간 계산은 <b>모델이 이미 이 GPU 한 장에 올라간 상황</b>이라는 가정이며, 실제로는 다중 GPU 통신·오프로드 지연이 추가됩니다.
       </div>
 
-      <div className="mono dim" style={{ fontSize: 11, marginTop: 14, marginBottom: 6 }}>시간 (ms) — bar 길이가 실제 시간에 비례</div>
+      <div className="mono dim" style={{ fontSize: 11, marginTop: 14, marginBottom: 6 }}>시간 (ms) — bar 길이가 실제 시간에 비례 · Prefill 막대의 주황 부분 = 어텐션 N² 항</div>
       <div style={{ display: 'grid', gridTemplateColumns: '120px 1fr 90px', gap: 10, rowGap: 6, alignItems: 'center' }}>
         <div className="mono" style={{ fontSize: 12, color: '#ff9fa9' }}>Prefill</div>
         <div style={{ height: 22, background: '#13202a', borderRadius: 4, overflow: 'hidden' }}>
-          <div
-            style={{
-              width: `${(prefillMs / totalWidth) * 100}%`,
-              height: '100%',
-              background: 'linear-gradient(90deg, #ff9fa9aa, #ff9fa955)',
-            }}
-          />
+          <div style={{ width: `${(prefillMs / totalWidth) * 100}%`, height: '100%', display: 'flex' }}>
+            <div style={{ flexGrow: 1 - attnShare, background: 'linear-gradient(90deg, #ff9fa9aa, #ff9fa955)' }} />
+            <div style={{ flexGrow: attnShare, background: '#f2af55cc' }} title="어텐션 N² 항" />
+          </div>
         </div>
         <div className="mono" style={{ fontSize: 12, textAlign: 'right', color: '#ff9fa9' }}>
           {prefillMs.toFixed(0)} ms
@@ -487,6 +498,9 @@ function PrefillDecodeCompare() {
         </span>
         <span className="chip" data-testid="decode-throughput">전체 decode 처리량 ≈ {decodeThroughput.toFixed(1)} tokens/s</span>
         <span className="chip">total ≈ {(totalMs / 1000).toFixed(2)} s</span>
+        <span className="chip" style={{ color: '#f2af55', borderColor: '#f2af5555' }}>
+          prefill 중 어텐션 N² 항 = {(attnShare * 100).toFixed(1)}%
+        </span>
       </div>
 
       <div className="mono dim" style={{ fontSize: 11, marginTop: 20, marginBottom: 8 }}>단계별 특성 비교</div>
@@ -512,10 +526,12 @@ function PrefillDecodeCompare() {
       </div>
 
       <div className="dim" style={{ fontSize: 12, marginTop: 12 }}>
-        · <b>Prefill 시간 ≈ (batch · T · 2·params) / (peak TFLOPS · 효율)</b>. 여기서는 대형 GEMM 위주 근사 (attention O(N²)는 별도 항이 필요).<br />
+        · <b>Prefill 시간 ≈ batch · (T · 2·params + layers · 4 · d · T²) / (peak TFLOPS · 효율)</b>. 앞 항은 사영·FFN의 선형 항, 뒤 항은 QKᵀ와 V 가중합(T×T 전체를 계산한 뒤 mask 한다고 가정)입니다. 프롬프트를 늘리면 뒤 항의 비중이 커집니다 — 8B에서 4k → 16k로 늘리면 전체는 16배가 아니라 약 5배입니다.<br />
         · <b>Decode 시간 ≈ (genLen · (weight_bytes + KV_bytes(avg_seq)·batch)) / (HBM · 효율)</b>. KV 크기가 컨텍스트에 비례해 커집니다.<br />
-        · 효율 계수는 교육용 가정입니다. 실제 값은 커널·배치·정밀도·통신 등에 따라 달라지며, 이 수치는 측정 결과가 아닙니다.<br />
+        · 효율 계수는 교육용 가정입니다. 실제 값은 커널·배치·정밀도·통신 등에 따라 달라지며, 이 수치는 측정 결과가 아닙니다.
+        표의 "피크 FLOPs 대비 실제 연산량"은 nvidia-smi가 보여 주는 GPU-Util(GPU가 일하고 있던 시간 비율)과는 다른 지표입니다.<br />
         · 배치가 커지면 가중치 읽기를 나눠 쓰므로 <b>전체 처리량(tokens/s)</b>이 좋아집니다. 이 근사에서는 시퀀스마다 KV를 더 읽어서 <b>개별 응답의 TPOT는 오히려 늘어납니다.</b> 처리량 = batch ÷ 스텝 시간이며, 큰 배치에서는 계산 병목도 고려해야 합니다.
+        TTFT는 배치 전체를 함께 prefill한다고 가정해 batch에 비례합니다.
       </div>
     </div>
   )
@@ -715,17 +731,42 @@ function forwardSequence(m: TinyModel, tokens: number[]) {
   return { logits: last, cache }
 }
 
-// full sequence forward WITHOUT KV cache — recompute every position from scratch
-function forwardNoCache(m: TinyModel, tokens: number[]) {
-  let logits: number[] = []
-  for (let end = 1; end <= tokens.length; end++) {
-    const cache = newCache(m.nHeads)
-    tokens.slice(0, end).forEach((tok, pos) => {
-      const r = forwardOne(m, tok, pos, cache)
-      logits = r.logits
-    })
-  }
-  return logits
+// 캐시 없이 전체 시퀀스를 한 번에 계산하는 독립 구현.
+// 모든 위치의 Q, K, V를 먼저 만들고, T×T 점수 행렬에 causal mask(j > i → −∞)를 씌워 어텐션을 구한다.
+// forwardOne(토큰을 하나씩 넣으며 캐시에 쌓는 방식)과 코드 경로가 달라, 두 결과가 같은지가 KV 캐시 정합성의 확인이 된다.
+function forwardFullMasked(m: TinyModel, tokens: number[]) {
+  const T = tokens.length
+  const xs = tokens.map((tok, pos) => {
+    const x = m.Wemb[tok].slice()
+    for (let i = 0; i < m.d; i++) x[i] += 0.02 * Math.sin(pos * (i + 1) / m.d)
+    return x
+  })
+  const xn = xs.map((x) => rmsNorm(x, m.gNorm1))
+  const Q = xn.map((x) => splitHeads(matVec(m.Wq, x), m.nHeads, m.dHead)) // [pos][head][dHead]
+  const K = xn.map((x) => splitHeads(matVec(m.Wk, x), m.nHeads, m.dHead))
+  const V = xn.map((x) => splitHeads(matVec(m.Wv, x), m.nHeads, m.dHead))
+  const scale = 1 / Math.sqrt(m.dHead)
+  const hidden = xs.map((x, i) => {
+    const outHeads: number[][] = []
+    for (let h = 0; h < m.nHeads; h++) {
+      const scores = Array.from({ length: T }, (_, j) => (j > i ? -Infinity : dot(Q[i][h], K[j][h]) * scale))
+      const maxS = Math.max(...scores.filter((v) => Number.isFinite(v)))
+      const exps = scores.map((v) => (Number.isFinite(v) ? Math.exp(v - maxS) : 0))
+      const sumS = exps.reduce((p, c) => p + c, 0)
+      const outH = new Array(m.dHead).fill(0)
+      for (let j = 0; j < T; j++) {
+        const w = exps[j] / sumS
+        for (let c = 0; c < m.dHead; c++) outH[c] += w * V[j][h][c]
+      }
+      outHeads.push(outH)
+    }
+    const afterAttn = add(x, matVec(m.Wo, joinHeads(outHeads)))
+    const xn2 = rmsNorm(afterAttn, m.gNorm2)
+    const gate = matVec(m.Wgate, xn2)
+    const up = matVec(m.Wup, xn2)
+    return add(afterAttn, matVec(m.Wdown, gate.map((g, k) => silu(g) * up[k])))
+  })
+  return matVec(m.Whead, rmsNorm(hidden[T - 1], m.gNormF))
 }
 
 function softmax(l: number[], T = 1) {
@@ -970,6 +1011,12 @@ function KvCellRow({
   )
 }
 
+// 샘플링용 시드. seedRand는 가중치 초기화용이라 [-0.5, 0.5] 범위를 내므로, 샘플링에는 0.5를 더해 [0, 1)로 옮겨 쓴다.
+const SAMPLE_SEED = 17
+function uniform01(r: () => number) {
+  return Math.min(r() + 0.5, 1 - 1e-9)
+}
+
 function TinyModelDemo() {
   const model = useMemo(() => buildTinyModel(42), [])
   const [prompt, setPrompt] = useState<number[]>([1, 2]) // ["the", "cat"]
@@ -980,13 +1027,13 @@ function TinyModelDemo() {
   const [steps, setSteps] = useState<Step[]>([])
   const [running, setRunning] = useState(false)
   const [stopped, setStopped] = useState<string | null>(null)
-  const rngRef = useRef(seedRand(7))
+  const rngRef = useRef(seedRand(SAMPLE_SEED))
 
   const reset = () => {
     setSteps([])
     setStopped(null)
     setRunning(false)
-    rngRef.current = seedRand(7)
+    rngRef.current = seedRand(SAMPLE_SEED)
   }
 
   const runPrefill = () => {
@@ -1013,11 +1060,11 @@ function TinyModelDemo() {
     const nextPos = cur.steps.length
     const genSoFar = cur.steps.filter((s) => s.kind === 'decode' && s.sampled != null).length
     if (genSoFar >= maxNew) { setStopped('max_new_tokens 도달'); return null }
-    // sample from last logits
+    // 직전 스텝이 낸 확률 분포에서 누적합 방식으로 하나 뽑는다 (r은 [0, 1) 균등 난수)
     const lastStep = cur.steps[cur.steps.length - 1]
     const probs = lastStep.probs
-    let sampled = 0
-    const r = rngRef.current()
+    let sampled = probs.length - 1
+    const r = uniform01(rngRef.current)
     let acc = 0
     for (let i = 0; i < probs.length; i++) { acc += probs[i]; if (r < acc) { sampled = i; break } }
     // forward one with sampled token
@@ -1052,14 +1099,14 @@ function TinyModelDemo() {
   }
 
   const cacheVsNoCacheDiff = useMemo(() => {
-    // sanity: prefill + decoded tokens should give same last-position logits with vs without cache
+    // sanity: 캐시에 쌓아 가며 계산한 마지막 위치 logits와, 캐시 없이 전체를 mask로 한 번에 계산한 logits가 같아야 한다
     const decoded = steps.filter((s) => s.kind === 'decode' && s.sampled != null).map((s) => s.sampled!)
     const full = prompt.concat(decoded)
     if (full.length === 0) return null
     const withCache = forwardSequence(model, full).logits
-    const noCache = forwardNoCache(model, full)
+    const fullMasked = forwardFullMasked(model, full)
     let maxDiff = 0
-    for (let i = 0; i < withCache.length; i++) maxDiff = Math.max(maxDiff, Math.abs(withCache[i] - noCache[i]))
+    for (let i = 0; i < withCache.length; i++) maxDiff = Math.max(maxDiff, Math.abs(withCache[i] - fullMasked[i]))
     return maxDiff
   }, [steps, prompt, model])
 
@@ -1104,7 +1151,7 @@ function TinyModelDemo() {
         <button className="primary" onClick={runAll} disabled={running || prompt.length === 0}>▶ prefill + decode</button>
         <button onClick={() => { const p = runPrefill(); runDecodeOnce(p) }} disabled={running || prompt.length === 0}>▶ step</button>
         <button onClick={reset}>reset</button>
-        <span className="chip">seed=7 (재현 가능)</span>
+        <span className="chip">seed={SAMPLE_SEED} (재현 가능)</span>
       </div>
 
       {steps.length > 0 && (
@@ -1123,26 +1170,44 @@ function TinyModelDemo() {
                   {s.kind}
                 </span>
                 pos={s.pos} · token={s.tokenId} ({model.vocab[s.tokenId]}) · KV cache size = <b>{s.cacheSize}</b>
-                {s.sampled != null && (
-                  <span> · next sampled: <span className="accent">{s.sampled} ({model.vocab[s.sampled]})</span></span>
+                {i + 1 < steps.length && steps[i + 1].kind === 'decode' && (
+                  <span> · 이 위치의 분포에서 뽑힌 다음 토큰: <span className="accent">{steps[i + 1].tokenId} ({model.vocab[steps[i + 1].tokenId]})</span></span>
+                )}
+                {i + 1 < steps.length && steps[i + 1].kind === 'prefill' && (
+                  <span className="mute"> · 다음 토큰은 프롬프트에 이미 있음 (뽑지 않음)</span>
                 )}
               </div>
             ))}
           </div>
 
-          <div className="mono dim" style={{ fontSize: 11, marginTop: 14, marginBottom: 6 }}>마지막 스텝의 다음 토큰 확률 분포</div>
           {(() => {
+            // 마지막 토큰을 뽑을 때 실제로 쓴 분포(= 그 직전 스텝이 낸 분포)와, 거기서 뽑힌 토큰을 함께 보여 준다.
             const last = steps[steps.length - 1]
-            const max = Math.max(...last.probs)
-            return last.probs.map((p, i) => (
-              <div key={i} style={{ display: 'grid', gridTemplateColumns: '80px 1fr 60px', gap: 8, alignItems: 'center', marginBottom: 3 }}>
-                <span className="mono" style={{ fontSize: 12, color: i === last.sampled ? 'var(--accent)' : 'var(--text)' }}>{i}·{model.vocab[i]}</span>
-                <div style={{ height: 12, background: '#13202a', borderRadius: 3, overflow: 'hidden' }}>
-                  <div style={{ width: `${(p / max) * 100}%`, height: '100%', background: i === last.sampled ? 'var(--accent)' : '#b8b2fc77' }} />
+            const drawn = last.kind === 'decode' && steps.length >= 2
+            const dist = drawn ? steps[steps.length - 2].probs : last.probs
+            const picked = drawn ? last.tokenId : -1
+            const max = Math.max(...dist)
+            return (
+              <>
+                <div className="mono dim" style={{ fontSize: 11, marginTop: 14, marginBottom: 6 }}>
+                  {drawn
+                    ? `마지막 토큰(pos ${last.pos})을 뽑을 때 쓴 확률 분포 · 강조 = 실제로 뽑힌 토큰`
+                    : '다음 토큰 확률 분포 (아직 뽑지 않음)'}
                 </div>
-                <span className="mono mute" style={{ fontSize: 11, textAlign: 'right' }}>{(p * 100).toFixed(1)}%</span>
-              </div>
-            ))
+                {dist.map((p, i) => (
+                  <div key={i} style={{ display: 'grid', gridTemplateColumns: '80px 1fr 60px', gap: 8, alignItems: 'center', marginBottom: 3 }}>
+                    <span className="mono" style={{ fontSize: 12, color: i === picked ? 'var(--accent)' : 'var(--text)' }}>{i}·{model.vocab[i]}</span>
+                    <div style={{ height: 12, background: '#13202a', borderRadius: 3, overflow: 'hidden' }}>
+                      <div style={{ width: `${(p / max) * 100}%`, height: '100%', background: i === picked ? 'var(--accent)' : '#b8b2fc77' }} />
+                    </div>
+                    <span className="mono mute" style={{ fontSize: 11, textAlign: 'right' }}>{(p * 100).toFixed(1)}%</span>
+                  </div>
+                ))}
+                <div className="dim" style={{ fontSize: 12, marginTop: 6 }}>
+                  확률이 가장 높은 토큰이 항상 뽑히는 것은 아닙니다. 막대 길이만큼의 비율로 뽑히므로, 낮은 막대의 토큰도 그 확률만큼은 나옵니다.
+                </div>
+              </>
+            )
           })()}
 
           <div className="mono" style={{ fontSize: 13, marginTop: 14 }}>
@@ -1158,8 +1223,16 @@ function TinyModelDemo() {
 
           {cacheVsNoCacheDiff != null && (
             <div className="callout" style={{ marginTop: 14 }}>
-              <b>KV 캐시 정합성 체크</b>: 같은 (prompt + 생성) 시퀀스를 <b>캐시 사용</b>과 <b>매번 재계산</b>으로 각각 돌린 마지막 위치 logits의 최대 절대차 =
-              <b className="accent"> {cacheVsNoCacheDiff.toExponential(2)}</b> (기대 = 0 · 부동소수 허용오차 내).
+              <b>KV 캐시 정합성 체크</b>: 같은 (prompt + 생성) 시퀀스를 ① 토큰을 하나씩 넣으며 <b>KV 캐시에 쌓는 방식</b>과
+              ② 캐시 없이 <b>전체 시퀀스를 한 번에</b> 넣고 causal mask를 씌운 T×T 어텐션으로 계산하는 방식으로 각각 돌렸습니다.
+              마지막 위치 logits의 최대 절대차 = <b className="accent"> {cacheVsNoCacheDiff.toExponential(2)}</b> (기대 = 0 · 부동소수 허용오차 내).
+            </div>
+          )}
+
+          {cacheVsNoCacheDiff != null && (
+            <div className="dim" style={{ fontSize: 12, marginTop: 8, lineHeight: 1.7 }}>
+              <b>예측 확인.</b> prefill이 끝나면 KV cache size는 프롬프트 토큰 수(기본값 2)이고, decode 한 스텝마다 정확히 1씩 늘어납니다.
+              두 계산의 차이가 0인 것은 과거 위치의 K, V가 뒤에 토큰이 붙어도 바뀌지 않기 때문입니다 — 캐시는 근사가 아니라 같은 값의 재사용입니다.
             </div>
           )}
         </div>
