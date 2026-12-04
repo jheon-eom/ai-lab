@@ -100,6 +100,25 @@ export default function App() {
 
   const activeIndex = route.kind === 'chapter' ? chapters.findIndex((c) => c.id === route.id) : -1
   const active = route.kind === 'chapter' ? chapters[activeIndex] : undefined
+
+  // Sidebar groups stay open until the reader closes them. Moving to a chapter in another
+  // group opens that group as well, without closing the ones already open.
+  const activeGroup = active?.group
+  const [openGroups, setOpenGroups] = useState<ReadonlySet<string>>(() => new Set(activeGroup ? [activeGroup] : []))
+  const [lastActiveGroup, setLastActiveGroup] = useState(activeGroup)
+  if (activeGroup !== lastActiveGroup) {
+    setLastActiveGroup(activeGroup)
+    if (activeGroup && !openGroups.has(activeGroup)) setOpenGroups(new Set(openGroups).add(activeGroup))
+  }
+  const toggleGroup = (name: string, open: boolean) => {
+    setOpenGroups((prev) => {
+      if (prev.has(name) === open) return prev
+      const next = new Set(prev)
+      if (open) next.add(name)
+      else next.delete(name)
+      return next
+    })
+  }
   const prev = active ? chapters[activeIndex - 1] : undefined
   const next = active ? chapters[activeIndex + 1] : undefined
 
@@ -380,7 +399,7 @@ export default function App() {
 
         <nav aria-label="챕터">
           {groups.map((g) => (
-            <details className="group" key={g.name} open={isHome ? undefined : (g.items.some(c => c.id === activeId) || undefined)}>
+            <details className="group" key={g.name} open={openGroups.has(g.name)} onToggle={(e) => toggleGroup(g.name, e.currentTarget.open)}>
               <summary className="group-title">{g.name}<span>{g.items.length}</span></summary>
               {g.items.map((c) => {
                 const idx = chapters.indexOf(c)
