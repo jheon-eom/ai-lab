@@ -12,6 +12,7 @@ import { ChapterCheckpoint } from './components/ChapterCheckpoint'
 import { ProgressReset } from './components/ProgressReset'
 import { ReadingToolbar } from './components/ReadingToolbar'
 import { useReadingSize } from './hooks/useReadingSize'
+import VisitorCount from './components/VisitorCount'
 
 type Route =
   | { kind: 'home' }
@@ -502,6 +503,7 @@ export default function App() {
             <span className="mute mono" style={{ fontSize: 11 }}>
               AI Lab · 하드웨어부터 이해하는 AI · 오픈소스 학습 자료
             </span>
+            <VisitorCount />
           </footer>
         </div>
       </main>

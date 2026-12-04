@@ -555,3 +555,17 @@ select {
   box-shadow: inset 0 0 0 1px var(--hud-line-strong);
   text-shadow: var(--text-glow);
 }
+
+/* Visitor counter in the site footer: amber label, mint numbers. */
+.visitor-count {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 10px 0 0;
+  font-size: 11px;
+  color: var(--text-mute);
+  font-variant-numeric: tabular-nums;
+}
+.visitor-count .visitor-label { color: var(--amber); letter-spacing: 0.08em; }
+.visitor-count strong { color: var(--accent); font-weight: 600; }
