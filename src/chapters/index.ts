@@ -16,8 +16,34 @@ export type Chapter = {
   Component: LazyExoticComponent<ComponentType>
 }
 
+const RELOAD_KEY = 'ai-lab.chunkReloadAt'
+
+// After a new deploy, a tab opened before it still asks for the old chapter files, which no
+// longer exist. Reload once to pick up the current build; if that was already tried a moment
+// ago, let the error reach the ErrorBoundary instead of reloading forever.
+function reloadForStaleBuild(): boolean {
+  try {
+    const last = Number(sessionStorage.getItem(RELOAD_KEY) ?? '0')
+    if (Date.now() - last < 30_000) return false
+    sessionStorage.setItem(RELOAD_KEY, String(Date.now()))
+  } catch {
+    return false
+  }
+  window.location.reload()
+  return true
+}
+
 const l = <K extends string>(loader: () => Promise<Record<string, ComponentType>>, name: K) =>
-  lazy(() => loader().then((m) => ({ default: m[name] })))
+  lazy(() =>
+    loader().then(
+      (m) => ({ default: m[name] }),
+      (err: unknown) => {
+        // Keep the loading state on screen until the reload replaces the page.
+        if (reloadForStaleBuild()) return new Promise<never>(() => {})
+        throw err
+      },
+    ),
+  )
 
 export const chapters: Chapter[] = [
   {
