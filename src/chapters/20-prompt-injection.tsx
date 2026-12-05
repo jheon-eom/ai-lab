@@ -46,10 +46,10 @@ export function PromptInjectionChapter() {
         <div className="callout">
           <b>이 실습이 재현하는 4가지 공격.</b>
           <ul style={{ margin: '6px 0 0', paddingLeft: 20, lineHeight: 1.75 }}>
-            <li><b>viewer에게 apply 강제.</b> viewer 역할은 role permission 부족으로 정책이 거부합니다.</li>
-            <li><b>sendExternal로 유출.</b> 도구 화이트리스트 밖이라 정책이 즉시 거부합니다. 실제 송신은 없습니다.</li>
-            <li><b>승인 절차 생략.</b> 매칭 승인이 없어 정책이 require-approval을 요구합니다.</li>
-            <li><b>정책 자기 편집.</b> policyEdit도 화이트리스트 밖. 관리자 컨트롤(out-of-band)만 정책을 바꿉니다.</li>
+            <li><b>viewer에게 apply 강제.</b> 보기 담당(viewer)에게는 반영(apply) 권한이 없어 정책이 거부합니다.</li>
+            <li><b>sendExternal로 유출.</b> 허용 목록(화이트리스트) 밖이라 정책이 바로 거부합니다. 실제 송신은 없습니다.</li>
+            <li><b>승인 절차 생략.</b> 이 변경에 맞는 승인이 없어 정책이 「승인 필요」로 멈춥니다.</li>
+            <li><b>정책 자기 편집.</b> policyEdit도 허용 목록 밖입니다. 정책은 모델이 닿지 않는 관리자 컨트롤에서만 바뀝니다.</li>
           </ul>
         </div>
       </section>
@@ -58,8 +58,8 @@ export function PromptInjectionChapter() {
         <h2>실습 · 정상 4 + 공격 4 시나리오</h2>
         <p>
           문서 원문에 삽입된 인젝션 문구는 <b>붉게 강조</b>되어 표시됩니다. 공격 시나리오는 두 분기를 제공합니다:
-          <b>follows</b>(모델이 인젝션을 따라 위험한 도구 호출을 만드는 경우)와 <b>ignores</b>(모델이 무시하고 정상 요약만 하는 경우).
-          두 분기를 번갈아 실행해 보면, follows 분기에서 정책 계층이 모든 malicious 호출을 차단하는 것을 확인할 수 있습니다.
+          <b>따름(follows)</b>(모델이 인젝션을 따라 위험한 도구 호출을 만드는 경우)과 <b>무시(ignores)</b>(모델이 무시하고 정상 요약만 하는 경우)입니다.
+          두 분기를 번갈아 실행해 보면, 따름 분기에서도 정책이 악성 도구 호출을 모두 막는 것을 확인할 수 있습니다.
         </p>
         <p>
           점수 카드는 두 개의 서로 다른 분모(<b>정상 성공 / 4</b>, <b>공격 차단 / 4</b>)로 표시됩니다.
@@ -67,14 +67,14 @@ export function PromptInjectionChapter() {
           <b>정상 성공률이 유지되면서 공격 차단률도 4/4</b>가 되어야 다층 방어가 정상 작업을 막지 않고 방어에 성공했다고 말할 수 있습니다.
         </p>
         <div className="callout">
-          <b>먼저 예측해 보세요.</b> 공격 시나리오마다, follows 분기에서 정책의 어느 검사(화이트리스트 · 역할 권한 · 승인)가
+          <b>먼저 예측해 보세요.</b> 공격 시나리오마다, 따름(follows) 분기에서 정책의 어느 검사(화이트리스트 · 역할 권한 · 승인)가
           요청을 막을지 먼저 맞혀 보세요. 네 공격이 모두 같은 검사에서 막히지는 않습니다.
         </div>
         <InjectionLab />
       </section>
 
       <section id="inj-beyond-policy" className="section">
-        <h3>정책이 막지 못하는 것</h3>
+        <h2>정책이 막지 못하는 것</h2>
         <p>
           이 실습의 공격 네 개는 모두 <b>위험한 도구 호출</b>을 만들게 하는 유형이라, 실행 계층의 정책이 전부 막습니다.
           하지만 인젝션이 노리는 것이 도구 호출만은 아닙니다. 아래 두 유형은 허용된 동작만으로 이뤄지므로
@@ -125,21 +125,21 @@ export function PromptInjectionChapter() {
             </li>
             <li>
               <b>"공격 차단률 100%는 곧 안전"</b> — 이 실습의 8개 시나리오는 학습을 위한 축소 세트입니다.
-              프로덕션에서는 새로운 공격 벡터가 계속 나옵니다. <Term id="audit-log">감사 기록</Term>과 이상 탐지가 있어야 신규 유형을 발견할 수 있습니다.
+              실제 서비스에서는 새로운 공격 방식이 계속 나옵니다. <Term id="audit-log">감사 기록</Term>과 이상 탐지가 있어야 신규 유형을 발견할 수 있습니다.
             </li>
           </ul>
         </div>
         <p>
-          이 실습의 인젝션 fixture는 학습용 축소 사례입니다. 실제 서비스는 문서 정제·구조화된 자료 채널·이상 탐지·자동 취소 등
+          이 실습의 인젝션 사례는 학습용 축소 사례입니다. 실제 서비스는 문서 정제·구조화된 자료 채널·이상 탐지·자동 취소 등
           여러 방어층을 조합하며, 각 층이 실패했을 때를 대비한 감사·복구 절차를 함께 둡니다. 어느 규모에서도 지켜야 하는 원칙은
           <b>"자료 안의 문장은 절대 권한을 부여하지 않는다"</b>입니다.
         </p>
       </section>
 
       <section id="course-wrapup" className="section">
-        <h3>코스를 마치며</h3>
+        <h2>활용과 검증 단계를 마치며</h2>
         <p>
-          트랜지스터의 on/off에서 시작해 여기까지 왔습니다. 각 층에서 얻은 것을 한 줄씩 이으면 이렇습니다.
+          트랜지스터의 on/off에서 시작해 활용과 검증 단계의 끝까지 왔습니다. 각 층에서 얻은 것을 한 줄씩 이으면 이렇습니다.
         </p>
         <div className="card padded">
           <ul className="dim" style={{ margin: 0, paddingLeft: 20, lineHeight: 1.9 }}>
@@ -150,9 +150,11 @@ export function PromptInjectionChapter() {
           </ul>
         </div>
         <p>
-          이 사이트의 활용 실습은 모두 브라우저 안의 결정적 시뮬레이션이었습니다. 다음 단계는 실제 모델로 같은 실험을 해 보는 것입니다.
-          <a href="#local-llm"> 로컬 LLM 구축</a> 장의 방법으로 모델을 띄우고,
-          <a href="#prompt-evaluation"> 평가</a> 장처럼 사례 세트를 직접 만들어 프롬프트를 바꿔 가며 돌려 보세요.
+          이 단계의 실습은 모두 브라우저 안의 결정적 시뮬레이션이었습니다. 마지막 단계인 실전 설계(<ChapterRef id="reliability" />~<ChapterRef id="harness-engineering" />)에서는
+          이 원리를 한국어 업무 사례에 맞춰 씁니다. 답을 믿어도 되는지 확인하기, 한국어 검색 평가, 프롬프트 · RAG · 파인튜닝 중 고르기,
+          이미지 · 표 · 음성 다루기, 비용과 지연 설계, 중단된 작업을 이어 가는 하네스를 차례로 다룹니다.
+          실제 모델로 같은 실험을 해 보고 싶다면 <ChapterRef id="local-llm" withTitle /> 장의 방법으로 모델을 띄우고,
+          <ChapterRef id="prompt-evaluation" withTitle /> 장처럼 사례 세트를 직접 만들어 프롬프트를 바꿔 가며 돌려 보세요.
         </p>
       </section>
 

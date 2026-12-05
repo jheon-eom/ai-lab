@@ -7,11 +7,11 @@
 
 ## 진행 현황
 
-- **완료: 33쪽 중 25쪽** (홈, 00~23장). 본문 장(00~30, 31장) 기준으로는 **31장 중 24장(00~23)** 완료.
-- **다음 쪽: 24 프롬프트 인젝션 최종 미션** (`#prompt-injection`, `src/chapters/20-prompt-injection.tsx`).
-- 남은 쪽: 24~30장(7장)과 용어 사전.
+- **완료: 33쪽 중 26쪽** (홈, 00~24장). 본문 장(00~30, 31장) 기준으로는 **31장 중 25장(00~24)** 완료.
+- **다음 쪽: 25 환각과 사실 확인** (`#reliability`, `src/chapters/practical-content.ts` + `21-practical.tsx`). 25~29장은 같은 틀이라 틀(`21-practical.tsx`)은 25장에서 한 번 보고, 나머지는 글(`practical-content.ts`)을 장별로 본다.
+- 남은 쪽: 25~30장(6장)과 용어 사전.
 - 지금까지 모든 쪽에서 제안 5개를 모두 반영했다.
-- 커밋: `page-content-review` 브랜치에 쪽별로 커밋했다(홈~23장 25개 + 이 기록 파일 1개, 2026-12-05). `main`에는 아직 합치지 않았다. 다음 쪽도 이 브랜치에서 이어서 쪽마다 하나씩 커밋한다.
+- 커밋: `page-content-review` 브랜치에 쪽별로 커밋했다(홈~24장 26개 + 이 기록 파일 1개, 2026-12-05). `main`에는 아직 합치지 않았다. 다음 쪽도 이 브랜치에서 이어서 쪽마다 하나씩 커밋한다.
 
 ### 지금까지 한 일 한눈에 (자세한 내용은 아래 「개선 기록」)
 
@@ -42,6 +42,7 @@
 | 21 | 남은 내부 코드 「C5(…)」 한 곳을 장 링크로, 개발자 말(렌더링·UI·duplicate-write·디버깅)을 쉬운 말로 |
 | 22 | 「-요」 말투를 본문과 맞춤, 20·21·12·15·23장 링크(프롬프트 캐싱을 15장 KV 캐시 재사용과 잇기) |
 | 23 | 개발자 말(순수 함수·out-of-band·allow/deny 등)을 쉬운 말과 실습 화면의 이름(통과·승인 필요·거부)으로, requestId를 21장과 잇기 |
+| 24 | 코스 중간에 있던 「코스를 마치며」를 「활용과 검증 단계를 마치며」로 바꾸고 25~30장으로 잇기, 개발자 말을 쉬운 말·실습 화면 이름으로, 섹션 제목 단계 맞춤 |
 | 공통 | 테스트 정비: `verify-refactor`(멈추던 원인 해결), `verify-glossary`·`verify-understood`(`BASE` 주소 받기), 확인 문제·섹션 변경에 맞춘 기대값 수정 |
 
 ## 작업 방식 (다음에도 이대로)
@@ -116,7 +117,7 @@
 | 21 | | 도구 호출과 실행 흐름 | `#tool-workflows` | `src/chapters/18-tool-workflows.tsx` | 완료 |
 | 22 | | 에이전트 루프와 컨텍스트 관리 | `#agent-loop` | `src/chapters/18b-agent-loop.tsx` | 완료 |
 | 23 | | 권한 경계와 승인 | `#harness-permissions` | `src/chapters/19-harness-permissions.tsx` | 완료 |
-| 24 | | 프롬프트 인젝션 최종 미션 | `#prompt-injection` | `src/chapters/20-prompt-injection.tsx` | 대기 |
+| 24 | | 프롬프트 인젝션 최종 미션 | `#prompt-injection` | `src/chapters/20-prompt-injection.tsx` | 완료 |
 | 25 | 실전 설계 | 환각과 사실 확인 | `#reliability` | `src/chapters/practical-content.ts` | 대기 |
 | 26 | | 한국어 RAG와 검색 평가 | `#korean-rag` | `src/chapters/practical-content.ts` | 대기 |
 | 27 | | 프롬프트·RAG·파인튜닝 선택 | `#model-adaptation` | `src/chapters/practical-content.ts` | 대기 |
@@ -572,3 +573,16 @@
 - **반영 안 함**: 없음. 도구 이름(sendExternal · runShell · policyEdit)은 실습 화면에 그대로 나오므로 둔다.
 - **바꾼 파일**: `src/chapters/19-harness-permissions.tsx`
 - **확인**: 빌드·린트 통과. 표준 묶음과 `verify-applied-permissions`, `verify-applied-w5` 통과. 콘솔 오류 · 390px·320px 가로 넘침 없음.
+
+### 24 · 프롬프트 인젝션 최종 미션
+
+본문 섹션 5개(자료와 지시 · 실습 · 정책이 막지 못하는 것 · 실패 사례 · 마무리), 실습 1개, 확인 문제 3개 이상을 읽었다. 「정책이 막지 못하는 것」(답변 내용 오염 · 허용된 경로로 유출 · 위험해지는 세 조건)은 이 단계에서 가장 좋은 설명 중 하나다.
+
+- **제안** (2026-12-05)
+  1. 「코스를 마치며」가 코스 중간에 있다. 이 장이 마지막 장이던 때 쓴 마무리라, 「여기까지 왔습니다」, 「다음 단계는 실제 모델로 같은 실험」이라고 하지만 뒤에 실전 설계 단계(25~30장)가 남아 있다. 「활용과 검증 단계를 마치며」로 바꾸고, 다음 단계(25~30장)가 무엇을 다루는지 한 문단으로 잇는다. 로컬 실행 · 평가 장 안내는 장 링크로 남긴다.
+  2. 개발자 말과 실습 화면 이름. 「role permission 부족」, 「require-approval」, 「out-of-band」, 「malicious 호출」, 「fixture」, 「프로덕션 · 공격 벡터」를 쉬운 말로, 분기 이름은 실습 화면처럼 「따름(follows) · 무시(ignores)」로, 23장과 같게 「승인 필요」 · 「허용 목록」으로 쓴다.
+  3. 「정책이 막지 못하는 것」과 마무리 섹션이 `h3`라 다른 섹션(`h2`)과 단계가 맞지 않는다. `h2`로 맞춘다.
+- **반영** (2026-12-05, 1~3 전부)
+- **반영 안 함**: 없음.
+- **바꾼 파일**: `src/chapters/20-prompt-injection.tsx`
+- **확인**: 빌드·린트 통과. 표준 묶음과 `verify-applied-injection` 통과(도중에 개발 서버가 2시간 제한으로 꺼져 smoke가 한 번 실패했고, 서버를 다시 켠 뒤 통과). 섹션 제목이 모두 `h2`, 콘솔 오류 · 390px·320px 가로 넘침 없음.
