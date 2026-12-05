@@ -26,7 +26,7 @@ export function PrecisionChapter() {
         '왜 학습은 16비트, 로컬 실행은 4비트가 흔한지 이유를 말한다.',
       ]} />
 
-      <ChapterTerms ids={['quantization', 'floating-point', 'weight', 'parameter', 'bandwidth']} />
+      <ChapterTerms ids={['quantization', 'weight', 'parameter', 'floating-point', 'kv-cache']} />
 
       <section id="precision-why" className="section">
         <h2>숫자 하나를 몇 칸에 적을까</h2>
@@ -37,7 +37,7 @@ export function PrecisionChapter() {
         </p>
         <p>
           숫자가 몇 개뿐이라면 칸을 넉넉히 써도 됩니다. 그런데 모델은 숫자(<Term id="weight">가중치</Term>)가 수십억 개입니다.
-          그래서 <b>숫자 하나에 쓰는 칸 수가 곧 모델의 크기</b>가 됩니다. 가중치가 700억 개(70B)인 모델로 계산해 보면 이렇습니다.
+          그래서 <b>숫자 하나에 쓰는 칸 수가 곧 모델의 크기</b>가 됩니다. 가중치가 700억 개인 모델(흔히 「70B」, 곧 <Term id="parameter">파라미터</Term> 700억 개라고 부릅니다)로 계산해 보면 이렇습니다.
         </p>
         <pre>{`모델 크기 = 가중치 개수 × 비트 수 ÷ 8
 (8비트 = 1바이트)
@@ -48,13 +48,22 @@ export function PrecisionChapter() {
         <p>
           메모리 계층 장에서 본 대로, 모델은 메모리에 올라가야 하고 토큰 하나를 만들 때마다 메모리에서 읽어야 합니다.
           크기가 1/4이 되면 필요한 메모리도, 매번 읽어야 할 양도 1/4이 됩니다. 비트를 줄이려는 이유가 여기에 있습니다.
+          메모리 계층 장의 계산을 그대로 이어 보면 이렇습니다.
+        </p>
+        <pre>{`8B 모델을 H100(3.35 TB/s)에서 돌릴 때, 단어 하나의 최소 시간
+16비트:  16 GB       ÷ 3.35 TB/s ≈ 4.8 ms
+ 4비트:  약 4~5 GB   ÷ 3.35 TB/s ≈ 1.2~1.5 ms`}</pre>
+        <p>
+          같은 GPU에서 단어를 만드는 속도의 상한이 <b>약 3~4배</b>로 올라갑니다. 4비트 쪽이 딱 4 GB가 아니라 4~5 GB인 것은
+          양자화에 필요한 부가 정보(눈금 간격 등)가 함께 저장되기 때문입니다. 이 크기면 시작 장에서 말한 대로 16 GB 메모리
+          노트북에도 들어갑니다.
         </p>
       </section>
 
       <section id="precision-formats" className="section">
         <h2>형식 비교</h2>
         <p>
-          이름은 이렇게 읽습니다. <b>FP</b>(floating point)는 소수점이 있는 수를 적는 방식이고, <b>INT</b>(integer)는 정수만 적는 방식입니다.
+          이름은 이렇게 읽습니다. <b>FP</b>(floating point, <Term id="floating-point">부동소수점</Term>)는 소수점이 있는 수를 적는 방식이고, <b>INT</b>(integer)는 정수만 적는 방식입니다.
           뒤의 숫자가 비트 수입니다. FP16은 "소수를 16비트로", INT4는 "정수를 4비트로"라는 뜻입니다.
           4비트로는 0과 1의 조합이 16가지뿐이라, 값을 16단계로만 구분할 수 있습니다.
         </p>
@@ -63,7 +72,7 @@ export function PrecisionChapter() {
             <div key={f.name} className="card">
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                 <div style={{ fontWeight: 600, fontSize: 16 }}>{f.name}</div>
-                <span className="chip">{f.bits} bit</span>
+                <span className="chip">{f.bits}비트</span>
               </div>
               <div className="dim" style={{ fontSize: 13, margin: '6px 0 12px' }}>{f.desc}</div>
               <div className="kv">
@@ -89,7 +98,7 @@ export function PrecisionChapter() {
         </div>
         <div className="callout warn">
           <b>"4비트 70B ≈ 35 GB"는 가중치만 센 최솟값입니다.</b> 실제로 돌리려면 여기에 양자화에 필요한 부가 정보,
-          대화가 길어질수록 커지는 저장소(KV 캐시, 어텐션 장에서 다룹니다), 계산 중간값 같은 것이 더 올라갑니다.
+          대화가 길어질수록 커지는 저장소(<Term id="kv-cache">KV 캐시</Term>, 메모리 계층 장에서 봤고 어텐션 장에서 자세히 다룹니다), 계산 중간값 같은 것이 더 올라갑니다.
           대화가 길면 KV 캐시가 가중치보다 커지기도 합니다.
           그래서 "모델 파일 크기가 메모리보다 작으니 돌아간다"는 계산은 대체로 낙관적입니다.
         </div>
@@ -113,7 +122,7 @@ export function PrecisionChapter() {
         </p>
         <p>
           z는 실수 0이 어느 정수 칸에 놓이는지를 정합니다(0은 항상 정확히 한 칸에 떨어집니다).
-          아래 데모들은 0을 가운데 둔 가장 단순한 <b>대칭 눈금(z = 0)</b>을 씁니다. b비트라면 −(2^(b−1) − 1)부터 +(2^(b−1) − 1)까지의 정수를 써요.
+          아래 데모들은 0을 가운데 둔 가장 단순한 <b>대칭 눈금(z = 0)</b>을 씁니다. b비트라면 −(2^(b−1) − 1)부터 +(2^(b−1) − 1)까지의 정수를 씁니다. 그래서 데모의 4비트는 16칸이 아니라 <b>15칸(−7 … +7)</b>만 씁니다. 남은 한 칸(−8)까지 쓰면 0을 가운데 둘 수 없기 때문입니다. 실제 형식 중에는 16칸을 다 쓰는 것도 있습니다.
         </p>
         <div className="callout">
           <b>먼저 예측해 보세요.</b> 4비트에서 3비트로 한 비트만 줄이면 계단 폭(스텝 크기)은 몇 배쯤 될까요?
@@ -168,25 +177,25 @@ export function PrecisionChapter() {
           {
             q: '양자화(quantization)의 기본 아이디어는?',
             options: [
-              '소수를 완전히 버린다',
+              '압축 파일처럼 크기를 줄였다가, 쓸 때 원래 값으로 정확히 되돌린다',
               '값을 눈금 간격 s로 나눠 가장 가까운 눈금 번호(정수)로 저장하고, 쓸 때 s를 곱해 근사값으로 되돌린다',
-              '가중치를 무작위로 지운다',
-              'GPU를 하나 더 붙인다',
+              '크기가 작은 가중치를 0으로 바꿔 아예 지운다',
+              '모든 가중치에서 소수점 아래를 버리고 정수 부분만 남긴다',
             ],
             answer: 1,
-            explain: '저장할 때 q = round(x/s) + z, 되돌릴 때 x\' = s·(q−z). 눈금 간격 s가 넓을수록 오차도 커집니다.',
+            explain: '저장할 때 q = round(x/s) + z, 되돌릴 때 x\' = s·(q−z). 눈금 간격 s가 넓을수록 오차도 커집니다. 압축 파일과 달리 되돌린 값은 원래 값과 조금 다르고, 작은 가중치를 지우는 것은 가지치기라는 다른 기법입니다. 소수점 아래를 그냥 버리는 것이 아니라 눈금 간격으로 나눈 뒤 반올림합니다.',
             review: { label: '양자화', href: 'precision-quant' },
           },
           {
             q: '내 컴퓨터에서 직접 돌리거나 GPU 한 대로 서비스할 때 4비트 양자화가 자주 쓰이는 이유로 가장 알맞은 것은?',
             options: [
-              '학습이 빨라져서',
+              '학습도 4비트로 하는 것이 표준이라 그대로 가져다 쓰면 되어서',
               '가중치가 차지하는 메모리와 읽어야 할 양이 크게 줄어, 같은 장치에 더 큰 모델을 올릴 수 있어서',
-              '오차가 없어서',
-              '수학이 더 정확해져서',
+              '4비트로 바꿔도 모델의 답이 16비트와 항상 똑같아서',
+              '4비트 계산은 반올림을 덜 해서 16비트보다 더 정확해서',
             ],
             answer: 1,
-            explain: '4비트로 낮추면 메모리와 읽는 양이 16비트의 1/4 수준이 됩니다. 대신 오차가 생기므로 품질은 직접 확인해야 합니다.',
+            explain: '4비트로 낮추면 메모리와 읽는 양이 16비트의 1/4 수준이 됩니다. 학습은 보통 16비트로 하고, 4비트로 낮추면 오차가 생기므로 답의 품질은 직접 확인해야 합니다.',
             review: { label: '어디에 무엇을 쓰나', href: 'precision-where' },
           },
           {
@@ -254,7 +263,7 @@ function QuantGridDemo() {
         <div className="hstack">
           {[8, 4, 3, 2].map((b) => (
             <button key={b} className={bits === b ? 'primary' : ''} onClick={() => setBits(b)}>
-              {b} bit
+              {b}비트
             </button>
           ))}
         </div>
@@ -311,8 +320,8 @@ function QuantGridDemo() {
           ))}
   
           {/* axis labels */}
-          <text x={W - padR - 6} y={toY(0) - 6} fill="#b0b8bd" fontSize="10" textAnchor="end" fontFamily="ui-monospace">x</text>
-          <text x={toX(0) + 6} y={padT + 12} fill="#b0b8bd" fontSize="10" fontFamily="ui-monospace">quant(x)</text>
+          <text x={W - padR - 6} y={toY(0) - 6} fill="#b0b8bd" fontSize="10" textAnchor="end" fontFamily="ui-monospace">원래 값</text>
+          <text x={toX(0) + 6} y={padT + 12} fill="#b0b8bd" fontSize="10" fontFamily="ui-monospace">양자화한 값</text>
   
           <text x={toX(range)} y={H - padB + 14} fill="#b0b8bd" fontSize="10" textAnchor="middle" fontFamily="ui-monospace">
             +{range}
@@ -373,7 +382,7 @@ const formats = [
     desc: '실수가 아니라 정수 256단계. 스케일을 곱해 실수를 근사하는 양자화의 오래된 기본형.',
     range: '−128 ~ 127',
     precision: '정수 256단계',
-    model70b: '70 GB (weight만·이론값)',
+    model70b: '70 GB (가중치만 센 값)',
   },
   {
     name: 'INT4 (Q4)',
@@ -426,9 +435,9 @@ function Fp32Demo() {
         <span style={{ color: 'var(--accent)' }}>{mant}</span>
       </div>
       <div className="mono dim" style={{ fontSize: 11, marginTop: 6 }}>
-        <span style={{ color: '#ff9fa9' }}>sign</span> ·{' '}
-        <span style={{ color: '#b8b2fc' }}>exponent 8bit</span> ·{' '}
-        <span style={{ color: 'var(--accent)' }}>mantissa 23bit</span>
+        <span style={{ color: '#ff9fa9' }}>부호 1비트</span> ·{' '}
+        <span style={{ color: '#b8b2fc' }}>지수 8비트</span> ·{' '}
+        <span style={{ color: 'var(--accent)' }}>가수 23비트</span>
       </div>
 
       {isNormal ? (
@@ -472,15 +481,15 @@ function QuantDemo() {
   return (
     <div className="card padded">
       <div className="hstack">
-        <span className="dim">bits</span>
+        <span className="dim">비트 수</span>
         {[8, 4, 2, 1].map((b) => (
           <button key={b} className={bits === b ? 'primary' : ''} onClick={() => setBits(b)}>
             {b}
           </button>
         ))}
         <span className="chip">쓰는 눈금: {bits === 1 ? '2개 (±1)' : `${2 * denom + 1}개 (−${denom} … +${denom})`}</span>
-        <span className="chip">scale: {(bits === 1 ? max : scale).toFixed(3)}</span>
-        {bits === 1 && <span className="chip" style={{ color: 'var(--warn)' }}>binary · sign(x)</span>}
+        <span className="chip">눈금 간격: {(bits === 1 ? max : scale).toFixed(3)}</span>
+        {bits === 1 && <span className="chip" style={{ color: 'var(--warn)' }}>1비트 · 부호만 남김</span>}
       </div>
 
       <table style={{ width: '100%', marginTop: 16, fontSize: 13 }}>
