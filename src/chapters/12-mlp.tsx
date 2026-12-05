@@ -2,6 +2,7 @@ import { LabShortcut } from '../components/LabShortcut'
 import { useState } from 'react'
 import { AdvancedSection } from '../components/AdvancedSection'
 import { ChapterHeader } from '../components/ChapterHeader'
+import { ChapterRef } from '../components/ChapterRef'
 import { ChapterTerms } from '../components/ChapterTerms'
 import { LearningObjectives } from '../components/LearningObjectives'
 import { Quiz } from '../components/Quiz'
@@ -12,7 +13,7 @@ export function MlpChapter() {
     <>
       <ChapterHeader
         eyebrow="12 · LLM 파이프라인 ④"
-        title="MLP / FFN: '이 토큰만 놓고 생각한다'"
+        title="MLP / FFN: 이 토큰만 놓고 생각한다"
         lead="어텐션이 토큰끼리 정보를 모았다면, MLP는 그렇게 모인 정보를 토큰 하나씩 따로 가공합니다. 벡터를 넓게 펼쳤다가 다시 접는 단순한 계산인데, LLM 파라미터의 대부분이 여기 있습니다."
       />
 
@@ -26,7 +27,7 @@ export function MlpChapter() {
         '(심화) Llama 계열이 쓰는 SwiGLU가 행렬 세 개짜리 구조라는 것을 안다.',
       ]} />
 
-      <ChapterTerms ids={['neuron', 'activation-fn', 'weight', 'vector', 'dim', 'parameter']} />
+      <ChapterTerms ids={['neuron', 'activation-fn', 'weight', 'parameter', 'residual']} />
 
       <section id="mlp-why" className="section">
         <h2>어텐션이 모으고, MLP가 가공한다</h2>
@@ -36,12 +37,12 @@ export function MlpChapter() {
         </p>
         <p>
           회의에 비유하면 어텐션은 다른 사람의 말을 듣는 시간이고, MLP는 각자 자리로 돌아가 들은 내용을 정리하는 시간입니다.
-          정리하는 동안에는 옆 사람과 이야기하지 않습니다. 앞 장의 예로 보면, 어텐션을 지난 "배" 벡터에는 이미 "강에서"의 정보가 섞여 있고,
+          정리하는 동안에는 옆 사람과 이야기하지 않습니다. 앞 장의 예로 보면, 어텐션을 지난 "배" 벡터에는 앞 토큰들의 정보가 섞여 있고,
           MLP는 그 벡터 하나만 놓고 계산합니다.
         </p>
         <div className="callout">
           <b>이름이 두 개입니다.</b> MLP(Multi-Layer Perceptron)와 FFN(Feed-Forward Network)은 이 맥락에서 같은 것을 가리킵니다.
-          뉴런 장에서 본 "층"을 두 겹 쌓은, 가장 기본적인 신경망입니다.
+          <ChapterRef id="neuron" />에서 본 "층"을 두 겹 쌓은, 가장 기본적인 신경망입니다.
           MLP가 구체적으로 무엇을 계산하는지는 어텐션의 헤드처럼 사람이 깔끔하게 이름 붙이기 어렵고, 아직 연구 중인 주제입니다.
         </div>
       </section>
@@ -52,11 +53,11 @@ export function MlpChapter() {
         <ol style={{ color: 'var(--text-dim)', lineHeight: 1.9, paddingLeft: 20, maxWidth: 780 }}>
           <li>
             <b>펼치기.</b> 벡터에 큰 행렬을 곱해 숫자 개수를 몇 배로 늘립니다. Llama 3 8B는 4,096개를 14,336개로, 약 3.5배로 늘립니다.
-            늘어난 칸 하나하나가 뉴런 장에서 본 <Term id="neuron">뉴런</Term> 하나이고, 각 칸의 값은 "입력에 이런 패턴이 있는가"에 대한 점수입니다.
+            늘어난 칸 하나하나가 <ChapterRef id="neuron" />에서 본 <Term id="neuron">뉴런</Term> 하나이고, 각 칸의 값은 "입력에 이런 패턴이 있는가"에 대한 점수입니다.
           </li>
           <li>
             <b>걸러내기.</b> <Term id="activation-fn">활성화 함수</Term>가 점수가 낮은 칸은 0 가까이로 눌러 끄고, 높은 칸은 통과시킵니다.
-            뉴런 장에서 본 대로, 이 단계가 없으면 펼쳤다 접어도 행렬 하나를 곱한 것과 다르지 않습니다.
+            <ChapterRef id="neuron" />에서 본 대로, 이 단계가 없으면 펼쳤다 접어도 행렬 하나를 곱한 것과 다르지 않습니다.
           </li>
           <li>
             <b>접기.</b> 또 다른 큰 행렬을 곱해 원래 숫자 개수로 되돌립니다. 켜져 있던 칸들이 결과 벡터에 각자의 몫을 보탭니다.
@@ -65,7 +66,7 @@ export function MlpChapter() {
         <ExpandContractVisual />
         <p>
           넓게 펼치는 이유는 <b>확인할 수 있는 패턴의 수</b>를 늘리기 위해서입니다. 칸이 14,336개면 한 층에서 14,336가지 패턴을 따로 점검할 수 있습니다.
-          그리고 MLP의 결과는 입력 벡터를 대체하지 않고 <b>입력에 더해집니다</b>. 원래 정보는 남고, MLP가 계산한 것이 그 위에 얹힙니다.
+          그리고 MLP의 결과는 입력 벡터를 대체하지 않고 <b>입력에 더해집니다</b>. <ChapterRef id="transformer" />에서 본 <Term id="residual">잔차 연결</Term>입니다. 원래 정보는 남고, MLP가 계산한 것이 그 위에 얹힙니다.
         </p>
         <p>
           교과서의 기본형은 행렬이 두 개입니다(펼치기 하나, 접기 하나). Llama 계열은 펼치는 행렬을 두 개 두는 변형을 써서 모두 세 개이고,
@@ -86,6 +87,20 @@ export function MlpChapter() {
           반대로 함께 쓰는 가중치에 Δw를 더하면 세 토큰 중 몇 개의 출력이 바뀔까요? 두 슬라이더를 차례로 움직여 확인하세요.
         </div>
         <MlpTokenIndependence />
+        <details className="dim" style={{ fontSize: 13, marginTop: 12 }}>
+          <summary style={{ cursor: 'pointer' }}>예측의 답 보기</summary>
+          <p style={{ margin: '8px 0 0' }}>
+            1. T2의 입력을 바꾸면 <b>T2 줄의 입력과 출력만</b> 바뀌고 T1 · T3은 그대로입니다. MLP는 토큰 벡터를 하나씩 따로 계산하기 때문입니다.
+          </p>
+          <p style={{ margin: '8px 0 0' }}>
+            2. Δw를 조금만 움직여도 <b>세 토큰의 출력이 모두</b> 바뀝니다. 한 층의 MLP 가중치를 모든 토큰이 함께 쓰기 때문입니다.
+            학습이 가중치를 한 번 고치면 그 층을 지나는 모든 토큰에 영향이 가는 이유도 이것입니다.
+          </p>
+          <p style={{ margin: '8px 0 0' }}>
+            단, 실제 트랜스포머 블록에서는 MLP 앞의 어텐션이 이미 토큰 사이의 정보를 섞어 놓아서, T2의 MLP 입력에 T1의 정보가 담겨 있을 수 있습니다.
+            MLP가 토큰마다 따로라는 것은 <b>토큰 사이에 새로 정보를 섞지 않는다</b>는 뜻이지, 문맥이 없다는 뜻이 아닙니다.
+          </p>
+        </details>
       </section>
 
       <section id="mlp-params" className="section">
@@ -97,9 +112,16 @@ export function MlpChapter() {
         </p>
         <BlockParamBreakdown />
         <div className="callout">
-          이 블록이 모델에 따라 32번에서 100번 넘게 쌓입니다. 그래서 "LLM의 <Term id="parameter">파라미터</Term>는 대부분 MLP에 있다"가 됩니다.
-          모델 파일의 크기도, 토큰 하나를 만들 때 메모리에서 읽어야 하는 양도 대부분 여기서 나옵니다.
+          이 블록이 모델에 따라 32번에서 100번 넘게 쌓입니다. 임베딩 표까지 더해 모델 전체로 세면 Llama 3 8B의 <Term id="parameter">파라미터</Term> 약 80억 개 중
+          약 56억 개, <b>70%</b>가 MLP입니다. 큰 모델일수록 이 비중이 커져 70B는 80%, 405B는 81%입니다. 위 실습에서 모델을 바꾸면 맨 아래 줄에서 확인할 수 있습니다.
         </div>
+        <p>
+          하드웨어로 보면 이렇습니다. 16비트로 저장하면 8B의 MLP 가중치는 약 <b>11 GB</b>입니다. <ChapterRef id="memory" />에서 토큰 하나를 만들 때마다
+          모델 전체(약 16 GB)를 메모리에서 읽느라 약 4.8 ms가 걸린다고 했는데, 그중 <b>약 3.4 ms가 MLP 가중치를 읽는 시간</b>입니다.
+          토큰 하나의 MLP는 큰 행렬 곱 세 번(<span className="mono">x @ W_gate</span>, <span className="mono">x @ W_up</span>, <span className="mono">h @ W_down</span>)이고,
+          이 가중치를 <Term id="hbm">HBM</Term>에서 <ChapterRef id="matmul" />의 텐서 코어로 흘려보내며 곱합니다.
+          가중치를 4비트로 줄이는 양자화(<ChapterRef id="precision" />)가 속도에 크게 드러나는 것도 대부분 이 부분 덕분입니다.
+        </p>
       </section>
 
       <AdvancedSection
@@ -110,41 +132,19 @@ export function MlpChapter() {
       >
         <section className="section">
           <p>
-            원 트랜스포머 논문은 숫자 개수를 <b>d의 4배</b>로 펼치는 것이 기본형이었습니다. 최근 Llama 계열은 <b>SwiGLU</b>라는 변형을 쓰고,
-            펼친 폭(intermediate size)도 항상 4d는 아닙니다. 모델마다 파라미터 수와 성능의 균형에 맞춰 다르게 잡습니다
-            (예: Llama 3 8B는 d=4096, intermediate=14336 → 약 3.5d).
+            원 트랜스포머 논문은 숫자 개수를 <b>d의 4배</b>로 펼치는 것이 기본형이었습니다. Llama 계열은 <b>SwiGLU</b>라는 변형을 쓰고,
+            펼친 폭(intermediate size)도 모델마다 다르게 잡습니다. 두 구조를 나란히 놓으면 이렇습니다.
           </p>
-          <pre>{`# 원조 트랜스포머 FFN (bias 있는 경우)
-h = σ(x @ W1 + b1)   # [d]  → [k·d]   (확장, k는 모델별. 예전엔 4)
-y = h @ W2 + b2      # [k·d] → [d]    (축소)
+          <pre>{`# 기본형 FFN: 행렬 두 개 (bias 있는 경우)
+h = σ(x @ W1 + b1)   # [d]   → [k·d]  펼치기 (k는 모델마다 다름, 예전엔 4)
+y = h @ W2 + b2      # [k·d] → [d]    접기
 
-# Llama 계열의 SwiGLU (bias 없음, 세 개의 행렬)
-gate = x @ W_gate    # [d] → [k·d]
-up   = x @ W_up      # [d] → [k·d]
-h    = SiLU(gate) * up            # element-wise (Gated Linear Unit)
-y    = h @ W_down    # [k·d] → [d]`}</pre>
-          <div className="callout">
-            SwiGLU는 <b>세 개의 큰 행렬</b>(<span className="mono">W_gate, W_up, W_down</span>)로 구성됩니다.
-            같은 파라미터 예산을 유지하려고 <b>intermediate size를 살짝 줄여</b> 잡는 경우가 많고(예: 4d 대신 ~2.7d~3.5d 정도),
-            그래서 파라미터 배분 표에서 FFN 항목이 <span className="mono">3 · k · d²</span> 형태로 계산됩니다.
-          </div>
+# Llama 계열의 SwiGLU: 행렬 세 개 (bias 없음)
+gate = x @ W_gate    # [d]   → [k·d]  펼치기 ①
+up   = x @ W_up      # [d]   → [k·d]  펼치기 ②
+h    = SiLU(gate) * up               # 칸끼리 곱하기 (Gated Linear Unit)
+y    = h @ W_down    # [k·d] → [d]    접기`}</pre>
           <SwiGluDiagram />
-        </section>
-      </AdvancedSection>
-
-      <AdvancedSection
-        id="mlp-inference"
-        title="추론할 때 하드웨어에서 일어나는 일"
-        summary="MLP 한 번은 큰 행렬 곱 세 번입니다. 메모리 장과 행렬 곱 장의 내용이 여기서 만납니다."
-        prereq="메모리 계층 · 행렬 곱 장을 보고 오면 용어가 익숙합니다."
-      >
-        <section className="section">
-          <p>
-            d=4096, intermediate=14336(Llama 3 8B 기준), 배치 1이면 <b>SwiGLU MLP 한 번은 세 개의 큰 행렬 곱</b>입니다
-            — <span className="mono">x @ W_gate</span>, <span className="mono">x @ W_up</span>,
-            그리고 <span className="mono">h @ W_down</span>. 이 가중치를 <Term id="hbm">HBM</Term>에서 텐서 코어로 흘려보내면서 곱합니다.
-            앞서 배운 <b>HBM 대역폭 병목</b>과 <b>텐서 코어의 존재 이유</b>가 만나는 지점입니다.
-          </p>
         </section>
       </AdvancedSection>
 
@@ -376,7 +376,7 @@ function MlpTokenIndependence() {
             </span>
           </div>
           <div className="dim" style={{ fontSize: 11, marginTop: 6, lineHeight: 1.6 }}>
-            <b>관찰.</b> T{selectedToken + 1} 줄의 <b>입력·출력만</b> 바뀌고 다른 두 줄은 그대로입니다.
+            슬라이더를 움직이며 T{selectedToken + 1} 줄과 다른 두 줄의 막대를 비교해 보세요. 위의 T1~T3 줄을 눌러 다른 토큰을 고를 수도 있습니다.
           </div>
         </div>
 
@@ -399,20 +399,9 @@ function MlpTokenIndependence() {
             </span>
           </div>
           <div className="dim" style={{ fontSize: 11, marginTop: 6, lineHeight: 1.6 }}>
-            <b>관찰.</b> Δw를 조금만 움직여도 <b>세 토큰의 출력이 함께</b> 이동합니다. 학습이 왜 강력한 도구인지 감각을 잡아 보세요.
+            슬라이더를 움직이며 세 줄의 출력 막대를 함께 지켜보세요.
           </div>
         </div>
-      </div>
-
-      <div className="callout" style={{ marginTop: 12, fontSize: 12 }}>
-        <b>어텐션과 비교.</b> 여기서는 T1을 바꿔도 T2·T3에 영향이 없어요. 실제 트랜스포머 블록에서는 <b>MLP 앞의 어텐션</b>이 이미
-        토큰 사이 정보를 섞어 놓았기 때문에 T2의 <b>MLP 입력 벡터</b>에 T1의 정보가 담겨 있을 수 있습니다.
-        MLP 자체가 독립이라는 것은 <b>토큰 사이에 새로운 정보를 섞지 않는다</b>는 뜻이지, 문맥이 없다는 뜻이 아니에요.
-      </div>
-
-      <div className="dim" style={{ fontSize: 12, marginTop: 8, lineHeight: 1.7 }}>
-        Q1. 토큰마다 다른 MLP를 학습하는가? → <b>아니오. 한 층의 MLP 행렬은 모든 토큰이 함께 씁니다.</b><br />
-        Q2. 토큰 하나를 바꿨을 때 어느 출력이 직접 영향을 받는가? → <b>그 토큰의 출력뿐</b>입니다 (MLP 층만 놓고 볼 때).
       </div>
     </div>
   )
@@ -451,12 +440,13 @@ function SwiGluDiagram() {
   const boxW = 110
   const boxH = 44
 
-  // positions
-  const xIn = 40
-  const xW = 210
-  const xMid = 380
-  const xDown = 540
-  const xOut = 680
+  // positions (가로: x → W_gate/W_up → SiLU → ⊙ → W_down → y). 상자끼리 20px 이상 띄운다.
+  const xIn = 20
+  const xW = 170
+  const xSilu = 305
+  const xMul = 430
+  const xDown = 520
+  const xOut = 665
 
   const yGate = 80
   const yUp = 220
@@ -465,14 +455,14 @@ function SwiGluDiagram() {
 
   return (
     <div className="card padded" style={{ marginTop: 16 }}>
-      <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 6 }}>SwiGLU 데이터플로우</div>
+      <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 6 }}>SwiGLU: 값이 흐르는 길</div>
       <div className="dim" style={{ fontSize: 13, marginBottom: 12 }}>
-        입력 x가 <b>두 갈래로 사영</b>되고 (gate, up), 한쪽은 SiLU를 통과합니다. 이 둘을 <b>원소곱</b>(gate)해서 하나로 합친 뒤,
-        마지막 W_down으로 다시 원래 차원으로 <b>축소</b>합니다.
+        입력 x에 서로 다른 행렬 두 개를 곱해 <b>두 갈래</b>(gate, up)를 만들고, gate 쪽은 SiLU를 통과시킵니다. 두 갈래를 <b>칸끼리 곱해</b>(⊙) 하나로 합친 뒤,
+        W_down으로 원래 숫자 개수로 <b>접습니다</b>.
       </div>
 
       <div className="hscroll-inner diagram-scroll">
-        <svg role="img" aria-label="SwiGLU FFN 흐름: gate와 up 사영을 곱한 뒤 down 사영으로 되돌림" viewBox={`0 0 ${W} ${H}`} style={{ minWidth: 600, width: '100%', maxWidth: 800 }}>
+        <svg role="img" aria-label="SwiGLU 흐름: x에 W_gate와 W_up을 곱해 두 갈래를 만들고, SiLU를 거친 gate와 up을 칸끼리 곱한 뒤 W_down으로 접음" viewBox={`0 0 ${W} ${H}`} style={{ minWidth: 600, width: '100%', maxWidth: 800 }}>
           <defs>
             <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
               <path d="M0,0 L10,5 L0,10 z" fill="#b6bfc4" />
@@ -511,25 +501,28 @@ function SwiGluDiagram() {
           </text>
   
           {/* SiLU */}
-          <line x1={xW + boxW} y1={yGate} x2={xMid - 60 - 5} y2={yGate} stroke="#b6bfc4" markerEnd="url(#arr)" />
-          <rect x={xMid - 60} y={yGate - 18} width={60} height={36} rx={6} fill="#040907" stroke="#f2af55" />
-          <text x={xMid - 30} y={yGate + 5} textAnchor="middle" fill="#f2af55" fontSize="12" fontWeight="600">
+          <line x1={xW + boxW} y1={yGate} x2={xSilu - 5} y2={yGate} stroke="#b6bfc4" markerEnd="url(#arr)" />
+          <rect x={xSilu} y={yGate - 18} width={60} height={36} rx={6} fill="#040907" stroke="#f2af55" />
+          <text x={xSilu + 30} y={yGate + 5} textAnchor="middle" fill="#f2af55" fontSize="12" fontWeight="600">
             SiLU
           </text>
   
           {/* into multiplication */}
-          <line x1={xMid} y1={yGate} x2={xMid + 30} y2={yMul - 10} stroke="#b6bfc4" markerEnd="url(#arr)" />
-          <line x1={xW + boxW} y1={yUp} x2={xMid + 30} y2={yMul + 10} stroke="#b6bfc4" markerEnd="url(#arr)" />
+          <line x1={xSilu + 60} y1={yGate} x2={xMul - 16} y2={yMul - 12} stroke="#b6bfc4" markerEnd="url(#arr)" />
+          <line x1={xW + boxW} y1={yUp} x2={xMul - 16} y2={yMul + 12} stroke="#b6bfc4" markerEnd="url(#arr)" />
   
           {/* multiplication ⊙ */}
-          <circle cx={xMid + 50} cy={yMul} r={18} fill="#040907" stroke="#ff9fa9" strokeWidth="2" />
-          <text x={xMid + 50} y={yMul + 6} textAnchor="middle" fill="#ff9fa9" fontSize="18" fontWeight="700">⊙</text>
-          <text x={xMid + 50} y={yMul + 40} textAnchor="middle" fill="#ff9fa9" fontSize="10" fontFamily="ui-monospace">
-            elementwise
+          <circle cx={xMul} cy={yMul} r={18} fill="#040907" stroke="#ff9fa9" strokeWidth="2" />
+          <text x={xMul} y={yMul + 6} textAnchor="middle" fill="#ff9fa9" fontSize="18" fontWeight="700">⊙</text>
+          <text x={xMul} y={yMul + 40} textAnchor="middle" fill="#ff9fa9" fontSize="10" fontFamily="ui-monospace">
+            칸끼리 곱
           </text>
   
           {/* h */}
-          <line x1={xMid + 68} y1={yMul} x2={xDown - 5} y2={yMul} stroke="#b6bfc4" markerEnd="url(#arr)" />
+          <line x1={xMul + 18} y1={yMul} x2={xDown - 5} y2={yMul} stroke="#b6bfc4" markerEnd="url(#arr)" />
+          <text x={(xMul + 18 + xDown) / 2} y={yMul - 8} textAnchor="middle" fill="#b0b8bd" fontSize="10" fontFamily="ui-monospace">
+            h [14336]
+          </text>
   
           {/* W_down */}
           <rect x={xDown} y={yMid - boxH / 2} width={boxW} height={boxH} rx={6} fill="#050a08" stroke="#00ffb0" />
@@ -547,13 +540,8 @@ function SwiGluDiagram() {
             y
           </text>
   
-          {/* Bottom summary sizes */}
-          <text x={xMid + 50} y={H - 100} textAnchor="middle" fill="#b0b8bd" fontSize="10" fontFamily="ui-monospace">
-            중간 폭 [14336]
-          </text>
-  
-          {/* Activation curve inset */}
-          <g transform={`translate(${xMid - 90}, ${H - 90})`}>
+          {/* Activation curve inset: W_up 오른쪽 아래, 다른 상자와 겹치지 않는 자리 */}
+          <g transform={`translate(${xSilu}, ${H - 90})`}>
             <text x={0} y={-4} fill="#b0b8bd" fontSize="10" fontFamily="ui-monospace">SiLU: x · sigmoid(x)</text>
             <rect x={0} y={0} width={180} height={70} fill="#040907" stroke="#040907" rx={6} />
             <line x1={0} y1={50} x2={180} y2={50} stroke="#1b2429" />
@@ -563,7 +551,7 @@ function SwiGluDiagram() {
                 const x = -4 + (i / 59) * 8
                 const y = x / (1 + Math.exp(-x))
                 const px = 90 + x * 20
-                const py = 50 - y * 20
+                const py = 50 - y * 11 // y는 −0.28~3.93이라 틀(높이 70) 안에 들어오게 줄인다
                 return `${i === 0 ? 'M' : 'L'}${px.toFixed(1)} ${py.toFixed(1)}`
               }).join(' ')}
               fill="none" stroke="#f2af55" strokeWidth="1.5"
@@ -572,15 +560,10 @@ function SwiGluDiagram() {
         </svg>
       </div>
 
-      <pre style={{ marginTop: 12 }}>{`gate = x @ W_gate         # [d] → [14336]
-up   = x @ W_up            # [d] → [14336]
-h    = SiLU(gate) * up     # elementwise gating
-y    = h @ W_down          # [14336] → [d]`}</pre>
-
-      <div className="dim" style={{ fontSize: 12 }}>
-        · <b>SiLU(gate)</b>이 "얼마나 통과시킬지" 문 역할, <b>up</b>이 "실제 값". 곱해서 <b>정보에 게이팅</b>을 겁니다.<br />
-        · 원조 ReLU MLP는 행렬 2개(W1, W2)였는데, SwiGLU는 3개(W_gate, W_up, W_down)입니다. 같은 파라미터 예산이면 중간 폭을 4d의 2/3인 <b>약 2.7d</b>로 줄이는 것이 출발점이고(3 · d · 2.7d ≈ 2 · d · 4d), 모델마다 여기서 조정합니다 — Llama 3 8B는 <b>3.5d</b>(14336)로 잡았어요.<br />
-        · Llama 3 8B: d=4096, intermediate=14336 → SwiGLU 한 층 파라미터 ≈ <b>176M</b>. 이게 32번 쌓입니다.
+      <div className="dim" style={{ fontSize: 12, marginTop: 12, lineHeight: 1.8 }}>
+        · <b>SiLU(gate)</b>가 칸마다 "얼마나 통과시킬지"를 정하는 문 역할을 하고, <b>up</b>이 실제로 건네줄 값입니다.<br />
+        · 기본형은 행렬이 2개(W1, W2), SwiGLU는 3개(W_gate, W_up, W_down)입니다. 같은 파라미터 수를 유지하려면 펼친 폭을 4d의 2/3인 <b>약 2.7d</b>로 줄이는 것이 출발점이고(3 · d · 2.7d ≈ 2 · d · 4d), 모델마다 여기서 조정합니다. Llama 3 8B는 <b>약 3.5d</b>(4,096 → 14,336)로 잡았습니다.<br />
+        · 그래서 Llama 3 8B의 MLP 한 층은 3 × 4,096 × 14,336 ≈ <b>1억 7,600만</b> 개이고, 이것이 32번 쌓입니다.
       </div>
     </div>
   )
@@ -604,12 +587,18 @@ function ParamBar({ label, pct, color, formula, count }: { label: string; pct: n
   )
 }
 
-// Ref: Meta Llama 3 / 3.1 config.json — d, n_heads, n_kv_heads, head_dim, intermediate_size. (405B는 Llama 3.1에서 나온 크기)
+// Ref: Meta Llama 3 / 3.1 config.json — d, n_heads, n_kv_heads, head_dim, intermediate_size, num_hidden_layers. (405B는 Llama 3.1에서 나온 크기)
+// 세 모델 모두 입력 임베딩 표와 출력 층을 따로 둔다(tie_word_embeddings = false). 그래서 표 두 개를 센다.
+const LLAMA3_VOCAB = 128256
 const MLP_MODELS = {
-  'Llama 3 8B':   { d: 4096,  qHeads: 32,  kvHeads: 8, headDim: 128, intermediate: 14336 },
-  'Llama 3 70B':  { d: 8192,  qHeads: 64,  kvHeads: 8, headDim: 128, intermediate: 28672 },
-  'Llama 3.1 405B': { d: 16384, qHeads: 128, kvHeads: 8, headDim: 128, intermediate: 53248 },
+  'Llama 3 8B':   { d: 4096,  qHeads: 32,  kvHeads: 8, headDim: 128, intermediate: 14336, layers: 32 },
+  'Llama 3 70B':  { d: 8192,  qHeads: 64,  kvHeads: 8, headDim: 128, intermediate: 28672, layers: 80 },
+  'Llama 3.1 405B': { d: 16384, qHeads: 128, kvHeads: 8, headDim: 128, intermediate: 53248, layers: 126 },
 } as const
+
+function eok(n: number) {
+  return `${(n / 1e8).toLocaleString('ko-KR', { maximumFractionDigits: 1 })}억`
+}
 
 function BlockParamBreakdown() {
   const [name, setName] = useState<keyof typeof MLP_MODELS>('Llama 3 8B')
@@ -626,45 +615,54 @@ function BlockParamBreakdown() {
   // RMSNorm: 2 vectors of size d (attention pre-norm + ffn pre-norm)
   const normParams = 2 * cfg.d
   const total = attnParams + mlpParams + normParams
+  // 모델 전체: 블록 × 층 수 + 입력 임베딩 표 + 출력 층 + 마지막 정규화
+  const modelTotal = cfg.layers * total + 2 * LLAMA3_VOCAB * cfg.d + cfg.d
+  const modelMlpPct = ((cfg.layers * mlpParams) / modelTotal) * 100
 
   return (
     <div className="card padded">
       <div className="hstack" style={{ justifyContent: 'space-between', marginBottom: 8 }}>
-        <div className="dim" style={{ fontSize: 13 }}>한 블록의 파라미터 분포 (GQA + SwiGLU + RMSNorm 공식으로 자동 계산)</div>
-        <div className="hstack">
+        <div className="dim" style={{ fontSize: 13 }}>한 블록의 파라미터 분포 (모델 설정값으로 계산)</div>
+        <div className="hstack" role="group" aria-label="모델 고르기">
           {(Object.keys(MLP_MODELS) as (keyof typeof MLP_MODELS)[]).map((m) => (
-            <button key={m} className={name === m ? 'primary' : ''} onClick={() => setName(m)}>{m}</button>
+            <button key={m} className={name === m ? 'primary' : ''} aria-pressed={name === m} onClick={() => setName(m)}>{m}</button>
           ))}
         </div>
       </div>
       <div className="mono mute" style={{ fontSize: 11 }}>
-        d={cfg.d}, Q_heads={cfg.qHeads}, KV_heads={cfg.kvHeads}, head_dim={cfg.headDim}, intermediate={cfg.intermediate}
+        d={cfg.d} · Q 헤드 {cfg.qHeads}개 · K/V {cfg.kvHeads}벌 · 헤드 폭 {cfg.headDim} · 펼친 폭 {cfg.intermediate} · 층 {cfg.layers}개
       </div>
       <ParamBar
-        label="Attention (Q,K,V,O · GQA)"
+        label="어텐션 (Q·K·V·O, GQA)"
         pct={(attnParams / total) * 100}
         color="#b8b2fc"
         formula={`2d² + 2·d·(kv·h_d) = 2·${cfg.d}² + 2·${cfg.d}·${cfg.kvHeads * cfg.headDim}`}
         count={attnParams}
       />
       <ParamBar
-        label="FFN / MLP (SwiGLU)"
+        label="MLP (SwiGLU)"
         pct={(mlpParams / total) * 100}
         color="#00ffb0"
         formula={`3·d·intermediate = 3·${cfg.d}·${cfg.intermediate}`}
         count={mlpParams}
       />
       <ParamBar
-        label="RMSNorm × 2"
+        label="정규화 (RMSNorm) × 2"
         pct={(normParams / total) * 100}
         color="#f2af55"
         formula={`2·d = 2·${cfg.d}`}
         count={normParams}
       />
       <div className="mono" style={{ marginTop: 12, fontSize: 12 }}>
-        <span className="dim">block total: </span>
+        <span className="dim">블록 하나 합계: </span>
         <b className="accent">{total.toLocaleString()}</b>
-        <span className="dim"> params</span>
+        <span className="dim">개</span>
+      </div>
+      <div style={{ marginTop: 10, fontSize: 13 }}>
+        <span className="dim">모델 전체(블록 {cfg.layers}개 + 입력 표 · 출력 층): </span>
+        <b className="mono">{eok(modelTotal)}</b>
+        <span className="dim"> 개 중 MLP가 </span>
+        <b className="accent mono">{modelMlpPct.toFixed(0)}%</b>
       </div>
     </div>
   )
