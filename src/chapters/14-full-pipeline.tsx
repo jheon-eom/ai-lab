@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AdvancedSection } from '../components/AdvancedSection'
 import { ChapterHeader } from '../components/ChapterHeader'
+import { ChapterRef } from '../components/ChapterRef'
 import { ChapterTerms } from '../components/ChapterTerms'
 import { LabShortcut } from '../components/LabShortcut'
 import { LearningObjectives } from '../components/LearningObjectives'
@@ -47,14 +48,14 @@ const stages: Stage[] = [
   },
   {
     id: 'attn',
-    title: '③ Attention',
+    title: '③ 어텐션',
     where: 'GPU 텐서 코어',
     detail: '각 토큰이 앞 토큰들과 점수를 매기고(Q·K), 그 비율대로 내용(V)을 섞습니다. 여러 헤드가 동시에 돕니다. 만든 K, V는 KV 캐시에 저장합니다.',
     color: '#00ffb0',
   },
   {
     id: 'ffn',
-    title: '④ FFN / MLP',
+    title: '④ MLP / FFN',
     where: 'GPU 텐서 코어',
     detail: '토큰 벡터를 하나씩 넓게 펼치고, 걸러내고, 다시 접습니다. 파라미터의 대부분이 이 층에 있습니다.',
     color: '#51cff3',
@@ -63,21 +64,21 @@ const stages: Stage[] = [
     id: 'stack',
     title: '× N 블록 반복',
     where: 'GPU',
-    detail: '위 두 단계를 32~80번 반복합니다. 반복할 때마다 그 층의 가중치를 GPU 메모리에서 읽어 옵니다.',
+    detail: '위 두 단계를 층 수만큼(Llama 3 8B는 32번, 70B는 80번) 반복합니다. 반복할 때마다 그 층의 가중치를 GPU 메모리에서 읽어 옵니다.',
     color: '#00ffb0',
   },
   {
     id: 'logits',
-    title: '⑤ 후보 점수 계산 (logits)',
+    title: '⑤ 로짓 계산',
     where: 'GPU',
-    detail: '마지막 벡터로 어휘 전체(예: 128,000개)의 토큰마다 점수를 하나씩 냅니다.',
+    detail: '마지막 벡터와 출력 층을 곱해 어휘 전체(Llama 3는 약 12만 8천 개)의 토큰마다 점수(로짓)를 하나씩 냅니다.',
     color: '#ff9fa9',
   },
   {
     id: 'sample',
     title: '확률로 바꿔 하나 뽑기',
     where: 'GPU (또는 CPU)',
-    detail: '점수를 temperature로 조절해 확률로 바꾸고(softmax), 상위 후보만 남긴 뒤(top-p) 하나를 뽑습니다. 이 순서는 도구마다 조금씩 다릅니다.',
+    detail: '점수를 온도로 조절해 확률로 바꾸고(softmax), 상위 후보만 남긴 뒤(top-p) 하나를 뽑습니다. 이 순서는 도구마다 조금씩 다릅니다.',
     color: '#f2af55',
   },
   {
@@ -138,7 +139,7 @@ export function FullPipelineChapter() {
         </p>
         <div className="hstack">
           <button className={running ? '' : 'primary'} onClick={() => setRunning((r) => !r)}>
-            {running ? '⏸ pause' : '▶ 재생'}
+            {running ? '⏸ 멈춤' : '▶ 재생'}
           </button>
           <button
             onClick={() => {
@@ -146,9 +147,9 @@ export function FullPipelineChapter() {
               setIdx(0)
             }}
           >
-            reset
+            처음으로
           </button>
-          <span className="chip">step {idx + 1}/{stages.length}</span>
+          <span className="chip">단계 {idx + 1}/{stages.length}</span>
         </div>
 
         <div className="card padded pipeline-stages" style={{ marginTop: 20 }}>
@@ -189,20 +190,8 @@ export function FullPipelineChapter() {
         </div>
       </section>
 
-      <section id="full-why" className="section">
-        <h2>정리: 왜 이런 구조인가</h2>
-        <div className="grid-2">
-          <Q q="왜 첫 토큰이 오래 걸리나?" a="프롬프트 전체를 한꺼번에 읽는 단계(prefill)에서 모든 토큰을 모든 층에 통과시켜 K, V를 처음부터 계산해야 합니다. 계산량은 대체로 프롬프트 길이에 비례하고, 토큰 쌍에 점수를 매기는 부분은 길이의 제곱으로 늘어나 아주 긴 프롬프트에서는 그보다 가파르게 늘어납니다." />
-          <Q q="왜 요청을 묶어서(배치) 처리하면 싸지나?" a="가중치를 메모리에서 한 번 읽어 여러 요청의 계산에 함께 씁니다. 한 토큰씩 쓰는 단계(decode)는 계산보다 메모리 읽기가 속도를 정하므로, 묶는 요청 수만큼 처리량이 거의 그대로 늘어납니다." />
-          <Q q="왜 GPU가 없으면 느린가?" a="CPU에는 텐서 코어처럼 곱하고 더하기를 대량으로 동시에 하는 회로가 없습니다. 곱셈 하나가 느린 것이 아니라, 동시에 할 수 있는 양과 메모리를 읽는 속도(대역폭)가 모자랍니다." />
-          <Q q="왜 컨텍스트를 늘리면 느려지나?" a="프롬프트를 읽을 때는 늘어난 토큰만큼 계산이 늘고(토큰 쌍에 점수를 매기는 부분은 제곱으로), 생성 중에는 커진 KV 캐시를 토큰마다 더 읽어야 합니다. 수천 토큰에서는 대체로 길이에 비례하고, 수만 토큰을 넘으면 제곱으로 느는 부분이 눈에 띕니다. 전체 지연은 캐시·배치 구성에도 달려 있습니다." />
-          <Q q="왜 양자화가 도움 되나?" a="가중치 읽기가 병목인 상황에서는 바이트 수를 줄이면 읽을 양이 줄어듭니다. 4비트의 기본 저장량은 16비트의 1/4이지만, 부가 정보와 계산 비용이 있어 실제 메모리와 속도가 정확히 4배 좋아지는 것은 아닙니다." />
-          <Q q="왜 답이 매번 다를 수 있나?" a="모델의 계산 자체는 같은 조건이면 같은 점수를 냅니다. 답이 달라지는 것은 마지막에 확률에 따라 하나를 뽑는 단계가 무작위이기 때문입니다. 실제 서비스에서는 요청을 묶는 방식에 따라 소수 계산에 아주 작은 차이가 생겨, 완전히 같은 답을 재현하기 어려울 수도 있습니다." />
-        </div>
-      </section>
-
       <section id="sentence-trace" className="section">
-        <h2>한 문장을 끝까지 추적 · 같은 데이터·색으로 연결</h2>
+        <h2>한 문장을 끝까지 따라가기</h2>
         <p>
           지금까지 본 개별 실습(가중치·어텐션·초소형 트랜스포머)은 <b>같은 그림의 서로 다른 확대</b>입니다.
           이 섹션은 한 입력을 골라 <b>토큰 → 임베딩 → 어텐션 → MLP → 로짓 → 확률</b>까지의 모든 값을 하나의
@@ -220,26 +209,26 @@ export function FullPipelineChapter() {
           학습된 모델이 아니라 임의로 정한 가중치라서 나오는 글은 의미가 없지만, <b>계산의 흐름과 KV 캐시의 동작</b>은 실제와 같습니다.
         </p>
         <div className="callout" style={{ marginBottom: 12 }}>
-          <b>먼저 예측해 보세요.</b> 기본 프롬프트는 "the cat" 2토큰입니다. prefill이 끝났을 때 KV cache size는 얼마이고,
-          decode 한 스텝마다 얼마씩 늘까요? 그리고 캐시를 쓴 계산과 캐시 없이 전체를 다시 계산한 결과의 차이는 얼마나 될까요?
-          <b> ▶ prefill + decode</b>를 눌러 확인하세요.
+          <b>먼저 예측해 보세요.</b> 기본 프롬프트는 "the cat" 2토큰입니다. 프롬프트 읽기가 끝났을 때 KV 캐시 크기(KV cache size)는 얼마이고,
+          한 토큰을 쓸 때마다 얼마씩 늘까요? 그리고 캐시를 쓴 계산과 캐시 없이 전체를 다시 계산한 결과의 차이는 얼마나 될까요?
+          <b> ▶ 프롬프트 읽기 + 끝까지 쓰기</b>를 눌러 확인하세요.
         </div>
         <TinyModelDemo />
       </section>
 
       <section id="full-prefill-decode" className="section">
-        <h2>Prefill vs Decode — 시간·자원 비교</h2>
+        <h2>프롬프트 읽기(prefill)와 한 토큰씩 쓰기(decode) 비교</h2>
         <p>
-          응답 하나는 두 단계로 만들어집니다. <b>Prefill</b>은 프롬프트 전체를 한꺼번에 읽는 단계이고, 첫 토큰이 나올 때까지의 시간(TTFT)을 정합니다.
-          <b> Decode</b>는 그 뒤 토큰을 하나씩 쓰는 단계이고, 토큰 사이의 간격(TPOT)을 정합니다. 두 단계는 서로 다른 이유로 느려집니다.
+          응답 하나는 두 단계로 만들어집니다. <b>프롬프트 읽기(prefill)</b>는 프롬프트 전체를 한꺼번에 처리하는 단계이고, 첫 토큰이 나올 때까지의 시간(TTFT)을 정합니다.
+          <b> 한 토큰씩 쓰기(decode)</b>는 그 뒤 토큰을 하나씩 만드는 단계이고, 토큰 사이의 간격(TPOT)을 정합니다. 두 단계는 서로 다른 이유로 느려집니다.
         </p>
         <PrefillDecodeCompare />
       </section>
 
       <section id="kv-reuse" className="section">
-        <h2>KV 캐시 재사용 · 추가 · 재계산</h2>
+        <h2>KV 캐시: 다시 쓰기 · 추가 · 다시 계산</h2>
         <p>
-          Prefill이 끝나면 토큰마다의 <b>K, V 벡터</b>가 칸칸이 저장돼 있습니다. Decode는 새 토큰 하나의 K, V만 <b>추가</b>하고,
+          프롬프트 읽기(prefill)가 끝나면 토큰마다의 <b>K, V 벡터</b>가 칸칸이 저장돼 있습니다. 한 토큰씩 쓰기(decode)는 새 토큰 하나의 K, V만 <b>추가</b>하고,
           이미 있는 칸은 그대로 <b>다시 씁니다</b>. 앞 토큰은 뒤를 보지 않으므로 새 토큰이 붙어도 앞 토큰의 K, V는 달라지지 않습니다.
           그래서 캐시를 쓰든 안 쓰든 결과가 같습니다. 캐시가 없다면 토큰을 하나 만들 때마다 모든 칸을 <b>다시 계산</b>해야 합니다.
           아래에서 어느 칸이 어떤 상태인지 확인해 보세요.
@@ -256,14 +245,29 @@ export function FullPipelineChapter() {
         <div className="card padded">
           <div style={{ fontWeight: 600, marginBottom: 8 }}>진짜로 시간을 잡아먹는 곳</div>
           <ul className="dim" style={{ margin: 0, paddingLeft: 20, lineHeight: 1.9 }}>
-            <li><b>토큰마다 가중치 읽기 (decode)</b> — 토큰 하나를 만들 때마다 모델 가중치(수십~수백 GB) 전체를 GPU 메모리(<Term id="hbm">HBM</Term>)에서 다시 읽습니다.
-              가중치가 140 GB인 70B 모델을 H100 한 대(초당 3.35 TB를 읽음)에서 요청 하나만 처리하면, 읽는 것만으로 토큰당 <b>수십 ms</b>가 듭니다.
+            <li><b>토큰마다 가중치 읽기 (decode)</b> — 토큰 하나를 만들 때마다 모델 가중치 전체를 GPU 메모리(<Term id="hbm">HBM</Term>)에서 다시 읽습니다.
+              16 GB인 Llama 3 8B를 H100 한 대(초당 3.35 TB를 읽음)에서 요청 하나만 처리하면, 읽는 것만으로 토큰당 약 <b>4.8 ms</b>가 듭니다(<ChapterRef id="memory" />).
+              그중 약 3.4 ms가 MLP 가중치(<ChapterRef id="mlp" />), 약 0.3 ms가 출력 층(<ChapterRef id="sampling" />)입니다.
+              140 GB인 70B는 한 대에 들어가지 않아 여러 대에 나눠 올리는데, 토큰이 층을 차례로 지나가므로 읽을 총량은 그대로라 약 42 ms가 듭니다.
               요청을 여러 개 묶으면 한 번 읽은 가중치를 함께 쓰므로 이 부담이 나뉩니다.</li>
             <li><b>커지는 KV 캐시 (decode)</b> — 대화가 길어질수록 KV 캐시가 커지고, 토큰마다 읽어야 할 양이 늘어납니다.
               긴 대화의 뒤쪽으로 갈수록 초당 토큰 수가 조금씩 줄어드는 주된 원인입니다.</li>
             <li><b>프롬프트 계산 (prefill)</b> — 프롬프트가 길면 큰 행렬 곱이 대량으로 필요합니다.
               이 단계는 메모리 읽기보다 GPU가 초당 할 수 있는 계산량(<Term id="flops">FLOPS</Term>)이 속도를 정합니다.</li>
           </ul>
+        </div>
+      </section>
+
+      <section id="full-why" className="section">
+        <h2>정리: 왜 이런 구조인가</h2>
+        <p>앞에서 따라간 흐름을 자주 받는 질문 여섯 개로 정리합니다.</p>
+        <div className="grid-2">
+          <Q q="왜 첫 토큰이 오래 걸리나?" a="프롬프트 전체를 한꺼번에 읽는 단계(prefill)에서 모든 토큰을 모든 층에 통과시켜 K, V를 처음부터 계산해야 합니다. 계산량은 대체로 프롬프트 길이에 비례하고, 토큰 쌍에 점수를 매기는 부분은 길이의 제곱으로 늘어나 아주 긴 프롬프트에서는 그보다 가파르게 늘어납니다." />
+          <Q q="왜 요청을 묶어서(배치) 처리하면 싸지나?" a="가중치를 메모리에서 한 번 읽어 여러 요청의 계산에 함께 씁니다. 한 토큰씩 쓰는 단계(decode)는 계산보다 메모리 읽기가 속도를 정하므로, 묶는 요청 수만큼 처리량이 거의 그대로 늘어납니다." />
+          <Q q="왜 GPU가 없으면 느린가?" a="CPU에는 텐서 코어처럼 곱하고 더하기를 대량으로 동시에 하는 회로가 없습니다. 곱셈 하나가 느린 것이 아니라, 동시에 할 수 있는 양과 메모리를 읽는 속도(대역폭)가 모자랍니다." />
+          <Q q="왜 컨텍스트를 늘리면 느려지나?" a="프롬프트를 읽을 때는 늘어난 토큰만큼 계산이 늘고(토큰 쌍에 점수를 매기는 부분은 제곱으로), 생성 중에는 커진 KV 캐시를 토큰마다 더 읽어야 합니다. 수천 토큰에서는 대체로 길이에 비례하고, 수만 토큰을 넘으면 제곱으로 느는 부분이 눈에 띕니다. 전체 지연은 캐시·배치 구성에도 달려 있습니다." />
+          <Q q="왜 양자화가 도움 되나?" a="가중치 읽기가 병목인 상황에서는 바이트 수를 줄이면 읽을 양이 줄어듭니다. 4비트의 기본 저장량은 16비트의 1/4이지만, 부가 정보와 계산 비용이 있어 실제 메모리와 속도가 정확히 4배 좋아지는 것은 아닙니다." />
+          <Q q="왜 답이 매번 다를 수 있나?" a="모델의 계산 자체는 같은 조건이면 같은 점수를 냅니다. 답이 달라지는 것은 마지막에 확률에 따라 하나를 뽑는 단계가 무작위이기 때문입니다. 실제 서비스에서는 요청을 묶는 방식에 따라 소수 계산에 아주 작은 차이가 생겨, 완전히 같은 답을 재현하기 어려울 수도 있습니다." />
         </div>
       </section>
 
@@ -275,10 +279,10 @@ export function FullPipelineChapter() {
       >
         <section className="section">
           <ul style={{ color: 'var(--text-dim)', lineHeight: 1.9, paddingLeft: 20, maxWidth: 780 }}>
-            <li><b>멀티 GPU 통신</b> — 모델이 한 GPU에 못 들어가면 tensor/pipeline parallel로 나눔. 이때 NVLink/NVSwitch·InfiniBand
-              위의 all-reduce/all-gather가 스텝마다 추가됨. 여기가 병목이면 GPU가 놀아도 답이 안 나옴.</li>
-            <li><b>배치 구성·스케줄링</b> — 요청마다 프롬프트 길이/생성 길이가 다르면 GPU 활용률이 떨어짐.
-              vLLM 등이 <b>continuous batching + PagedAttention</b>으로 이 낭비를 줄이는 이유.</li>
+            <li><b>여러 GPU 사이의 통신</b> — 모델이 GPU 한 대에 들어가지 않으면 행렬을 나누거나(tensor parallel) 층을 나눠(pipeline parallel) 여러 대에 올립니다.
+              그러면 NVLink/NVSwitch · InfiniBand로 결과를 모으고 나누는 통신(all-reduce/all-gather)이 스텝마다 더해집니다. 여기가 병목이면 GPU가 놀고 있어도 답이 늦게 나옵니다.</li>
+            <li><b>배치 구성과 스케줄링</b> — 요청마다 프롬프트 길이와 생성 길이가 다르면 GPU가 노는 시간이 생깁니다.
+              vLLM 등이 <b>continuous batching</b>(끝난 요청 자리에 새 요청을 바로 넣기)과 <b>PagedAttention</b>(KV 캐시를 작은 칸으로 나눠 관리)으로 이 낭비를 줄입니다.</li>
             <li><b>계산이 한계인 경우와 메모리가 한계인 경우</b> — prefill처럼 계산량이 속도를 정하는 상태를 compute-bound,
               decode처럼 메모리 읽기가 속도를 정하는 상태를 memory-bound라고 부릅니다. 메모리 계층 장의 Roofline 심화가 이 구분을 다룹니다.</li>
           </ul>
@@ -288,7 +292,7 @@ export function FullPipelineChapter() {
       <section className="section">
         <div className="callout">
           <b>여기까지 오셨다면</b> — 이제 프롬프트 한 개를 던졌을 때 실리콘 위에서 무엇이 실제로 일어나는지
-          층별로 그릴 수 있게 된 겁니다. 다음 장에서는 이 계산을 <b>내 컴퓨터에서 직접 돌려 봅니다</b>.
+          층별로 그릴 수 있게 된 겁니다. 다음 장(<ChapterRef id="local-llm" />)에서는 이 계산을 <b>내 컴퓨터에서 직접 돌려 봅니다</b>.
           메모리 장과 정밀도 장의 공식이 "이 모델이 내 장치에 올라가는가"라는 질문에 그대로 쓰입니다.
           더 깊이 들어가고 싶다면 작은 구현체(nanoGPT, llama.cpp)의 코드를 읽어 보는 것도 좋은 다음 걸음입니다.
         </div>
@@ -306,7 +310,7 @@ export function FullPipelineChapter() {
               '시드를 고정해 샘플링이 결정적이라, 어떻게 계산해도 같은 토큰이 뽑히기 때문',
             ],
             answer: 1,
-            explain: 'Causal mask 때문에 앞 위치는 뒤 토큰을 보지 못한다. 그래서 이전 위치의 K, V는 뒤에 무엇이 오든 같은 값이고, 한 번 계산해 저장한 것을 다시 쓰는 것과 전체를 다시 계산하는 것은 같은 식이다. 캐시는 근사가 아니라 같은 값을 다시 쓰는 것이다.',
+            explain: '미래 가리기(causal mask) 때문에 앞 위치는 뒤 토큰을 보지 못합니다. 그래서 이전 위치의 K, V는 뒤에 무엇이 오든 같은 값이고, 한 번 계산해 저장한 것을 다시 쓰는 것과 전체를 다시 계산하는 것은 같은 식입니다. 캐시는 근사가 아니라 같은 값을 다시 쓰는 것입니다.',
             review: { label: '실제로 돌려보는 초소형 트랜스포머', href: 'tiny-transformer' },
           },
           {
@@ -318,8 +322,8 @@ export function FullPipelineChapter() {
               '답 전체의 길이를 먼저 정한 뒤에야 첫 토큰을 내보낼 수 있어서',
             ],
             answer: 1,
-            explain: '토큰 id 전송은 KB 규모라 병목이 아님. Prefill은 프롬프트 토큰 수만큼의 큰 행렬 곱이라 길이를 따라 늘고, 그중 어텐션 점수 항(O(N²))은 아주 긴 프롬프트에서 비중이 커진다. softmax와 샘플링은 매 토큰마다 하는 가벼운 일이다.',
-            review: { label: 'Prefill vs Decode — 시간·자원 비교', href: 'full-prefill-decode' },
+            explain: '토큰 id 전송은 KB 규모라 병목이 아닙니다. 프롬프트 읽기(prefill)는 프롬프트 토큰 수만큼의 큰 행렬 곱이라 길이를 따라 늘고, 그중 어텐션 점수 항(O(N²))은 아주 긴 프롬프트에서 비중이 커집니다. softmax와 샘플링은 토큰마다 하는 가벼운 일입니다.',
+            review: { label: '프롬프트 읽기와 한 토큰씩 쓰기 비교', href: 'full-prefill-decode' },
           },
           {
             q: '요청을 여러 개 묶으면(batch) decode 처리량이 크게 늘어나는 근본 이유는?',
@@ -330,7 +334,7 @@ export function FullPipelineChapter() {
               '요청 하나의 토큰 간 지연(TPOT)이 배치 크기에 반비례해 짧아져서',
             ],
             answer: 1,
-            explain: 'Decode는 memory-bound. weight를 여러 시퀀스가 함께 쓰면 스텝당 로드 바이트 대비 처리 토큰 수가 늘어 전체 처리량이 개선된다. KV 캐시는 시퀀스마다 따로이고, 요청 하나의 TPOT은 줄지 않는다.',
+            explain: '한 토큰씩 쓰기(decode)는 메모리 읽기가 속도를 정합니다(memory-bound). 한 번 읽은 가중치를 여러 요청이 함께 쓰면 읽은 바이트당 만드는 토큰 수가 늘어 전체 처리량이 좋아집니다. KV 캐시는 요청마다 따로이고, 요청 하나의 TPOT는 줄지 않습니다.',
             review: { label: '실제 병목은 어디에 있는가', href: 'full-bottleneck' },
           },
         ]}
@@ -398,13 +402,13 @@ function PrefillDecodeCompare() {
   const totalWidth = Math.max(prefillMs, decodeMs, 1)
 
   const rows: [string, string, string][] = [
-    ['입력 크기', `프롬프트 ${promptLen} tokens (병렬)`, `이전 KV + 새 토큰의 Q·K·V`],
-    ['연산 특성', 'compute-bound에 가까움', 'memory-bound (weight + KV 스트리밍)'],
-    ['Attention 점수 항', `O(N²) · 이 설정에서 prefill 연산의 ${(attnShare * 100).toFixed(1)}%`, 'O(N) per new token'],
-    ['주 병목', 'Tensor Core FLOPs', 'HBM 대역폭'],
+    ['입력', `프롬프트 ${promptLen.toLocaleString()}토큰을 한꺼번에`, `저장된 K·V + 새 토큰 하나의 Q·K·V`],
+    ['속도를 정하는 것', '계산량에 가까움 (compute-bound)', '메모리 읽기 (memory-bound: 가중치 + KV 캐시)'],
+    ['어텐션 점수 항', `O(N²) · 이 설정에서 prefill 연산의 ${(attnShare * 100).toFixed(1)}%`, '새 토큰 하나당 O(N)'],
+    ['주 병목', '텐서 코어의 계산 속도(FLOPS)', 'HBM 대역폭'],
     ['피크 FLOPs 대비 실제 연산량', `약 ${(efficiency * 100).toFixed(0)}% (위 효율 계수로 가정)`, `약 ${fmtPct(decodeFlopsPct)}% (대역폭이 먼저 막힘)`],
-    ['배치의 처리량 이득', '작음 (이미 큰 GEMM)', '큼 (여러 시퀀스가 W 공유)'],
-    ['KV 캐시', '이 단계에서 최초 계산', '스텝마다 재사용 · append'],
+    ['배치로 묶는 이득', '작음 (이미 큰 행렬 곱)', '큼 (여러 요청이 가중치를 함께 씀)'],
+    ['KV 캐시', '이 단계에서 처음 계산', '스텝마다 다시 쓰고 한 칸 추가'],
   ]
 
   return (
@@ -413,7 +417,7 @@ function PrefillDecodeCompare() {
         <div>
           <div style={{ fontSize: 15, fontWeight: 600 }}>같은 요청, 다른 두 단계</div>
           <div className="dim" style={{ fontSize: 13 }}>
-            모델·GPU·정밀도·batch·효율 계수를 노출한 <b>교육용 근사</b>입니다. 실제는 서빙 스택·커널·통신에 크게 좌우됩니다.
+            모델 · GPU · 정밀도 · 배치 · 효율을 직접 바꿔 보는 <b>교육용 근사</b>입니다. 실제 시간은 서빙 도구 · 커널 · 통신에 크게 좌우됩니다.
           </div>
         </div>
       </div>
@@ -423,29 +427,29 @@ function PrefillDecodeCompare() {
           <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>모델</div>
           <div className="hstack">
             {(Object.keys(PDC_MODELS) as (keyof typeof PDC_MODELS)[]).map((m) => (
-              <button key={m} className={modelName === m ? 'primary' : ''} onClick={() => setModelName(m)}>{m}</button>
+              <button key={m} className={modelName === m ? 'primary' : ''} aria-pressed={modelName === m} onClick={() => setModelName(m)}>{m}</button>
             ))}
           </div>
           <div className="mono dim" style={{ fontSize: 11, marginTop: 12, marginBottom: 6 }}>GPU</div>
           <div className="hstack">
             {(Object.keys(PDC_GPUS) as (keyof typeof PDC_GPUS)[]).map((g) => (
-              <button key={g} className={gpuName === g ? 'primary' : ''} onClick={() => setGpuName(g)}>{g}</button>
+              <button key={g} className={gpuName === g ? 'primary' : ''} aria-pressed={gpuName === g} onClick={() => setGpuName(g)}>{g}</button>
             ))}
           </div>
           <div className="mono dim" style={{ fontSize: 11, marginTop: 12, marginBottom: 6 }}>가중치 정밀도</div>
           <div className="hstack">
             {[2, 1, 0.5].map((b) => (
-              <button key={b} className={precBytes === b ? 'primary' : ''} onClick={() => setPrecBytes(b)}>
+              <button key={b} className={precBytes === b ? 'primary' : ''} aria-pressed={precBytes === b} onClick={() => setPrecBytes(b)}>
                 {b === 2 ? 'FP16' : b === 1 ? 'FP8' : 'INT4'}
               </button>
             ))}
           </div>
         </div>
         <div>
-          <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>프롬프트 길이: {promptLen.toLocaleString()} tokens</div>
+          <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>프롬프트 길이: {promptLen.toLocaleString()}토큰</div>
           <input aria-label="프롬프트 길이(토큰)" type="range" min="100" max="16000" step="100" value={promptLen} onChange={(e) => setPromptLen(Number(e.target.value))} style={{ width: '100%' }} />
 
-          <div className="mono dim" style={{ fontSize: 11, marginTop: 10, marginBottom: 6 }}>생성 길이: {genLen} tokens</div>
+          <div className="mono dim" style={{ fontSize: 11, marginTop: 10, marginBottom: 6 }}>생성 길이: {genLen}토큰</div>
           <input aria-label="생성 길이(토큰)" type="range" min="20" max="2000" step="10" value={genLen} onChange={(e) => setGenLen(Number(e.target.value))} style={{ width: '100%' }} />
 
           <div className="mono dim" style={{ fontSize: 11, marginTop: 10, marginBottom: 6 }}>배치: {batch}</div>
@@ -461,9 +465,9 @@ function PrefillDecodeCompare() {
         아래 시간 계산은 <b>모델이 이미 이 GPU 한 장에 올라간 상황</b>이라는 가정이며, 실제로는 다중 GPU 통신·오프로드 지연이 추가됩니다.
       </div>
 
-      <div className="mono dim" style={{ fontSize: 11, marginTop: 14, marginBottom: 6 }}>시간 (ms) — bar 길이가 실제 시간에 비례 · Prefill 막대의 주황 부분 = 어텐션 N² 항</div>
+      <div className="mono dim" style={{ fontSize: 11, marginTop: 14, marginBottom: 6 }}>시간 (ms) · 막대 길이가 시간에 비례 · 프롬프트 읽기 막대의 주황 부분 = 어텐션 N² 항</div>
       <div style={{ display: 'grid', gridTemplateColumns: '120px 1fr 90px', gap: 10, rowGap: 6, alignItems: 'center' }}>
-        <div className="mono" style={{ fontSize: 12, color: '#ff9fa9' }}>Prefill</div>
+        <div className="mono" style={{ fontSize: 12, color: '#ff9fa9' }}>프롬프트 읽기</div>
         <div style={{ height: 22, background: '#13202a', borderRadius: 4, overflow: 'hidden' }}>
           <div style={{ width: `${(prefillMs / totalWidth) * 100}%`, height: '100%', display: 'flex' }}>
             <div style={{ flexGrow: 1 - attnShare, background: 'linear-gradient(90deg, #ff9fa9aa, #ff9fa955)' }} />
@@ -474,7 +478,7 @@ function PrefillDecodeCompare() {
           {prefillMs.toFixed(0)} ms
         </div>
 
-        <div className="mono" style={{ fontSize: 12, color: '#00ffb0' }}>Decode</div>
+        <div className="mono" style={{ fontSize: 12, color: '#00ffb0' }}>한 토큰씩 쓰기</div>
         <div style={{ height: 22, background: '#13202a', borderRadius: 4, overflow: 'hidden' }}>
           <div
             style={{
@@ -494,10 +498,10 @@ function PrefillDecodeCompare() {
           TTFT = {ttft.toFixed(0)} ms
         </span>
         <span className="chip" style={{ color: '#00ffb0', borderColor: '#00ffb055' }}>
-          TPOT = {tpot.toFixed(0)} ms / token (개별 응답)
+          TPOT = {tpot.toFixed(0)} ms / 토큰 (개별 응답)
         </span>
-        <span className="chip" data-testid="decode-throughput">전체 decode 처리량 ≈ {decodeThroughput.toFixed(1)} tokens/s</span>
-        <span className="chip">total ≈ {(totalMs / 1000).toFixed(2)} s</span>
+        <span className="chip" data-testid="decode-throughput">전체 처리량 ≈ {decodeThroughput.toFixed(1)} 토큰/초</span>
+        <span className="chip">전체 ≈ {(totalMs / 1000).toFixed(2)}초</span>
         <span className="chip" style={{ color: '#f2af55', borderColor: '#f2af5555' }}>
           prefill 중 어텐션 N² 항 = {(attnShare * 100).toFixed(1)}%
         </span>
@@ -509,8 +513,8 @@ function PrefillDecodeCompare() {
           <thead>
             <tr style={{ color: 'var(--text-mute)' }}>
               <th style={cellTh} scope="col">비교 항목</th>
-              <th style={{ ...cellTh, color: '#ff9fa9' }}>Prefill</th>
-              <th style={{ ...cellTh, color: '#00ffb0' }}>Decode</th>
+              <th style={{ ...cellTh, color: '#ff9fa9' }} scope="col">프롬프트 읽기 (prefill)</th>
+              <th style={{ ...cellTh, color: '#00ffb0' }} scope="col">한 토큰씩 쓰기 (decode)</th>
             </tr>
           </thead>
           <tbody>
@@ -530,7 +534,7 @@ function PrefillDecodeCompare() {
         · <b>Decode 시간 ≈ (genLen · (weight_bytes + KV_bytes(avg_seq)·batch)) / (HBM · 효율)</b>. KV 크기가 컨텍스트에 비례해 커집니다.<br />
         · 효율 계수는 교육용 가정입니다. 실제 값은 커널·배치·정밀도·통신 등에 따라 달라지며, 이 수치는 측정 결과가 아닙니다.
         표의 "피크 FLOPs 대비 실제 연산량"은 nvidia-smi가 보여 주는 GPU-Util(GPU가 일하고 있던 시간 비율)과는 다른 지표입니다.<br />
-        · 배치가 커지면 가중치 읽기를 나눠 쓰므로 <b>전체 처리량(tokens/s)</b>이 좋아집니다. 이 근사에서는 시퀀스마다 KV를 더 읽어서 <b>개별 응답의 TPOT는 오히려 늘어납니다.</b> 처리량 = batch ÷ 스텝 시간이며, 큰 배치에서는 계산 병목도 고려해야 합니다.
+        · 배치가 커지면 가중치 읽기를 나눠 쓰므로 <b>전체 처리량(토큰/초)</b>이 좋아집니다. 이 근사에서는 시퀀스마다 KV를 더 읽어서 <b>개별 응답의 TPOT는 오히려 늘어납니다.</b> 처리량 = batch ÷ 스텝 시간이며, 큰 배치에서는 계산 병목도 고려해야 합니다.
         TTFT는 배치 전체를 함께 prefill한다고 가정해 batch에 비례합니다.
       </div>
     </div>
@@ -819,13 +823,13 @@ function KvCacheReuseDiagram() {
         <div>
           <div style={{ fontSize: 15, fontWeight: 600 }}>K/V 셀 단위 재사용 vs 재계산</div>
           <div className="dim" style={{ fontSize: 13 }}>
-            프롬프트 길이 <b>{promptLen}</b> · decode 스텝 <b>{step}</b> / 최대 {maxDecode}. 셀 = 토큰 위치의 K/V 슬롯.
+            프롬프트 길이 <b>{promptLen}</b> · 한 토큰씩 쓰기 <b>{step}</b>번째 / 최대 {maxDecode}. 칸 하나 = 토큰 위치 하나의 K/V 자리.
           </div>
         </div>
         <div className="hstack" style={{ gap: 6, flexWrap: 'wrap' }}>
           <button onClick={() => setStep(0)} disabled={step === 0}>◀◀ 초기화</button>
-          <button onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0}>◀ prev</button>
-          <button className="primary" onClick={() => setStep((s) => Math.min(maxDecode, s + 1))} disabled={step === maxDecode}>next ▶</button>
+          <button onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0}>◀ 이전</button>
+          <button className="primary" onClick={() => setStep((s) => Math.min(maxDecode, s + 1))} disabled={step === maxDecode}>다음 ▶</button>
           <label className="hstack" style={{ gap: 4, fontSize: 11, marginLeft: 8 }}>
             <input type="checkbox" checked={showQArrows} onChange={(e) => setShowQArrows(e.target.checked)} />
             새 Q의 K/V 읽기 표시
@@ -885,14 +889,19 @@ function KvCacheReuseDiagram() {
       </div>
 
       <div className="callout" style={{ marginTop: 12, fontSize: 12 }}>
-        <b>확인 문제.</b> 계산을 줄였는데도 결과가 같을 수 있는 이유는? → K·V는 <b>토큰 위치가 정해지면 값이 바뀌지 않으니</b>
-        한 번 계산해 두고 재사용해도 수학적으로 동일합니다. 캐시가 있으면 과거 K/V를 <b>읽는</b> 작업도 없어지는가? →
-        아니오. 새 Q는 여전히 <b>모든 과거 K/V를 읽어야</b> attention 결과가 나옵니다 (재계산이 없을 뿐).
+        <b>생각해 보기.</b> ① 계산을 줄였는데도 결과가 같을 수 있는 이유는? ② 캐시가 있으면 지난 K/V를 <b>읽는</b> 일도 없어질까?
+        <details style={{ marginTop: 6 }}>
+          <summary style={{ cursor: 'pointer' }}>답 보기</summary>
+          <p style={{ margin: '6px 0 0' }}>
+            ① K · V는 토큰 위치가 정해지면 값이 바뀌지 않으므로, 한 번 계산해 두고 다시 써도 수학적으로 같습니다.
+            ② 아닙니다. 새 Q는 여전히 <b>지난 K/V를 모두 읽어야</b> 어텐션 결과가 나옵니다. 다시 계산하지 않을 뿐입니다.
+          </p>
+        </details>
       </div>
 
       <div className="dim" style={{ fontSize: 12, marginTop: 8, lineHeight: 1.7 }}>
-        <b>Prefill 이후 상태 흐름 주의.</b> 이 챕터의 TinyModelDemo에서 <span className="mono">step</span> 버튼은 편의상 매번 prefill부터 다시 시작합니다.
-        위 그림은 그 제약과 무관하게 <b>이론상의 재사용/추가 순서</b>를 보여줍니다.
+        <b>참고.</b> 위 초소형 트랜스포머의 「한 토큰씩」 버튼은 구현을 단순하게 하려고 누를 때마다 프롬프트 읽기부터 다시 계산합니다.
+        이 그림은 그와 관계없이 <b>캐시를 쓸 때의 다시 쓰기 · 추가 순서</b>를 보여 줍니다.
       </div>
     </div>
   )
@@ -1115,7 +1124,7 @@ function TinyModelDemo() {
       <div className="hstack" style={{ justifyContent: 'space-between', marginBottom: 12 }}>
         <div>
           <div style={{ fontSize: 15, fontWeight: 600 }}>
-            Tiny Transformer: vocab={model.vocab.length}, d={model.d}, heads={model.nHeads}, ffn={model.inter}
+            초소형 트랜스포머 · 어휘 {model.vocab.length}개 · d={model.d} · 헤드 {model.nHeads}개 · MLP 폭 {model.inter}
           </div>
           <div className="dim" style={{ fontSize: 13 }}>
             <b>학습되지 않은 임의 시드 가중치</b>입니다. 응답의 의미는 무시하고 <b>흐름과 KV 캐시 동작</b>을 보세요.
@@ -1138,20 +1147,20 @@ function TinyModelDemo() {
 
       <div className="grid-2" style={{ gap: 20, marginBottom: 12 }}>
         <div>
-          <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>Temperature: {temperature.toFixed(2)}</div>
-          <input aria-label="temperature" type="range" min="0.1" max="2" step="0.05" value={temperature} onChange={(e) => setTemperature(Number(e.target.value))} style={{ width: '100%' }} />
+          <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>온도 T: {temperature.toFixed(2)}</div>
+          <input aria-label="온도 T" type="range" min="0.1" max="2" step="0.05" value={temperature} onChange={(e) => setTemperature(Number(e.target.value))} style={{ width: '100%' }} />
         </div>
         <div>
-          <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>max_new_tokens: {maxNew}</div>
+          <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>최대 생성 토큰 수 (max_new_tokens): {maxNew}</div>
           <input aria-label="최대 생성 토큰 수" type="range" min="1" max="10" value={maxNew} onChange={(e) => setMaxNew(Number(e.target.value))} style={{ width: '100%' }} />
         </div>
       </div>
 
       <div className="hstack" style={{ marginBottom: 14 }}>
-        <button className="primary" onClick={runAll} disabled={running || prompt.length === 0}>▶ prefill + decode</button>
-        <button onClick={() => { const p = runPrefill(); runDecodeOnce(p) }} disabled={running || prompt.length === 0}>▶ step</button>
-        <button onClick={reset}>reset</button>
-        <span className="chip">seed={SAMPLE_SEED} (재현 가능)</span>
+        <button className="primary" onClick={runAll} disabled={running || prompt.length === 0}>▶ 프롬프트 읽기 + 끝까지 쓰기</button>
+        <button onClick={() => { const p = runPrefill(); runDecodeOnce(p) }} disabled={running || prompt.length === 0}>▶ 한 토큰씩</button>
+        <button onClick={reset}>처음으로</button>
+        <span className="chip">시드 {SAMPLE_SEED} (같은 결과 재현)</span>
       </div>
 
       {steps.length > 0 && (
