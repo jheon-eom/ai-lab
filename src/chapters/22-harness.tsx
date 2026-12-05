@@ -301,9 +301,9 @@ export function HarnessEngineeringChapter() {
       <LabShortcut anchor="harness-recovery-lab" label="응답이 사라진 작업을 복구해 보기" />
       <LearningObjectives
         items={[
-          '실행기 기억, 작업 기록, 실제 결과를 나눠 생각할 수 있어요.',
-          '같은 요청을 다시 보내도 중복 저장하지 않으려면 무엇이 필요한지 알아요.',
-          '완료 기준과 실패 기록을 이용해 하네스를 개선할 수 있어요.',
+          '실행기 기억, 작업 기록, 실제 결과를 나눠 생각한다.',
+          '같은 요청을 다시 보내도 중복 저장하지 않으려면 무엇이 필요한지 안다.',
+          '완료 기준과 실패 기록을 이용해 하네스를 개선한다.',
         ]}
       />
       <aside className="harness-bridge" aria-label="선행 학습">
@@ -317,30 +317,30 @@ export function HarnessEngineeringChapter() {
         ids={['harness', 'checkpoint', 'artifact', 'idempotency', 'acceptance-criteria']}
       />
       <section className="section" id="harness-memory">
-        <h2>세 가지 “기억”은 같지 않아요</h2>
+        <h2>세 가지 “기억”은 같지 않다</h2>
         <div className="harness-role-grid">
           <div className="harness-role-card">
             <h3>이번 판단의 자료</h3>
-            <p>모델이 지금 참고하는 컨텍스트입니다. 선택하거나 요약한 내용만 포함될 수 있어요.</p>
+            <p>모델이 지금 참고하는 컨텍스트입니다. 선택하거나 요약한 내용만 포함될 수 있습니다(<ChapterRef id="agent-loop" />).</p>
           </div>
           <div className="harness-role-card">
             <h3>다음 실행을 위한 기록</h3>
             <p>
-              목표, 진행 상태, 작업 키, 다음 확인 항목을 남긴 중간 기록입니다. 체크포인트라고도
-              해요.
+              목표, 진행 상태, 작업 키, 다음 확인 항목을 남긴 중간 기록입니다. <Term id="checkpoint">체크포인트</Term>라고도
+              합니다.
             </p>
           </div>
           <div className="harness-role-card">
             <h3>실제로 남은 결과</h3>
             <p>
-              저장된 문서, 변경 내역, 검사 결과 같은 산출물입니다. 기록의 주장과 실제 결과가
-              일치하는지 확인해야 해요.
+              저장된 문서, 변경 내역, 검사 결과 같은 <Term id="artifact">산출물</Term>입니다. 기록의 주장과 실제 결과가
+              일치하는지 확인해야 합니다.
             </p>
           </div>
         </div>
         <p>
           “저장할 예정”이라고 기록한 뒤 저장은 성공했지만 성공 응답을 받지 못할 수도 있습니다. 이때
-          기록만 보고 무조건 처음부터 실행하면 같은 변경을 두 번 할 수 있어요.
+          기록만 보고 무조건 처음부터 실행하면 같은 변경을 두 번 할 수 있습니다.
         </p>
       </section>
       <section className="section" id="harness-recovery-lab">
@@ -352,7 +352,7 @@ export function HarnessEngineeringChapter() {
         <HarnessRecoveryLab />
       </section>
       <section className="section" id="harness-checkpoint">
-        <h2>이어받는 사람이 이해할 만큼 기록해요</h2>
+        <h2>이어받는 사람이 이해할 만큼 기록한다</h2>
         <p>
           좋은 작업 기록에는 목표, 확인된 결과, 남은 일, 막힌 이유, 다음에 확인할 항목이 있습니다.
           긴 대화 전체를 옮기는 것보다 다음 행동에 필요한 사실을 구체적으로 남기는 편이 유용합니다.
@@ -379,27 +379,27 @@ export function HarnessEngineeringChapter() {
         </div>
       </section>
       <section className="section" id="harness-retry">
-        <h2>재시도는 “다시 해도 괜찮은가?”부터 물어요</h2>
+        <h2>재시도는 “다시 해도 괜찮은가?”부터 묻는다</h2>
         <p>
           읽기와 저장·전송처럼 외부 상태를 바꾸는 작업을 구분해야 합니다. 응답이 늦었다는 사실만으로
-          실행 실패를 단정할 수는 없어요. 가능한 경우 먼저 처리 결과를 조회하고, 같은 의도의
+          실행 실패를 단정할 수는 없습니다. 가능한 경우 먼저 처리 결과를 조회하고, 같은 의도의
           재시도에는 같은 작업 키를 유지합니다.
         </p>
         <p>
-          멱등성은 같은 요청을 반복해도 의도한 효과가 한 번 적용된 것과 같도록 만드는 성질입니다.
+          <Term id="idempotency">멱등성</Term>은 같은 요청을 반복해도 의도한 효과가 한 번 적용된 것과 같도록 만드는 성질입니다(<ChapterRef id="tool-workflows" />의 requestId).
           키만 같고 내용이 다르면 같은 작업으로 취급하면 안 됩니다. 키와 작업 내용, 대상, 권한을
           연결하고 도구 쪽에서 중복을 처리해야 합니다.
         </p>
         <p>
           원본이나 요청 내용이 바뀌었다면 이전 승인을 그대로 재사용하지 않습니다. 현재 버전을 다시
-          확인하고 필요한 승인을 새로 받습니다. 기록을 복원하는 일은 권한을 복원하거나 자동 승인하는
-          일이 아니에요.
+          확인하고 필요한 승인을 새로 받습니다(<ChapterRef id="harness-permissions" />의 승인 무효화). 기록을 복원하는 일은 권한을 복원하거나 자동 승인하는
+          일이 아닙니다.
         </p>
       </section>
       <section className="section" id="harness-verification">
-        <h2>완료 조건을 결과로 확인해요</h2>
+        <h2>완료 조건을 결과로 확인한다</h2>
         <p>
-          완료 기준은 “모델이 자신 있어 한다”가 아니라 사용자가 확인할 수 있는 결과여야 합니다.
+          <Term id="acceptance-criteria">완료 기준</Term>은 “모델이 자신 있어 한다”가 아니라 사용자가 확인할 수 있는 결과여야 합니다.
           공지라면 저장 내용과 중복 여부를 확인하고, 웹 기능이라면 실제 사용자 흐름으로 동작을
           검사합니다.
         </p>
@@ -416,7 +416,7 @@ export function HarnessEngineeringChapter() {
         </ul>
       </section>
       <section className="section" id="harness-improvement">
-        <h2>실패를 모으면 하네스를 개선할 수 있어요</h2>
+        <h2>실패를 모으면 하네스를 개선할 수 있다</h2>
         <p>
           실패를 모두 “모델이 부족해서”라고 묶지 마세요. 자료를 못 찾은 문제, 잘못된 도구 요청, 실행
           오류, 권한 차단, 결과 검증 실패를 나눠야 고칠 위치가 보입니다.
@@ -429,7 +429,7 @@ export function HarnessEngineeringChapter() {
         <p>
           모델·도구·프롬프트·자료 버전을 고정한 기준안을 만들고, 하네스 변경 뒤 성공률뿐 아니라 중복
           실행, 미검증 완료, 재개 성공, 시간·비용을 함께 확인합니다. 장시간 작업을 처음부터 전부
-          자동화하기보다 작은 작업에서 검증한 뒤 범위를 넓혀요.
+          자동화하기보다 작은 작업에서 검증한 뒤 범위를 넓힙니다.
         </p>
       </section>
       <AdvancedSection
@@ -479,8 +479,9 @@ export function HarnessEngineeringChapter() {
             q: '저장 요청 뒤 응답을 받지 못했습니다. 가장 먼저 고려할 것은?',
             options: [
               '실제 처리 결과가 이미 있는지 확인한다',
-              '무조건 새 작업 키로 다시 저장한다',
-              '성공했다고 사용자에게 알린다',
+              '응답이 없었으니 실패로 보고 새 작업 키로 다시 저장한다',
+              '저장 요청은 보냈으니 성공했다고 사용자에게 알린다',
+              '같은 작업 키로 확인 없이 곧바로 같은 저장을 다시 보낸다',
             ],
             answer: 0,
             explain:
@@ -490,20 +491,22 @@ export function HarnessEngineeringChapter() {
           {
             q: '체크포인트 파일만 저장하면 중복 실행이 자동으로 방지되나요?',
             options: [
-              '그렇다',
+              '그렇다. 기록에 「저장 예정」이 있으면 다시 저장하지 않으면 된다',
               '아니다. 도구 쪽 중복 처리와 실제 결과 확인도 필요하다',
-              '파일 이름에 날짜가 있으면 그렇다',
+              '그렇다. 체크포인트를 저장 직후마다 남기면 빈틈이 없다',
+              '아니다. 다만 모델에게 기록을 읽혀 판단을 맡기면 충분하다',
             ],
             answer: 1,
-            explain: '진행 기록과 외부 효과 사이에 실패가 생길 수 있습니다.',
+            explain: '기록을 남기는 일과 실제 저장 사이에서 실패가 생길 수 있습니다. 「저장 예정」만 보고는 저장이 됐는지 알 수 없고, 저장 직후 기록하기 전에 끊길 수도 있습니다. 도구가 같은 작업 키의 중복을 처리하고, 실제 결과를 조회해 확인해야 합니다.',
             review: { label: '안전한 재시도', href: 'harness-retry' },
           },
           {
             q: '“거의 끝났음”보다 좋은 작업 기록은?',
             options: [
-              '“이번에는 잘될 것 같음”',
+              '“저장 단계까지 진행함. 거의 완료”',
               '“AI가 완료라고 말했음”',
               '“저장 요청 후 응답 유실. 작업 키와 실제 저장 결과 확인 필요”',
+              '“지금까지의 대화 전체를 그대로 첨부함”',
             ],
             answer: 2,
             explain: '확인된 것과 확인할 것을 구분해야 다음 실행기가 추측하지 않습니다.',
@@ -513,8 +516,9 @@ export function HarnessEngineeringChapter() {
             q: '새 하네스를 평가할 때 무엇을 함께 확인해야 할까요?',
             options: [
               '성공률·부작용·복구·시간·비용과 검증 근거',
-              '생성한 문장의 길이만',
-              '한 번 성공했는지만',
+              '성공률이 이전보다 올랐는지만',
+              '대표 사례 하나에서 끝까지 성공했는지만',
+              '모델이 완료라고 보고한 비율만',
             ],
             answer: 0,
             explain:
@@ -523,6 +527,32 @@ export function HarnessEngineeringChapter() {
           },
         ]}
       />
+      <section className="section" id="course-closing">
+        <h2>코스를 마치며</h2>
+        <p>
+          트랜지스터의 켜짐과 꺼짐에서 출발해, 실제 업무를 맡기는 하네스 설계까지 왔습니다. 세 단계를 한 줄씩 이으면 이렇습니다.
+        </p>
+        <div className="card padded">
+          <ul className="dim" style={{ margin: 0, paddingLeft: 20, lineHeight: 1.9 }}>
+            <li>
+              <b>원리 (<ChapterRef id="intro" />~<ChapterRef id="local-llm" />)</b> — LLM은 토큰마다 모델 전체를 메모리에서 읽어 행렬 곱을 하고,
+              다음 토큰의 확률에서 하나를 뽑습니다. 속도와 비용은 대부분 메모리 읽기와 토큰 수가 정합니다.
+            </li>
+            <li>
+              <b>활용과 검증 (<ChapterRef id="prompt-spec" />~<ChapterRef id="prompt-injection" />)</b> — 결과는 컨텍스트에 무엇을 넣느냐에 달려 있고,
+              맞는지는 평가로, 해도 되는지는 모델 바깥의 정책으로 확인합니다.
+            </li>
+            <li>
+              <b>실전 설계 (<ChapterRef id="reliability" />~<ChapterRef id="harness-engineering" />)</b> — 답을 주장 단위로 확인하고, 검색 · 비용 · 지연을 숫자로 재고,
+              중단돼도 결과로 완료를 확인하는 실행 구조를 만듭니다.
+            </li>
+          </ul>
+        </div>
+        <p>
+          다음 걸음으로 <ChapterRef id="local-llm" withTitle /> 장의 방법으로 실제 모델을 띄우고, <ChapterRef id="llm-operations" withTitle /> 장의 최종 과제를 그 모델로 직접 만들어 보세요.
+          전체 흐름을 다시 보고 싶다면 <ChapterRef id="intro" withTitle /> 장의 코스 지도로 돌아가면 됩니다.
+        </p>
+      </section>
       <HarnessPath />
       <HarnessSources />
     </>
