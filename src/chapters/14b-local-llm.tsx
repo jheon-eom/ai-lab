@@ -1,4 +1,5 @@
 import { ChapterHeader } from '../components/ChapterHeader'
+import { ChapterRef } from '../components/ChapterRef'
 import { ChapterTerms } from '../components/ChapterTerms'
 import { LabShortcut } from '../components/LabShortcut'
 import { LearningObjectives } from '../components/LearningObjectives'
@@ -67,7 +68,7 @@ export function LocalLlmChapter() {
           </li>
           <li>
             <b>양자화 수준.</b> 같은 모델이 여러 <Term id="quantization">양자화</Term> 버전으로 올라와 있습니다.
-            비트 수가 낮을수록 파일이 작고 빠르지만 가중치의 오차가 커집니다. 어느 것을 받을지가 곧 크기와 품질의 선택입니다.
+            비트 수가 낮을수록 파일이 작고 빠르지만 가중치의 오차가 커집니다(<ChapterRef id="precision" />). 어느 것을 받을지가 곧 크기와 품질의 선택입니다.
           </li>
           <li>
             <b>실행기.</b> 파일을 읽어 실제로 행렬 곱을 돌리는 프로그램, 곧 <Term id="inference-runtime">추론 런타임</Term>입니다.
@@ -98,7 +99,7 @@ KV 캐시  = 2 × 층 수 × KV 헤드 수 × 헤드 차원 × 컨텍스트 길�
                                                      ← 컨텍스트 길이에 비례해 커지는 부분`}</pre>
         <p>
           가중치는 모델과 양자화를 고르면 정해지고, KV 캐시는 <b>컨텍스트 길이를 얼마로 잡느냐</b>에 따라 달라집니다.
-          8B급 모델은 토큰 하나에 약 128 KiB가 들어, 컨텍스트를 8천 토큰으로 잡으면 1 GiB, 3만 2천으로 잡으면 4 GiB를 씁니다.
+          8B급 모델은 토큰 하나에 약 128 KiB가 들어(<ChapterRef id="attention" />의 KV 캐시 식), 컨텍스트를 8천 토큰으로 잡으면 1 GiB, 3만 2천으로 잡으면 4 GiB를 씁니다.
           양자화로 가중치를 4.5 GiB까지 줄여도, 컨텍스트를 길게 잡으면 KV 캐시가 그만큼을 다시 차지합니다.
         </p>
         <div className="grid-2">
@@ -113,7 +114,7 @@ KV 캐시  = 2 × 층 수 × KV 헤드 수 × 헤드 차원 × 컨텍스트 길�
           <div className="card">
             <div className="chip" style={{ marginBottom: 8 }}>속도는 대역폭이 정한다</div>
             <div className="dim" style={{ fontSize: 13 }}>
-              메모리 장에서 본 대로, 토큰 하나를 만들 때마다 가중치 전체를 메모리에서 읽어야 합니다.
+              <ChapterRef id="memory" />에서 본 대로, 토큰 하나를 만들 때마다 가중치 전체를 메모리에서 읽어야 합니다.
               그래서 속도의 상한은 <span className="mono">대역폭 ÷ 가중치 크기</span>입니다.
               양자화는 메모리만 아끼는 것이 아니라 읽을 양을 줄여 속도도 올립니다.
             </div>
@@ -153,6 +154,20 @@ KV 캐시  = 2 × 층 수 × KV 헤드 수 × 헤드 차원 × 컨텍스트 길�
           <li>통합 메모리 16GB와 GPU 12GB 중 8B 모델이 더 빠를 수 있는 쪽은 어디이고, 이유는 무엇입니까? (장치를 바꿔 가며 "계산 내역"의 대역폭과 속도 상한을 비교해 보세요.)</li>
         </ol>
         <LocalSizingLab />
+        <details className="dim" style={{ fontSize: 13, marginTop: 12 }}>
+          <summary style={{ cursor: 'pointer' }}>예측의 답 보기</summary>
+          <p style={{ margin: '8px 0 0' }}>
+            1. KV 캐시가 1 GiB에서 16 GiB로 커져 가중치(4.5 GiB)보다 훨씬 커집니다. GPU에 다 올라가지 않아 32개 층 중 16개만 GPU에 남고 나머지는 시스템 RAM으로 갑니다.
+          </p>
+          <p style={{ margin: '8px 0 0' }}>
+            2. 70B(Q4_K_M, 8K)는 80개 층 중 42개만 GPU에 올라가고, 속도 상한은 약 3.6 토큰/초입니다. 같은 장치에서 8B는 전부 올라가 약 205 토큰/초이니 약 57배 차이입니다.
+            파라미터가 약 9배인 것보다 훨씬 큰 차이로, RAM에 남은 층을 읽는 시간이 전체를 지배하기 때문입니다.
+          </p>
+          <p style={{ margin: '8px 0 0' }}>
+            3. 8B(Q4_K_M, 8K)는 두 장치 모두에 다 올라가므로 대역폭이 높은 GPU 12GB가 빠릅니다. 대역폭이 약 360 대 100 GB/s라 속도 상한도 약 74 대 21 토큰/초입니다.
+            통합 메모리의 장점은 속도가 아니라, 더 큰 모델이나 긴 컨텍스트를 분할 없이 한 메모리에 올릴 수 있다는 데 있습니다.
+          </p>
+        </details>
       </section>
 
       <section id="local-run" className="section">
@@ -222,7 +237,7 @@ OLLAMA_CONTEXT_LENGTH=8192 ollama serve`}</pre>
             </li>
             <li>
               <b>품질</b> — 양자화가 내 과제에서 얼마나 해로운지는 표가 아니라 내 사례로 확인합니다.
-              같은 질문 묶음을 두 양자화 수준에 돌려 비교하는 것이 다음 과정에서 배우는 <Term id="eval-set">평가 세트</Term>의 쓰임입니다.
+              같은 질문 묶음을 두 양자화 수준에 돌려 비교하는 것이 <ChapterRef id="prompt-evaluation" />에서 배우는 <Term id="eval-set">평가 세트</Term>의 쓰임입니다.
             </li>
             <li>
               <b>누가 접속할 수 있는가</b> — 기본 주소 127.0.0.1은 내 컴퓨터 안에서만 열립니다. 다른 기기에서 쓰려고 0.0.0.0으로 열면,
@@ -250,7 +265,7 @@ OLLAMA_CONTEXT_LENGTH=8192 ollama serve`}</pre>
             </li>
             <li>
               <b>"로컬이면 안전하다"</b> — 입력이 밖으로 나가지 않을 뿐입니다. 서버를 네트워크에 열면 노출되고,
-              모델에 도구를 붙이면 뒤에서 배우는 권한·프롬프트 인젝션 문제가 똑같이 생깁니다.
+              모델에 도구를 붙이면 뒤에서 배우는 권한(<ChapterRef id="harness-permissions" />) · 프롬프트 인젝션(<ChapterRef id="prompt-injection" />) 문제가 똑같이 생깁니다.
               내려받는 파일도 신뢰할 수 있는 출처인지 확인합니다. 일부 오래된 가중치 형식은 불러올 때 코드를 실행할 수 있습니다.
             </li>
             <li>
@@ -264,7 +279,7 @@ OLLAMA_CONTEXT_LENGTH=8192 ollama serve`}</pre>
           다만 <b>"메모리 = 가중치 + KV 캐시 + 여유"</b>, <b>"속도는 대역폭에 묶인다"</b>, <b>"설정의 기본값을 확인한다"</b>는 어떤 도구를 쓰든 같습니다.
         </p>
         <p>
-          여기까지가 계산 원리와 그것을 직접 돌려 보는 방법입니다. 다음 과정에서는 이렇게 돌아가는 모델에게 일을 제대로 시키고,
+          여기까지가 계산 원리와 그것을 직접 돌려 보는 방법입니다. 다음 단계(<ChapterRef id="prompt-spec" />부터)에서는 이렇게 돌아가는 모델에게 일을 제대로 시키고,
           결과를 검증하는 방법을 다룹니다.
         </p>
       </section>
