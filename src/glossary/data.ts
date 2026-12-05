@@ -120,7 +120,7 @@ export const glossary: GlossaryTerm[] = [
     id: 'dot-product',
     ko: '내적',
     en: 'dot product',
-    aliases: ['inner product', '스칼라곱'],
+    aliases: ['inner product', '스칼라곱', '점곱'],
     category: 'math',
     short: '두 벡터의 같은 자리 숫자끼리 곱해서 모두 더한 값. 결과는 스칼라(숫자 1개).',
     example: '[1, 2, 3] · [4, 5, 6] = 1·4 + 2·5 + 3·6 = 32',
@@ -1341,8 +1341,22 @@ export const glossary: GlossaryTerm[] = [
     long:
       '행렬 곱은 곱셈-누산을 아주 많이 반복하는 일입니다. GPU의 텐서 코어 같은 전용 회로는 이 계산을 한 번에 여러 개씩 처리하도록 만들어졌습니다.\n' +
       '성능을 말할 때 쓰는 FLOPS는 곱셈과 덧셈을 각각 한 번으로 세므로, 곱셈-누산 한 번은 2 FLOP입니다.',
-    related: ['flops', 'matrix', 'weight', 'transistor', 'adder'],
+    related: ['flops', 'matrix', 'weight', 'transistor', 'adder', 'tensor-core'],
     learnIn: ['transistor', 'logic-gate', 'matmul'],
+  },
+  {
+    id: 'tensor-core',
+    ko: '텐서 코어',
+    en: 'Tensor Core',
+    aliases: ['tensor core', '텐서코어', 'MMA'],
+    category: 'hw',
+    short: 'GPU 안에서 작은 행렬 조각끼리의 곱셈을 한 명령으로 처리하는 전용 회로. 곱셈-누산을 한꺼번에 많이 하려고 만들었습니다.',
+    example: 'H100의 16비트 행렬 곱 최대 속도 989 TFLOPS는 일반 코어가 아니라 텐서 코어 기준 값입니다.',
+    long:
+      '일반 GPU 코어가 곱셈-누산을 하나씩 한다면, 텐서 코어는 예를 들어 16×8 크기 출력 조각의 행렬 곱 전체를 한 명령으로 끝냅니다. LLM 계산의 대부분이 행렬 곱이라 칩 면적의 상당 부분이 이 회로에 배정됩니다.\n' +
+      '이름에 「텐서」가 들어가지만 다차원 배열 전반을 처리하는 회로는 아니고, 행렬 곱 전용입니다.',
+    related: ['mac', 'matrix', 'flops', 'core'],
+    learnIn: [{ chapterId: 'matmul', anchor: 'matmul-why-tensor-core', label: '행렬 곱 · 왜 GPU에 텐서 코어가 따로 있나' }],
   },
   {
     id: 'hbm',
