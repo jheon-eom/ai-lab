@@ -20,7 +20,7 @@ try {
   }
   await page.getByRole('button', { name: '정답 확인', exact: true }).click()
   await page.getByRole('button', { name: /관련 설명 다시 보기/ }).click()
-  assert.equal(await page.evaluate(() => document.activeElement.id), 'transistor-node')
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'transistor-scale')
   assert.deepEqual((await new AxeBuilder({ page }).analyze()).violations, [], 'Review-return accessibility')
   await page.getByRole('button', { name: 'Q2 확인 문제로 돌아가기 ↓', exact: true }).click()
   await page.waitForFunction(() => document.querySelectorAll('.quiz-question')[1] === document.activeElement)

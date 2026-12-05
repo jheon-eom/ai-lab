@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url'
 import { dirname, resolve } from 'node:path'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
-const BASE = 'http://localhost:5173'
+const BASE = process.env.BASE ?? 'http://localhost:5173'
 
 let failed = 0
 const record = (label, ok, extra = '') => {

@@ -1173,6 +1173,82 @@ export const glossary: GlossaryTerm[] = [
 
   // ── 하드웨어 · 성능 ─────────────────────────────────────
   {
+    id: 'transistor',
+    ko: '트랜지스터',
+    en: 'transistor',
+    aliases: ['MOSFET', '모스펫'],
+    category: 'hw',
+    role: '컴퓨터가 하는 모든 계산은 결국 트랜지스터 수십억 개가 켜지고 꺼지는 일입니다.',
+    short: '전압으로 전기의 흐름을 켜고 끄는 아주 작은 스위치. 칩 하나에 수십억~수백억 개가 들어갑니다.',
+    example: 'H100 GPU 한 장에는 트랜지스터가 약 800억 개 들어 있습니다.',
+    long:
+      '오늘날 칩에 쓰는 트랜지스터는 대부분 MOSFET이라는 종류입니다. 게이트에 전압을 걸면 소스와 드레인 사이에 채널이 생겨 전기가 흐르고, 전압을 빼면 막힙니다.\n' +
+      '이 켜짐과 꺼짐을 조합해 논리 게이트를 만들고, 논리 게이트를 조합해 덧셈 회로와 곱셈 회로를 만듭니다.',
+    analogy: {
+      text: '수도꼭지와 닮았습니다. 손잡이(게이트)를 열면 물(전기)이 입구(소스)에서 출구(드레인)로 흐릅니다.',
+      limits:
+        '수도꼭지는 손으로 돌리지만 트랜지스터는 전압으로 열고, 1초에 수십억 번 켜고 끌 수 있습니다. 또 손잡이 쪽으로는 전기가 거의 흘러 들어가지 않습니다.',
+    },
+    related: ['transistor-gate', 'transistor-channel', 'clock', 'mac'],
+    learnIn: ['transistor', 'logic-gate'],
+  },
+  {
+    id: 'transistor-gate',
+    ko: '게이트 (트랜지스터)',
+    en: 'gate',
+    aliases: ['게이트 전압', 'gate voltage'],
+    category: 'hw',
+    short: '트랜지스터에서 전기를 흐르게 할지 정하는 손잡이 부분. 여기에 전압을 걸면 스위치가 켜집니다.',
+    long:
+      '게이트 아래에는 아주 얇은 절연막이 있어서, 게이트로는 전기가 거의 흘러 들어가지 않습니다. 대신 게이트의 전압이 그 아래 실리콘에 전자를 끌어모아 소스와 드레인 사이에 채널을 만듭니다.\n' +
+      '다음 장의 논리 게이트(AND, OR, NOT 같은 회로)와는 이름만 같습니다. 논리 게이트는 트랜지스터 여러 개로 만든 회로입니다.',
+    misconceptions: [
+      '게이트와 논리 게이트는 같은 것이다 — 게이트는 트랜지스터 한 개의 손잡이 부분이고, 논리 게이트는 트랜지스터 여러 개로 만든 회로입니다.',
+    ],
+    related: ['transistor', 'transistor-channel'],
+    learnIn: [{ chapterId: 'transistor', anchor: 'transistor-mosfet', label: '트랜지스터 · MOSFET 한 개' }],
+  },
+  {
+    id: 'transistor-channel',
+    ko: '채널 (트랜지스터)',
+    en: 'channel',
+    category: 'hw',
+    short: '게이트에 전압을 걸었을 때 소스와 드레인 사이에 생기는, 전기가 지나가는 얇은 길.',
+    long:
+      '게이트 전압이 없으면 채널이 없어서 소스와 드레인이 끊어져 있습니다. 전압을 걸면 게이트 바로 아래 실리콘 표면에 전자가 모여 길이 생깁니다.\n' +
+      '채널이 짧을수록 스위치가 빨리 켜지고 꺼지기 때문에, 공정이 발전하면서 채널(게이트 길이)은 계속 짧아졌습니다.',
+    related: ['transistor', 'transistor-gate'],
+    learnIn: [{ chapterId: 'transistor', anchor: 'transistor-mosfet', label: '트랜지스터 · MOSFET 한 개' }],
+  },
+  {
+    id: 'clock',
+    ko: '클럭',
+    en: 'clock',
+    aliases: ['클록', '클럭 속도', 'clock speed', 'GHz'],
+    category: 'hw',
+    short: '칩 안의 회로들이 박자를 맞추도록 일정한 간격으로 똑딱이는 신호. 1초에 몇 번 똑딱이는지를 GHz로 나타냅니다.',
+    example: '3 GHz 클럭은 1초에 30억 번 똑딱입니다. 한 박자 안에 논리 게이트 수십 단이 차례로 결과를 내야 합니다.',
+    long:
+      '회로는 클럭 한 박자마다 계산 결과를 한 단계씩 넘깁니다. 트랜지스터 하나는 이보다 훨씬 빨리(약 10피코초) 바뀔 수 있지만, 한 박자 안에 여러 단의 논리 게이트를 거쳐야 하고 배선 지연과 발열도 있어서 클럭은 보통 몇 GHz에 머뭅니다.\n' +
+      '그래서 요즘 칩은 클럭을 더 올리기보다 계산 회로를 많이 두고 동시에 돌리는 쪽(병렬)으로 성능을 높입니다.',
+    related: ['transistor', 'mac', 'flops'],
+    learnIn: ['transistor', 'cpu-gpu'],
+  },
+  {
+    id: 'mac',
+    ko: '곱셈-누산',
+    en: 'multiply-accumulate (MAC)',
+    aliases: ['MAC', 'FMA', '곱셈 누산', '곱하고 더하기'],
+    category: 'hw',
+    short: '두 수를 곱한 뒤 그 결과를 지금까지의 합에 더하는 한 번의 계산. AI 계산의 대부분이 이 일의 반복입니다.',
+    example: '합 = 합 + a × b. 8B 모델은 다음 단어 하나를 만들 때 이 계산을 약 80억 번 합니다.',
+    long:
+      '행렬 곱은 곱셈-누산을 아주 많이 반복하는 일입니다. GPU의 텐서 코어 같은 전용 회로는 이 계산을 한 번에 여러 개씩 처리하도록 만들어졌습니다.\n' +
+      '성능을 말할 때 쓰는 FLOPS는 곱셈과 덧셈을 각각 한 번으로 세므로, 곱셈-누산 한 번은 2 FLOP입니다.',
+    related: ['flops', 'matrix', 'weight', 'transistor'],
+    learnIn: ['transistor', 'matmul'],
+  },
+  {
     id: 'hbm',
     ko: 'HBM',
     en: 'High Bandwidth Memory',
