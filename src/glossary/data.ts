@@ -754,8 +754,24 @@ export const glossary: GlossaryTerm[] = [
     long:
       '모델은 학습 때 본 형식과 다르게 들어온 대화에 약하다. 템플릿이 어긋나면 가중치는 그대로인데 답이 끝나지 않거나 역할을 혼동한다.\n' +
       '로컬 실행에서는 템플릿이 보통 모델 파일에 들어 있고 실행기가 자동으로 적용한다. 직접 문자열을 이어 붙여 보낼 때 문제가 생기기 쉽다.',
-    related: ['tokenizer', 'token', 'gguf', 'inference-runtime', 'context'],
+    related: ['tokenizer', 'token', 'gguf', 'inference-runtime', 'context', 'special-token'],
     learnIn: ['local-llm', 'tokenizer'],
+  },
+  {
+    id: 'special-token',
+    ko: '특수 토큰',
+    en: 'special token',
+    aliases: ['BOS', 'EOS', 'control token', '제어 토큰'],
+    category: 'llm',
+    short:
+      '보통 글에서 잘라 낸 조각이 아니라, 글의 시작·끝이나 대화 역할의 경계를 표시하려고 어휘에 따로 넣어 둔 토큰.',
+    example:
+      'Llama 3는 글 맨 앞에 <|begin_of_text|>(BOS)를 붙이고, 모델이 답을 마치며 <|eot_id|>를 내면 생성이 멈춥니다.',
+    long:
+      '특수 토큰의 이름과 id는 모델마다 다릅니다. 템플릿이 정한 자리에 정확히 들어가야 모델이 학습 때 본 대로 읽습니다.\n' +
+      '사용자가 보낸 글에 특수 토큰처럼 생긴 문자열이 섞여 있을 때 그것을 진짜 특수 토큰으로 바꿀지는 도구와 설정마다 다릅니다. 외부 글을 그대로 이어 붙일 때 조심해야 하는 이유입니다.',
+    related: ['chat-template', 'token', 'tokenizer'],
+    learnIn: ['tokenizer'],
   },
 
   // ── LLM 활용·검증·하네스 ────────────────────────────────
