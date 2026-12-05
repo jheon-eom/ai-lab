@@ -1,18 +1,27 @@
 import { useMemo, useState } from 'react'
 import { AdvancedSection } from '../components/AdvancedSection'
 import { ChapterHeader } from '../components/ChapterHeader'
+import { ChapterRef } from '../components/ChapterRef'
 import { ChapterTerms } from '../components/ChapterTerms'
 import { LabShortcut } from '../components/LabShortcut'
 import { LearningObjectives } from '../components/LearningObjectives'
 import { Quiz } from '../components/Quiz'
 import { Term } from '../components/Term'
+import {
+  ATTENTION_SAMPLE_MODEL,
+  ATTENTION_SAMPLE_STATS,
+  ATTENTION_SAMPLE_TEXT,
+  ATTENTION_SAMPLE_TOKENS,
+  ATTENTION_SAMPLE_VIEWS,
+  type AttentionViewKey,
+} from './attention-samples'
 
 export function AttentionChapter() {
   return (
     <>
       <ChapterHeader
         eyebrow="11 · LLM 파이프라인 ③"
-        title="Self-Attention: '어느 단어를 볼까'"
+        title="어텐션: 어느 토큰을 볼까"
         lead="트랜스포머의 심장입니다. 토큰 하나만 봐서는 뜻이 정해지지 않을 때가 많습니다. 어텐션은 각 토큰이 앞에 온 토큰들을 둘러보고, 도움이 되는 토큰의 정보를 더 많이 가져오게 하는 계산입니다."
       />
 
@@ -26,12 +35,12 @@ export function AttentionChapter() {
         '프롬프트가 길수록 첫 토큰이 늦게 나오는 이유를 "토큰 쌍의 수"로 설명한다.',
       ]} />
 
-      <ChapterTerms ids={['attention', 'qkv', 'dot-product', 'softmax', 'kv-cache', 'prefill', 'decode']} />
+      <ChapterTerms ids={['attention', 'qkv', 'dot-product', 'softmax', 'kv-cache']} />
 
       <section id="attn-why" className="section">
         <h2>왜 다른 토큰을 봐야 하나</h2>
         <p>
-          임베딩 장에서 본 것처럼, 토큰은 표에서 꺼낸 <Term id="vector">벡터</Term>로 시작합니다.
+          <ChapterRef id="embedding" />에서 본 것처럼, 토큰은 표에서 꺼낸 <Term id="vector">벡터</Term>로 시작합니다.
           그런데 그 표에는 토큰마다 벡터가 <b>하나뿐</b>입니다. "배"는 타는 배일 때도, 신체의 배일 때도 처음에는 똑같은 벡터입니다.
           어느 쪽 뜻인지는 <b>앞에 온 토큰</b>을 봐야 알 수 있습니다.
         </p>
@@ -64,9 +73,10 @@ export function AttentionChapter() {
         <p>비율은 네 단계로 정해집니다.</p>
         <ol style={{ color: 'var(--text-dim)', lineHeight: 1.9, paddingLeft: 20, maxWidth: 780 }}>
           <li>
-            <b>점수 매기기.</b> 내 Q와 상대의 K를 <Term id="dot-product">내적</Term>합니다. 같은 자리의 숫자끼리 곱해서 모두 더하는 계산이고,
-            두 벡터가 비슷한 방향일수록 값이 큽니다. "내 질문과 저 이름표가 얼마나 맞는가"의 점수입니다.
+            <b>점수 매기기.</b> 내 Q와 상대의 K를 <Term id="dot-product">내적</Term>합니다. 같은 자리의 숫자끼리 곱해서 모두 더하는 계산으로,
+            <ChapterRef id="embedding" />에서 두 벡터가 얼마나 같은 방향인지 재던 바로 그 계산입니다. "내 질문과 저 이름표가 얼마나 맞는가"의 점수입니다.
             그다음 벡터에 든 숫자 개수 d의 제곱근(√d)으로 나눠, 숫자가 많다는 이유만으로 점수가 커지지 않게 합니다.
+            위치를 RoPE로 넣는 모델은 이 내적 직전에 Q와 K를 각자의 자리만큼 회전시킵니다(<a href="#embedding::embedding-rope">임베딩 장 심화</a>).
           </li>
           <li>
             <b>미래 가리기.</b> 자기보다 뒤에 있는 토큰의 점수는 −∞로 바꿉니다. 이것을 <b>인과 마스크(causal mask)</b>라고 합니다.
@@ -98,11 +108,22 @@ export function AttentionChapter() {
           표마다 <b>행 하나가 토큰 하나</b>입니다. 바꾸기 전에 결과를 먼저 예측해 보세요.
         </p>
         <ol style={{ color: 'var(--text-dim)', lineHeight: 1.9, paddingLeft: 20, maxWidth: 780 }}>
-          <li>오른쪽 위의 <span className="mono">causal mask</span>를 껐다 켜면 어느 칸이 0이 됩니까?</li>
-          <li>Q의 둘째 행을 K의 첫째 행과 같은 값으로 맞추면, 둘째 토큰이 첫째 토큰에 주는 비율은 어떻게 됩니까?</li>
+          <li>오른쪽 위의 「미래 가리기」를 껐다 켜면 ③ 비율 표의 어느 칸이 0이 됩니까?</li>
+          <li>Q의 둘째 행을 K의 첫째 행과 같은 값(1, 0.2)으로 맞추면, 둘째 토큰이 첫째 토큰을 보는 비율은 어떻게 됩니까?</li>
           <li>아래 "이 셀은 어떻게 나왔나요?"에서 칸 하나를 골라, 네 단계의 중간 값을 순서대로 따라가 보세요.</li>
         </ol>
         <ExactAttentionDemo />
+        <details className="dim" style={{ fontSize: 13, marginTop: 12 }}>
+          <summary style={{ cursor: 'pointer' }}>예측의 답 보기</summary>
+          <p style={{ margin: '8px 0 0' }}>
+            1. 미래 가리기를 켜면 오른쪽 위 세 칸([0][1], [0][2], [1][2])이 0이 됩니다. 첫 토큰은 볼 수 있는 것이 자기 자신뿐이라 100%를 자기에게 줍니다.
+            끄면 첫 줄이 41% · 27% · 33%로 퍼집니다. 마지막 줄은 원래 앞을 모두 볼 수 있으므로 그대로입니다.
+          </p>
+          <p style={{ margin: '8px 0 0' }}>
+            2. 50%에서 58%로 오르지만 100%가 되지는 않습니다. 자기 자신의 K와의 점수(0.41)도 첫째 K와의 점수(0.74)와 크게 다르지 않고,
+            softmax는 점수 차이가 작으면 비율 차이도 작게 만듭니다. Q의 둘째 행을 같은 방향으로 3배 키워 (3, 0.6)으로 두면 점수 차이가 벌어져 73%가 됩니다.
+          </p>
+        </details>
       </section>
 
       <AdvancedSection
@@ -143,38 +164,46 @@ out    = out.transpose(1, 2).reshape(B, T_q, d_model) @ W_O`}</pre>
       </AdvancedSection>
 
       <section id="attn-heatmap" className="section">
-        <h2>어텐션 히트맵: 누가 누구를 보나</h2>
+        <h2>어텐션 히트맵: 실제 모델은 누구를 보나</h2>
         <p>
           어텐션 비율을 표로 그린 것입니다. <b>행</b>은 지금 둘러보는 토큰, <b>열</b>은 둘러봄을 당하는 토큰이고, 칸이 밝을수록 비율이 큽니다.
-          <b> 인과 마스크</b> 때문에 오른쪽 위 삼각형은 항상 0입니다. 그 칸들은 자기보다 뒤에 있는 토큰이기 때문입니다.
+          <b> 인과 마스크</b> 때문에 오른쪽 위 삼각형은 늘 비어 있습니다. 그 칸들은 자기보다 뒤에 있는 토큰이기 때문입니다.
         </p>
-        <div className="callout warn">
-          <b>주의</b>: 아래 값은 실제 학습된 attention이 아니라 <b>단어 표면형 유사도로 만든 데모용 근사</b>입니다.
-          실제 LLM의 attention 패턴은 학습된 W_Q, W_K에 의해 형성되며, 여기서 보이는 것보다 훨씬 복잡하고
-          해석하기 어렵습니다.
-        </div>
+        <p>
+          아래 값은 공개 모델 Qwen2.5-0.5B(24층, 층마다 헤드 14개)에 위 직관 실습의 문장 「{ATTENTION_SAMPLE_TEXT}」를 넣어 미리 뽑은 실제 비율입니다.
+          헤드를 바꿔 가며 보세요.
+        </p>
         <AttentionHeatmap />
+        <ul style={{ color: 'var(--text-dim)', lineHeight: 1.9, paddingLeft: 20, maxWidth: 780, marginTop: 14 }}>
+          <li><b>헤드마다 패턴이 전혀 다릅니다.</b> 8층 7번 헤드는 비율의 평균 {pct(ATTENTION_SAMPLE_STATS.prevShare)}를 바로 앞 토큰에 줍니다. 9층 7번 헤드는 모든 줄이 첫 토큰 「어」만 봅니다.</li>
+          <li>
+            <b>비율의 상당 부분이 뜻과 상관없는 첫 토큰에 갑니다.</b> 모든 층·헤드를 평균하면 첫 토큰이 받는 비율이 {pct(ATTENTION_SAMPLE_STATS.avgFirst)}입니다.
+            학습된 모델에서 흔한 현상으로, 줄 곳이 마땅치 않은 비율을 첫 토큰에 내려놓는다고 보고 attention sink라고 부릅니다.
+            {' '}<a href="https://arxiv.org/abs/2309.17453" target="_blank" rel="noreferrer">관련 연구 · Attention Sinks</a>.
+          </li>
+        </ul>
         <div className="callout">
-          <b>밝은 칸을 ‘판단의 근거’로 바로 읽으면 안 됩니다.</b> 비율은 이 층·이 헤드에서 V를 섞는 계수입니다.
-          최종 답은 V의 내용, 다른 헤드, 잔차 경로와 뒤쪽 층의 계산에도 달려 있습니다.
+          <b>밝은 칸을 ‘판단의 근거’로 바로 읽으면 안 됩니다.</b> 22층 1번 헤드에서 「배」 줄은 「제」와 「에서」를 가장 많이 봅니다.
+          「'강에서'를 봤으니 타는 배로 알아들었다」고 읽고 싶어지지만, 이 헤드는 다른 줄도 거의 모두 그 두 칸에 비율을 몰아줍니다(넷째 줄부터 평균 {pct(ATTENTION_SAMPLE_STATS.lateTwo)}).
+          비율은 이 층·이 헤드에서 V를 섞는 계수일 뿐이고, 최종 답은 V의 내용, 다른 헤드, 잔차 경로와 뒤쪽 층의 계산에도 달려 있습니다.
           어떤 입력이 답에 영향을 줬는지 확인하려면 해당 정보를 바꿨을 때 출력이 어떻게 달라지는지도 함께 비교해야 합니다.
           {' '}<a href="https://aclanthology.org/N19-1357/" target="_blank" rel="noreferrer">관련 연구 · Attention is not Explanation</a>.
         </div>
       </section>
 
       <section id="attn-multihead" className="section">
-        <h2>Multi-Head: 여러 관점</h2>
+        <h2>여러 헤드: 여러 관점을 동시에</h2>
         <p>
           질문이 하나면 한 번에 한 가지만 찾을 수 있습니다. 그래서 모델은 Q/K/V 세트를 <b>여러 벌</b> 두고 동시에 돌립니다.
           한 벌을 <b>헤드(head)</b>라고 부릅니다. 헤드마다 서로 다른 것을 찾고, 그 결과들을 이어 붙인 뒤
           행렬 <span className="mono">W_O</span>를 곱해 다시 벡터 하나로 정리합니다.
-          Llama 3 70B는 층마다 헤드가 <b>64개</b>입니다.
+          위 히트맵의 모델은 층마다 헤드가 14개, Llama 3 70B는 <b>64개</b>입니다.
         </p>
         <div className="callout">
           <b>"이 헤드는 문법, 저 헤드는 대명사 매칭"</b> 같은 설명은 <b>직관용 비유</b>입니다.
-          실제로는 각 헤드가 무엇을 학습했는지 명확하게 라벨링되지 않고, 여러 역할이 섞이거나 겹치는 경우가 많으며,
-          해석 가능성(mechanistic interpretability)은 아직 활발히 연구 중인 분야예요. "여러 관점을 병렬로 뽑는다"까지가
-          안전한 표현입니다.
+          위 히트맵처럼 「바로 앞 토큰 보기」같이 단순한 패턴은 알아보기 쉽지만, 대부분의 헤드는 무엇을 하는지 이름 붙이기 어렵고
+          여러 역할이 섞이거나 겹칩니다. 헤드가 하는 일을 밝히는 연구(해석 가능성, mechanistic interpretability)는 아직 활발히 진행 중입니다.
+          "여러 관점을 병렬로 뽑는다"까지가 안전한 표현입니다.
         </div>
       </section>
 
@@ -195,10 +224,14 @@ out    = out.transpose(1, 2).reshape(B, T_q, d_model) @ W_O`}</pre>
         <MultiHeadDiagram />
         <pre>{`KV 캐시 크기 = 2(K와 V) × 층 수 × kv_heads × d_head × 토큰 수 × 값 하나의 바이트(fp16이면 2)
 
+# Llama 3 8B: 32층, kv_heads = 8, d_head = 128
+2 × 32 × 8 × 128 × 2바이트 = 토큰당 128 KiB → 4,096토큰이면 0.5 GiB, 131,072토큰이면 16 GiB
+
 # Llama 3 70B: 80층, d_head = 128
 GQA (kv_heads = 8)  : 2 × 80 ×  8 × 128 × 2바이트 = 토큰당 320 KiB → 8,192토큰이면 2.5 GiB
 MHA였다면 (64)      : 2 × 80 × 64 × 128 × 2바이트 = 토큰당 2.5 MiB → 8,192토큰이면 20 GiB`}</pre>
         <p>
+          <ChapterRef id="memory" />에서 본 「8B 모델, 4천 토큰이면 약 0.5 GB, 13만 토큰이면 약 16 GB」가 바로 첫 줄의 계산입니다.
           식에 Q 헤드 수는 나오지 않습니다. 캐시에 저장되는 것은 K와 V뿐이라 크기는 <span className="mono">kv_heads</span>에만 비례하고,
           그래서 64 → 8이면 정확히 1/8이 됩니다.
         </p>
@@ -270,14 +303,14 @@ MHA였다면 (64)      : 2 × 80 × 64 × 128 × 2바이트 = 토큰당 2.5 MiB 
               'W_Q, W_K와 Q, K 모두 학습이 끝나면 고정되어 어떤 입력에도 같은 값이다',
             ],
             answer: 1,
-            explain: 'W_Q, W_K, W_V는 학습으로 고정. 그 W들과 입력 x의 행렬곱으로 Q, K, V가 입력이 들어올 때마다 새로 만들어진다.',
+            explain: 'W_Q, W_K, W_V는 학습이 끝나면 고정됩니다. Q, K, V는 이 행렬과 입력 x를 곱해 입력이 들어올 때마다 새로 만들어집니다.',
             review: { label: '질문 · 이름표 · 내용: Q, K, V', href: 'attn-qkv' },
           },
           {
             q: 'Llama 3 70B는 Q 헤드 64개, K/V 헤드 8개입니다. 같은 컨텍스트에서 MHA(Q 64, K/V 64) 대비 KV 캐시 크기 비율은?',
             options: ['같음', '1/2', '1/4', '1/8'],
             answer: 3,
-            explain: 'KV 캐시 크기 = 2 × 층 수 × kv_heads × d_head × 토큰 수 × 바이트. Q 헤드 수는 식에 없고 kv_heads에만 비례하므로 64 → 8이면 정확히 1/8.',
+            explain: 'KV 캐시 크기 = 2 × 층 수 × kv_heads × d_head × 토큰 수 × 바이트. Q 헤드 수는 식에 없고 kv_heads에만 비례하므로 64 → 8이면 정확히 1/8입니다.',
             review: { label: 'KV 캐시와 GQA', href: 'attn-kv-cache' },
           },
           {
@@ -289,7 +322,7 @@ MHA였다면 (64)      : 2 × 80 × 64 × 128 × 2바이트 = 토큰당 2.5 MiB 
               'softmax 전과 후 어느 쪽에 적용해도 최종 결과는 같다',
             ],
             answer: 0,
-            explain: 'softmax 이전에 −∞로 채워야 그 자리의 비율이 정확히 0이 되고 나머지의 합이 1로 유지된다. 나중에 0을 곱하면 남은 비율의 합이 1보다 작아지고, V를 섞은 뒤에는 이미 섞인 미래 정보를 떼어 낼 수 없다.',
+            explain: 'softmax 이전에 −∞로 채워야 그 자리의 비율이 정확히 0이 되고 나머지의 합이 1로 유지됩니다. 나중에 0을 곱하면 남은 비율의 합이 1보다 작아지고, V를 섞은 뒤에는 이미 섞인 미래 정보를 떼어 낼 수 없습니다.',
             review: { label: '네 단계 · 미래 가리기', href: 'attn-qkv' },
           },
         ]}
@@ -342,7 +375,7 @@ function AttentionIntuition() {
         </div>
         <div className="hstack">
           {INTUITION_EXAMPLES.map((e) => (
-            <button key={e.key} className={e.key === key ? 'primary' : ''} onClick={() => setKey(e.key)}>
+            <button key={e.key} className={e.key === key ? 'primary' : ''} aria-pressed={e.key === key} onClick={() => setKey(e.key)}>
               {e.label}
             </button>
           ))}
@@ -395,22 +428,22 @@ function MultiHeadDiagram() {
     <div className="card padded">
       <div className="hstack" style={{ justifyContent: 'space-between', marginBottom: 12 }}>
         <div>
-          <div style={{ fontSize: 15, fontWeight: 600 }}>Multi-Head Attention</div>
+          <div style={{ fontSize: 15, fontWeight: 600 }}>MHA와 GQA: K/V를 몇 벌 두나</div>
           <div className="dim" style={{ fontSize: 13 }}>
-            같은 x를 서로 다른 W_Q/W_K/W_V로 여러 번 사영해 <b>병렬 헤드</b>를 만들고, 결과를 이어붙여(W_O로 다시 사영) 출력합니다.
+            같은 입력 x에서 헤드마다 다른 W_Q, W_K, W_V로 Q, K, V를 만들어 <b>헤드 여러 개</b>를 동시에 돌리고, 결과를 이어 붙인 뒤 W_O로 다시 벡터 하나로 정리합니다.
           </div>
         </div>
         <div className="hstack">
-          <button className={mode === 'mha' ? 'primary' : ''} onClick={() => setMode('mha')}>MHA</button>
-          <button className={mode === 'gqa' ? 'primary' : ''} onClick={() => setMode('gqa')}>GQA (2 KV)</button>
+          <button className={mode === 'mha' ? 'primary' : ''} aria-pressed={mode === 'mha'} onClick={() => setMode('mha')}>MHA</button>
+          <button className={mode === 'gqa' ? 'primary' : ''} aria-pressed={mode === 'gqa'} onClick={() => setMode('gqa')}>GQA (K/V 2벌)</button>
         </div>
       </div>
 
-      <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>input x [seq, d]</div>
+      <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>입력 x [토큰 수, d]</div>
       <div style={{ height: 18, background: 'linear-gradient(90deg, #b8b2fc, #bbaffd)', borderRadius: 4 }} />
 
       <div className="mono dim" style={{ fontSize: 11, marginTop: 14, marginBottom: 6 }}>
-        {numHeads}개 Q 헤드 · {kvHeads}개 K/V 헤드
+        Q 헤드 {numHeads}개 · K/V {kvHeads}벌
         <span className="mute mha-scroll-hint"> · 좁은 화면에서는 옆으로 스와이프하세요</span>
       </div>
       <div className="mha-scroll">
@@ -421,18 +454,18 @@ function MultiHeadDiagram() {
             const kvColor = headColors[kvGroup * (numHeads / kvHeads)]
             return (
               <div key={i} className="mha-head-card">
-                <div className="mono mute mha-head-label">head {i}</div>
+                <div className="mono mute mha-head-label">헤드 {i}</div>
                 <div style={{ height: 12, background: color, borderRadius: 3, marginBottom: 3 }} />
                 <div className="mono mute mha-head-label" style={{ fontSize: 11 }}>Q</div>
                 <div style={{ height: 12, background: kvColor, borderRadius: 3, marginTop: 6, opacity: mode === 'gqa' ? 0.6 : 1 }} />
-                <div className="mono mute mha-head-label" style={{ fontSize: 11 }}>K/V{mode === 'gqa' ? ` (grp ${kvGroup})` : ''}</div>
+                <div className="mono mute mha-head-label" style={{ fontSize: 11 }}>K/V{mode === 'gqa' ? ` (묶음 ${kvGroup})` : ''}</div>
               </div>
             )
           })}
         </div>
       </div>
 
-      <div className="mono dim" style={{ fontSize: 11, marginTop: 14, marginBottom: 6 }}>각 헤드의 attention 결과 → concat → W_O</div>
+      <div className="mono dim" style={{ fontSize: 11, marginTop: 14, marginBottom: 6 }}>헤드별 결과 → 이어 붙이기 → W_O</div>
       <div className="mha-scroll">
         <div className="mha-concat">
           {Array.from({ length: numHeads }, (_, i) => (
@@ -442,19 +475,19 @@ function MultiHeadDiagram() {
       </div>
       <div style={{ height: 4 }} />
       <div style={{ height: 18, background: 'linear-gradient(90deg, #00ffb055, #00ffb0)', borderRadius: 4 }} />
-      <div className="mono dim" style={{ fontSize: 11, marginTop: 6 }}>output [seq, d]</div>
+      <div className="mono dim" style={{ fontSize: 11, marginTop: 6 }}>출력 [토큰 수, d]</div>
 
       <div className="hstack" style={{ marginTop: 14 }}>
         <span className="chip">Q 헤드: {numHeads}</span>
-        <span className="chip">KV 헤드: {kvHeads}</span>
+        <span className="chip">K/V: {kvHeads}벌</span>
         <span className="chip" style={{ color: mode === 'gqa' ? 'var(--accent)' : 'var(--text-mute)' }}>
           KV 캐시 크기: {mode === 'gqa' ? `${Math.round((kvHeads / numHeads) * 100)}%` : '100%'}
         </span>
       </div>
       <div className="dim" style={{ fontSize: 12, marginTop: 10 }}>
         {mode === 'mha'
-          ? 'MHA: 헤드마다 자기 K, V. 표현력은 좋지만 KV 캐시가 큼.'
-          : 'GQA: 여러 Q 헤드가 K/V를 공유. Llama 3 70B는 Q=64, KV=8로 KV 캐시를 1/8로 줄임.'}
+          ? 'MHA: 헤드마다 자기 K, V를 둡니다. 표현력은 조금 더 좋지만 KV 캐시가 가장 큽니다.'
+          : 'GQA: Q 헤드 여러 개가 K/V 한 벌을 나눠 씁니다. Llama 3 70B는 Q 헤드 64개가 K/V 8벌을 나눠 써 KV 캐시가 1/8입니다.'}
       </div>
     </div>
   )
@@ -585,7 +618,7 @@ function ExactAttentionDemo() {
         </div>
         <label className="hstack" style={{ cursor: 'pointer' }}>
           <input type="checkbox" checked={applyMask} onChange={(e) => setApplyMask(e.target.checked)} />
-          <span className="mono" style={{ fontSize: 12 }}>causal mask</span>
+          <span style={{ fontSize: 12 }}>미래 가리기 <span className="mono">(causal mask)</span></span>
         </label>
       </div>
 
@@ -609,7 +642,7 @@ function ExactAttentionDemo() {
 
       <div className="hstack" style={{ gap: 24, marginTop: 20, alignItems: 'flex-start', flexWrap: 'wrap' }}>
         {renderMatrix('① 점수 = Q·K ÷ √d', raw, '#00ffb0')}
-        {renderMatrix(applyMask ? '② 미래 가리기 (causal mask)' : '② 마스크 끔', masked, '#bbaffd')}
+        {renderMatrix(applyMask ? '② 미래 가리기' : '② 가리기 끔', masked, '#bbaffd')}
         {renderMatrix('③ 비율 = softmax(행)', attn, '#00ffb0', undefined, (_i, _j) => false)}
       </div>
 
@@ -718,7 +751,7 @@ function OneCellCalculator({
                 key={`${ri}-${cj}`}
                 type="button"
                 aria-pressed={active}
-                aria-label={`row ${ri}, col ${cj}, value ${val.toFixed(2)}`}
+                aria-label={cellMasked ? `${ri}행 ${cj}열, 가려짐` : `${ri}행 ${cj}열, 비율 ${(val * 100).toFixed(0)}%`}
                 className={`one-cell-cell${active ? ' active' : ''}${cellMasked ? ' masked' : ''}`}
                 onClick={() => onInspect({ i: ri, j: cj })}
               >
@@ -763,7 +796,7 @@ function OneCellCalculator({
             </div>
             <div className="mono one-cell-step-body">
               j={j}, i={i} → {isMasked ? '미래 위치 → −∞ (softmax 후 0)' : '통과'} ·{' '}
-              mask 후 score = <b className="accent">{scoreFmt(finalScore)}</b>
+              가린 뒤 점수 = <b className="accent">{scoreFmt(finalScore)}</b>
             </div>
           </div>
         </li>
@@ -774,7 +807,7 @@ function OneCellCalculator({
               비율로 바꾸기 · 행 전체에 softmax
             </div>
             <div className="mono one-cell-step-body">
-              mask 후 row = [{masked[i].map(scoreFmt).join(', ')}]<br />
+              가린 뒤 이 줄 = [{masked[i].map(scoreFmt).join(', ')}]<br />
               softmax = [{attnRow.map((a) => a.toFixed(3)).join(', ')}] · 합 ={' '}
               <b className="accent">{attnRow.reduce((a, b) => a + b, 0).toFixed(3)}</b>
               <br />
@@ -822,7 +855,7 @@ function ComplexityChart() {
     <div className="card padded" style={{ marginTop: 16 }}>
       <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 6 }}>어텐션 점수 계산만 떼어 보면</div>
       <div className="dim" style={{ fontSize: 13, marginBottom: 12 }}>
-        토큰 쌍에 점수를 매기는 계산만 그린 그래프입니다. Prefill(프롬프트 읽기)은 길이 N의 제곱 <b>O(N²)</b>에, Decode(한 토큰씩 쓰기)는 토큰 하나당 N <b>O(N)</b>에 비례합니다.
+        토큰 쌍에 점수를 매기는 계산만 그린 그래프입니다. 프롬프트 읽기(prefill)는 길이 N의 제곱 <b>O(N²)</b>에, 한 토큰씩 쓰기(decode)는 토큰 하나당 N <b>O(N)</b>에 비례합니다.
         길이 4배 → 이 계산은 prefill 16배, decode 4배. MLP처럼 토큰 수에 비례하는 나머지 계산은 그리지 않았습니다.
       </div>
 
@@ -842,13 +875,13 @@ function ComplexityChart() {
           {/* decode line */}
           <path d={decodePath} fill="none" stroke="#00ffb0" strokeWidth="2.5" />
           <text x={toX(maxN) - 10} y={toY(decode(maxN)) - 10} fill="#00ffb0" fontSize="12" textAnchor="end">
-            Decode 한 스텝 · O(N)
+            한 토큰 쓰기(decode) · O(N)
           </text>
   
           {/* prefill curve */}
           <path d={prefillPath} fill="none" stroke="#ff9fa9" strokeWidth="2.5" />
           <text x={toX(maxN) - 10} y={toY(prefill(maxN)) + 16} fill="#ff9fa9" fontSize="12" textAnchor="end">
-            Prefill · O(N²)
+            프롬프트 읽기(prefill) · O(N²)
           </text>
   
           {/* markers */}
@@ -878,10 +911,10 @@ function ComplexityChart() {
 
       <div className="hstack" style={{ marginTop: 10 }}>
         <span className="chip" style={{ color: '#ff9fa9', borderColor: '#ff9fa955' }}>
-          Prefill 점수 계산 4k → 16k: <b>16×</b>
+          프롬프트 읽기 점수 계산 4k → 16k: <b>16×</b>
         </span>
         <span className="chip" style={{ color: '#00ffb0', borderColor: '#00ffb055' }}>
-          Decode 한 스텝의 KV 읽기 4k → 16k: <b>4×</b>
+          한 토큰 쓰기의 KV 읽기 4k → 16k: <b>4×</b>
         </span>
       </div>
 
@@ -893,89 +926,78 @@ function ComplexityChart() {
   )
 }
 
-function AttentionHeatmap() {
-  const [sentence, setSentence] = useState('The cat sat on the mat')
-  const tokens = useMemo(() => sentence.trim().split(/\s+/), [sentence])
-  const n = tokens.length
+function pct(x: number) {
+  return `${Math.round(x * 100)}%`
+}
 
-  // simulate attention: each token attends to itself and semantically-related tokens
-  const scores = useMemo(() => {
-    const m: number[][] = Array.from({ length: n }, () => Array(n).fill(0))
-    for (let i = 0; i < n; i++) {
-      for (let j = 0; j <= i; j++) {
-        // pseudo-similarity by shared characters + distance
-        const a = tokens[i].toLowerCase()
-        const b = tokens[j].toLowerCase()
-        let shared = 0
-        for (const ch of a) if (b.includes(ch)) shared++
-        const dist = Math.abs(i - j)
-        m[i][j] = shared / (a.length + 1) + 0.6 / (dist + 1) + (i === j ? 0.3 : 0)
-      }
-      // softmax normalize per row
-      const row = m[i].slice(0, i + 1)
-      const max = Math.max(...row)
-      const exps = row.map((v) => Math.exp(v - max))
-      const sum = exps.reduce((a, b) => a + b, 0)
-      for (let j = 0; j <= i; j++) m[i][j] = exps[j] / sum
-    }
-    return m
-  }, [tokens, n])
+const HEATMAP_VIEW_INFO: Record<AttentionViewKey, { label: string; note: string }> = {
+  prev: { label: '바로 앞 토큰 · 8층 7번', note: '거의 모든 줄이 자기 바로 앞 토큰에 비율을 몰아줍니다. 대각선 바로 아래 칸이 밝습니다.' },
+  first: { label: '첫 토큰 · 9층 7번', note: '모든 줄이 첫 토큰에 100%를 줍니다. 이 헤드는 이 문장에서 사실상 아무 정보도 섞지 않습니다.' },
+  late: { label: '뒤쪽 층 · 22층 1번', note: '대부분의 줄이 「제」와 「에서」 두 칸에 비율을 나눠 줍니다. 「배」 줄도 다른 줄과 거의 같습니다.' },
+  avg: { label: `모든 헤드 평균`, note: `24층 × 14헤드 = 336개 헤드의 평균입니다. 첫 열(첫 토큰)이 가장 밝습니다.` },
+}
+
+function AttentionHeatmap() {
+  const [viewKey, setViewKey] = useState<AttentionViewKey>('prev')
+  const view = ATTENTION_SAMPLE_VIEWS.find((v) => v.key === viewKey) ?? ATTENTION_SAMPLE_VIEWS[0]
+  const tokens = ATTENTION_SAMPLE_TOKENS
+  const n = tokens.length
 
   return (
     <div className="card padded">
-      <input aria-label="어텐션을 계산할 문장 (공백으로 토큰 구분)"
-        type="text"
-        value={sentence}
-        onChange={(e) => setSentence(e.target.value)}
-        style={{ width: '100%' }}
-      />
-      <div className="dim" style={{ fontSize: 12, marginTop: 6 }}>공백으로 구분된 각 단어가 한 토큰.</div>
-
-      <div className="hscroll-inner attention-heatmap-scroll" tabIndex={0} role="region" aria-label="어텐션 확률 표 · 좌우로 스크롤할 수 있어요">
-      <div style={{ display: 'grid', gridTemplateColumns: `100px repeat(${n}, minmax(36px, 1fr))`, marginTop: 22, gap: 2 }}>
-        <div />
-        {tokens.map((t, i) => (
-          <div key={i} className="mono" style={{ fontSize: 11, color: 'var(--text-mute)', textAlign: 'center', writingMode: 'vertical-rl', transform: 'rotate(180deg)', padding: '2px 0' }}>
-            {t}
-          </div>
-        ))}
-        {tokens.map((rowTok, i) => (
-          <div key={i} style={{ display: 'contents' }}>
-            <div className="mono" style={{ fontSize: 11, color: 'var(--text-dim)', textAlign: 'right', paddingRight: 8, alignSelf: 'center' }}>
-              {rowTok} →
-            </div>
-            {tokens.map((_, j) => {
-              const val = scores[i][j]
-              const isMasked = j > i
-              return (
-                <div
-                  key={j}
-                  title={`attn[${i}][${j}] = ${val.toFixed(2)}`}
-                  style={{
-                    aspectRatio: '1 / 1',
-                    background: isMasked ? '#1b2329' : `rgba(76,219,229,${val})`,
-                    border: '1px solid var(--border)',
-                    borderRadius: 4,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontSize: 11,
-                    color: val > 0.5 ? '#001' : 'var(--text-dim)',
-                    fontFamily: 'var(--mono)',
-                  }}
-                >
-                  {isMasked ? '' : val.toFixed(2)}
-                </div>
-              )
-            })}
-          </div>
+      <div className="hstack" role="group" aria-label="헤드 고르기" style={{ flexWrap: 'wrap' }}>
+        {ATTENTION_SAMPLE_VIEWS.map((v) => (
+          <button key={v.key} className={v.key === viewKey ? 'primary' : ''} aria-pressed={v.key === viewKey} onClick={() => setViewKey(v.key)}>
+            {HEATMAP_VIEW_INFO[v.key].label}
+          </button>
         ))}
       </div>
+      <div className="dim" style={{ fontSize: 13, marginTop: 10 }}>{HEATMAP_VIEW_INFO[viewKey].note}</div>
 
+      <div className="hscroll-inner attention-heatmap-scroll" tabIndex={0} role="region" aria-label="어텐션 비율 표 · 좌우로 스크롤할 수 있어요">
+        <div style={{ display: 'grid', gridTemplateColumns: `56px repeat(${n}, minmax(30px, 40px))`, marginTop: 16, gap: 2, width: 'max-content' }}>
+          <div />
+          {tokens.map((t, i) => (
+            <div key={i} className="mono" style={{ fontSize: 11, color: 'var(--text-mute)', textAlign: 'center', paddingBottom: 2 }}>
+              {t}
+            </div>
+          ))}
+          {tokens.map((rowTok, i) => (
+            <div key={i} style={{ display: 'contents' }}>
+              <div className="mono" style={{ fontSize: 11, color: 'var(--text-dim)', textAlign: 'right', paddingRight: 6, alignSelf: 'center', whiteSpace: 'nowrap' }}>
+                {rowTok} →
+              </div>
+              {tokens.map((colTok, j) => {
+                const val = view.rows[i][j]
+                const isMasked = j > i
+                return (
+                  <div
+                    key={j}
+                    title={isMasked ? `${rowTok} → ${colTok}: 가려짐` : `${rowTok} → ${colTok}: ${pct(val)}`}
+                    style={{
+                      aspectRatio: '1 / 1',
+                      background: isMasked ? '#1b2329' : `rgba(76,219,229,${val})`,
+                      border: '1px solid var(--border)',
+                      borderRadius: 4,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: 10,
+                      color: val > 0.5 ? '#001' : 'var(--text-dim)',
+                      fontFamily: 'var(--mono)',
+                    }}
+                  >
+                    {isMasked ? '' : Math.round(val * 100)}
+                  </div>
+                )
+              })}
+            </div>
+          ))}
+        </div>
       </div>
       <div className="dim" style={{ fontSize: 12, marginTop: 12 }}>
-        행 = 지금 둘러보는 토큰. 열 = 둘러봄을 당하는 토큰. 각 행의 합은 1 (softmax).
-        오른쪽 위 삼각형은 <b>인과 마스크</b>로 가려져 있음.
+        칸의 숫자는 비율(%)이고, 각 줄의 합은 100%입니다(반올림 때문에 조금 어긋날 수 있음). 층과 헤드 번호는 0부터 셉니다.
+        「낚₁ 낚₂」처럼 번호가 붙은 칸은 한 글자가 바이트 조각 두 토큰으로 갈린 것입니다. 이 모델은 Q 헤드 {ATTENTION_SAMPLE_MODEL.heads}개가 K/V {ATTENTION_SAMPLE_MODEL.kvHeads}벌을 나눠 쓰는 GQA 모델입니다(아래에서 다룹니다).
       </div>
     </div>
   )
