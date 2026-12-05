@@ -1,5 +1,6 @@
 import { HarnessBridge } from '../components/HarnessBridge'
 import { ChapterHeader } from '../components/ChapterHeader'
+import { ChapterRef } from '../components/ChapterRef'
 import { ChapterTerms } from '../components/ChapterTerms'
 import { LabShortcut } from '../components/LabShortcut'
 import { LearningObjectives } from '../components/LearningObjectives'
@@ -13,7 +14,7 @@ export function AgentLoopChapter() {
       <ChapterHeader
         eyebrow="18b · 활용과 검증 ⑥"
         title="에이전트 루프와 컨텍스트 관리"
-        lead="AI가 자료를 찾고, 읽고, 다시 찾아본 뒤 답하는 과정을 살펴봐요. 여러 번의 판단을 이어 주는 것은 실행 프로그램인 하네스입니다. 참고 자료가 쌓일 때 무엇을 남기고 줄일지도 함께 배웁니다."
+        lead="AI가 자료를 찾고, 읽고, 다시 찾아본 뒤 답하는 과정을 살펴봅니다. 여러 번의 판단을 이어 주는 것은 실행 프로그램인 하네스입니다. 참고 자료가 쌓일 때 무엇을 남기고 줄일지도 함께 배웁니다."
       />
 
       <HarnessBridge focus="loop" />
@@ -33,8 +34,8 @@ export function AgentLoopChapter() {
       <section id="agent-loop-intro" className="section">
         <h2>루프를 도는 것은 모델이 아니라 하네스다</h2>
         <p>
-          앞 장에서 <Term id="tool-call">도구 호출</Term>은 모델의 "요청"이고 실행은 별도 프로그램이 한다는 것을 봤습니다.
-          그 프로그램을 <Term id="harness">하네스</Term>라고 부릅니다. 모델은 입력을 받아 출력 하나(글 또는 도구 요청)를 내면 그걸로 끝입니다.
+          앞 장(<ChapterRef id="tool-workflows" />)에서 <Term id="tool-call">도구 호출</Term>은 모델의 "요청"이고 실행은 별도 프로그램이 한다는 것을 봤습니다.
+          그 프로그램이 <ChapterRef id="harness-basics" />에서 본 <Term id="harness">하네스</Term>입니다. 모델은 입력을 받아 출력 하나(글 또는 도구 요청)를 내면 그걸로 끝입니다.
           "찾아보고, 읽고, 다시 찾아보고, 답한다"처럼 여러 단계가 이어지는 것은 하네스가 모델을 <b>반복해서 호출</b>하기 때문입니다.
           이 반복이 <Term id="agent-loop">에이전트 루프</Term>입니다.
         </p>
@@ -51,16 +52,16 @@ export function AgentLoopChapter() {
         </div>
         <p>
           같은 모델이라도 하네스가 컨텍스트를 어떻게 조립하고 어떤 도구를 주고 언제 멈추느냐에 따라 결과가 달라질 수 있습니다.
-          이 장은 그중 <b>컨텍스트</b>에 집중합니다. 무엇을 실행해도 되는지(권한)는 다음 장에서 다룹니다.
+          이 장은 그중 <b>컨텍스트</b>에 집중합니다. 무엇을 실행해도 되는지(권한)는 다음 장(<ChapterRef id="harness-permissions" />)에서 다룹니다.
         </p>
       </section>
 
       <section id="agent-loop-context" className="section">
-        <h2>다음 판단에 필요한 자료를 다시 준비해요</h2>
+        <h2>다음 판단에 필요한 자료를 다시 준비한다</h2>
         <p>
           다음 모델 호출에서 무엇을 참고할지는 하네스가 준비합니다. 이전 대화, 도구 결과, 필요한 문서를
-          <b>이번 판단에 사용할 컨텍스트</b>로 구성해요. 모든 기록을 반드시 그대로 보내야 하는 것은 아니며,
-          필요한 부분을 선택하거나 검색·요약할 수도 있습니다. 세션을 관리하는 API는 이 처리를 서버 쪽에서 도울 수 있어요.
+          <b>이번 판단에 사용할 컨텍스트</b>로 구성합니다. 모든 기록을 반드시 그대로 보내야 하는 것은 아니며,
+          필요한 부분을 선택하거나 검색·요약할 수도 있습니다. 세션을 관리하는 API는 이 처리를 서버 쪽에서 도울 수 있습니다.
           기록을 전부 계속 붙이는 전략에서는 다음 문제가 커집니다.
         </p>
         <div className="grid-2">
@@ -82,8 +83,8 @@ export function AgentLoopChapter() {
         </div>
         <p>
           두 번째 문제를 줄이는 장치가 <Term id="prompt-caching">프롬프트 캐싱</Term>입니다.
-          어텐션은 앞쪽 토큰만 보므로(③ 어텐션의 causal mask), 입력의 <b>앞부분의 토큰이 이전 호출과 같고 캐시 사용 조건을 만족하면</b> 그 구간에 대해
-          미리 계산해 둔 값(<Term id="kv-cache">KV 캐시</Term>와 같은 종류)을 다시 쓸 수 있습니다.
+          어텐션은 앞쪽 토큰만 보므로(<ChapterRef id="attention" />의 미래 가리기), 입력의 <b>앞부분의 토큰이 이전 호출과 같고 캐시 사용 조건을 만족하면</b> 그 구간에 대해
+          미리 계산해 둔 값(<Term id="kv-cache">KV 캐시</Term>와 같은 종류)을 다시 쓸 수 있습니다. <ChapterRef id="full" />에서 한 응답 안에서 K, V를 다시 쓰던 것을, 여러 호출 사이로 넓힌 셈입니다.
           앞부분이 바뀌면 이후 구간의 재사용이 줄어들 수 있습니다. 실제 최소 길이·유효 기간·과금은 모델과 서비스마다 다릅니다.
         </p>
         <div className="callout">
@@ -165,11 +166,11 @@ export function AgentLoopChapter() {
         <p>
           이 실습은 학습용 축소 모형입니다. 길이는 문자 수로 세었고, 사실은 "그것을 담은 항목이 컨텍스트에 있을 때만 쓸 수 있다"고 단순화했습니다.
           실제 모델은 비운 문서를 다시 읽어 올 수 있고, 그만큼 턴이 늘어납니다. 요약과 보고서의 품질도 지침에 따라 달라집니다.
-          다만 <b>"다음 판단에 필요한 자료를 다시 준비해요"</b>, <b>"줄이면 무언가를 잃는다"</b>, <b>"정상 종료와 올바른 답은 별개다"</b>는 어느 규모에서도 같습니다.
+          다만 <b>"다음 판단에 필요한 자료를 다시 준비한다"</b>, <b>"줄이면 무언가를 잃는다"</b>, <b>"정상 종료와 올바른 답은 별개다"</b>는 어느 규모에서도 같습니다.
         </p>
         <p>
           루프가 스스로 여러 단계를 이어 갈수록, 잘못된 요청 하나가 미치는 범위도 커집니다.
-          다음 장에서는 모델이 무엇을 요청하든 하네스가 실행 여부를 정책으로 결정하는 방법을 다룹니다.
+          다음 장(<ChapterRef id="harness-permissions" />)에서는 모델이 무엇을 요청하든 하네스가 실행 여부를 정책으로 결정하는 방법을 다룹니다.
         </p>
       </section>
 
@@ -187,7 +188,7 @@ export function AgentLoopChapter() {
             answer: 1,
             explain:
               '추론 중에는 가중치가 바뀌지 않고, 호출은 서로 독립입니다. 이전 내용이 이어지는 것은 하네스가 기록 전체를 다시 입력하기 때문입니다. 그래서 컨텍스트에서 지워진 내용은 모델이 더 이상 볼 수 없습니다.',
-            review: { label: '다음 판단에 필요한 자료를 다시 준비해요', href: 'agent-loop-context' },
+            review: { label: '다음 판단에 필요한 자료를 다시 준비한다', href: 'agent-loop-context' },
           },
           {
             q: '시스템 프롬프트 맨 앞에 "현재 시각(초 단위)"을 넣었더니 같은 작업의 비용이 크게 올랐습니다. 가장 그럴듯한 이유는?',
@@ -200,7 +201,7 @@ export function AgentLoopChapter() {
             answer: 2,
             explain:
               '캐시 재사용은 앞부분이 직전 호출과 같을 때만 됩니다. 맨 앞이 바뀌면 그 뒤가 전부 달라진 입력으로 취급됩니다. 매번 바뀌는 값은 고정된 앞부분 뒤쪽에 둡니다.',
-            review: { label: '다음 판단에 필요한 자료를 다시 준비해요 · 캐시', href: 'agent-loop-context' },
+            review: { label: '다음 판단에 필요한 자료를 다시 준비한다 · 캐시', href: 'agent-loop-context' },
           },
           {
             q: '수치 비교 작업을 요약 압축 전략으로 돌렸더니 루프는 정상 종료했지만 답에 정확한 숫자가 빠졌습니다. 가장 적절한 대응은?',
