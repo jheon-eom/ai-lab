@@ -8,7 +8,8 @@ const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
 const errors = []
 page.on('pageerror', error => errors.push(error.message))
 try {
-  await page.goto(`${BASE}/#training`)
+  // The generalization exercise lives in a collapsed advanced section; this anchor opens it.
+  await page.goto(`${BASE}/#training::training-generalization`)
   const exercise = page.getByRole('group', { name: '검증 손실로 저장 시점 선택' })
   await exercise.waitFor()
   const choices = exercise.getByRole('button')
@@ -40,7 +41,7 @@ try {
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 })
     for (const [chapter, section, text] of [
-      ['training', 'training-generalization', '데이터 누수'],
+      ['training::training-generalization', 'training-generalization', '데이터 누수'],
       ['embedding', 'embedding-retrieval', '검색용 임베딩'],
       ['attention', 'attn-heatmap', '판단의 근거'],
       ['sampling', 'sampling-softmax', '토큰 확률은 사실일 확률이 아닙니다'],

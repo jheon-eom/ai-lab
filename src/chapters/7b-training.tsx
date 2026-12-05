@@ -25,10 +25,10 @@ export function TrainingChapter() {
         '역전파가 왜 필요한지 말한다: 가중치 수십억 개의 기울기를 한 번에 구하기 위해서다.',
         'LLM의 손실이 "정답 토큰에 준 확률의 −log"임을 알고, 학습 때 뒤 토큰을 가려야 하는 이유를 설명한다.',
         '사전학습 · 지시 튜닝 · 선호 정렬이 각각 무엇을 보고 무엇을 얻는지 구분한다.',
-        '학습 손실과 검증 손실을 비교해 과적합을 알아보고, 데이터 누수가 평가를 왜곡하는 이유를 설명한다.',
+        '(심화) 학습 손실과 검증 손실을 비교해 과적합을 알아보고, 데이터 누수가 평가를 왜곡하는 이유를 설명한다.',
       ]} />
 
-      <ChapterTerms ids={['training', 'inference', 'loss', 'gradient', 'lr', 'backprop']} />
+      <ChapterTerms ids={['training', 'loss', 'gradient', 'lr', 'backprop']} />
 
       <section id="training-idea" className="section">
         <h2>학습이란: 틀린 만큼 조금씩 고치는 일</h2>
@@ -84,35 +84,6 @@ export function TrainingChapter() {
         </div>
       </section>
 
-      <section id="training-vs-inference" className="section">
-        <h2>학습 vs 추론 — 무엇이 다른가</h2>
-        <p>
-          같은 모형·같은 입력으로 <b>추론</b>과 <b>학습</b>이 각각 무엇을 바꾸는지 나란히 확인해 보세요.
-          왼쪽 패널은 입력만 바꿉니다(가중치는 그대로). 오른쪽 패널은 정답 토큰을 정해 한 번 학습시키면
-          가중치가 옮겨지고, 그 결과 정답의 확률이 오르고 다른 확률이 내려갑니다.
-        </p>
-        <TrainingVsInferenceLab />
-
-        <div className="grid-2" style={{ marginTop: 24 }}>
-          <div className="card">
-            <div className="chip" style={{ marginBottom: 8 }}>학습</div>
-            <ul className="dim" style={{ margin: 0, paddingLeft: 18, lineHeight: 1.9, fontSize: 13 }}>
-              <li>예측 → <b>손실</b> → 기울기 → <b>가중치 수정</b>을 반복합니다.</li>
-              <li>가중치가 <b>바뀝니다</b>.</li>
-              <li>기울기를 구하려면 중간 계산값을 버리지 못하고 <b>보관</b>해야 해서 메모리가 많이 듭니다.</li>
-            </ul>
-          </div>
-          <div className="card">
-            <div className="chip accent" style={{ marginBottom: 8 }}>추론</div>
-            <ul className="dim" style={{ margin: 0, paddingLeft: 18, lineHeight: 1.9, fontSize: 13 }}>
-              <li>예측만 합니다.</li>
-              <li>가중치는 <b>고정</b>이고 읽기만 합니다.</li>
-              <li>역전파용 중간값은 보관하지 않습니다. 다음 토큰에서 다시 쓸 <b>KV 캐시</b> 등은 따로 남깁니다.</li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
       <section id="training-sgd" className="section">
         <h2>손실 → 기울기 → 경사하강</h2>
         <p>
@@ -158,7 +129,7 @@ export function TrainingChapter() {
           LLM은 다음 토큰을 하나로 찍지 않고, 가능한 모든 토큰에 확률을 나눠 줍니다. 손실은 그중 <b>정답 토큰에 준 확률 p</b>만 봅니다.
           손실은 <span className="mono">−log p</span>입니다. p가 1이면 0, 0.5면 약 0.69, 0.01이면 약 4.6입니다.
           정답에 낮은 확률을 줄수록 손실이 가파르게 커집니다. <b>자신 있게 틀릴수록 크게 벌하는</b> 셈입니다.
-          이 손실의 이름이 cross-entropy입니다.
+          이 손실의 이름이 교차 엔트로피(cross-entropy)입니다.
         </p>
         <p>
           문장 하나는 문제 하나가 아니라 <b>여러 문제</b>입니다. "The cat sat"에서는 "The" 다음, "The cat" 다음, "The cat sat" 다음이 각각 문제입니다.
@@ -172,37 +143,34 @@ export function TrainingChapter() {
         <NextTokenLoss />
       </section>
 
-      <section id="training-generalization" className="section">
-        <h2>많이 외웠는가, 처음 보는 문제도 푸는가</h2>
+      <section id="training-vs-inference" className="section">
+        <h2>정리 실습: 학습 vs 추론, 무엇이 다른가</h2>
         <p>
-          연습 문제의 손실만 계속 낮아진다고 좋은 모델이 된 것은 아닙니다.
-          <b>처음 보는 자료에서도 잘 작동하는 능력</b>을 일반화라고 합니다.
-          연습 자료에는 잘 맞지만 새 자료에서는 성능이 나빠지는 현상이 <b>과적합</b>입니다.
+          앞에서 본 예측 → 손실 → 기울기 → 가중치 수정을 한 번에 돌려 볼 차례입니다.
+          같은 모형·같은 입력으로 <b>추론</b>과 <b>학습</b>이 각각 무엇을 바꾸는지 나란히 확인해 보세요.
+          왼쪽 패널은 입력만 바꿉니다(가중치는 그대로). 오른쪽 패널은 정답 토큰을 정해 한 번 학습시키면
+          가중치가 옮겨지고, 그 결과 정답의 확률이 오르고 다른 확률이 내려갑니다.
         </p>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: 16 }}>
+        <TrainingVsInferenceLab />
+
+        <div className="grid-2" style={{ marginTop: 24 }}>
           <div className="card">
-            <h3>학습용 · 가중치 수정</h3>
-            <p>이 자료의 손실로 역전파하고 가중치를 바꿉니다.</p>
+            <div className="chip" style={{ marginBottom: 8 }}>학습</div>
+            <ul className="dim" style={{ margin: 0, paddingLeft: 18, lineHeight: 1.9, fontSize: 13 }}>
+              <li>예측 → <b>손실</b> → 기울기 → <b>가중치 수정</b>을 반복합니다.</li>
+              <li>가중치가 <b>바뀝니다</b>.</li>
+              <li>기울기를 구하려면 중간 계산값을 버리지 못하고 <b>보관</b>해야 해서 메모리가 많이 듭니다.</li>
+            </ul>
           </div>
           <div className="card">
-            <h3>검증용 · 방법 선택</h3>
-            <p>학습률·학습 횟수·저장 시점을 고릅니다. 이 자료로 역전파하지 않습니다.</p>
-          </div>
-          <div className="card">
-            <h3>시험용 · 마지막 확인</h3>
-            <p>선택을 마친 뒤 한 번 평가합니다. 점수를 보고 계속 고치면 시험용도 검증용이 됩니다.</p>
+            <div className="chip accent" style={{ marginBottom: 8 }}>추론</div>
+            <ul className="dim" style={{ margin: 0, paddingLeft: 18, lineHeight: 1.9, fontSize: 13 }}>
+              <li>예측만 합니다.</li>
+              <li>가중치는 <b>고정</b>이고 읽기만 합니다.</li>
+              <li>역전파용 중간값은 보관하지 않습니다. 다음 토큰에서 다시 쓸 <b>KV 캐시</b> 등은 따로 남깁니다.</li>
+            </ul>
           </div>
         </div>
-        <GeneralizationDecision />
-        <div className="callout">
-          <b>데이터 누수 점검:</b> 같은 문서의 복사본을 학습용과 검증용에 나누면 ‘처음 보는 자료’가 아닙니다.
-          고객별 대화라면 같은 고객을 묶고, 미래를 예측하는 업무라면 시간 순서로 나눠야 할 수 있습니다.
-          중복·유사 문서와 전처리 과정까지 확인한 뒤, 실제 사용 환경과 닮은 자료로 평가하세요.
-        </div>
-        <p className="dim">
-          더 읽기: <a href="https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets" target="_blank" rel="noreferrer">Google ML Crash Course · 데이터 분리</a>,{' '}
-          <a href="https://en.d2l.ai/chapter_linear-regression/generalization.html" target="_blank" rel="noreferrer">Dive into Deep Learning · 일반화</a>.
-        </p>
       </section>
 
       <section id="training-causal-mask" className="section">
@@ -215,9 +183,8 @@ export function TrainingChapter() {
         </p>
         <p>
           그래서 각 위치가 <b>자기 자신과 앞의 토큰만</b> 보도록 뒤를 가립니다. 이 가림막이 causal mask이고, 어텐션 장에서 어떻게 계산되는지 다룹니다.
-          아래 실습에서 mask를 끄면 어떤 일이 생기는지, 그리고 학습과 실제 생성에서 입력이 어떻게 다른지 확인해 보세요.
+          가림막을 끄면 무슨 일이 생기는지는 아래 심화 실습에서 직접 해 볼 수 있습니다.
         </p>
-        <TeacherForceVsGen />
       </section>
 
       <section id="training-stages" className="section">
@@ -231,7 +198,7 @@ export function TrainingChapter() {
             name="사전학습 (pretraining)"
             what="웹·책·코드 등 방대한 글로 다음 토큰 맞히기만 반복합니다."
             data="수조 토큰"
-            loss="다음 토큰 맞히기 (cross-entropy)"
+            loss="다음 토큰 맞히기 (교차 엔트로피)"
             outcome="언어와 지식이 파라미터에 스며듦. 아직 질문에 답하는 형식은 모름."
             color="#b8b2fc"
           />
@@ -253,8 +220,8 @@ export function TrainingChapter() {
           />
           <Stage
             name="추가 학습 (파인튜닝)"
-            what="특정 분야의 자료로 조금 더 학습합니다. 원래 가중치는 그대로 두고 작은 보조 행렬만 학습하는 방법(LoRA 등)도 씁니다."
-            data="분야 자료 수억~수십억 토큰"
+            what="특정 업무나 분야에 맞게 조금 더 학습합니다. 원하는 입력과 바람직한 출력의 예시로 행동을 바꾸는 경우가 많고, 분야 글을 이어서 학습하기도 합니다. 원래 가중치는 그대로 두고 작은 보조 행렬만 학습하는 방법(LoRA 등)도 씁니다."
+            data="목적에 따라 수천 개 예시(행동 바꾸기)부터 수십억 토큰(분야 글 이어 학습)까지"
             loss="위 손실 중 하나"
             outcome="분야 전문성과 문체. 설정에 따라 결과가 크게 흔들릴 수 있음."
             color="#fda581"
@@ -275,6 +242,56 @@ export function TrainingChapter() {
           우리가 모델을 쓸 때는 이 부담이 없습니다. 이미 만들어진 가중치를 읽기만 하기 때문입니다.
         </p>
       </section>
+
+      <AdvancedSection
+        id="training-generalization"
+        title="많이 외웠는가, 처음 보는 문제도 푸는가: 일반화와 과적합"
+        summary="학습용 · 검증용 · 시험용으로 자료를 나누는 이유, 저장 시점 고르기 연습, 데이터 누수 점검."
+        prereq="평가 이야기는 프롬프트 평가(18장)와 모델 선택(27장)에서 업무 관점으로 다시 나옵니다."
+      >
+        <section className="section">
+          <p>
+            연습 문제의 손실만 계속 낮아진다고 좋은 모델이 된 것은 아닙니다.
+            <b>처음 보는 자료에서도 잘 작동하는 능력</b>을 일반화라고 합니다.
+            연습 자료에는 잘 맞지만 새 자료에서는 성능이 나빠지는 현상이 <b>과적합</b>입니다.
+          </p>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: 16 }}>
+            <div className="card">
+              <h3>학습용 · 가중치 수정</h3>
+              <p>이 자료의 손실로 역전파하고 가중치를 바꿉니다.</p>
+            </div>
+            <div className="card">
+              <h3>검증용 · 방법 선택</h3>
+              <p>학습률·학습 횟수·저장 시점을 고릅니다. 이 자료로 역전파하지 않습니다.</p>
+            </div>
+            <div className="card">
+              <h3>시험용 · 마지막 확인</h3>
+              <p>선택을 마친 뒤 한 번 평가합니다. 점수를 보고 계속 고치면 시험용도 검증용이 됩니다.</p>
+            </div>
+          </div>
+          <GeneralizationDecision />
+          <div className="callout">
+            <b>데이터 누수 점검:</b> 같은 문서의 복사본을 학습용과 검증용에 나누면 ‘처음 보는 자료’가 아닙니다.
+            고객별 대화라면 같은 고객을 묶고, 미래를 예측하는 업무라면 시간 순서로 나눠야 할 수 있습니다.
+            중복·유사 문서와 전처리 과정까지 확인한 뒤, 실제 사용 환경과 닮은 자료로 평가하세요.
+          </div>
+          <p className="dim">
+            더 읽기: <a href="https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets" target="_blank" rel="noreferrer">Google ML Crash Course · 데이터 분리</a>,{' '}
+            <a href="https://en.d2l.ai/chapter_linear-regression/generalization.html" target="_blank" rel="noreferrer">Dive into Deep Learning · 일반화</a>.
+          </p>
+        </section>
+      </AdvancedSection>
+
+      <AdvancedSection
+        id="training-causal-lab"
+        title="실습: 가림막을 끄면 무슨 일이 생기나 · 학습과 생성의 입력 차이"
+        summary="causal mask를 켜고 끄며 각 위치가 무엇을 보는지, 학습 줄과 생성 줄의 입력이 어떻게 다른지 봅니다."
+        prereq="어텐션 장을 읽고 오면 실습 화면이 잘 읽힙니다."
+      >
+        <section className="section">
+          <TeacherForceVsGen />
+        </section>
+      </AdvancedSection>
 
       <AdvancedSection
         id="training-memory-detail"
@@ -307,7 +324,7 @@ export function TrainingChapter() {
         id="training-exposure"
         title="Teacher forcing과 exposure bias, 그리고 SFT/RLHF에 대한 오해"
         summary="학습 때는 원문을, 생성 때는 자기 출력을 입력으로 쓴다는 차이와, 그것이 지시 튜닝·선호 정렬과 무슨 관계인지."
-        prereq="위 'causal mask' 절의 실습(학습 줄 vs 생성 줄)을 해 보고 오면 바로 이어집니다."
+        prereq="위 심화 실습(가림막 켜고 끄기, 학습 줄 vs 생성 줄)을 해 보고 오면 바로 이어집니다."
       >
         <section className="section">
           <div className="callout">
@@ -386,7 +403,7 @@ export function TrainingChapter() {
               '수조 토큰의 웹 문서로 다음 토큰 예측을 처음부터 다시 한다',
             ],
             answer: 0,
-            explain: 'SFT도 여전히 다음 토큰 예측(cross-entropy)이지만, 데이터가 (지시, 답변) 쌍이고 손실을 답변 부분에만 겁니다. 좋은 답·나쁜 답 비교는 선호 정렬(RLHF·DPO) 단계의 일입니다.',
+            explain: 'SFT도 여전히 다음 토큰 예측(교차 엔트로피 손실)이지만, 데이터가 (지시, 답변) 쌍이고 손실을 답변 부분에만 겁니다. 좋은 답·나쁜 답 비교는 선호 정렬(RLHF·DPO) 단계의 일입니다.',
             review: { label: '사전학습 · 지시 튜닝 · 선호 정렬', href: 'training-stages' },
           },
         ]}
@@ -487,9 +504,9 @@ function SGDDemo() {
           </div>
         </div>
         <div className="hstack">
-          <button className="primary" onClick={step}>▶ step</button>
-          <button onClick={() => reset(-1)}>reset (w=−1)</button>
-          <button onClick={() => reset(7)}>start w=7</button>
+          <button className="primary" onClick={step}>▶ 한 걸음</button>
+          <button onClick={() => reset(-1)}>처음부터 (w=−1)</button>
+          <button onClick={() => reset(7)}>w=7에서 시작</button>
         </div>
       </div>
 
@@ -520,7 +537,7 @@ function SGDDemo() {
           ))}
           {/* axis labels */}
           <text x={W - padR - 4} y={H - padB + 14} fill="#b0b8bd" fontSize="10" textAnchor="end" fontFamily="ui-monospace">w</text>
-          <text x={padL + 4} y={padT + 10} fill="#b0b8bd" fontSize="10" fontFamily="ui-monospace">loss</text>
+          <text x={padL + 4} y={padT + 10} fill="#b0b8bd" fontSize="10" fontFamily="ui-monospace">손실</text>
         </svg>
       </div>
 
@@ -685,9 +702,9 @@ function BackpropTiny() {
           </div>
         </div>
         <div className="hstack" style={{ gap: 6 }}>
-          <button onClick={() => setGStep(0)} disabled={gStep === 0}>◀◀</button>
-          <button onClick={goPrev} disabled={gStep === 0}>◀ prev</button>
-          <button className="primary" onClick={goNext} disabled={gStep === 10}>next ▶</button>
+          <button aria-label="처음 단계로" onClick={() => setGStep(0)} disabled={gStep === 0}>◀◀</button>
+          <button onClick={goPrev} disabled={gStep === 0}>◀ 이전</button>
+          <button className="primary" onClick={goNext} disabled={gStep === 10}>다음 ▶</button>
           {gStep === 10 && (
             <button className="primary" onClick={applyUpdate} style={{ background: 'var(--warn)', color: '#050a08' }}>
               ✔ Apply w 갱신
@@ -729,8 +746,8 @@ function BackpropTiny() {
             </defs>
   
             {/* 배경 가이드 */}
-            <text x={10} y={16} fill="#b0b8bd" fontSize="10" fontFamily="ui-monospace">forward →</text>
-            <text x={10} y={252} fill="#b0b8bd" fontSize="10" fontFamily="ui-monospace">← backward</text>
+            <text x={10} y={16} fill="#b0b8bd" fontSize="10" fontFamily="ui-monospace">순전파 →</text>
+            <text x={10} y={252} fill="#b0b8bd" fontSize="10" fontFamily="ui-monospace">← 역전파</text>
   
             {/* 입력 에지 (세로) */}
             {inputEdges.map((e) => {
@@ -866,8 +883,8 @@ function BackpropTiny() {
           <SliderRow label="w2" val={w2} onChange={(v) => { setW2(v); setGStep(0) }} min={-3} max={3} step={0.05} />
           <SliderRow label="target" val={target} onChange={(v) => { setTarget(v); setGStep(0) }} min={-1} max={2} step={0.05} />
           <div className="hstack" style={{ marginTop: 10, gap: 6, flexWrap: 'wrap' }}>
-            <button onClick={stepMany}>▶▶ 50 steps 자동 학습</button>
-            <button onClick={resetAll}>reset</button>
+            <button onClick={stepMany}>▶▶ 50걸음 자동 학습</button>
+            <button onClick={resetAll}>처음으로</button>
           </div>
         </div>
         <div>
@@ -951,9 +968,9 @@ function TeacherForceVsGen() {
               type="checkbox"
               checked={maskOn}
               onChange={(e) => setMaskOn(e.target.checked)}
-              aria-label="causal mask 사용"
+              aria-label="가림막(causal mask) 사용"
             />
-            causal mask ON
+            가림막(causal mask) 켜기
           </label>
         </div>
       </div>
@@ -1049,7 +1066,7 @@ function TeacherForceVsGen() {
       </div>
       {!maskOn && (
         <div className="callout warn" style={{ fontSize: 12, marginTop: 8 }}>
-          <b>Mask OFF.</b>{' '}
+          <b>가림막 꺼짐.</b>{' '}
           {pos + 1 < N ? (
             <>
               위치 {pos}가 다음 입력 "{tfInputs[pos + 1]}"을 볼 수 있습니다.
@@ -1266,7 +1283,7 @@ function NextTokenLoss() {
         · p(정답) = 100% → loss = 0.<br />
         · p(정답) = 50% → loss ≈ 0.693 (ln 2).<br />
         · p(정답) → 0 → loss → ∞ (모델이 확신에 차서 <b>틀리면</b> 벌이 큼).<br />
-        · 학습은 <b>모든 위치의 loss 평균</b>이 낮아지도록 파라미터를 조금씩 밉니다. Causal mask 덕분에 위치 i는 위치 ≤ i만 보고 다음을 예측해요.
+        · 학습은 <b>모든 위치의 손실 평균</b>이 낮아지도록 파라미터를 조금씩 밉니다. 가림막(causal mask) 덕분에 위치 i는 위치 ≤ i만 보고 다음을 예측합니다.
       </div>
     </div>
   )
