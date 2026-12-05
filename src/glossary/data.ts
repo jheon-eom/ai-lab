@@ -1189,7 +1189,7 @@ export const glossary: GlossaryTerm[] = [
       limits:
         '수도꼭지는 손으로 돌리지만 트랜지스터는 전압으로 열고, 1초에 수십억 번 켜고 끌 수 있습니다. 또 손잡이 쪽으로는 전기가 거의 흘러 들어가지 않습니다.',
     },
-    related: ['transistor-gate', 'transistor-channel', 'clock', 'mac'],
+    related: ['transistor-gate', 'transistor-channel', 'logic-gate', 'cmos', 'clock', 'mac'],
     learnIn: ['transistor', 'logic-gate'],
   },
   {
@@ -1205,7 +1205,7 @@ export const glossary: GlossaryTerm[] = [
     misconceptions: [
       '게이트와 논리 게이트는 같은 것이다 — 게이트는 트랜지스터 한 개의 손잡이 부분이고, 논리 게이트는 트랜지스터 여러 개로 만든 회로입니다.',
     ],
-    related: ['transistor', 'transistor-channel'],
+    related: ['transistor', 'transistor-channel', 'logic-gate'],
     learnIn: [{ chapterId: 'transistor', anchor: 'transistor-mosfet', label: '트랜지스터 · MOSFET 한 개' }],
   },
   {
@@ -1219,6 +1219,60 @@ export const glossary: GlossaryTerm[] = [
       '채널이 짧을수록 스위치가 빨리 켜지고 꺼지기 때문에, 공정이 발전하면서 채널(게이트 길이)은 계속 짧아졌습니다.',
     related: ['transistor', 'transistor-gate'],
     learnIn: [{ chapterId: 'transistor', anchor: 'transistor-mosfet', label: '트랜지스터 · MOSFET 한 개' }],
+  },
+  {
+    id: 'logic-gate',
+    ko: '논리 게이트',
+    en: 'logic gate',
+    aliases: ['AND 게이트', 'OR 게이트', 'NOT 게이트', 'XOR 게이트', 'NAND 게이트', '게이트 회로'],
+    category: 'hw',
+    short: '0과 1을 입력받아 정해진 규칙대로 0이나 1을 내보내는 작은 회로. 트랜지스터 몇 개로 만듭니다.',
+    example: 'AND는 두 입력이 모두 1일 때만 1, OR는 하나라도 1이면 1, NOT은 0과 1을 뒤집습니다.',
+    long:
+      '논리 게이트를 이으면 덧셈 회로, 곱셈 회로처럼 더 큰 계산 회로가 됩니다. CPU와 GPU의 계산 회로는 모두 수많은 논리 게이트의 조합입니다.\n' +
+      '트랜지스터의 "게이트"(스위치의 손잡이 부분)와는 이름만 같습니다.',
+    misconceptions: [
+      '논리 게이트는 트랜지스터의 게이트와 같은 것이다 — 트랜지스터의 게이트는 스위치 하나의 손잡이 부분이고, 논리 게이트는 트랜지스터 여러 개로 만든 회로입니다.',
+    ],
+    related: ['truth-table', 'transistor', 'transistor-gate', 'cmos', 'adder'],
+    learnIn: ['logic-gate'],
+  },
+  {
+    id: 'truth-table',
+    ko: '진리표',
+    en: 'truth table',
+    category: 'hw',
+    short: '가능한 입력 조합마다 회로의 출력을 빠짐없이 적은 표.',
+    example: 'AND의 진리표: 입력 00 → 0, 01 → 0, 10 → 0, 11 → 1.',
+    related: ['logic-gate', 'adder'],
+    learnIn: [{ chapterId: 'logic-gate', anchor: 'gate-truth', label: '논리 게이트 · 진리표' }],
+  },
+  {
+    id: 'adder',
+    ko: '가산기',
+    en: 'adder',
+    aliases: ['덧셈기', '덧셈 회로', '반가산기', '전가산기', 'half adder', 'full adder', '자리올림', 'carry'],
+    category: 'hw',
+    short: '2진수 덧셈을 하는 회로. 논리 게이트를 조합해 만듭니다.',
+    example: '반가산기는 XOR로 합, AND로 자리올림을 만들어 한 자리 덧셈(1 + 1 = 10)을 합니다.',
+    long:
+      '반가산기 두 개와 OR 하나로 아랫자리 자리올림까지 받아 더하는 전가산기를 만들고, 전가산기를 32개 이으면 32비트 덧셈기가 됩니다.\n' +
+      '곱셈도 자리를 옮긴 덧셈 여러 개를 더하는 일이라, 곱셈 회로 역시 가산기를 바탕으로 만듭니다.',
+    related: ['logic-gate', 'truth-table', 'mac'],
+    learnIn: [{ chapterId: 'logic-gate', anchor: 'gate-adder', label: '논리 게이트 · 여기서 산수로' }],
+  },
+  {
+    id: 'cmos',
+    ko: 'CMOS',
+    en: 'complementary metal-oxide-semiconductor',
+    aliases: ['씨모스', '상보형 MOS'],
+    category: 'hw',
+    short: '서로 반대로 켜지는 두 종류의 트랜지스터(nMOS, pMOS)를 짝지어 논리 게이트를 만드는 방식. 오늘날 칩 대부분이 이렇게 만들어집니다.',
+    long:
+      'nMOS는 손잡이(게이트)에 1이 들어올 때, pMOS는 0이 들어올 때 켜집니다. pMOS 쪽은 출력을 전원에, nMOS 쪽은 출력을 GND에 잇도록 짜면 언제나 한쪽만 이어지므로, 출력은 항상 높은 전압(1)이나 낮은 전압(0) 중 하나가 됩니다.\n' +
+      '두 길이 동시에 열려 있는 때가 거의 없어서, 가만히 있을 때 새는 전력이 적다는 장점이 있습니다.',
+    related: ['transistor', 'transistor-gate', 'logic-gate'],
+    learnIn: [{ chapterId: 'logic-gate', anchor: 'gate-cmos', label: '논리 게이트 · 스위치로 게이트 만들기' }],
   },
   {
     id: 'clock',
@@ -1245,8 +1299,8 @@ export const glossary: GlossaryTerm[] = [
     long:
       '행렬 곱은 곱셈-누산을 아주 많이 반복하는 일입니다. GPU의 텐서 코어 같은 전용 회로는 이 계산을 한 번에 여러 개씩 처리하도록 만들어졌습니다.\n' +
       '성능을 말할 때 쓰는 FLOPS는 곱셈과 덧셈을 각각 한 번으로 세므로, 곱셈-누산 한 번은 2 FLOP입니다.',
-    related: ['flops', 'matrix', 'weight', 'transistor'],
-    learnIn: ['transistor', 'matmul'],
+    related: ['flops', 'matrix', 'weight', 'transistor', 'adder'],
+    learnIn: ['transistor', 'logic-gate', 'matmul'],
   },
   {
     id: 'hbm',
