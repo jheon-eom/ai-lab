@@ -2,6 +2,7 @@ import { LabShortcut } from '../components/LabShortcut'
 import { useMemo, useState } from 'react'
 import { AdvancedSection } from '../components/AdvancedSection'
 import { ChapterHeader } from '../components/ChapterHeader'
+import { ChapterRef } from '../components/ChapterRef'
 import { ChapterTerms } from '../components/ChapterTerms'
 import { LearningObjectives } from '../components/LearningObjectives'
 import { Quiz } from '../components/Quiz'
@@ -13,19 +14,19 @@ export function TransformerChapter() {
       <ChapterHeader
         eyebrow="08 · 신경망"
         title="트랜스포머: LLM의 뼈대"
-        lead="GPT 같은 LLM은 같은 블록(Transformer Block)을 수십 번 쌓은 구조입니다. 블록 하나는 '다른 토큰의 정보를 가져오는 부분(Attention)'과 '토큰 하나를 놓고 가공하는 부분(FFN)' 두 개로 되어 있습니다. 이 장은 전체 지도이고, 각 부분은 이어지는 다섯 장에서 하나씩 다룹니다."
+        lead="GPT 같은 LLM은 같은 블록(트랜스포머 블록)을 수십 번 쌓은 구조입니다. 블록 하나는 '다른 토큰의 정보를 가져오는 부분(어텐션)'과 '토큰 하나를 놓고 가공하는 부분(FFN)' 두 개로 되어 있습니다. 이 장은 전체 지도이고, 각 부분은 이어지는 다섯 장에서 하나씩 다룹니다."
       />
 
       <LabShortcut anchor="transformer-diagram" label="직접 살펴보기" />
 
       <LearningObjectives items={[
-        '트랜스포머의 한 블록이 Attention과 FFN(MLP) 두 부분으로 이루어짐을 말할 수 있다.',
+        '트랜스포머의 한 블록이 어텐션과 FFN(MLP) 두 부분으로 이루어짐을 말할 수 있다.',
         '"글자 → 토큰 번호 → 벡터 → 블록 × N → 후보 점수 → 하나 뽑기"의 전체 흐름을 그림 없이도 나열할 수 있다.',
         '층 수와 벡터 크기(d)가 커지면 모델 크기가 어떻게 커지는지 감을 잡는다.',
         '(심화) residual · LayerNorm이 왜 필요한지, 텐서 shape이 어떻게 이동하는지 이해한다.',
       ]} />
 
-      <ChapterTerms ids={['attention', 'activation-fn', 'parameter', 'tensor', 'dim']} />
+      <ChapterTerms ids={['attention', 'residual', 'normalization', 'parameter', 'context']} />
 
       <section id="transformer-diagram" className="section">
         <h2>1) 전체 흐름과 블록 다이어그램</h2>
@@ -49,8 +50,8 @@ export function TransformerChapter() {
         <p className="dim" style={{ fontSize: 13, marginTop: 12 }}>
           그림 속 낯선 이름 몇 개만 짚고 갑니다. <Term id="residual">residual</Term>은 서브층의 결과를 입력에 <b>더해 주는</b> 지름길이고,
           LayerNorm은 벡터의 크기를 맞추는 <Term id="normalization">정규화</Term>입니다 — 둘 다 깊은 스택을 학습 가능하게 하는 장치로, 아래 심화에서 다룹니다.
-          마지막 Linear가 내는 어휘 크기만큼의 점수가 <Term id="logits">로짓</Term>, 이를 확률로 바꾸는 것이 <Term id="softmax">softmax</Term>입니다(13장).
-          위치 정보는 모델에 따라 임베딩에 더하기도 하고 attention 안에서 넣기도 합니다(10장).
+          마지막 Linear가 내는 어휘 크기만큼의 점수가 <Term id="logits">로짓</Term>, 이를 확률로 바꾸는 것이 <Term id="softmax">softmax</Term>입니다(<ChapterRef id="sampling" />).
+          위치 정보는 모델에 따라 임베딩에 더하기도 하고 어텐션 안에서 넣기도 합니다(<ChapterRef id="embedding" />).
         </p>
       </section>
 
@@ -58,7 +59,7 @@ export function TransformerChapter() {
         <h2>2) 블록 안의 두 부분</h2>
         <div className="grid-2">
           <div className="card">
-            <div className="chip accent" style={{ marginBottom: 8 }}>Attention</div>
+            <div className="chip accent" style={{ marginBottom: 8 }}>어텐션 (Attention)</div>
             <div style={{ fontWeight: 600, marginBottom: 6 }}>토큰끼리 정보 섞기</div>
             <div className="dim" style={{ fontSize: 13 }}>
               각 토큰이 앞에 있는 다른 토큰들을 둘러보고, 도움이 되는 정보를 가져옵니다.
@@ -76,10 +77,10 @@ export function TransformerChapter() {
           </div>
         </div>
         <div className="callout">
-          <b>"Context window"와 "attention"은 같은 말이 아닙니다.</b>
+          <b>컨텍스트 윈도우와 어텐션은 같은 말이 아닙니다.</b>
           <b> 컨텍스트 윈도우</b>는 모델이 <b>한 번에 볼 수 있는 최대 토큰 수</b>(예: 8천, 12만 8천)로,
-          모델을 만들 때 정해지는 <b>상한</b>입니다. <b>Attention</b>은 그 윈도우 안에 들어온 토큰들 사이에서
-          <b> 정보를 주고받는 계산</b>입니다. attention이 윈도우를 만드는 것이 아니라, 윈도우 안에서 attention이 돌아갑니다.
+          모델을 만들 때 정해지는 <b>상한</b>입니다. <b>어텐션</b>은 그 윈도우 안에 들어온 토큰들 사이에서
+          <b> 정보를 주고받는 계산</b>입니다. 어텐션이 윈도우를 만드는 것이 아니라, 윈도우 안에서 어텐션이 돌아갑니다.
         </div>
       </section>
 
@@ -107,10 +108,13 @@ export function TransformerChapter() {
           <ModelCard name="Llama 3 8B" layers={32} d={4096} heads={32} params="8B" />
           <ModelCard name="Llama 3 70B" layers={80} d={8192} heads={64} params="70B" />
         </div>
-        <p className="dim" style={{ fontSize: 13, marginTop: 12 }}>
-          <b>예측의 답.</b> GPT-2 Small은 12 × 12 × 768² ≈ 85M이 나오고, 나머지 대부분은 임베딩 표(50,257 × 768 ≈ 39M)입니다 — 작은 모델일수록 임베딩 몫이 큽니다.
-          다른 카드에서 어림과 실제가 조금씩 다른 것도 임베딩 표와 구조 차이(FFN 폭, K·V 행렬 크기 등) 때문이에요.
-        </p>
+        <details className="dim" style={{ fontSize: 13, marginTop: 12 }}>
+          <summary style={{ cursor: 'pointer' }}>예측의 답 보기</summary>
+          <p style={{ margin: '8px 0 0' }}>
+            GPT-2 Small은 12 × 12 × 768² ≈ 85M이 나오고, 나머지 대부분은 임베딩 표(50,257 × 768 ≈ 39M)입니다. 작은 모델일수록 임베딩 몫이 큽니다.
+            다른 카드에서 어림과 실제가 조금씩 다른 것도 임베딩 표와 구조 차이(FFN 폭, K·V 행렬 크기 등) 때문입니다.
+          </p>
+        </details>
       </section>
 
       <Quiz
@@ -119,25 +123,25 @@ export function TransformerChapter() {
           {
             q: '트랜스포머 한 블록의 두 서브층은?',
             options: [
-              'Convolution + Pooling',
-              'Attention + FFN(MLP)',
-              'Encoder + Decoder',
-              'Embedding + Softmax',
+              '토크나이저 + 임베딩',
+              '어텐션 + FFN(MLP)',
+              '어텐션 + 샘플링',
+              '임베딩 + softmax',
             ],
             answer: 1,
-            explain: '한 블록은 문맥을 섞는 Attention과, 토큰별 비선형 변환을 하는 FFN(MLP)로 구성돼요.',
+            explain: '한 블록은 문맥을 섞는 어텐션과, 토큰별로 가공하는 FFN(MLP)으로 이루어져요. 토크나이저·임베딩은 블록에 들어가기 전, softmax·샘플링은 블록을 모두 지난 뒤의 단계입니다.',
             review: { label: '전체 흐름과 블록 다이어그램', href: 'transformer-diagram' },
           },
           {
-            q: '"attention"과 "컨텍스트 윈도우"의 관계로 가장 알맞은 것은?',
+            q: '"어텐션"과 "컨텍스트 윈도우"의 관계로 가장 알맞은 것은?',
             options: [
               '둘은 같은 것을 가리키는 말로, 모델이 한 번에 보는 토큰 범위를 뜻한다',
-              'attention 연산이 문장마다 컨텍스트 윈도우의 크기를 새로 정한다',
-              '컨텍스트 윈도우는 한 번에 볼 수 있는 최대 토큰 수, attention은 그 안에서 토큰 정보를 섞는 연산이다',
-              '컨텍스트 윈도우는 attention이 실제로 높은 점수를 준 토큰들의 개수를 뜻한다',
+              '어텐션 연산이 문장마다 컨텍스트 윈도우의 크기를 새로 정한다',
+              '컨텍스트 윈도우는 한 번에 볼 수 있는 최대 토큰 수, 어텐션은 그 안에서 토큰 정보를 섞는 연산이다',
+              '컨텍스트 윈도우는 어텐션이 실제로 높은 점수를 준 토큰들의 개수를 뜻한다',
             ],
             answer: 2,
-            explain: '윈도우는 상한, attention은 그 상한 안에서 매 스텝 정보를 섞는 연산입니다.',
+            explain: '윈도우는 상한, 어텐션은 그 상한 안에서 매 스텝 정보를 섞는 연산입니다.',
             review: { label: '블록 안의 두 부분', href: 'transformer-sublayers' },
           },
           {
@@ -155,10 +159,14 @@ export function TransformerChapter() {
         ]}
       />
 
+      <p className="dim" style={{ fontSize: 13, marginTop: 32 }}>
+        아래 심화 두 개는 학습과 역전파, 어텐션·MLP 장을 읽은 뒤 다시 와도 됩니다. 이 장을 마치는 데 꼭 필요하지는 않습니다.
+      </p>
+
       <AdvancedSection
         title="왜 residual · normalize가 있나"
-        summary="깊은 스택을 학습 가능하게 만드는 두 장치. 앞의 학습 챕터(7b)에서 본 기울기 흐름을 떠올리며 읽으세요."
-        prereq="학습·역전파 챕터(7b)의 '여러 미분이 곱해진다'를 기억하면 '기울기 소실/폭발'이 자연스럽게 읽힙니다."
+        summary="깊은 스택을 학습 가능하게 만드는 두 장치. 앞의 학습과 역전파 장에서 본 기울기 흐름을 떠올리며 읽으세요."
+        prereq="학습과 역전파 장의 '여러 미분이 곱해진다'를 기억하면 '기울기 소실/폭발'이 자연스럽게 읽힙니다."
       >
         <section className="section">
           <p>
@@ -178,17 +186,20 @@ export function TransformerChapter() {
         <section className="section">
           <p>
             트랜스포머 코드를 읽을 때 헷갈리는 대부분은 <b>텐서 shape</b>입니다. 아래 슬라이더로 값을 바꿔가며
-            한 층을 관통하는 shape 변화를 확인해 보세요. 표에 나오는 Q·K·V, 헤드, prefill/decode는 11장(어텐션)에서 다루는 이름입니다.
+            한 층을 관통하는 shape 변화를 확인해 보세요. 표에 나오는 Q·K·V, 헤드, prefill/decode는 <ChapterRef id="attention" />(어텐션)에서 다루는 이름입니다.
           </p>
           <div className="callout">
             <b>먼저 예측해 보세요.</b> 헤드 수 H를 8에서 16으로 올리면, 헤드를 다시 합친 뒤의 shape <span className="mono">[B, T, d_model]</span>은 달라질까요?
             슬라이더를 옮겨 "concat heads" 행을 확인해 보세요.
           </div>
           <TensorShapeTracker />
-          <p className="dim" style={{ fontSize: 13, marginTop: 12 }}>
-            <b>예측의 답.</b> 달라지지 않습니다. d_head만 절반(기본값에서 64 ÷ 8 = 8 → 64 ÷ 16 = 4)이 되고, 헤드를 합치면 다시 d_model = 64예요.
-            헤드 수가 파라미터 수를 바꾸지 않는 이유와 같습니다.
-          </p>
+          <details className="dim" style={{ fontSize: 13, marginTop: 12 }}>
+            <summary style={{ cursor: 'pointer' }}>예측의 답 보기</summary>
+            <p style={{ margin: '8px 0 0' }}>
+              달라지지 않습니다. d_head만 절반(기본값에서 64 ÷ 8 = 8 → 64 ÷ 16 = 4)이 되고, 헤드를 합치면 다시 d_model = 64입니다.
+              헤드 수가 파라미터 수를 바꾸지 않는 이유와 같습니다.
+            </p>
+          </details>
         </section>
       </AdvancedSection>
     </>

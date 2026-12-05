@@ -247,7 +247,7 @@ export function TrainingChapter() {
         id="training-generalization"
         title="많이 외웠는가, 처음 보는 문제도 푸는가: 일반화와 과적합"
         summary="학습용 · 검증용 · 시험용으로 자료를 나누는 이유, 저장 시점 고르기 연습, 데이터 누수 점검."
-        prereq="평가 이야기는 프롬프트 평가(18장)와 모델 선택(27장)에서 업무 관점으로 다시 나옵니다."
+        prereq="평가 이야기는 프롬프트 평가 장과 프롬프트·RAG·파인튜닝 선택 장에서 업무 관점으로 다시 나옵니다."
       >
         <section className="section">
           <p>

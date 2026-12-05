@@ -2,6 +2,7 @@ import { LabShortcut } from '../components/LabShortcut'
 import { useMemo, useState } from 'react'
 import { AdvancedSection } from '../components/AdvancedSection'
 import { ChapterHeader } from '../components/ChapterHeader'
+import { ChapterRef } from '../components/ChapterRef'
 import { ChapterTerms } from '../components/ChapterTerms'
 import { LearningObjectives } from '../components/LearningObjectives'
 import { Quiz } from '../components/Quiz'
@@ -30,7 +31,7 @@ export function EmbeddingChapter() {
       <section id="embedding-lookup" className="section">
         <h2>표에서 꺼내기 (lookup)</h2>
         <p>
-          <Term id="embedding">임베딩</Term> 층은 큰 표 하나입니다. 행은 토큰의 종류 수(vocab)만큼 있고, 행마다 숫자가 d개(8장에서 본 벡터 크기, 코드에서는 <span className="mono">d_model</span>) 적혀 있습니다.
+          <Term id="embedding">임베딩</Term> 층은 큰 표 하나입니다. 행은 토큰의 종류 수(vocab)만큼 있고, 행마다 숫자가 d개(<ChapterRef id="transformer" />에서 본 벡터 크기, 코드에서는 <span className="mono">d_model</span>) 적혀 있습니다.
           이 크기를 <span className="mono">[vocab, d]</span>라고 적습니다. Llama 3 8B라면 약 12만 8천 행에, 행마다 숫자 4,096개입니다.
         </p>
         <p>
@@ -99,7 +100,7 @@ export function EmbeddingChapter() {
         <h2>+ 위치 정보</h2>
         <p>
           "dog bites man"과 "man bites dog"는 토큰이 완전히 같고 <b>순서만</b> 다릅니다. 뜻은 정반대입니다.
-          그런데 표에서 꺼낸 벡터에는 "몇 번째 자리인지"가 들어 있지 않습니다. 뒤에서 이 벡터들을 섞는 <Term id="attention">어텐션</Term>(11장)의 계산식에도 순서를 나타내는 항이 없습니다.
+          그런데 표에서 꺼낸 벡터에는 "몇 번째 자리인지"가 들어 있지 않습니다. 뒤에서 이 벡터들을 섞는 <Term id="attention">어텐션</Term>(<ChapterRef id="attention" />)의 계산식에도 순서를 나타내는 항이 없습니다.
           그래서 위치 정보를 따로 넣어 줘야 합니다.
           방법은 크게 두 가지입니다.
         </p>
@@ -141,12 +142,12 @@ x = TokenEmbedding[token_id] + PositionEncoding[position]
         id="embedding-rope-math"
         title="RoPE 수식 — Q·K 회전과 상대 위치"
         summary="회전이 어떻게 상대 위치가 되는지 수식과 숫자로 확인합니다."
-        prereq="어텐션 챕터(11장)에서 Q·K 내적을 배운 뒤에 오면 읽힙니다."
+        prereq="어텐션 장에서 Q·K 내적을 배운 뒤에 오면 읽힙니다."
       >
         <section className="section">
           <p>
             Attention은 토큰마다 Q(무엇을 찾는지)와 K(무엇을 갖고 있는지) 벡터를 만들고, 둘의 내적으로 "얼마나 주목할지"를 정합니다
-            (<Term id="qkv">Q·K·V</Term> · 11장). RoPE는 이 내적 직전에 Q와 K를 <b>각자의 위치만큼</b> 회전시킵니다.
+            (<Term id="qkv">Q·K·V</Term> · <ChapterRef id="attention" />). RoPE는 이 내적 직전에 Q와 K를 <b>각자의 위치만큼</b> 회전시킵니다.
           </p>
           <pre>{`# Q, K의 (2i, 2i+1) 차원 쌍을 각 위치 p마다 p · θ_i 만큼 회전
 # θ_i = base^(-2i/d_head)   (base ≈ 10000, d_head = 헤드 하나의 차원)

@@ -2,6 +2,7 @@ import { LabShortcut } from '../components/LabShortcut'
 import { useMemo, useState } from 'react'
 import { AdvancedSection } from '../components/AdvancedSection'
 import { ChapterHeader } from '../components/ChapterHeader'
+import { ChapterRef } from '../components/ChapterRef'
 import { ChapterTerms } from '../components/ChapterTerms'
 import { LearningObjectives } from '../components/LearningObjectives'
 import { Quiz } from '../components/Quiz'
@@ -21,7 +22,7 @@ export function MatMulChapter() {
       <LearningObjectives items={[
         '행렬(숫자 표)과 내적(같은 자리끼리 곱해 모두 더하기)이 무엇인지, LLM 한 층의 계산이 왜 행렬 곱인지 설명한다.',
         '행렬 곱의 정의 C[i,j] = Σ A[i,k]·B[k,j]를 한 칸씩 손으로 따라가며 확인한다.',
-        '이 정의의 한 줄이 01장부터 나온 곱셈-누산(MAC)이라는 것과, GPU에 텐서 코어가 따로 있는 이유를 한 문장으로 설명한다.',
+        '이 정의의 한 줄이 트랜지스터 장부터 나온 곱셈-누산(MAC)이라는 것과, GPU에 텐서 코어가 따로 있는 이유를 한 문장으로 설명한다.',
         '(심화) 큰 행렬을 여러 SM이 어떻게 타일 단위로 나눠 처리하는지 감각을 얻는다.',
       ]} />
 
@@ -61,7 +62,7 @@ export function MatMulChapter() {
         <h2>3) 곱셈-누산(MAC): 행렬 곱의 한 줄</h2>
         <p>
           한 칸 <span className="mono">C[i,j]</span>는 <span className="mono">Σ A[i,k] · B[k,j]</span>입니다.
-          이 <b>곱하고 → 누적</b> 한 쌍이 01장부터 나온 <Term id="mac">곱셈-누산</Term>(MAC), 곧 하드웨어의 기본 연산입니다.
+          이 <b>곱하고 → 누적</b> 한 쌍이 <ChapterRef id="transistor" />부터 나온 <Term id="mac">곱셈-누산</Term>(MAC), 곧 하드웨어의 기본 연산입니다.
           곱셈 결과를 따로 꺼내 다시 더하는 대신, <b>곱셈 회로 안의 덧셈 단계에 누적값을 함께 넣어</b> 한 번에 끝냅니다.
           중간 결과를 옮기는 단계가 사라지고 반올림도 한 번만 하면 되어, 따로 하는 것보다 빠르고 정확합니다.
         </p>
@@ -102,7 +103,7 @@ C[i,j] = acc`}</pre>
         <div className="callout">
           오늘날 "GPU가 AI에 좋다"의 뾰족한 이유 가운데 하나가 이 <b>텐서 코어</b>입니다.
           칩의 상당한 면적이 이 대량 곱셈-누산 회로에 배정되어 있습니다. 텐서 코어가 없던 시절에도 GPU는
-          대규모 병렬(03장)과 넓은 메모리 대역폭(04장) 덕분에 신경망에 쓰였고, 텐서 코어는 그 위에 얹은 행렬 곱 전용
+          대규모 병렬(<ChapterRef id="cpu-gpu" />)과 넓은 메모리 대역폭(<ChapterRef id="memory" />) 덕분에 신경망에 쓰였고, 텐서 코어는 그 위에 얹은 행렬 곱 전용
           가속입니다.
         </div>
       </section>
