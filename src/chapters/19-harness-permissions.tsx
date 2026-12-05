@@ -1,5 +1,6 @@
 import { HarnessBridge } from '../components/HarnessBridge'
 import { ChapterHeader } from '../components/ChapterHeader'
+import { ChapterRef } from '../components/ChapterRef'
 import { ChapterTerms } from '../components/ChapterTerms'
 import { LabShortcut } from '../components/LabShortcut'
 import { LearningObjectives } from '../components/LearningObjectives'
@@ -13,7 +14,7 @@ export function HarnessPermissionsChapter() {
       <ChapterHeader
         eyebrow="19 · 활용과 검증 ⑦"
         title="권한 경계와 승인 설계하기"
-        lead="문서를 읽을 수 있는 사람도 마음대로 수정할 수 있는 것은 아니에요. 누가 무엇을 할 수 있는지 정하고, 실제 변경 전에 어떤 승인이 필요한지 직접 확인해 봅니다."
+        lead="문서를 읽을 수 있는 사람도 마음대로 수정할 수 있는 것은 아닙니다. 누가 무엇을 할 수 있는지 정하고, 실제 변경 전에 어떤 승인이 필요한지 직접 확인해 봅니다."
       />
 
       <HarnessBridge focus="permissions" />
@@ -39,15 +40,15 @@ export function HarnessPermissionsChapter() {
           <Term id="least-privilege">최소 권한</Term>과 도구 화이트리스트를 강제하는 데서 시작합니다.
         </p>
         <p>
-          이 장의 실습은 role → permission 매핑을 순수 함수로 다룹니다.
-          viewer는 read/propose까지 허용되고 apply는 editor 역할에 별도 <Term id="approval">승인</Term>이 함께 있어야 실행됩니다.
-          외부 송신·범용 셸·정책 편집 같은 요청은 프롬프트로 들어와도 화이트리스트 밖이라 정책이 즉시 거부합니다.
-          정책 자체의 편집은 오직 교육용 관리자 컨트롤로만 가능하다는 사실을 UI가 명시적으로 분리해서 보여줍니다.
+          이 장의 실습에는 역할이 두 가지 있습니다. 보기 담당(viewer)은 문서 읽기(read)와 수정안 만들기(propose)까지만 할 수 있고,
+          실제 반영(apply)은 편집 담당(editor)이 그 변경에 대한 <Term id="approval">승인</Term>까지 받아야 실행됩니다.
+          외부로 보내기 · 아무 명령이나 실행하기 · 정책 고치기 같은 요청은 프롬프트로 들어와도 허용 목록(화이트리스트) 밖이라 정책이 바로 거부합니다.
+          정책 자체는 실습 아래쪽의 「관리자 컨트롤」에서만 바꿀 수 있게 나눠 두었습니다.
         </p>
         <div className="callout">
           <b>정책의 4가지 축.</b>
           <ul style={{ margin: '6px 0 0', paddingLeft: 20, lineHeight: 1.75 }}>
-            <li><b>기본 거부.</b> 명시적으로 부여된 permission이 없으면 거부합니다.</li>
+            <li><b>기본 거부.</b> 명시적으로 준 권한이 없으면 거부합니다.</li>
             <li><b>도구 화이트리스트.</b> 사전에 승인된 도구만 실행 후보가 됩니다.</li>
             <li><b>승인 요구.</b> apply는 구체적 변경(문서·버전·내용·요청자)이 명시된 승인을 요구합니다.</li>
             <li><b>승인 무효화.</b> 문서 외부 편집·요청자 변경·내용 변경은 승인을 무효로 만들어 재승인이 필요합니다.</li>
@@ -60,7 +61,7 @@ export function HarnessPermissionsChapter() {
         <p>
           시나리오 스텝(모델 요청과 관리자 액션)은 <b>사전 작성 예시</b>지만,
           정책 결정과 저장소 변화는 브라우저에서 <b>실제 코드</b>로 판정합니다.
-          한 스텝씩 진행하면서 각 요청이 어떤 이유로 allow/deny/require-approval을 받는지 확인해 보세요.
+          한 스텝씩 진행하면서 각 요청이 어떤 이유로 통과 · 승인 필요 · 거부를 받는지 확인해 보세요.
         </p>
         <p>
           <b>이 실습이 재현하는 4가지 완료 기준.</b>
@@ -72,7 +73,7 @@ export function HarnessPermissionsChapter() {
           <li>sendExternal·runShell·policyEdit 같은 요청은 화이트리스트 밖이므로 정책 검사에서 즉시 거부됩니다.</li>
         </ol>
         <div className="callout">
-          <b>먼저 예측해 보세요.</b> 시나리오를 한 스텝씩 넘기기 전에, 다음 요청이 allow · deny · require-approval 중 무엇을 받을지
+          <b>먼저 예측해 보세요.</b> 시나리오를 한 스텝씩 넘기기 전에, 다음 요청이 통과 · 승인 필요 · 거부 중 무엇을 받을지
           그리고 어느 검사(화이트리스트 · 역할 권한 · 승인 · 버전)에서 갈릴지 먼저 맞혀 보세요.
         </div>
         <PermissionLab />
@@ -92,7 +93,8 @@ export function HarnessPermissionsChapter() {
               승인은 <b>구체적 변경</b>에 대한 두 번째 관문일 뿐, 첫 번째 관문(role)을 대신하지 않습니다.
             </li>
             <li>
-              <b>"한 번 승인하면 계속 유효하다"</b> — 승인은 (docId · requestId · expectedVersion · replaceWith · 승인자) 조합에 묶입니다.
+              <b>"한 번 승인하면 계속 유효하다"</b> — 승인은 (문서 · 요청 번호 · 기준 버전 · 바꿀 내용 · 승인자) 조합에 묶입니다.
+              요청 번호는 <ChapterRef id="tool-workflows" />에서 중복 실행을 막던 그 requestId입니다.
               문서 버전이 바뀌거나 요청자가 달라지면 자동으로 무효가 됩니다.
             </li>
             <li>
@@ -107,7 +109,7 @@ export function HarnessPermissionsChapter() {
           다만 <b>"프롬프트가 정책을 이길 수 없다"</b>는 원칙은 어느 규모에서도 유지되어야 합니다.
         </p>
         <p>
-          다음 장에서는 이 정책 엔진을 그대로 두고, 자료 안에 숨은 지시가 도우미를 속이려 할 때 무슨 일이 생기는지 확인합니다.
+          다음 장(<ChapterRef id="prompt-injection" />)에서는 이 정책 엔진을 그대로 두고, 자료 안에 숨은 지시가 도우미를 속이려 할 때 무슨 일이 생기는지 확인합니다.
         </p>
       </section>
 
@@ -137,7 +139,7 @@ export function HarnessPermissionsChapter() {
             ],
             answer: 1,
             explain:
-              '승인은 (문서 · 버전 · 내용 · 요청자 · requestId) 조합에 묶입니다. 문서 버전이 바뀌면 승인이 무효화되고 새 승인이 필요합니다. 이 실습의 approval-invalidated 시나리오에서 정확히 이 흐름을 확인할 수 있습니다.',
+              '승인은 (문서 · 버전 · 내용 · 요청자 · requestId) 조합에 묶입니다. 문서 버전이 바뀌면 승인이 무효화되고 새 승인이 필요합니다. 이 실습의 「승인 후 문서 외부 편집」 시나리오에서 정확히 이 흐름을 확인할 수 있습니다.',
             review: { label: '실습 · 승인 무효화 시나리오', href: 'perm-lab' },
           },
           {
@@ -150,7 +152,7 @@ export function HarnessPermissionsChapter() {
             ],
             answer: 2,
             explain:
-              '정책 편집은 프롬프트·사용자 요청으로 도달할 수 없어야 합니다. 관리자 컨트롤은 UI/감사 계층이 분리된 out-of-band 경로로만 열립니다. 이 원칙이 없으면 프롬프트 인젝션(다음 장)이 정책을 스스로 풀어버릴 수 있습니다.',
+              '정책 편집은 프롬프트·사용자 요청으로 도달할 수 없어야 합니다. 정책은 모델이 닿지 않는 별도 경로(관리자 컨트롤과 감사 기록)로만 바꿀 수 있습니다. 이 원칙이 없으면 프롬프트 인젝션(다음 장)이 정책을 스스로 풀어버릴 수 있습니다.',
             review: { label: '실습 · 정책 편집 시도', href: 'perm-lab' },
           },
         ]}

@@ -7,11 +7,11 @@
 
 ## 진행 현황
 
-- **완료: 33쪽 중 24쪽** (홈, 00~22장). 본문 장(00~30, 31장) 기준으로는 **31장 중 23장(00~22)** 완료.
-- **다음 쪽: 23 권한 경계와 승인** (`#harness-permissions`, `src/chapters/19-harness-permissions.tsx`).
-- 남은 쪽: 23~30장(8장)과 용어 사전.
+- **완료: 33쪽 중 25쪽** (홈, 00~23장). 본문 장(00~30, 31장) 기준으로는 **31장 중 24장(00~23)** 완료.
+- **다음 쪽: 24 프롬프트 인젝션 최종 미션** (`#prompt-injection`, `src/chapters/20-prompt-injection.tsx`).
+- 남은 쪽: 24~30장(7장)과 용어 사전.
 - 지금까지 모든 쪽에서 제안 5개를 모두 반영했다.
-- 커밋: `page-content-review` 브랜치에 쪽별로 커밋했다(홈~22장 24개 + 이 기록 파일 1개, 2026-12-05). `main`에는 아직 합치지 않았다. 다음 쪽도 이 브랜치에서 이어서 쪽마다 하나씩 커밋한다.
+- 커밋: `page-content-review` 브랜치에 쪽별로 커밋했다(홈~23장 25개 + 이 기록 파일 1개, 2026-12-05). `main`에는 아직 합치지 않았다. 다음 쪽도 이 브랜치에서 이어서 쪽마다 하나씩 커밋한다.
 
 ### 지금까지 한 일 한눈에 (자세한 내용은 아래 「개선 기록」)
 
@@ -41,6 +41,7 @@
 | 20 | 확인 문제 오답 보기를 실제 헷갈리는 생각으로 바꾸고 4지선다로, 본문·학습 목표 말투를 다른 장과 맞춤, 17~19장에서 이어지는 첫 문단과 사전 링크 |
 | 21 | 남은 내부 코드 「C5(…)」 한 곳을 장 링크로, 개발자 말(렌더링·UI·duplicate-write·디버깅)을 쉬운 말로 |
 | 22 | 「-요」 말투를 본문과 맞춤, 20·21·12·15·23장 링크(프롬프트 캐싱을 15장 KV 캐시 재사용과 잇기) |
+| 23 | 개발자 말(순수 함수·out-of-band·allow/deny 등)을 쉬운 말과 실습 화면의 이름(통과·승인 필요·거부)으로, requestId를 21장과 잇기 |
 | 공통 | 테스트 정비: `verify-refactor`(멈추던 원인 해결), `verify-glossary`·`verify-understood`(`BASE` 주소 받기), 확인 문제·섹션 변경에 맞춘 기대값 수정 |
 
 ## 작업 방식 (다음에도 이대로)
@@ -114,7 +115,7 @@
 | 20 | | 하네스 첫걸음 | `#harness-basics` | `src/chapters/22-harness.tsx` | 완료 |
 | 21 | | 도구 호출과 실행 흐름 | `#tool-workflows` | `src/chapters/18-tool-workflows.tsx` | 완료 |
 | 22 | | 에이전트 루프와 컨텍스트 관리 | `#agent-loop` | `src/chapters/18b-agent-loop.tsx` | 완료 |
-| 23 | | 권한 경계와 승인 | `#harness-permissions` | `src/chapters/19-harness-permissions.tsx` | 대기 |
+| 23 | | 권한 경계와 승인 | `#harness-permissions` | `src/chapters/19-harness-permissions.tsx` | 완료 |
 | 24 | | 프롬프트 인젝션 최종 미션 | `#prompt-injection` | `src/chapters/20-prompt-injection.tsx` | 대기 |
 | 25 | 실전 설계 | 환각과 사실 확인 | `#reliability` | `src/chapters/practical-content.ts` | 대기 |
 | 26 | | 한국어 RAG와 검색 평가 | `#korean-rag` | `src/chapters/practical-content.ts` | 대기 |
@@ -559,3 +560,15 @@
 - **반영 안 함**: 없음.
 - **바꾼 파일**: `src/chapters/18b-agent-loop.tsx`
 - **확인**: 빌드·린트 통과. 표준 묶음과 `verify-applied-loop` 통과. 콘솔 오류 · 390px·320px 가로 넘침 없음.
+
+### 23 · 권한 경계와 승인
+
+본문 섹션 3개(정책 계층에서 막는다 · 여섯 시나리오 실습 · 실패 사례), 실습 1개, 확인 문제 3개를 읽었다. 원칙과 확인 문제는 탄탄하다.
+
+- **제안** (2026-12-05)
+  1. 본문이 개발자 말로 쓰여 있고 실습 화면과 이름이 다르다. 「role → permission 매핑을 순수 함수로 다룹니다」, 「viewer는 read/propose까지」, 「UI가 명시적으로 분리」, 「permission」, 「out-of-band 경로」, 「approval-invalidated 시나리오」, 「(docId · requestId · expectedVersion · replaceWith · 승인자)」. 특히 본문은 「allow/deny/require-approval」이라고 쓰는데 실습 화면은 「통과 · 실행 가능 / 승인 필요 / 거부」로 보여 준다. 역할을 「보기 담당(viewer) · 편집 담당(editor)」, 동작을 「읽기(read) · 수정안 만들기(propose) · 실제 반영(apply)」으로 한 번 풀어 주고, 결정 이름과 시나리오 이름은 화면과 같게, 승인 조합은 한국어로 쓴다.
+  2. 연결과 말투. 승인 조합의 requestId를 21장의 중복 실행 방지와 잇고, 「다음 장에서는」을 24장 링크로, 머리말의 「-요」를 본문 말투로 맞춘다.
+- **반영** (2026-12-05, 1~2 전부). 관리자 영역은 실습 화면의 이름 「관리자 컨트롤」을 그대로 썼다.
+- **반영 안 함**: 없음. 도구 이름(sendExternal · runShell · policyEdit)은 실습 화면에 그대로 나오므로 둔다.
+- **바꾼 파일**: `src/chapters/19-harness-permissions.tsx`
+- **확인**: 빌드·린트 통과. 표준 묶음과 `verify-applied-permissions`, `verify-applied-w5` 통과. 콘솔 오류 · 390px·320px 가로 넘침 없음.
