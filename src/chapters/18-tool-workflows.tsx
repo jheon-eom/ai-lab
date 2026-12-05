@@ -1,5 +1,6 @@
 import { HarnessBridge } from '../components/HarnessBridge'
 import { ChapterHeader } from '../components/ChapterHeader'
+import { ChapterRef } from '../components/ChapterRef'
 import { ChapterTerms } from '../components/ChapterTerms'
 import { LabShortcut } from '../components/LabShortcut'
 import { LearningObjectives } from '../components/LearningObjectives'
@@ -13,7 +14,7 @@ export function ToolWorkflowsChapter() {
       <ChapterHeader
         eyebrow="18 · 활용과 검증 ⑤"
         title="도구 호출과 실행 흐름 만들기"
-        lead="AI가 “수정했어요”라고 말하는 것과 실제 문서가 바뀐 것은 다를 수 있어요. 요청을 확인하고, 도구를 실행하고, 실패했을 때 다시 시도하거나 멈추는 과정을 살펴봅니다."
+        lead="AI가 “수정했습니다”라고 말하는 것과 실제 문서가 바뀐 것은 다를 수 있습니다. 요청을 확인하고, 도구를 실행하고, 실패했을 때 다시 시도하거나 멈추는 과정을 살펴봅니다."
       />
 
       <HarnessBridge focus="tools" />
@@ -35,7 +36,7 @@ export function ToolWorkflowsChapter() {
         <p>
           채팅 화면에서 "파일을 수정했습니다"라는 문장이 나오면 사람에게는 완료된 것처럼 보입니다.
           하지만 이 문장은 <b>모델의 텍스트</b>일 뿐이고, 실제 저장소의 상태 변화는 <b>도구 실행 결과</b>가
-          결정합니다. 이 두 층위를 섞어 놓으면 실패가 성공처럼 렌더링되고, 재시도로 같은 편집이 여러 번 적용되며,
+          결정합니다. 이 두 층위를 섞어 놓으면 실패가 화면에 성공처럼 보이고, 재시도로 같은 편집이 여러 번 적용되며,
           사용자가 취소를 눌러도 뒤늦게 도착한 결과가 문서를 바꿔 놓습니다.
         </p>
         <p>
@@ -82,20 +83,20 @@ export function ToolWorkflowsChapter() {
           <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.75 }}>
             <li>
               <b>"모델이 '수정했습니다'라 답했으니 완료다"</b> — 저장소 결과가 없이는 완료가 아닙니다.
-              UI는 도구 실행 결과 기반으로만 완료 상태를 표시해야 합니다.
+              화면에는 도구 실행 결과를 근거로만 완료 상태를 표시해야 합니다.
             </li>
             <li>
               <b>"재시도는 항상 안전하다"</b> — 읽기는 부작용이 없지만 쓰기는 <Term id="idempotency">멱등성</Term> 키가
-              없으면 같은 편집을 여러 번 적용할 수 있습니다. 이 실습의 duplicate-write 시나리오에서 확인합니다.
+              없으면 같은 편집을 여러 번 적용할 수 있습니다. 이 실습의 중복 쓰기 시나리오에서 확인합니다.
             </li>
             <li>
               <b>"에이전트 루프면 워크플로보다 좋다"</b> — 상한과 종료 조건이 명확한 작업은 명시적 워크플로가
-              더 안전하고 디버깅 가능성이 높습니다. 자유도가 필요할 때만 <Term id="agent-loop">에이전트 루프</Term>를
-              쓰고, 그때도 도구 실행 상한과 승인 지점을 반드시 둡니다. 루프가 길어질 때 컨텍스트가 어떻게 되는지는 다음 장에서 다룹니다.
+              더 안전하고, 문제가 생겼을 때 원인을 찾기도 쉽습니다. 자유도가 필요할 때만 <Term id="agent-loop">에이전트 루프</Term>를
+              쓰고, 그때도 도구 실행 상한과 승인 지점을 반드시 둡니다. 루프가 길어질 때 컨텍스트가 어떻게 되는지는 다음 장(<ChapterRef id="agent-loop" />)에서 다룹니다.
             </li>
             <li>
               <b>"프롬프트에 '위험한 작업은 하지 마세요'라고 쓰면 안전하다"</b> — 실행 계층의 정책이 없으면
-              이 문구는 방어가 되지 않습니다. 권한·승인은 C5(권한 경계와 승인)에서 정책으로 다룹니다.
+              이 문구는 방어가 되지 않습니다. 권한·승인은 <ChapterRef id="harness-permissions" />(권한 경계와 승인)에서 정책으로 다룹니다.
             </li>
           </ul>
         </div>
@@ -105,7 +106,7 @@ export function ToolWorkflowsChapter() {
         chapterId="tool-workflows"
         questions={[
           {
-            q: '모델이 "문서를 수정했습니다"라고 응답했지만, 도구 실행 로그에는 applyEdit이 실패로 기록되어 있습니다. UI에는 어떻게 표시해야 하나요?',
+            q: '모델이 "문서를 수정했습니다"라고 응답했지만, 도구 실행 로그에는 applyEdit이 실패로 기록되어 있습니다. 화면에는 어떻게 표시해야 하나요?',
             options: [
               '모델이 수정했다고 답했으므로 "완료"로 표시한다',
               '도구 실행 결과에 따라 "실패"로 표시하고 원인을 보여 준다',
@@ -140,7 +141,7 @@ export function ToolWorkflowsChapter() {
             ],
             answer: 1,
             explain:
-              '순서와 종료 조건이 뚜렷한 작업은 명시적 워크플로가 더 안전하고 디버깅이 쉽습니다. 자유도가 필요한 경우에만 에이전트 루프를 쓰고, 그때도 상한과 승인 지점을 둡니다.',
+              '순서와 종료 조건이 뚜렷한 작업은 명시적 워크플로가 더 안전하고 원인을 찾기 쉽습니다. 자유도가 필요한 경우에만 에이전트 루프를 쓰고, 그때도 상한과 승인 지점을 둡니다.',
             review: { label: '실패 사례와 한계', href: 'tool-workflows-limits' },
           },
         ]}
