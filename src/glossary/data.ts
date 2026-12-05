@@ -1275,6 +1275,34 @@ export const glossary: GlossaryTerm[] = [
     learnIn: [{ chapterId: 'logic-gate', anchor: 'gate-cmos', label: '논리 게이트 · 스위치로 게이트 만들기' }],
   },
   {
+    id: 'core',
+    ko: '코어',
+    en: 'core',
+    aliases: ['CPU 코어', 'GPU 코어', 'CUDA 코어', 'CUDA core'],
+    category: 'hw',
+    short: '계산 회로를 모아 명령을 실제로 실행하는 단위. CPU와 GPU는 모두 코어의 묶음입니다.',
+    example: 'Apple M4 Pro CPU는 코어가 12~14개, NVIDIA H100 GPU는 16,896개입니다.',
+    long:
+      'CPU 코어는 하나하나가 복잡한 판단을 빠르게 처리하는 독립된 프로세서입니다. GPU의 "코어"는 그보다 훨씬 단순한 계산 회로에 가까워서, 여러 개가 묶여 같은 명령을 함께 실행합니다.\n' +
+      '그래서 CPU와 GPU의 코어 개수를 1:1로 비교할 수는 없습니다.',
+    related: ['parallel-processing', 'flops', 'clock', 'mac'],
+    learnIn: [{ chapterId: 'cpu-gpu', anchor: 'cpu-gpu-design', label: 'CPU vs GPU · 일꾼 몇 명 vs 일꾼 수천 명' }],
+  },
+  {
+    id: 'parallel-processing',
+    ko: '병렬 처리',
+    en: 'parallel processing',
+    aliases: ['병렬', '병렬 계산', 'parallelism'],
+    category: 'hw',
+    short: '여러 계산을 나눠 동시에 처리하는 것. 각 조각이 다른 조각의 결과를 기다리지 않아야 할 수 있습니다.',
+    example: '픽셀 16개에 같은 계산을 할 때, 한 칸씩 차례로 하면 16박자, 16칸을 한꺼번에 하면 1박자에 끝납니다.',
+    long:
+      '신경망 계산은 서로의 결과를 기다리지 않는 곱셈과 덧셈이 대부분이라 병렬 처리에 잘 맞습니다.\n' +
+      '반대로 앞 단계의 결과를 봐야 다음에 할 일이 정해지는 일은 나눌 수 없어서, 코어가 많아도 빨라지지 않습니다.',
+    related: ['core', 'mac', 'batch'],
+    learnIn: [{ chapterId: 'cpu-gpu', anchor: 'cpu-gpu-parallel', label: 'CPU vs GPU · 같은 일을 하는 두 방식' }],
+  },
+  {
     id: 'clock',
     ko: '클럭',
     en: 'clock',
@@ -1285,7 +1313,7 @@ export const glossary: GlossaryTerm[] = [
     long:
       '회로는 클럭 한 박자마다 계산 결과를 한 단계씩 넘깁니다. 트랜지스터 하나는 이보다 훨씬 빨리(약 10피코초) 바뀔 수 있지만, 한 박자 안에 여러 단의 논리 게이트를 거쳐야 하고 배선 지연과 발열도 있어서 클럭은 보통 몇 GHz에 머뭅니다.\n' +
       '그래서 요즘 칩은 클럭을 더 올리기보다 계산 회로를 많이 두고 동시에 돌리는 쪽(병렬)으로 성능을 높입니다.',
-    related: ['transistor', 'mac', 'flops'],
+    related: ['transistor', 'mac', 'flops', 'core', 'parallel-processing'],
     learnIn: ['transistor', 'cpu-gpu'],
   },
   {

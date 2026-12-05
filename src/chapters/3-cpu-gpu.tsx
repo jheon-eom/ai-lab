@@ -25,13 +25,15 @@ export function CpuGpuChapter() {
         '(심화) GPU가 스레드를 32개씩 묶어 실행하는 방식과, 그 때문에 느려지는 두 가지 경우를 안다.',
       ]} />
 
-      <ChapterTerms ids={['latency', 'bandwidth', 'batch', 'flops', 'hbm']} />
+      <ChapterTerms ids={['core', 'parallel-processing', 'flops', 'bandwidth', 'mac']} />
 
       <section id="cpu-gpu-design" className="section">
         <h2>일꾼 몇 명 vs 일꾼 수천 명</h2>
         <p>
-          앞 장에서 게이트를 쌓아 덧셈기와 곱셈기를 만들었습니다. 이런 회로를 모아 계산을 실제로 수행하는 장치 하나를 <b>코어</b>라고 부릅니다.
-          CPU와 GPU는 둘 다 코어의 묶음이고, 다른 점은 <b>어떤 코어를 몇 개 넣었느냐</b>입니다.
+          앞 장 끝에서 GPU에는 곱셈-누산 회로가 아주 많이 들어 있다고 했습니다. 왜 그렇게 많이 둘까요?
+          먼저 용어 하나를 짚겠습니다. 덧셈 회로·곱셈 회로 같은 계산 회로를 모아 명령을 실제로 실행하는 장치 하나를{' '}
+          <Term id="core">코어</Term>라고 부릅니다. CPU와 GPU는 둘 다 코어의 묶음이고, 다른 점은{' '}
+          <b>어떤 코어를 몇 개 넣었느냐</b>입니다.
         </p>
         <div className="grid-2">
           <div className="card">
@@ -59,12 +61,13 @@ export function CpuGpuChapter() {
         <h2>같은 일을 하는 두 방식</h2>
         <p>
           아래 시뮬레이션은 가로세로 4칸, 모두 16개의 픽셀에 같은 계산을 적용합니다.
-          CPU는 한 박자(틱)에 한 칸씩 순서대로, GPU는 한 박자에 16칸을 한꺼번에 처리합니다.
-          이렇게 여러 계산을 동시에 하는 것을 <b>병렬 처리</b>라고 합니다.
+          CPU는 한 박자(<Term id="clock">클럭</Term>이 한 번 똑딱이는 시간)에 한 칸씩 순서대로, GPU는 한 박자에
+          16칸을 한꺼번에 처리합니다. 이렇게 여러 계산을 동시에 하는 것을{' '}
+          <Term id="parallel-processing">병렬 처리</Term>라고 합니다.
         </p>
         <div className="callout">
-          <b>먼저 예측해 보세요.</b> 16픽셀을 모두 끝내는 데 CPU는 몇 틱, GPU는 몇 틱이 걸릴까요?
-          답을 정한 뒤 start를 눌러 tick 숫자를 세어 보세요.
+          <b>먼저 예측해 보세요.</b> 16픽셀을 모두 끝내는 데 CPU는 몇 박자, GPU는 몇 박자가 걸릴까요?
+          답을 정한 뒤 시작을 눌러 확인해 보세요.
         </div>
         <ParallelismDemo />
       </section>
@@ -77,7 +80,7 @@ export function CpuGpuChapter() {
         </p>
         <p>
           신경망 계산도 같은 종류의 일입니다. 뒤에서 자세히 보겠지만, LLM이 답을 만들 때 하는 일의 대부분은
-          <b> 숫자 두 개를 곱해서 더하는 계산</b>을 수십억 번 반복하는 것입니다. 곱셈 하나하나는 다른 곱셈의 결과를 기다리지 않습니다.
+          <b> 숫자 두 개를 곱해서 더하는 계산</b>(<Term id="mac">곱셈-누산</Term>)을 수십억 번 반복하는 것입니다. 곱셈 하나하나는 다른 곱셈의 결과를 기다리지 않습니다.
           그래서 코어가 많을수록 그만큼 한꺼번에 처리할 수 있습니다.
         </p>
         <p>
@@ -99,6 +102,7 @@ export function CpuGpuChapter() {
             rows={[
               ['코어 수', '12 또는 14 (성능 코어 + 효율 코어)'],
               ['초당 계산 횟수', '~1,000 GFLOPS (약 1조 번)'],
+              ['메모리 대역폭', '273 GB/s (CPU·GPU가 함께 쓰는 칩 전체 값)'],
               ['잘하는 일', '조건에 따라 갈라지는 복잡한 일, 빠른 응답'],
             ]}
           />
@@ -107,6 +111,7 @@ export function CpuGpuChapter() {
             rows={[
               ['코어 수', '16,896'],
               ['초당 계산 횟수', '~989 TFLOPS (약 989조 번)'],
+              ['메모리 대역폭', '3.35 TB/s (= 3,350 GB/s)'],
               ['잘하는 일', '같은 계산의 초대량 동시 처리'],
             ]}
           />
@@ -119,6 +124,13 @@ export function CpuGpuChapter() {
         <p className="dim" style={{ fontSize: 13 }}>
           GPU의 "코어"는 CPU 코어처럼 독립된 프로세서가 아니라 <b>연산기 한 줄</b>에 가까워, 코어 개수를 1:1로 비교할 수는 없습니다.
           두 칩 모두 뒤 세대가 나와 있지만 숫자만 커질 뿐, "강한 코어 소수 대 단순한 연산기 다수"라는 대비는 그대로입니다.
+        </p>
+        <p>
+          표에서 하나 더 볼 숫자는 <Term id="bandwidth">메모리 대역폭</Term>, 곧 1초에 메모리에서 가져올 수 있는
+          데이터의 양입니다. <b>계산 속도는 약 1,000배 차이인데, 숫자를 가져오는 속도는 약 12배 차이</b>입니다(이것도
+          둘 다 최댓값입니다). 계산 회로가 아무리 많아도 계산할 숫자가 제때 도착하지 않으면 회로는 기다려야 합니다.
+          LLM이 답을 만들 때는 이 가져오는 속도가 더 자주 전체 속도를 정하는데, 그 이야기는 다음 장{' '}
+          <a href="#memory">메모리 계층</a>에서 이어집니다.
         </p>
       </section>
 
@@ -138,10 +150,10 @@ export function CpuGpuChapter() {
           <div className="callout warn">
             <b>SIMT가 못 견디는 두 가지</b>
             <ul style={{ margin: '8px 0 0', paddingLeft: 18, lineHeight: 1.8 }}>
-              <li><b>Branch divergence (분기 갈림)</b>: 같은 warp 안의 스레드들이 서로 다른 <span className="mono">if</span> 분기를 타면,
+              <li><b>분기 갈림 (branch divergence)</b>: 같은 warp 안의 스레드들이 서로 다른 <span className="mono">if</span> 분기를 타면,
                 GPU는 분기를 <b>하나씩 차례로</b> 실행합니다. 32개 스레드가 모두 다른 길을 타면 사실상 병렬성이 사라집니다.
                 그래서 GPU에서 도는 함수(커널)는 데이터에 따라 갈라지는 분기를 최대한 피하도록 짭니다.</li>
-              <li><b>Memory coalescing (메모리 접근 묶기)</b>: 같은 warp의 스레드들이 <b>연속된 메모리 주소</b>를 읽으면
+              <li><b>메모리 접근 묶기 (memory coalescing)</b>: 같은 warp의 스레드들이 <b>연속된 메모리 주소</b>를 읽으면
                 GPU 메모리(<Term id="hbm">HBM</Term>)에 보내는 요청이 적은 수의 읽기 묶음(트랜잭션)으로 합쳐져 대역폭을 온전히 씁니다.
                 반대로 흩어진 주소를 읽으면 스레드마다 요청이 따로 나가, 같은 양의 데이터를 얻으려고 훨씬 많은 바이트를 옮기게 됩니다.
                 LLM용 커널이 데이터를 메모리에 어떤 순서로 놓는지에 예민한 이유입니다.</li>
@@ -228,18 +240,31 @@ function ParallelismDemo() {
   const [running, setRunning] = useState(false)
   const timer = useRef<number | null>(null)
 
+  const N = 16
+
+  // Stop once the slower side (CPU) has finished, so the beat count stays on the answer.
+  const finished = tick >= N
+  const active = running && !finished
+
   useEffect(() => {
-    if (!running) return
-    timer.current = window.setInterval(() => setTick((t) => t + 1), 200)
+    if (!active) return
+    timer.current = window.setInterval(() => setTick((t) => Math.min(t + 1, N)), 200)
     return () => {
       if (timer.current) window.clearInterval(timer.current)
     }
-  }, [running])
+  }, [active])
 
-  const N = 16
   const cpuDone = Math.min(tick, N)
   const gpuDone = tick > 0 ? N : 0
 
+  const toggle = () => {
+    if (finished) {
+      setTick(0)
+      setRunning(true)
+    } else {
+      setRunning(!active)
+    }
+  }
   const reset = () => {
     setRunning(false)
     setTick(0)
@@ -248,11 +273,11 @@ function ParallelismDemo() {
   return (
     <div className="card padded">
       <div className="hstack">
-        <button className={running ? '' : 'primary'} onClick={() => setRunning((r) => !r)}>
-          {running ? '⏸ pause' : '▶ start'}
+        <button className={active ? '' : 'primary'} onClick={toggle}>
+          {active ? '⏸ 멈춤' : finished ? '▶ 다시 실행' : tick > 0 ? '▶ 계속' : '▶ 시작'}
         </button>
-        <button onClick={reset}>reset</button>
-        <span className="chip">tick {tick}</span>
+        <button onClick={reset}>처음으로</button>
+        <span className="chip">박자 {tick}</span>
       </div>
 
       <div className="grid-2" style={{ marginTop: 20 }}>
@@ -260,8 +285,14 @@ function ParallelismDemo() {
         <Grid label={`GPU · ${gpuDone}/${N} 완료`} done={gpuDone} n={N} accent="#00ffb0" />
       </div>
 
-      <div className="dim" style={{ fontSize: 13, marginTop: 12 }}>
-        CPU는 한 박자(틱)에 1픽셀씩 차례로, GPU는 첫 박자에 16픽셀을 한꺼번에. 실제 GPU는 이것을 <b>수만 개 코어</b>로 확장한 것입니다.
+      <div aria-live="polite" style={{ fontSize: 14, marginTop: 12 }}>
+        {finished ? (
+          <b>끝: CPU는 {N}박자, GPU는 1박자가 걸렸습니다.</b>
+        ) : null}
+      </div>
+      <div className="dim" style={{ fontSize: 13, marginTop: 8 }}>
+        CPU는 한 박자에 1픽셀씩 차례로, GPU는 첫 박자에 16픽셀을 한꺼번에 처리합니다. 실제 GPU는 이것을{' '}
+        <b>수만 개 코어</b>로 늘린 것입니다.
       </div>
     </div>
   )
@@ -286,29 +317,29 @@ function WarpDivergenceDemo() {
     <div className="card padded" style={{ marginTop: 16 }}>
       <div className="hstack" style={{ justifyContent: 'space-between', marginBottom: 12 }}>
         <div>
-          <div style={{ fontSize: 15, fontWeight: 600 }}>Warp Divergence 시각화</div>
+          <div style={{ fontSize: 15, fontWeight: 600 }}>분기 갈림 보기</div>
           <div className="dim" style={{ fontSize: 13 }}>
-            32개 스레드가 하나의 warp. 같은 분기를 타면 병렬 실행, 다른 분기를 타면 순차 실행.
+            스레드 32개가 warp 하나입니다. 모두 같은 길(분기)로 가면 함께 실행하고, 길이 갈리면 한 길씩 차례로 실행합니다.
           </div>
         </div>
         <div className="hstack">
-          <button className={mode === 'convergent' ? 'primary' : ''} onClick={() => setMode('convergent')}>수렴</button>
-          <button className={mode === 'divergent' ? 'primary' : ''} onClick={() => setMode('divergent')}>발산</button>
+          <button className={mode === 'convergent' ? 'primary' : ''} onClick={() => setMode('convergent')}>모두 같은 길</button>
+          <button className={mode === 'divergent' ? 'primary' : ''} onClick={() => setMode('divergent')}>길이 갈림</button>
         </div>
       </div>
 
-      <pre style={{ margin: '0 0 14px' }}>{`if (data[tid] > threshold) {   // Path A — ${mode === 'convergent' ? '전 스레드가 true' : '짝수 스레드만 true'}
+      <pre style={{ margin: '0 0 14px' }}>{`if (data[tid] > threshold) {   // 길 A — ${mode === 'convergent' ? '모든 스레드가 참' : '짝수 번 스레드만 참'}
   heavy_work_A();
-} else {                        // Path B
+} else {                        // 길 B
   heavy_work_B();
 }`}</pre>
 
-      <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>WARP · 32 threads</div>
+      <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>warp · 스레드 32개</div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(32, 1fr)', gap: 2 }}>
         {threads.map((t) => (
           <div
             key={t.i}
-            title={`thread ${t.i}`}
+            title={`스레드 ${t.i}`}
             style={{
               aspectRatio: '1 / 1',
               background: t.takesIf ? '#00ffb055' : '#b8b2fc55',
@@ -319,13 +350,13 @@ function WarpDivergenceDemo() {
         ))}
       </div>
       <div className="hstack" style={{ marginTop: 8, fontSize: 12 }}>
-        <span className="chip" style={{ color: '#00ffb0', borderColor: '#00ffb055' }}>Path A · {ifCount}</span>
-        <span className="chip" style={{ color: '#b8b2fc', borderColor: '#b8b2fc55' }}>Path B · {elseCount}</span>
+        <span className="chip" style={{ color: '#00ffb0', borderColor: '#00ffb055' }}>길 A · {ifCount}개</span>
+        <span className="chip" style={{ color: '#b8b2fc', borderColor: '#b8b2fc55' }}>길 B · {elseCount}개</span>
       </div>
 
       <div className="mono dim" style={{ fontSize: 11, marginTop: 20, marginBottom: 6 }}>실행 타임라인 (시간 →)</div>
       <div style={{ display: 'grid', gridTemplateColumns: '80px 1fr', gap: 8, alignItems: 'center' }}>
-        <div className="mono mute" style={{ fontSize: 11 }}>Path A</div>
+        <div className="mono mute" style={{ fontSize: 11 }}>길 A</div>
         <div style={{ display: 'flex', gap: 3 }}>
           {Array.from({ length: cycles / (mode === 'divergent' ? 2 : 1) }, (_, i) => (
             <div key={i} style={{
@@ -342,7 +373,7 @@ function WarpDivergenceDemo() {
             }} />
           ))}
         </div>
-        <div className="mono mute" style={{ fontSize: 11 }}>Path B</div>
+        <div className="mono mute" style={{ fontSize: 11 }}>길 B</div>
         <div style={{ display: 'flex', gap: 3 }}>
           {mode === 'divergent' && Array.from({ length: 4 }, (_, i) => (
             <div key={`idle-b${i}`} style={{
@@ -357,13 +388,13 @@ function WarpDivergenceDemo() {
             }} />
           ))}
           {mode === 'convergent' && (
-            <div className="mono mute" style={{ fontSize: 11, alignSelf: 'center' }}>(taken by no threads · skipped)</div>
+            <div className="mono mute" style={{ fontSize: 11, alignSelf: 'center' }}>(이 길로 가는 스레드가 없어 건너뜀)</div>
           )}
         </div>
       </div>
 
       <div className="hstack" style={{ marginTop: 14 }}>
-        <span className="chip">clock cycles: {cycles}</span>
+        <span className="chip">걸린 박자: {cycles}</span>
         <span className="chip" style={{ color: efficiency > 75 ? 'var(--accent)' : 'var(--warn)' }}>
           병렬 효율: {efficiency}%
         </span>
@@ -392,19 +423,19 @@ function CoalescingDemo() {
     <div className="card padded" style={{ marginTop: 16 }}>
       <div className="hstack" style={{ justifyContent: 'space-between', marginBottom: 12 }}>
         <div>
-          <div style={{ fontSize: 15, fontWeight: 600 }}>Memory Coalescing 시각화</div>
+          <div style={{ fontSize: 15, fontWeight: 600 }}>메모리 접근 묶기 보기</div>
           <div className="dim" style={{ fontSize: 13 }}>
-            warp 하나(32개 스레드)가 GPU 메모리를 읽습니다. 연속 주소를 읽으면 트랜잭션이 최소 개수로 묶이고, 흩어지면 스레드 수만큼 늘어납니다.
+            warp 하나(스레드 32개)가 GPU 메모리를 읽습니다. 이어진 주소를 읽으면 읽기 묶음(트랜잭션)이 가장 적게 나가고, 흩어진 주소를 읽으면 스레드 수만큼 늘어납니다.
           </div>
         </div>
         <div className="hstack">
-          <button className={mode === 'coalesced' ? 'primary' : ''} onClick={() => setMode('coalesced')}>연속</button>
-          <button className={mode === 'strided' ? 'primary' : ''} onClick={() => setMode('strided')}>스트라이드</button>
+          <button className={mode === 'coalesced' ? 'primary' : ''} onClick={() => setMode('coalesced')}>이어진 주소</button>
+          <button className={mode === 'strided' ? 'primary' : ''} onClick={() => setMode('strided')}>띄엄띄엄 (스트라이드)</button>
         </div>
       </div>
 
       <div className="mono dim" style={{ fontSize: 11, marginBottom: 6 }}>
-        GPU 메모리 · 128 addresses (그림에서는 4 addr = 트랜잭션 1개) <span className="mute">· 좁은 화면에선 좌우로 밀어서 볼 수 있어요.</span>
+        GPU 메모리 · 주소 128칸 (그림에서는 주소 4칸 = 읽기 묶음 1개) <span className="mute">· 좁은 화면에선 좌우로 밀어서 볼 수 있어요.</span>
       </div>
       <div className="hscroll-inner">
         <div style={{ display: 'grid', gridTemplateColumns: `repeat(${memCells}, minmax(3px, 1fr))`, gap: 1, minWidth: 480 }}>
@@ -428,9 +459,9 @@ function CoalescingDemo() {
       </div>
 
       <div className="hstack" style={{ marginTop: 14 }}>
-        <span className="chip">읽은 스레드: {threads}</span>
+        <span className="chip">읽은 스레드: {threads}개</span>
         <span className="chip" style={{ color: coalescedOk ? 'var(--accent)' : 'var(--danger)' }}>
-          메모리 트랜잭션: {txCount}
+          읽기 묶음: {txCount}개
         </span>
         <span className="chip" style={{ color: coalescedOk ? 'var(--accent)' : 'var(--danger)' }}>
           실효 대역폭: {Math.round((threads / (txCount * perTx)) * 100)}%
@@ -438,8 +469,8 @@ function CoalescingDemo() {
       </div>
 
       <div className="dim" style={{ fontSize: 12, marginTop: 10 }}>
-        연속 접근이면 {threads} 스레드 요청이 <b>{minTx}개 트랜잭션</b>에 다 담기지만,
-        스트라이드로 흩어지면 <b>{threads}개 트랜잭션</b>이 필요합니다. 가져온 주소 4칸 중 1칸만 쓰이므로 실효 대역폭이 25%로 떨어집니다.
+        이어진 주소를 읽으면 스레드 {threads}개의 요청이 <b>읽기 묶음 {minTx}개</b>에 다 담기지만,
+        띄엄띄엄 흩어지면 <b>읽기 묶음 {threads}개</b>가 필요합니다. 가져온 주소 4칸 중 1칸만 쓰이므로 실효 대역폭이 25%로 떨어집니다.
       </div>
     </div>
   )
