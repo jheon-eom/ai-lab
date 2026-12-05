@@ -58,7 +58,7 @@ const glossaryChecks = [
   { q: '평가 세트', expectFragment: '평가 세트' },
   { q: '회귀', expectFragment: '회귀' },
   { q: '컨텍스트 예산', expectFragment: '컨텍스트 예산' },
-  { q: '근거 있음', expectFragment: '근거 있음' },
+  { q: '근거 연결', expectFragment: '근거 연결' },
   { q: '인용', expectFragment: '인용' },
   { q: '도구 호출', expectFragment: '도구 호출' },
   { q: '도구 스키마', expectFragment: '도구 스키마' },
