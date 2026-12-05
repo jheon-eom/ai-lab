@@ -2,6 +2,7 @@ import { LabShortcut } from '../components/LabShortcut'
 import { useMemo, useState } from 'react'
 import { AdvancedSection } from '../components/AdvancedSection'
 import { ChapterHeader } from '../components/ChapterHeader'
+import { ChapterRef } from '../components/ChapterRef'
 import { ChapterTerms } from '../components/ChapterTerms'
 import { LearningObjectives } from '../components/LearningObjectives'
 import { Quiz } from '../components/Quiz'
@@ -12,32 +13,58 @@ export function SamplingChapter() {
     <>
       <ChapterHeader
         eyebrow="13 · LLM 파이프라인 ⑤"
-        title="로짓과 샘플링: 어떻게 '다음 단어'가 튀어나오나"
-        lead="마지막 층은 모든 어휘(수만~수십만 개)에 대해 점수(logits)를 뱉습니다. 이걸 softmax로 확률화하고, 그 분포에서 하나를 뽑습니다. 이 '뽑는 방식'이 답의 성격을 정합니다."
+        title="로짓과 샘플링: 다음 토큰은 어떻게 골라지나"
+        lead="마지막 층은 어휘 전체(수만~수십만 개)에 점수(로짓)를 하나씩 매깁니다. 이 점수를 softmax로 확률로 바꾸고, 그 분포에서 하나를 뽑습니다. 이 '뽑는 방식'이 답의 성격을 정합니다."
       />
 
       <LabShortcut anchor="sampling-softmax" label="직접 살펴보기" />
 
       <LearningObjectives items={[
-        'Logits · softmax · temperature 관계를 이해하고, T=0(greedy)이 왜 softmax와 다른지 안다.',
+        '로짓이 마지막 벡터와 출력 층의 내적이라는 것과 로짓 · softmax · 온도의 관계를 이해하고, T=0(greedy)이 왜 softmax와 다른지 안다.',
         'top-k / top-p 필터가 어떤 컷오프를 쓰는지 구분하고, 필터 후 재정규화가 왜 필요한지 설명한다.',
-        'repetition penalty가 logits 단계에서 걸리는 순서적 이유를 안다.',
+        '반복 페널티(repetition penalty)를 왜 후보 자르기보다 먼저, 로짓 단계에서 거는지 안다.',
         '샘플링 난수와 수치 연산의 차이를 구분하고, 낮은 온도가 사실 정확도를 보장하지 않는 이유를 설명한다.',
       ]} />
 
       <ChapterTerms ids={['logits', 'softmax', 'temperature', 'sampling', 'reasoning-tokens']} />
 
-      <section id="sampling-softmax" className="section">
-        <h2>softmax + temperature</h2>
+      <section id="sampling-logits" className="section">
+        <h2>로짓은 어디서 오나</h2>
         <p>
-          <span className="mono">softmax(logits / T)</span>. 온도 T가 낮을수록 <b>상위 후보에 집중된(뾰족한)</b> 분포,
-          T가 높을수록 <b>다양한(평탄한)</b> 분포가 됩니다.
+          블록을 모두 지난 마지막 토큰의 벡터(숫자 d개)가 출발점입니다. 모델의 맨 끝에는 <b>출력 층</b>이라는 행렬이 하나 더 있고,
+          어휘에 있는 토큰마다 행이 하나씩 있습니다. 마지막 벡터와 각 행을 <Term id="dot-product">내적</Term>하면 토큰마다 점수가 하나씩 나옵니다.
+          이 점수 묶음이 <Term id="logits">로짓(logits)</Term>입니다. <ChapterRef id="attention" />에서 Q와 K로 점수를 매기던 것과 같은 계산을,
+          이번에는 어휘 전체를 상대로 하는 셈입니다.
+        </p>
+        <p>
+          출력 층은 <ChapterRef id="embedding" />의 임베딩 표와 크기가 같습니다. Llama 3 8B라면 128,256 × 4,096 ≈ 5억 2천만 개, 16비트로 약 1 GB입니다.
+          임베딩 표는 토큰마다 한 행만 꺼내지만, 출력 층은 모든 후보에 점수를 매겨야 하므로 <b>토큰 하나를 만들 때마다 통째로</b> 읽습니다.
+          GPT-2처럼 작은 모델은 임베딩 표를 출력 층으로 함께 쓰기도 합니다.
+        </p>
+        <p>
+          로짓은 아직 확률이 아닙니다. 음수도 있고 합도 1이 아닙니다. 그래서 <Term id="softmax">softmax</Term>로 합이 1인 확률로 바꿉니다.
+          어텐션 장에서 점수를 비율로 바꿀 때 쓴 바로 그 계산입니다. 그 확률에서 실제로 하나를 고르는 일이 <Term id="sampling">샘플링</Term>입니다.
+        </p>
+      </section>
+
+      <section id="sampling-softmax" className="section">
+        <h2>온도: 분포를 뾰족하게, 평탄하게</h2>
+        <p>
+          softmax에 넣기 전에 로짓을 <Term id="temperature">온도(temperature)</Term> T로 나눕니다: <span className="mono">softmax(logits / T)</span>.
+          T가 낮을수록 <b>상위 후보에 집중된(뾰족한)</b> 분포, T가 높을수록 <b>다양한(평탄한)</b> 분포가 됩니다.
         </p>
         <div className="callout" style={{ marginBottom: 12 }}>
           <b>먼저 예측해 보세요.</b> T=1에서 1위 후보 '맛있다'의 확률은 37.3%입니다. T를 0.1로 낮추면 이 값은 얼마쯤이 될까요?
           반대로 T=3으로 올리면요? 슬라이더로 확인하세요.
         </div>
         <SamplingDemo />
+        <details className="dim" style={{ fontSize: 13, marginTop: 12 }}>
+          <summary style={{ cursor: 'pointer' }}>예측의 답 보기</summary>
+          <p style={{ margin: '8px 0 0' }}>
+            T=0.1이면 '맛있다'가 약 98%를 차지하고, T=3이면 약 20%로 내려가 2위 '먹었다'(약 17.5%)와 비슷해집니다.
+            순위는 바뀌지 않고 격차만 달라집니다.
+          </p>
+        </details>
         <div className="callout">
           <b>토큰 확률은 사실일 확률이 아닙니다.</b> ‘서울’ 토큰의 확률이 90%라는 말은 이 문맥에서
           그 토큰을 고를 비율이지, 문장 전체가 사실일 확률이 90%라는 뜻이 아닙니다.
@@ -46,20 +73,20 @@ export function SamplingChapter() {
       </section>
 
       <section id="sampling-greedy" className="section">
-        <h2>탐욕 vs 샘플링</h2>
+        <h2>탐욕(greedy) vs 샘플링</h2>
         <div className="grid-2">
           <div className="card">
-            <div className="chip" style={{ marginBottom: 8 }}>Greedy · T=0</div>
+            <div className="chip" style={{ marginBottom: 8 }}>탐욕(greedy) · T=0</div>
             <div className="dim" style={{ fontSize: 13 }}>
               매 단계에서 점수가 가장 높은 후보를 고릅니다. 동일한 점수와 동점 처리 규칙이면 같은 후보를 선택합니다.
               문장 전체의 최적 결과나 사실 정확도를 보장하지는 않습니다.
             </div>
           </div>
           <div className="card">
-            <div className="chip accent" style={{ marginBottom: 8 }}>Sampling · T&gt;0</div>
+            <div className="chip accent" style={{ marginBottom: 8 }}>샘플링 · T&gt;0</div>
             <div className="dim" style={{ fontSize: 13 }}>
               확률 분포에 따라 후보를 뽑습니다. 표현의 다양성이 생기지만, 다양성 자체가 창의성이나 품질을 뜻하지는 않습니다.
-              보통 <b>top-k</b> 또는 <b>top-p (nucleus)</b>와 함께 씀.
+              보통 <b>top-k</b> 또는 <b>top-p (nucleus)</b>와 함께 씁니다.
             </div>
           </div>
         </div>
@@ -71,18 +98,18 @@ export function SamplingChapter() {
       </section>
 
       <section id="sampling-topk-topp" className="section">
-        <h2>Top-p, Top-k, 그리고 실전 파라미터</h2>
+        <h2>후보 자르기(top-k · top-p)와 다른 설정값</h2>
         <p>
           랜덤성을 다루는 도구는 temperature 하나가 아닙니다. 서빙 API나 로컬 실행기가 흔히 함께 제공하는 파라미터들입니다.
           서비스와 모델에 따라 일부만 열어 두거나 값을 고정해 두기도 하므로, 실제로 쓸 수 있는 항목은 쓰려는 곳의 문서에서 확인하세요.
         </p>
         <div className="card padded">
           <ul className="dim" style={{ margin: 0, paddingLeft: 20, lineHeight: 1.9 }}>
-            <li><b>top-k</b> — 확률 상위 k개 토큰만 남기고 나머지는 버림. 단순하지만 분포 모양에 무감각.</li>
-            <li><b>top-p (nucleus)</b> — 확률을 큰 순서로 더해 <b>상위 누적 확률 질량이 p가 될 때까지</b>의 토큰만 남김.
+            <li><b>top-k</b> — 확률 상위 k개 토큰만 남기고 나머지는 버립니다. 단순하지만 분포 모양을 보지 않습니다.</li>
+            <li><b>top-p (nucleus)</b> — 확률을 큰 순서로 더해 <b>누적 확률이 p가 될 때까지</b>의 토큰만 남깁니다.
               분포가 뾰족하면 몇 개만, 평탄하면 많이 살아남아 문맥에 따라 적응합니다.</li>
-            <li><b>repetition penalty</b> / <b>frequency penalty</b> — 최근에 나온 토큰의 logits를 깎아 같은 말을 반복하는 걸 줄임.</li>
-            <li><b>seed</b> — 같은 시드·같은 서빙 스택에서 랜덤성을 재현하는 스위치.
+            <li><b>반복 페널티(repetition / frequency penalty)</b> — 최근에 나온 토큰의 로짓을 깎아 같은 말을 반복하는 것을 줄입니다.</li>
+            <li><b>시드(seed)</b> — 같은 시드·같은 서빙 스택에서 무작위 선택을 재현하는 값입니다.
               배치 구성이나 커널 스케줄이 달라지면 미세한 부동소수점 차이로 완전한 재현이 어려울 수도 있습니다.</li>
             <li><b>min-p</b>, <b>typical-p</b> 같은 변형도 로컬 서빙 스택에서 자주 보입니다.</li>
           </ul>
@@ -93,7 +120,7 @@ export function SamplingChapter() {
       <section id="sampling-determinism" className="section">
         <h2>왜 같은 프롬프트인데 답이 매번 다른가</h2>
         <p>
-          모델 forward는 (같은 하드웨어·같은 배치 구성이면) 대체로 결정적입니다. 같은 입력에 거의 같은 logits를 냅니다.
+          모델의 계산(forward)은 같은 하드웨어·같은 배치 구성이면 대체로 결정적입니다. 같은 입력에 거의 같은 로짓을 냅니다.
           무작위 선택은 <b>샘플링 단계에서</b> 발생합니다. Greedy는 후보를 고를 때 난수를 쓰지 않으므로 그 선택에는 seed가 필요하지 않습니다.
           샘플링을 재현하려면 난수 상태뿐 아니라 모델 버전·입력 토큰·정밀도·실행 환경을 맞춰야 합니다.
           비결정적 연산이나 배치·커널 변경으로 미세한 수치 차이가 생기면 greedy에서도 답이 갈릴 수 있습니다.
@@ -121,7 +148,7 @@ input_ids = input_ids + [next_id]                    # 다음 스텝: 새 토큰
       </section>
 
       <section id="sampling-order" className="section">
-        <h3>순서가 결과를 바꾼다</h3>
+        <h2>순서가 결과를 바꾼다</h2>
         <p>
           <b>페널티는 필터보다 먼저.</b> top-p와 top-k는 "지금 분포에서 누구를 후보로 남길지"를 정합니다.
           페널티를 그 뒤에 걸면 후보 집합은 이미 페널티가 반영되지 않은 분포로 정해진 뒤입니다.
@@ -194,7 +221,7 @@ input_ids = input_ids + [next_id]                    # 다음 스텝: 새 토큰
               'temperature 설정만 무시하고 T=1 분포에서 그대로 샘플링한다',
             ],
             answer: 1,
-            explain: '0 나눗셈을 피하려고 서빙 라이브러리는 T=0을 greedy(argmax)로 특수 처리한다. 균등 분포에 가까워지는 것은 반대로 T가 아주 클 때다.',
+            explain: '0으로 나누기를 피하려고 서빙 라이브러리는 T=0을 greedy(argmax)로 따로 처리합니다. 균등 분포에 가까워지는 것은 반대로 T가 아주 클 때입니다.',
             review: { label: '탐욕 vs 샘플링 · 구현 노트', href: 'sampling-greedy' },
           },
           {
@@ -218,7 +245,7 @@ input_ids = input_ids + [next_id]                    # 다음 스텝: 새 토큰
               '재정규화가 생략되어 남은 후보들의 확률 합이 1을 넘어 샘플링이 실패한다',
             ],
             answer: 1,
-            explain: '필터는 지금 분포로 후보를 정한다. 페널티가 그 뒤에 오면 반복 토큰은 후보 자리를 차지한 채 남고, 페널티 덕에 들어올 수 있었던 다른 후보는 이미 잘려 있다. 극단적으로 반복 토큰 하나만 남았다면 확률을 깎아도 재정규화 후 다시 100%가 된다. 그래서 페널티는 필터보다 먼저 logits에 건다.',
+            explain: '필터는 지금 분포로 후보를 정합니다. 페널티가 그 뒤에 오면 반복 토큰은 후보 자리를 차지한 채 남고, 페널티 덕에 들어올 수 있었던 다른 후보는 이미 잘려 있습니다. 극단적으로 반복 토큰 하나만 남았다면 확률을 깎아도 재정규화 후 다시 100%가 됩니다. 그래서 페널티는 필터보다 먼저 로짓에 겁니다.',
             review: { label: '순서가 결과를 바꾼다', href: 'sampling-order' },
           },
         ]}
@@ -274,14 +301,14 @@ function TopKPDemo() {
     <div className="card padded" style={{ marginTop: 16 }}>
       <div className="hstack" style={{ justifyContent: 'space-between', marginBottom: 12 }}>
         <div>
-          <div style={{ fontSize: 15, fontWeight: 600 }}>top-k / top-p 필터링 시각화</div>
+          <div style={{ fontSize: 15, fontWeight: 600 }}>top-k / top-p로 후보 자르기</div>
           <div className="dim" style={{ fontSize: 13 }}>
             확률을 큰 순서로 나열하고, 컷오프 이상의 토큰만 남긴 뒤 다시 정규화합니다.
           </div>
         </div>
         <div className="hstack">
-          <button className={mode === 'topk' ? 'primary' : ''} onClick={() => setMode('topk')}>top-k</button>
-          <button className={mode === 'topp' ? 'primary' : ''} onClick={() => setMode('topp')}>top-p</button>
+          <button className={mode === 'topk' ? 'primary' : ''} aria-pressed={mode === 'topk'} onClick={() => setMode('topk')}>top-k</button>
+          <button className={mode === 'topp' ? 'primary' : ''} aria-pressed={mode === 'topp'} onClick={() => setMode('topp')}>top-p</button>
         </div>
       </div>
 
@@ -350,15 +377,15 @@ function TopKPDemo() {
 
       <div className="dim" style={{ fontSize: 12, marginTop: 14 }}>
         {mode === 'topk' ? (
-          <>상위 <b>{k}</b>개만 남기고 나머지는 확률 0. 남은 것들의 합이 1이 되도록 재정규화.</>
+          <>상위 <b>{k}</b>개만 남기고 나머지는 확률 0으로 만든 뒤, 남은 것들의 합이 1이 되도록 다시 나눕니다(재정규화).</>
         ) : (
           <>누적 확률 <b>{(p * 100).toFixed(0)}%</b>가 될 때까지의 토큰만 유지. 뾰족한 분포에서는 <b>더 적은 토큰</b>이 후보로 남습니다. 사실 확인이나 안전성 검사는 별도로 필요합니다.</>
         )}
       </div>
 
       <div className="callout" style={{ marginTop: 14 }}>
-        <b>top-k vs top-p</b>: top-k는 항상 k개 고정. top-p는 분포에 따라 <b>남는 개수가 달라짐</b> — 분포가 뾰족하면 1~2개,
-        평탄하면 수십 개까지. 최근 서빙에서는 top-p가 더 많이 쓰이고, 둘을 함께 적용하기도 합니다 (min-p, typical-p 같은 변형도).
+        <b>top-k와 top-p의 차이</b>: top-k는 늘 k개를 남깁니다. top-p는 분포에 따라 <b>남는 개수가 달라집니다</b>. 분포가 뾰족하면 1~2개,
+        평탄하면 수십 개까지 남습니다. 둘을 함께 적용하기도 하고, min-p · typical-p 같은 변형도 있습니다.
       </div>
     </div>
   )
@@ -380,8 +407,8 @@ function SamplingDemo() {
   return (
     <div className="card padded">
       <div className="hstack">
-        <span className="dim">Temperature</span>
-        <input aria-label="temperature"
+        <span className="dim">온도 T</span>
+        <input aria-label="온도 T"
           type="range"
           min="0.05"
           max="3"
@@ -392,9 +419,9 @@ function SamplingDemo() {
         />
         <span className="chip accent">T = {T.toFixed(2)}</span>
         <div style={{ marginLeft: 'auto' }}>
-          <button onClick={() => setT(0.1)}>결정적</button>
-          <button onClick={() => setT(0.7)} style={{ marginLeft: 6 }}>기본</button>
-          <button onClick={() => setT(1.5)} style={{ marginLeft: 6 }}>창의적</button>
+          <button onClick={() => setT(0.1)}>T 0.1</button>
+          <button onClick={() => setT(0.7)} style={{ marginLeft: 6 }}>T 0.7</button>
+          <button onClick={() => setT(1.5)} style={{ marginLeft: 6 }}>T 1.5</button>
         </div>
       </div>
 
@@ -424,8 +451,8 @@ function SamplingDemo() {
       </div>
 
       <div className="dim" style={{ fontSize: 12, marginTop: 14 }}>
-        T&lt;1 → 뾰족 (top-1이 지배) · T=1 → 원본 확률 · T&gt;1 → 평탄 (희귀 단어도 가능성이 커짐)<br />
-        <b>예측 확인.</b> T=0.1이면 '맛있다'가 약 98%를 차지하고, T=3이면 약 20%로 내려가 2위(약 17%)와 비슷해집니다. 순위는 바뀌지 않고 격차만 달라집니다.
+        T&lt;1 → 뾰족 (1위가 지배) · T=1 → 원래 확률 · T&gt;1 → 평탄 (드문 단어도 뽑힐 가능성이 커짐).
+        T=0.1도 여전히 확률로 뽑는 샘플링이고, 늘 같은 답을 내는 T=0(greedy)과는 다릅니다.
       </div>
     </div>
   )
