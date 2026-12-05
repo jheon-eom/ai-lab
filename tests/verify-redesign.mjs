@@ -39,7 +39,7 @@ try {
     .locator('.example-result strong')
     .evaluateAll((ns) => ns.reduce((s, n) => s + parseFloat(n.textContent), 0))
   assert.ok(Math.abs(sum - 100) < 0.2)
-  await page.getByRole('button', { name: '실제 계산 실습으로 이어가기 →', exact: true }).click()
+  await page.getByRole('button', { name: /^이 계산 직접 바꿔 보기/ }).click()
   await page.locator('.weight-lab-live-result').waitFor()
   const first = await page.locator('.weight-lab-live-result').innerText()
   await page.getByRole('radio', { name: '"선수가"', exact: true }).click()

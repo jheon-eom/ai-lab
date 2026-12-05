@@ -40,7 +40,7 @@ export function LearningStart({ onNavigate, understood = noProgress }: {
           })}
         </ol>
       </details>
-      <p className="learning-method">한 장의 학습 순서: <strong>핵심 설명 읽기 → 실습에서 바꿔보기 → 확인 문제 풀기 → 내 말로 설명하기</strong><br />심화는 선택이에요. 경로 밖의 장도 언제든 볼 수 있고, 선택한 경로는 같은 탭에서 이어집니다.</p>
+      <p className="learning-method">한 장의 학습 순서: <strong>핵심 설명 읽기 → 실습에서 바꿔보기 → 확인 문제 풀기 → 내 말로 설명하기</strong><br />심화는 선택이에요. 경로 밖의 장도 언제든 볼 수 있어요. 고른 경로는 이 탭을 닫기 전까지 기억해요.</p>
     </section>
   )
 }

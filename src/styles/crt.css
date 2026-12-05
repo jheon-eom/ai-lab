@@ -211,7 +211,8 @@ pre {
 .perm-panel-title,
 .inj-panel-title,
 .context-panel-title,
-.tvsi-panel-title {
+.tvsi-panel-title,
+.course-stage-title {
   color: var(--amber);
   text-shadow: 0 0 6px rgba(255, 176, 0, 0.55);
 }
@@ -219,14 +220,16 @@ pre {
 .perm-panel-title::before,
 .inj-panel-title::before,
 .context-panel-title::before,
-.tvsi-panel-title::before {
+.tvsi-panel-title::before,
+.course-stage-title::before {
   content: '[ ' / '';
 }
 .tool-panel-title::after,
 .perm-panel-title::after,
 .inj-panel-title::after,
 .context-panel-title::after,
-.tvsi-panel-title::after {
+.tvsi-panel-title::after,
+.course-stage-title::after {
   content: ' ]' / '';
 }
 

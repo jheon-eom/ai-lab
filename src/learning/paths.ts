@@ -13,7 +13,7 @@ export const learningPaths: LearningPath[] = [
     id: 'foundations',
     label: 'AI가 처음이에요',
     title: '기초부터 전체 흐름까지',
-    outcome: '전기 신호가 계산이 되고, 다음 토큰을 만드는 과정을 연결해요.',
+    outcome: '전기 신호가 계산이 되고, 다음 단어를 만드는 과정을 연결해요.',
     note: '배경지식 없이 시작할 수 있어요. 처음 세 장을 읽은 뒤 같은 경로로 이어가세요.',
     chapters: ['intro', 'transistor', 'logic-gate', 'cpu-gpu', 'memory', 'matmul', 'precision', 'neuron', 'training', 'transformer', 'tokenizer', 'embedding', 'attention', 'mlp', 'sampling', 'full', 'local-llm'],
   },

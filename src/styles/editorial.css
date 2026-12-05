@@ -82,9 +82,14 @@
 .home-section-title { font-size: 29px; letter-spacing: -.045em; }
 .home-section-heading { margin-bottom: 22px; }
 .learning-paths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; border: 0; }
-.path-card { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: start; gap: 12px 16px; padding: 24px; border: 1px solid var(--border); border-radius: 16px; background: #08110d; position: relative; }
+/* Stage 1 spans the full width with its four cards; stages 2 and 3 hold one card each and sit side by side. */
+.course-stages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 14px; }
+.course-stage:first-child { grid-column: 1 / -1; }
+.course-stage + .course-stage .learning-paths { grid-template-columns: minmax(0, 1fr); }
+.course-stage-title { margin: 0 0 12px; font-size: 13px; font-weight: 600; letter-spacing: .04em; }
+.path-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 12px 16px; padding: 24px; border: 1px solid var(--border); border-radius: 16px; background: #08110d; position: relative; }
 .path-card:hover:not(:disabled) { background: #03211f; border-color: #52e0df; }
-.path-number { width: 34px; height: 34px; border: 0; border-radius: 10px; background: #042220; color: #3ed1d4; font-size: 13px; font-weight: 600; }
+.path-number { display: inline-grid; place-items: center; width: auto; min-width: 34px; height: 34px; padding: 0 8px; white-space: nowrap; border: 0; border-radius: 10px; background: #042220; color: #3ed1d4; font-size: 13px; font-weight: 600; }
 .path-copy { gap: 6px; }
 .path-copy strong { font-size: 18px; color: var(--text); }
 .path-category { font-size: 12px; }
@@ -156,6 +161,7 @@
   .learning-start { padding: 22px 18px; margin-top: 28px; }
   .learning-start h2 { font-size: 22px; }
   .learning-paths { grid-template-columns: 1fr; gap: 12px; }
+  .course-stages { grid-template-columns: 1fr; gap: 24px; }
   .path-card { padding: 20px 16px; }
   .path-copy { flex-basis: auto; }
   .path-copy strong { font-size: 17px; }
