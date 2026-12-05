@@ -39,14 +39,22 @@ export function EmbeddingChapter() {
           이렇게 꺼낸 숫자 묶음이 <Term id="vector">벡터</Term>이고, 이후 모든 층의 입력이 됩니다.
           표에 적힌 숫자는 사람이 정한 것이 아니라 <b>학습으로 정해진 가중치</b>입니다.
         </p>
+        <p>
+          이 표는 큽니다. Llama 3 8B의 표는 128,256 × 4,096 ≈ <b>5억 2천만 개</b> 숫자라, 16비트로 저장하면 <b>약 1 GB</b>입니다(모델 전체 약 16 GB의 약 6.5%).
+          그런데 토큰 하나에는 그중 <b>한 행</b>, 숫자 4,096개(8 KB)만 읽습니다. <ChapterRef id="memory" />에서 「토큰마다 모델 전체를 읽는다」고 했지만,
+          임베딩 표는 예외로 필요한 행만 꺼냅니다.
+        </p>
         <div className="callout">
-          <b>먼저 예측해 보세요.</b> token id를 42에서 43으로 1만 바꾸면, 꺼내지는 벡터는 조금만 달라질까요, 전혀 다른 벡터가 될까요?
+          <b>먼저 예측해 보세요.</b> 토큰 id를 42에서 43으로 1만 바꾸면, 꺼내지는 벡터는 조금만 달라질까요, 전혀 다른 벡터가 될까요?
         </div>
         <EmbeddingDemo />
-        <p className="dim" style={{ fontSize: 13, marginTop: 12 }}>
-          <b>예측의 답.</b> 전혀 다른 벡터가 나옵니다(첫 칸만 봐도 −0.407 → −0.870, 넷째 칸은 부호까지 바뀝니다). 이 데모의 값은 임의로 만든 것이지만 요점은 같습니다 —
-          id는 표의 몇 번째 행인지 가리키는 번호일 뿐이라, 번호가 가깝다고 벡터나 의미가 가까운 것은 아닙니다. 가까움은 학습된 벡터의 방향에서 생깁니다.
-        </p>
+        <details className="dim" style={{ fontSize: 13, marginTop: 12 }}>
+          <summary style={{ cursor: 'pointer' }}>예측의 답 보기</summary>
+          <p style={{ margin: '8px 0 0' }}>
+            전혀 다른 벡터가 나옵니다(첫 칸만 봐도 −0.407 → −0.870, 넷째 칸은 부호까지 바뀝니다). 이 실습의 값은 임의로 만든 것이지만 요점은 같습니다.
+            id는 표의 몇 번째 행인지 가리키는 번호일 뿐이라, 번호가 가깝다고 벡터나 의미가 가까운 것은 아닙니다. 가까움은 학습된 벡터의 방향에서 생깁니다.
+          </p>
+        </details>
       </section>
 
       <section id="embedding-semantic" className="section">
@@ -55,14 +63,38 @@ export function EmbeddingChapter() {
           벡터는 공간 속의 화살표로 생각할 수 있습니다. 숫자가 2개면 종이 위의 화살표이고, 숫자가 4,096개면 4,096차원 공간의 화살표입니다.
           잘 학습된 임베딩에서는 뜻이 비슷한 토큰의 화살표가 <b>비슷한 방향</b>을 가리키는 경향이 있습니다.
           <b> "왕 − 남자 + 여자 ≈ 여왕"</b> 같은 벡터 산수는 word2vec/GloVe 같은 초기 임베딩에서 유명해진 직관용 예시입니다.
-          모델에 따라 d는 수천 차원 이상이어서 그릴 수 없으므로, 아래에서는 2차원으로 줄여 감만 잡습니다.
+          수천 차원은 그릴 수 없으므로, 아래 그림은 2차원에 단어를 <b>손으로 놓은 설명용 예시</b>입니다(실제 모델의 값을 줄인 것이 아닙니다).
         </p>
         <SemanticMap />
+        <p>
+          두 화살표가 얼마나 같은 방향인지는 <ChapterRef id="matmul" />에서 본 <Term id="dot-product">내적</Term>으로 잽니다.
+          같은 자리 숫자끼리 곱해 더한 값이 크면 같은 쪽을, 0 근처면 서로 직각(관계없는 쪽)을, 음수면 반대쪽을 가리킵니다.
+          화살표 길이의 영향을 빼려고 두 길이로 나눈 값을 <b>코사인 유사도</b>라고 부릅니다(−1~1).
+          다음 장의 어텐션도, 이 장 끝에서 볼 검색도 이 계산으로 「얼마나 가까운가」를 정합니다.
+        </p>
         <div className="callout">
           <b>단, 현대 LLM의 표현은 "문맥에 따라 계속 바뀝니다"</b>. 표에서 막 꺼낸 벡터는 어느 문장에서나 같습니다.
           하지만 트랜스포머 블록을 지날 때마다 <b>어텐션이 주변 토큰의 정보를 섞어</b>, 같은 토큰이라도 문장마다 다른 벡터가 됩니다.
-          "배"가 타는 배인지 신체의 배인지는 표에서 정해지지 않고, <b>주변 토큰과 정보를 주고받으면서</b> 정해집니다. 다음 장에서 다룹니다.
+          "배"가 타는 배인지 신체의 배인지는 표에서 정해지지 않고, <b>주변 토큰과 정보를 주고받으면서</b> 정해집니다. <ChapterRef id="attention" />에서 다룹니다.
         </div>
+      </section>
+
+      <section id="embedding-position" className="section">
+        <h2>순서는 따로 넣어야 한다: 위치 정보</h2>
+        <p>
+          "dog bites man"(개가 사람을 문다)과 "man bites dog"(사람이 개를 문다)은 토큰이 완전히 같고 <b>순서만</b> 다릅니다. 뜻은 정반대입니다.
+          그런데 표에서 꺼낸 벡터에는 "몇 번째 자리인지"가 들어 있지 않습니다. 뒤에서 이 벡터들을 섞는 <Term id="attention">어텐션</Term>(<ChapterRef id="attention" />)의 계산식에도 순서를 나타내는 항이 없습니다.
+          그래서 위치 정보를 따로 넣어 줘야 합니다.
+          방법은 크게 두 가지입니다.
+        </p>
+        <ul style={{ color: 'var(--text-dim)', lineHeight: 1.9, paddingLeft: 20, maxWidth: 780 }}>
+          <li><b>더하기 (예전 방식).</b> 자리마다 정해진 벡터를 하나씩 두고, 토큰 벡터에 그 자리의 벡터를 더합니다.</li>
+          <li>
+            <b>회전시키기 (요즘 방식, <Term id="rope">RoPE</Term>).</b> 입력에는 손대지 않고, 어텐션이 토큰끼리 점수를 매길 때
+            벡터를 자리에 따라 조금씩 회전시킵니다. 그러면 두 토큰이 <b>서로 얼마나 떨어져 있는지</b>가 점수에 반영됩니다.
+            Llama, Qwen 등 대부분의 최신 오픈 LLM이 이 방식을 씁니다.
+          </li>
+        </ul>
       </section>
 
       <section id="embedding-retrieval" className="section">
@@ -88,68 +120,35 @@ export function EmbeddingChapter() {
         <div className="callout">
           <b>검색 실무로 연결:</b> 질문과 문서는 서로 호환되는 임베딩 모델·설정으로 변환해야 합니다.
           두 벡터의 차원 수가 같아도 서로 다른 모델의 좌표를 바로 비교할 수는 없습니다.
-          유사도는 내용의 관련성을 찾는 점수이며, 문서의 사실 여부를 보증하는 점수가 아닙니다.
+          유사도(보통 앞에서 본 코사인 유사도)는 내용의 관련성을 찾는 점수이며, 문서의 사실 여부를 보증하는 점수가 아닙니다.
         </div>
         <p className="dim">
           더 읽기: <a href="https://www.sbert.net/docs/sentence_transformer/usage/semantic_textual_similarity.html" target="_blank" rel="noreferrer">Sentence Transformers · 문장 임베딩과 유사도</a>.
-          이후 한국어 RAG 장에서 검색 결과를 평가합니다.
+          {' '}<ChapterRef id="korean-rag" />(한국어 RAG와 검색 평가)에서 검색 결과를 평가합니다.
         </p>
-      </section>
-
-      <section id="embedding-position" className="section">
-        <h2>+ 위치 정보</h2>
-        <p>
-          "dog bites man"과 "man bites dog"는 토큰이 완전히 같고 <b>순서만</b> 다릅니다. 뜻은 정반대입니다.
-          그런데 표에서 꺼낸 벡터에는 "몇 번째 자리인지"가 들어 있지 않습니다. 뒤에서 이 벡터들을 섞는 <Term id="attention">어텐션</Term>(<ChapterRef id="attention" />)의 계산식에도 순서를 나타내는 항이 없습니다.
-          그래서 위치 정보를 따로 넣어 줘야 합니다.
-          방법은 크게 두 가지입니다.
-        </p>
-        <ul style={{ color: 'var(--text-dim)', lineHeight: 1.9, paddingLeft: 20, maxWidth: 780 }}>
-          <li><b>더하기 (예전 방식).</b> 자리마다 정해진 벡터를 하나씩 두고, 토큰 벡터에 그 자리의 벡터를 더합니다.</li>
-          <li>
-            <b>회전시키기 (요즘 방식, <Term id="rope">RoPE</Term>).</b> 입력에는 손대지 않고, 어텐션이 토큰끼리 점수를 매길 때
-            벡터를 자리에 따라 조금씩 회전시킵니다. 그러면 두 토큰이 <b>서로 얼마나 떨어져 있는지</b>가 점수에 반영됩니다.
-            Llama, Qwen 등 대부분의 최신 오픈 LLM이 이 방식을 씁니다.
-          </li>
-        </ul>
       </section>
 
       <AdvancedSection
         id="embedding-rope"
         title="RoPE: 회전으로 위치를 넣는 방법"
-        summary="두 방식을 코드로 비교하고, 회전 각도가 자리에 따라 어떻게 달라지는지 직접 돌려 봅니다."
-        prereq="어텐션 장(Q, K와 내적)을 보고 오면 무엇을 회전시키는지 보입니다."
-      >
-        <section className="section">
-        <pre>{`# ① 예전 방식: 입력 임베딩에 더하기 (sinusoidal / learned absolute)
-x = TokenEmbedding[token_id] + PositionEncoding[position]
-# shape: [d]  (예: [4096])
-
-# ② 요즘 방식(Llama 등): RoPE — 더하지 않고, attention 안에서 벡터를 위치만큼 "회전"시킨다
-#    (수식은 아래 심화 · attention을 배운 뒤에 읽으면 됩니다)`}</pre>
-        <div className="callout">
-          <Term id="rope">RoPE</Term>(Rotary Position Embedding)는 위치를 <b>입력 벡터에 더하지 않고</b>, attention이 두 토큰을 비교하는 순간에
-          각 토큰의 벡터를 <b>위치에 비례한 각도만큼 회전</b>시킵니다. 두 토큰이 같은 만큼 떨어져 있으면 회전 차이도 같으므로,
-          비교 결과가 "몇 번째인가"보다 <b>"얼마나 떨어져 있는가"(상대 위치)</b>에 의존하게 됩니다.
-          Llama, Qwen 등 대부분의 최신 오픈 LLM이 RoPE를 쓰고, ALiBi는 attention score에 거리 편향을 더하는
-          또 다른 계열입니다.
-        </div>
-        <RopeDemo />
-        </section>
-      </AdvancedSection>
-
-      <AdvancedSection
-        id="embedding-rope-math"
-        title="RoPE 수식 — Q·K 회전과 상대 위치"
-        summary="회전이 어떻게 상대 위치가 되는지 수식과 숫자로 확인합니다."
-        prereq="어텐션 장에서 Q·K 내적을 배운 뒤에 오면 읽힙니다."
+        summary="회전 각도가 자리에 따라 어떻게 달라지는지 돌려 보고, 회전이 어떻게 상대 위치가 되는지 수식과 숫자로 확인합니다."
+        prereq="어텐션 장(Q·K와 내적)을 보고 오면 무엇을 회전시키는지 보입니다."
       >
         <section className="section">
           <p>
-            Attention은 토큰마다 Q(무엇을 찾는지)와 K(무엇을 갖고 있는지) 벡터를 만들고, 둘의 내적으로 "얼마나 주목할지"를 정합니다
+            <Term id="rope">RoPE</Term>(Rotary Position Embedding)는 위치를 <b>입력 벡터에 더하지 않고</b>, 어텐션이 두 토큰을 비교하는 순간에
+            각 토큰의 벡터를 <b>위치에 비례한 각도만큼 회전</b>시킵니다. 두 토큰이 같은 만큼 떨어져 있으면 회전 차이도 같으므로,
+            비교 결과가 "몇 번째인가"보다 <b>"얼마나 떨어져 있는가"(상대 위치)</b>에 따라 정해집니다.
+          </p>
+          <RopeDemo />
+          <p>
+            어텐션은 토큰마다 Q(무엇을 찾는지)와 K(무엇을 갖고 있는지) 벡터를 만들고, 둘의 내적으로 "얼마나 주목할지"를 정합니다
             (<Term id="qkv">Q·K·V</Term> · <ChapterRef id="attention" />). RoPE는 이 내적 직전에 Q와 K를 <b>각자의 위치만큼</b> 회전시킵니다.
           </p>
-          <pre>{`# Q, K의 (2i, 2i+1) 차원 쌍을 각 위치 p마다 p · θ_i 만큼 회전
+          <pre>{`# 예전 방식: 입력 임베딩에 위치 벡터를 더한다
+x = TokenEmbedding[token_id] + PositionEncoding[position]
+
+# RoPE: Q, K의 (2i, 2i+1) 차원 쌍을 각 위치 p마다 p · θ_i 만큼 회전
 # θ_i = base^(-2i/d_head)   (base ≈ 10000, d_head = 헤드 하나의 차원)
 def rope(x, p):
     for i in range(0, d_head, 2):
@@ -163,7 +162,8 @@ K_rot = rope(K, position_of_key)
 attn  = softmax(Q_rot @ K_rot.T / √d_head) @ V`}</pre>
           <RopeRelativeCheck />
           <p className="dim" style={{ fontSize: 13 }}>
-            다만 상대 위치를 쓴다는 것과, 학습 때 본 것보다 <b>긴 컨텍스트에서도 잘 동작한다</b>는 것은 별개의 문제입니다.
+            위치를 넣는 방법은 이 밖에도 있습니다. ALiBi는 회전 대신 어텐션 점수에 거리에 비례한 감점을 더합니다.
+            그리고 상대 위치를 쓴다는 것과, 학습 때 본 것보다 <b>긴 컨텍스트에서도 잘 동작한다</b>는 것은 별개의 문제입니다.
             길이 확장이 저절로 보장되지는 않아서, 위치 스케일을 조정하는 별도 기법(예: YaRN)이 따로 연구되어 있습니다.
           </p>
         </section>
@@ -173,7 +173,7 @@ attn  = softmax(Q_rot @ K_rot.T / √d_head) @ V`}</pre>
         id="embedding-multimodal"
         title="이미지는 어떻게 입력되나 — 조각을 벡터로"
         summary="이미지 인코더와 학습된 연결부가 시각 정보를 언어 모델에 전달하는 한 가지 대표 구조를 살펴봅니다."
-        prereq="위 'Lookup 테이블'을 읽고 오면 무엇이 같고 무엇이 다른지 바로 보입니다."
+        prereq="위 '표에서 꺼내기'를 읽고 오면 무엇이 같고 무엇이 다른지 바로 보입니다."
       >
         <section className="section">
           <p>
@@ -222,7 +222,7 @@ x = concat(x_text_앞, x_image, x_text_뒤)      # [T + N, d]`}</pre>
               '정수 id를 같은 값의 실수로 바꿔 d칸에 똑같이 채워 넣는 연산',
             ],
             answer: 1,
-            explain: '임베딩은 lookup 테이블이에요. 곱셈이 아니라 인덱싱. 그 테이블 자체는 학습으로 조정됩니다.',
+            explain: '임베딩은 번호로 행을 찾아 꺼내는 표입니다. 곱셈 없이 꺼내기만 하고, 표의 숫자는 학습으로 정해집니다.',
             review: { label: '표에서 꺼내기 (lookup)', href: 'embedding-lookup' },
           },
           {
@@ -246,8 +246,8 @@ x = concat(x_text_앞, x_image, x_text_뒤)      # [T + N, d]`}</pre>
               '같은 토큰이 여러 번 나오면 임베딩 표에서 같은 행을 다시 꺼낼 수 없기 때문',
             ],
             answer: 1,
-            explain: 'lookup은 토큰을 하나씩 따로 벡터로 바꾸고, attention 계산식에도 순서를 나타내는 항이 없습니다. 그래서 별도의 위치 인코딩(absolute/relative/RoPE 등)으로 순서를 알려 줘야 해요.',
-            review: { label: '+ 위치 정보', href: 'embedding-position' },
+            explain: '표에서 꺼내기는 토큰을 하나씩 따로 벡터로 바꾸고, 어텐션 계산식에도 순서를 나타내는 항이 없습니다. 그래서 위치 정보(자리마다 벡터를 더하는 방식, RoPE 같은 회전 방식 등)를 따로 넣어 순서를 알려 줘야 합니다.',
+            review: { label: '위치 정보', href: 'embedding-position' },
           },
         ]}
       />
@@ -259,11 +259,11 @@ function RopeDemo() {
   const [pos, setPos] = useState(3)
   const maxPos = 12
 
-  // simplified: 3 (freq, base_vec) pairs shown side-by-side
+  // 차원 쌍 3개만 골라 나란히 보여 준다(쌍마다 회전 속도 θ와 회전 전 벡터).
   const pairs = [
-    { freq: 1.0, base: [1, 0], color: '#00ffb0', label: 'pair 0 (θ_0 = 1.0)' },
-    { freq: 0.3, base: [0.7, 0.7], color: '#b8b2fc', label: 'pair 1 (θ_1 = 0.3)' },
-    { freq: 0.09, base: [0, 1], color: '#f2af55', label: 'pair 2 (θ_2 = 0.09)' },
+    { freq: 1.0, base: [1, 0], color: '#00ffb0', label: '차원 쌍 0 (θ = 1.0)' },
+    { freq: 0.3, base: [0.7, 0.7], color: '#b8b2fc', label: '차원 쌍 1 (θ = 0.3)' },
+    { freq: 0.09, base: [0, 1], color: '#f2af55', label: '차원 쌍 2 (θ = 0.09)' },
   ]
 
   return (
@@ -272,14 +272,14 @@ function RopeDemo() {
         <div>
           <div style={{ fontSize: 15, fontWeight: 600 }}>RoPE: 위치가 곧 회전각</div>
           <div className="dim" style={{ fontSize: 13 }}>
-            벡터 차원을 <b>(x, y) 쌍</b>으로 묶고, 각 쌍을 <b>position × θ<sub>i</sub></b>만큼 회전시킵니다.
-            θ가 작은 쌍은 천천히, 큰 쌍은 빠르게 돌아요.
+            벡터 차원을 <b>(x, y) 쌍</b>으로 묶고, 각 쌍을 <b>위치 × θ<sub>i</sub></b>만큼 회전시킵니다.
+            θ가 작은 쌍은 천천히, 큰 쌍은 빠르게 돕니다.
           </div>
         </div>
       </div>
 
       <div className="hstack" style={{ marginBottom: 16 }}>
-        <span className="dim">token position</span>
+        <span className="dim">토큰 위치</span>
         <input aria-label="토큰 위치"
           type="range"
           min="0"
@@ -288,7 +288,7 @@ function RopeDemo() {
           onChange={(e) => setPos(Number(e.target.value))}
           style={{ width: 220 }}
         />
-        <span className="chip accent mono">pos = {pos}</span>
+        <span className="chip accent mono">위치 = {pos}</span>
       </div>
 
       <div className="grid-2" style={{ gap: 20 }}>
@@ -319,7 +319,7 @@ function RopeDemo() {
             <div key={p.label}>
               <div className="mono dim" style={{ fontSize: 11, marginBottom: 4 }}>{p.label}</div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <svg viewBox={`0 0 ${S} ${S}`} style={{ width: S, height: S, background: '#040907', border: '1px solid var(--border)', borderRadius: 10 }}>
+                <svg role="img" aria-label={`${p.label}: 위치 ${pos}에서 ${angle.toFixed(2)} 라디안 회전`} viewBox={`0 0 ${S} ${S}`} style={{ width: S, height: S, background: '#040907', border: '1px solid var(--border)', borderRadius: 10 }}>
                   {/* axes */}
                   <line x1={0} y1={cy} x2={S} y2={cy} stroke="#1b2429" />
                   <line x1={cx} y1={0} x2={cx} y2={S} stroke="#1b2429" />
@@ -344,9 +344,9 @@ function RopeDemo() {
                 </svg>
 
                 <div className="mono" style={{ fontSize: 12, color: 'var(--text-dim)' }}>
-                  <div>angle = pos·θ</div>
-                  <div>= {pos} · {p.freq}</div>
-                  <div className="accent">= {angle.toFixed(2)} rad</div>
+                  <div>각도 = 위치 × θ</div>
+                  <div>= {pos} × {p.freq}</div>
+                  <div className="accent">= {angle.toFixed(2)} 라디안</div>
                   <div className="mute" style={{ marginTop: 6, fontSize: 11 }}>
                     ({rotated[0].toFixed(2)}, {rotated[1].toFixed(2)})
                   </div>
@@ -359,7 +359,7 @@ function RopeDemo() {
 
       <div className="dim" style={{ fontSize: 12, marginTop: 20 }}>
         점선은 회전 전, 실선은 회전 후의 벡터입니다. 핵심: 두 토큰을 비교할 때는 각자의 회전이 서로 상쇄되어 <b>위치의 차이</b>만 남습니다.
-        위치 3과 1을 비교하든 12와 10을 비교하든 차이는 똑같이 2예요(수식과 숫자 확인은 아래 심화).
+        위치 3과 1을 비교하든 12와 10을 비교하든 차이는 똑같이 2입니다(수식과 숫자 확인은 아래).
       </div>
     </div>
   )
@@ -402,30 +402,37 @@ function RopeRelativeCheck() {
   )
 }
 
+// 실습용 표의 한 행. 학습된 값 대신 id로 정해지는 임의의 숫자(같은 id면 늘 같은 값)를 쓴다.
+const EMBED_ROWS = 100
+const EMBED_DIM = 8
+function embedRow(id: number): number[] {
+  const out: number[] = []
+  let state = (id * 9973) | 0
+  for (let i = 0; i < EMBED_DIM; i++) {
+    state = ((Math.imul(state, 1103515245) + 12345) | 0) & 0x7fffffff
+    out.push(Number(((state / 0x7fffffff) * 2 - 1).toFixed(3)))
+  }
+  return out
+}
+function cellColor(n: number) {
+  return n > 0 ? `rgba(76,219,229,${Math.min(1, Math.abs(n))})` : `rgba(254,169,183,${Math.min(1, Math.abs(n))})`
+}
+
 function EmbeddingDemo() {
   const [id, setId] = useState(42)
-  const V = 100
-  const d = 8
-  const vector = useMemo(() => {
-    // deterministic pseudo-random vector — LCG unrolled without let-reassign
-    const out: string[] = []
-    const base = (id * 9973) | 0
-    let state = base
-    for (let i = 0; i < d; i++) {
-      state = ((Math.imul(state, 1103515245) + 12345) | 0) & 0x7fffffff
-      out.push(((state / 0x7fffffff) * 2 - 1).toFixed(3))
-    }
-    return out
-  }, [id])
+  const vector = useMemo(() => embedRow(id), [id])
+  // 고른 행의 앞뒤 두 행씩, 표 끝에서는 안쪽으로 밀어 늘 다섯 행을 보여 준다.
+  const first = Math.max(0, Math.min(EMBED_ROWS - 5, id - 2))
+  const rows = Array.from({ length: 5 }, (_, k) => first + k)
 
   return (
     <div className="card padded">
       <div className="hstack">
-        <span className="dim">token id</span>
+        <span className="dim">토큰 id</span>
         <input aria-label="토큰 id"
           type="range"
           min="0"
-          max={V - 1}
+          max={EMBED_ROWS - 1}
           value={id}
           onChange={(e) => setId(Number(e.target.value))}
           style={{ width: 240 }}
@@ -434,32 +441,61 @@ function EmbeddingDemo() {
           type="number"
           value={id}
           min="0"
-          max={V - 1}
+          max={EMBED_ROWS - 1}
           style={{ width: 80 }}
-          onChange={(e) => setId(Math.max(0, Math.min(V - 1, Number(e.target.value))))}
+          onChange={(e) => setId(Math.max(0, Math.min(EMBED_ROWS - 1, Number(e.target.value))))}
         />
       </div>
 
-      <div style={{ marginTop: 20 }}>
-        <div className="mono dim" style={{ fontSize: 12, marginBottom: 6 }}>lookup: E[{id}]</div>
+      <div className="mono dim" style={{ fontSize: 12, marginTop: 18, marginBottom: 6 }}>
+        임베딩 표 E · 행 {EMBED_ROWS}개 × 칸 {EMBED_DIM}개 중 {first}~{first + 4}번째 행
+      </div>
+      <div role="img" aria-label={`임베딩 표의 ${first}번부터 ${first + 4}번 행. ${id}번 행을 꺼냄`} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+        {first > 0 && <div className="mute mono" style={{ fontSize: 11, paddingLeft: 4 }}>⋮</div>}
+        {rows.map((r) => {
+          const picked = r === id
+          return (
+            <div
+              key={r}
+              style={{
+                display: 'grid',
+                gridTemplateColumns: '64px repeat(8, minmax(0, 1fr))',
+                gap: 3,
+                alignItems: 'center',
+                padding: 3,
+                borderRadius: 6,
+                border: picked ? '1px solid var(--accent)' : '1px solid transparent',
+                opacity: picked ? 1 : 0.45,
+              }}
+            >
+              <span className="mono" style={{ fontSize: 12, color: picked ? 'var(--accent)' : 'var(--text-dim)' }}>
+                {picked ? '▶ ' : ''}행 {r}
+              </span>
+              {embedRow(r).map((n, i) => (
+                <span key={i} style={{ height: 16, borderRadius: 3, background: cellColor(n) }} />
+              ))}
+            </div>
+          )
+        })}
+        {first + 5 < EMBED_ROWS && <div className="mute mono" style={{ fontSize: 11, paddingLeft: 4 }}>⋮</div>}
+      </div>
+
+      <div style={{ marginTop: 16 }}>
+        <div className="mono dim" style={{ fontSize: 12, marginBottom: 6 }}>꺼낸 행 E[{id}] = 토큰 {id}의 벡터</div>
         <div className="embed-vector">
-          {vector.map((v, i) => {
-            const n = Number(v)
-            const bg = n > 0 ? `rgba(76,219,229,${Math.min(1, Math.abs(n))})` : `rgba(254,169,183,${Math.min(1, Math.abs(n))})`
-            return (
-              <div
-                key={i}
-                className="mono embed-vector-cell"
-                // Faint cells sit on the dark page, so they need light text; strong cells flip to dark.
-                style={{ background: bg, color: Math.abs(n) > 0.5 ? '#04121a' : 'var(--text)' }}
-              >
-                {v}
-              </div>
-            )
-          })}
+          {vector.map((n, i) => (
+            <div
+              key={i}
+              className="mono embed-vector-cell"
+              // Faint cells sit on the dark page, so they need light text; strong cells flip to dark.
+              style={{ background: cellColor(n), color: Math.abs(n) > 0.5 ? '#04121a' : 'var(--text)' }}
+            >
+              {n.toFixed(3)}
+            </div>
+          ))}
         </div>
         <div className="dim" style={{ fontSize: 12, marginTop: 8 }}>
-          실제 LLM은 d = 4096 ~ 12,288 차원. 여기선 8차원으로 축소해서 보여주는 중.
+          실제 모델은 d가 수백~수만입니다(GPT-2 Small 768, Llama 3 8B 4,096, Llama 3 405B 16,384). 여기서는 행 {EMBED_ROWS}개, 칸 {EMBED_DIM}개로 줄였고 값도 임의로 만든 것입니다.
         </div>
       </div>
     </div>
@@ -480,33 +516,59 @@ const words: { w: string; x: number; y: number; cat: string }[] = [
   { w: '여자', x: 1.1, y: -1.3, cat: 'gender' },
 ]
 
+const WORD_GROUPS: Record<string, { label: string; color: string }> = {
+  animal: { label: '동물', color: '#00ffb0' },
+  fruit: { label: '과일', color: '#f2af55' },
+  royal: { label: '왕족', color: '#b8b2fc' },
+  gender: { label: '성별', color: '#ff9fa9' },
+}
+
+// 「왕 − 남자 + 여자 ≈ 여왕」을 보여 주는 두 화살표. 끝점은 위 words의 좌표와 같다.
+const ANALOGY_ARROWS = [
+  { from: [-1, -2.4], to: [1.2, -2.6], label: '왕 → 여왕', color: '#b8b2fc' },
+  { from: [-1.3, -1.2], to: [1.1, -1.3], label: '남자 → 여자', color: '#ff9fa9' },
+]
+
 function SemanticMap() {
   const W = 600
   const H = 380
   const toX = (x: number) => W / 2 + x * 60
   const toY = (y: number) => H / 2 - y * 60
 
-  const colors: Record<string, string> = {
-    animal: '#00ffb0',
-    fruit: '#f2af55',
-    royal: '#b8b2fc',
-    gender: '#ff9fa9',
-  }
-
   return (
     <div className="card">
       <div className="hscroll-inner diagram-scroll">
-        <svg role="img" aria-label="2차원으로 줄인 임베딩 지도: 비슷한 의미의 토큰이 가까이 놓임" viewBox={`0 0 ${W} ${H}`} style={{ minWidth: 510, width: '100%', maxWidth: 720 }}>
+        <svg role="img" aria-label="2차원에 손으로 놓은 임베딩 예시: 비슷한 뜻의 단어가 가까이 놓이고, 왕→여왕과 남자→여자 화살표가 거의 같은 방향" viewBox={`0 0 ${W} ${H}`} style={{ minWidth: 510, width: '100%', maxWidth: 720 }}>
+          <defs>
+            {ANALOGY_ARROWS.map((a, i) => (
+              <marker key={i} id={`analogy-head-${i}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill={a.color} />
+              </marker>
+            ))}
+          </defs>
           <line x1={0} y1={H / 2} x2={W} y2={H / 2} stroke="#040907" />
           <line x1={W / 2} y1={0} x2={W / 2} y2={H} stroke="#040907" />
-  
-          {/* king - man + woman = queen arrow */}
-          <line x1={toX(-1)} y1={toY(-2.4)} x2={toX(1.2)} y2={toY(-2.6)} stroke="#b8b2fc55" strokeDasharray="4 4" />
-          <line x1={toX(-1.3)} y1={toY(-1.2)} x2={toX(1.1)} y2={toY(-1.3)} stroke="#ff9fa955" strokeDasharray="4 4" />
-  
+
+          {ANALOGY_ARROWS.map((a, i) => {
+            // 화살촉이 점에 묻히지 않게 끝을 점 반지름만큼 당긴다.
+            const x1 = toX(a.from[0])
+            const y1 = toY(a.from[1])
+            const x2 = toX(a.to[0])
+            const y2 = toY(a.to[1])
+            const len = Math.hypot(x2 - x1, y2 - y1)
+            const ex = x2 - ((x2 - x1) / len) * 9
+            const ey = y2 - ((y2 - y1) / len) * 9
+            return (
+              <g key={a.label}>
+                <line x1={x1} y1={y1} x2={ex} y2={ey} stroke={a.color} strokeOpacity="0.7" strokeDasharray="4 4" markerEnd={`url(#analogy-head-${i})`} />
+                <text x={(x1 + x2) / 2} y={(y1 + y2) / 2 + 18} fill={a.color} fontSize="11" textAnchor="middle">{a.label}</text>
+              </g>
+            )
+          })}
+
           {words.map((w) => (
             <g key={w.w}>
-              <circle cx={toX(w.x)} cy={toY(w.y)} r={6} fill={colors[w.cat]} />
+              <circle cx={toX(w.x)} cy={toY(w.y)} r={6} fill={WORD_GROUPS[w.cat].color} />
               <text x={toX(w.x) + 10} y={toY(w.y) + 4} fill="var(--text)" fontSize="12">
                 {w.w}
               </text>
@@ -515,11 +577,15 @@ function SemanticMap() {
         </svg>
       </div>
       <div className="hstack" style={{ padding: 12 }}>
-        {Object.entries(colors).map(([k, c]) => (
-          <span key={k} className="chip" style={{ color: c, borderColor: c + '55' }}>
-            {k}
+        {Object.entries(WORD_GROUPS).map(([k, g]) => (
+          <span key={k} className="chip" style={{ color: g.color, borderColor: g.color + '55' }}>
+            {g.label}
           </span>
         ))}
+      </div>
+      <div className="dim" style={{ fontSize: 12, padding: '0 12px 12px' }}>
+        점선 화살표 두 개(왕 → 여왕, 남자 → 여자)가 거의 같은 방향입니다. 그래서 왕에서 남자 쪽을 빼고 여자 쪽을 더하면 여왕 근처에 닿습니다.
+        좌표는 설명을 위해 손으로 놓은 것입니다.
       </div>
     </div>
   )
