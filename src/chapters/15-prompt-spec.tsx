@@ -1,4 +1,5 @@
 import { ChapterHeader } from '../components/ChapterHeader'
+import { ChapterRef } from '../components/ChapterRef'
 import { ChapterTerms } from '../components/ChapterTerms'
 import { LabShortcut } from '../components/LabShortcut'
 import { LearningObjectives } from '../components/LearningObjectives'
@@ -41,7 +42,7 @@ export function PromptSpecChapter() {
         <p>
           명세는 보통 두 자리에 나눠 넣습니다. 매 요청에 똑같이 적용할 규칙(역할·형식·금지 사항·불확실성 처리)은
           <Term id="system-prompt">시스템 프롬프트</Term>에, 이번 요청의 자료와 질문은 사용자 메시지에 둡니다.
-          ① 토크나이저 장에서 본 <Term id="chat-template">대화 형식</Term>이 이 둘을 역할 표시 토큰으로 구분해 한 줄의 토큰으로 이어 붙입니다.
+          <ChapterRef id="tokenizer" />에서 본 <Term id="chat-template">채팅 템플릿</Term>이 이 둘을 역할 표시 토큰(특수 토큰)으로 구분해 한 줄의 토큰으로 이어 붙입니다.
           모델 입장에서는 둘 다 컨텍스트 안의 토큰이므로, 시스템 프롬프트에 적었다고 해서 반드시 지켜지는 것은 아닙니다.
         </p>
         <div className="callout">
@@ -56,9 +57,9 @@ export function PromptSpecChapter() {
         </div>
         <div className="callout">
           <b>프롬프트로 풀 문제인가.</b> 모델의 행동을 바꾸는 길은 세 가지입니다. 이 장의 <b>프롬프트</b>(가중치는 그대로, 요청에 정보를 넣음),
-          C3에서 다루는 <Term id="rag">검색으로 자료 넣기</Term>(가중치는 그대로, 필요한 문서를 찾아 넣음),
+          <ChapterRef id="context-design" />에서 다루는 <Term id="rag">검색으로 자료 넣기</Term>(가중치는 그대로, 필요한 문서를 찾아 넣음),
           그리고 <Term id="fine-tuning">파인튜닝</Term>(가중치를 바꿈)입니다. 앞의 둘이 빠르고 되돌리기 쉬워서 먼저 시도하고,
-          평가로 한계가 확인될 때 파인튜닝을 검토합니다. 이 코스의 활용 파트는 앞의 둘만 다룹니다.
+          평가로 한계가 확인될 때 파인튜닝을 검토합니다. 이 단계(활용과 검증)는 앞의 둘을 다루고, 셋 중 무엇을 고를지는 <ChapterRef id="model-adaptation" />에서 다룹니다.
         </div>
       </section>
 
@@ -66,7 +67,7 @@ export function PromptSpecChapter() {
         <h2>실습 · 다섯 요소를 편집하고 A/B를 비교하기</h2>
         <p>
           두 개의 사전 정의된 <b>기준안</b>이 제공됩니다. A는 목표와 형식만 있는 최소 프롬프트, B는 다섯 요소를 채우고
-          few-shot을 3개 넣은 과장된 프롬프트입니다. 다음 장(C2)에서 이 두 기준안을 12개 사례에 적용한 결과를 실제로 비교합니다.
+          few-shot 예시를 3개 넣은 공들인 프롬프트입니다. 다음 장(<ChapterRef id="prompt-evaluation" />)에서 이 두 기준안을 12개 사례에 적용한 결과를 비교합니다.
         </p>
         <p>
           이 실습에서 확인할 것: <b>다섯 요소를 채운다고 결과가 자동으로 좋아지지는 않는다.</b>
@@ -148,7 +149,7 @@ export function PromptSpecChapter() {
             ],
             answer: 1,
             explain:
-              'temperature는 sampling 확률의 뾰족함을 결정할 뿐 사실성을 보장하지 않습니다. 오답이 최고 확률이라면 낮은 temperature는 그 오답을 더 확신 있게 반복합니다.',
+              'temperature는 샘플링 확률의 뾰족함을 정할 뿐 사실성을 보장하지 않습니다. 오답이 최고 확률이라면 낮은 temperature는 그 오답을 더 확신 있게 반복합니다.',
             review: { label: '실패 사례와 한계', href: 'prompt-spec-limits' },
           },
         ]}

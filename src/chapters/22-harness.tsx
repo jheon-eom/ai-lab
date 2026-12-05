@@ -68,7 +68,7 @@ export function HarnessBasicsChapter() {
   return (
     <>
       <ChapterHeader
-        eyebrow="00 · 활용과 검증"
+        eyebrow="00 · 활용과 검증 ④"
         title="하네스 첫걸음: AI가 실제 일을 하게 만드는 장치"
         lead="“회의 공지를 만들어 저장해 줘”라고 부탁했다고 생각해 보세요. 문장을 생각하는 일, 저장해도 되는지 확인하는 일, 실제로 저장하는 일은 서로 다릅니다. 이 일을 연결하고 확인하는 실행 시스템이 하네스예요."
       />

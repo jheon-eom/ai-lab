@@ -1,3 +1,4 @@
+import { ChapterRef } from '../../../components/ChapterRef'
 import type { DemoDoc } from '../types'
 
 /**
@@ -79,7 +80,7 @@ export function EvidenceCard({
       ) : null}
       {restricted ? (
         <div className="evidence-restricted-hint dim">
-          제한 문서 · viewer는 본문에 접근할 수 없다. C5에서 권한 정책이 이 규칙을 강제한다.
+          제한 문서 · viewer는 본문에 접근할 수 없습니다. <ChapterRef id="harness-permissions" />에서 권한 정책이 이 규칙을 강제합니다.
         </div>
       ) : null}
       <div className="mono mute evidence-budget">

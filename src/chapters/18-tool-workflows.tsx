@@ -11,7 +11,7 @@ export function ToolWorkflowsChapter() {
   return (
     <>
       <ChapterHeader
-        eyebrow="18 · 활용과 검증 ④"
+        eyebrow="18 · 활용과 검증 ⑤"
         title="도구 호출과 실행 흐름 만들기"
         lead="AI가 “수정했어요”라고 말하는 것과 실제 문서가 바뀐 것은 다를 수 있어요. 요청을 확인하고, 도구를 실행하고, 실패했을 때 다시 시도하거나 멈추는 과정을 살펴봅니다."
       />

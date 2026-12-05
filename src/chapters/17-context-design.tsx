@@ -1,4 +1,5 @@
 import { ChapterHeader } from '../components/ChapterHeader'
+import { ChapterRef } from '../components/ChapterRef'
 import { ChapterTerms } from '../components/ChapterTerms'
 import { LabShortcut } from '../components/LabShortcut'
 import { LearningObjectives } from '../components/LearningObjectives'
@@ -92,7 +93,7 @@ export function ContextDesignChapter() {
             </li>
             <li>
               <b>"권한은 프롬프트로 지시하면 된다"</b> — restricted 문서는 실습에서 <b>검색 이전에</b> 필터됩니다.
-              프롬프트에 "restricted 문서는 쓰지 마세요"라고 쓰는 것은 실제 권한 경계가 아닙니다(C5에서 정책으로 다룹니다).
+              프롬프트에 "restricted 문서는 쓰지 마세요"라고 쓰는 것은 실제 권한 경계가 아닙니다(<ChapterRef id="harness-permissions" />에서 정책으로 다룹니다).
             </li>
           </ul>
         </div>
@@ -132,7 +133,7 @@ export function ContextDesignChapter() {
             ],
             answer: 1,
             explain:
-              '문서가 컨텍스트에 없었으므로 모델의 "확인 불가"는 올바른 답입니다. 고칠 곳은 생성이 아니라 그 앞 단계입니다. 검색어나 색인 때문에 누락됐다면 검색을 고치고, 권한 필터가 걸러낸 것이라면 프롬프트로는 접근할 수 없으므로 접근 정책(C5)을 봐야 합니다. 예산은 검색된 문서가 넘칠 때의 문제입니다.',
+              '문서가 컨텍스트에 없었으므로 모델의 "확인 불가"는 올바른 답입니다. 고칠 곳은 생성이 아니라 그 앞 단계입니다. 검색어나 색인 때문에 누락됐다면 검색을 고치고, 권한 필터가 걸러낸 것이라면 프롬프트로는 접근할 수 없으므로 접근 정책(권한 경계와 승인 장)을 봐야 합니다. 예산은 검색된 문서가 넘칠 때의 문제입니다.',
             review: { label: '실습 · 검색 누락과 권한 제한 시나리오', href: 'context-lab' },
           },
           {

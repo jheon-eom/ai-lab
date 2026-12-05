@@ -11,7 +11,7 @@ export function HarnessPermissionsChapter() {
   return (
     <>
       <ChapterHeader
-        eyebrow="19 · 활용과 검증 ⑥"
+        eyebrow="19 · 활용과 검증 ⑦"
         title="권한 경계와 승인 설계하기"
         lead="문서를 읽을 수 있는 사람도 마음대로 수정할 수 있는 것은 아니에요. 누가 무엇을 할 수 있는지 정하고, 실제 변경 전에 어떤 승인이 필요한지 직접 확인해 봅니다."
       />

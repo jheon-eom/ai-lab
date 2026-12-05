@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
+import { ChapterRef } from '../../components/ChapterRef'
 import {
   baselines,
   baselinesById,
@@ -277,8 +278,8 @@ export function PromptSpecLab() {
             <div className="dim" style={{ fontSize: 12 }}>{outputB.note}</div>
           </div>
           <div className="dim" style={{ fontSize: 11, lineHeight: 1.55 }}>
-            사전 작성 예시는 명세 저자가 미리 준비한 시나리오다. 자유 편집한 프롬프트로 모델이 실제로 어떻게 답할지는
-            평가 세트로 따로 확인해야 한다 (C2에서 이어짐).
+            사전 작성 예시는 미리 준비한 시나리오입니다. 자유 편집한 프롬프트로 모델이 실제로 어떻게 답할지는
+            평가 세트로 따로 확인해야 합니다(<ChapterRef id="prompt-evaluation" />에서 이어집니다).
           </div>
         </div>
 

@@ -11,7 +11,7 @@ export function AgentLoopChapter() {
   return (
     <>
       <ChapterHeader
-        eyebrow="18b · 활용과 검증 ⑤"
+        eyebrow="18b · 활용과 검증 ⑥"
         title="에이전트 루프와 컨텍스트 관리"
         lead="AI가 자료를 찾고, 읽고, 다시 찾아본 뒤 답하는 과정을 살펴봐요. 여러 번의 판단을 이어 주는 것은 실행 프로그램인 하네스입니다. 참고 자료가 쌓일 때 무엇을 남기고 줄일지도 함께 배웁니다."
       />
