@@ -7,11 +7,11 @@
 
 ## 진행 현황
 
-- **완료: 33쪽 중 19쪽** (홈, 00~17장). 본문 장(00~30, 31장) 기준으로는 **31장 중 18장(00~17)** 완료.
-- **다음 쪽: 18 프롬프트 평가와 개선** (`#prompt-evaluation`, `src/chapters/16-prompt-evaluation.tsx`).
-- 남은 쪽: 18~30장(13장)과 용어 사전.
+- **완료: 33쪽 중 20쪽** (홈, 00~18장). 본문 장(00~30, 31장) 기준으로는 **31장 중 19장(00~18)** 완료.
+- **다음 쪽: 19 컨텍스트 설계와 근거** (`#context-design`, `src/chapters/17-context-design.tsx`).
+- 남은 쪽: 19~30장(12장)과 용어 사전.
 - 지금까지 모든 쪽에서 제안 5개를 모두 반영했다.
-- 커밋: `page-content-review` 브랜치에 쪽별로 커밋했다(홈~17장 19개 + 이 기록 파일 1개, 2026-12-05). `main`에는 아직 합치지 않았다. 다음 쪽도 이 브랜치에서 이어서 쪽마다 하나씩 커밋한다.
+- 커밋: `page-content-review` 브랜치에 쪽별로 커밋했다(홈~18장 20개 + 이 기록 파일 1개, 2026-12-05). `main`에는 아직 합치지 않았다. 다음 쪽도 이 브랜치에서 이어서 쪽마다 하나씩 커밋한다.
 
 ### 지금까지 한 일 한눈에 (자세한 내용은 아래 「개선 기록」)
 
@@ -36,6 +36,7 @@
 | 15 | 「정리」를 장 끝으로, 병목 숫자를 8B 4.8 ms(MLP 3.4 · 출력 층 0.3)로 04·13·14장과 맞추고 70B 한 대 예시의 모순 수정, KV 그림의 답 접기, 라벨 한국어로 |
 | 16 | 계산 실습 예측의 답(실습으로 구한 16/32층, 42/80층과 3.6 대 205 토큰/초, 74 대 21 토큰/초), 손으로 쓴 장 언급 6곳을 링크로 |
 | 17 | 화면에 남은 내부 작업 코드(C2·C3·C5) 7곳을 장 링크로(17~24장), 17~24 머리말 번호 ①~⑧로, 「활용 파트는 둘만」을 27장과 맞춤 |
+| 18 | 사전 항목(과적합)과 용어 카드(평가 세트·회귀·과적합·환각), 「과장된 프롬프트」 등 표현 통일, 14·19장 링크 |
 | 공통 | 테스트 정비: `verify-refactor`(멈추던 원인 해결), `verify-glossary`·`verify-understood`(`BASE` 주소 받기), 확인 문제·섹션 변경에 맞춘 기대값 수정 |
 
 ## 작업 방식 (다음에도 이대로)
@@ -104,7 +105,7 @@
 | 15 | 통합 | 전체 흐름 | `#full` | `src/chapters/14-full-pipeline.tsx` | 완료 |
 | 16 | | 로컬 LLM 구축 | `#local-llm` | `src/chapters/14b-local-llm.tsx` | 완료 |
 | 17 | 활용과 검증 | 프롬프트를 작업 명세로 | `#prompt-spec` | `src/chapters/15-prompt-spec.tsx` | 완료 |
-| 18 | | 프롬프트 평가와 개선 | `#prompt-evaluation` | `src/chapters/16-prompt-evaluation.tsx` | 대기 |
+| 18 | | 프롬프트 평가와 개선 | `#prompt-evaluation` | `src/chapters/16-prompt-evaluation.tsx` | 완료 |
 | 19 | | 컨텍스트 설계와 근거 | `#context-design` | `src/chapters/17-context-design.tsx` | 대기 |
 | 20 | | 하네스 첫걸음 | `#harness-basics` | `src/chapters/22-harness.tsx` | 대기 |
 | 21 | | 도구 호출과 실행 흐름 | `#tool-workflows` | `src/chapters/18-tool-workflows.tsx` | 대기 |
@@ -493,3 +494,15 @@
 - **반영 안 함**: 없음. 코드 주석과 CSS 주석의 C1~C6은 화면에 나오지 않아 그대로 뒀다.
 - **바꾼 파일**: `src/chapters/15-prompt-spec.tsx`, `src/chapters/17-context-design.tsx`, `src/chapters/20-prompt-injection.tsx`, `src/chapters/22-harness.tsx`, `src/chapters/18-tool-workflows.tsx`, `src/chapters/18b-agent-loop.tsx`, `src/chapters/19-harness-permissions.tsx`, `src/labs/applied/PromptSpecLab.tsx`, `src/labs/applied/components/EvidenceCard.tsx`
 - **확인**: 빌드·린트 통과. 표준 묶음 통과, `verify-applied-engine` · `-context` · `-injection` · `-permissions` · `-tools` · `-loop` · `-w2` ~ `-w5`, `verify-harness`, `verify-harness-engine` 통과. `verify-applied-w1`은 4건 실패로 변경 전과 같다(홈 문장 3건과 모바일 LabShortcut 1건, 이 장과 무관). 17~24장 머리말이 ①~⑧로 이어지고, 19장 본문에 「(C숫자)」가 남지 않은 것을 화면에서 확인했다. 다섯 장 모두 콘솔 오류 · 가로 넘침 없음.
+
+### 18 · 프롬프트 평가와 개선
+
+본문 섹션 3개(왜 평가 세트인가 · A/B 실습 · 실패 사례), 실습 1개, 확인 문제 3개를 읽었다. 사례 구성(12건, 개발 8 · 검증 4)과 통과 수 설명은 실습 데이터와 맞고, 그 데이터는 `verify-applied-w2`가 확인한다.
+
+- **제안** (2026-12-05)
+  1. 이 장의 핵심 경고(검증 세트를 여러 번 보면 그 세트에 맞춰진다)의 이름인 「과적합」이 사전에 없다. 08장 심화도 같은 말을 쓴다. 반면 용어 카드는 17장 용어(작업 명세 · few-shot)를 되풀이한다. 사전에 「과적합」 항목을 만들고(08장 심화와 이 장에 연결), 카드를 평가 세트 · 회귀 · 과적합 · 환각으로 바꾸고, 08장과 이 장의 「과적합」에 사전 링크를 단다.
+  2. 표현과 장 연결. 기준안 B를 부르는 「과장된 프롬프트」를 17장과 같게 「다섯 요소를 모두 채운 공들인 프롬프트」로, 「명세 저자가 미리 지정한 정답 기준」(내부 표현) → 「미리 정해 둔 정답 기준」, 「5요소」 → 「다섯 요소」, 확인 문제의 「dev 세트」 → 「개발 세트」, 「(⑤ 로짓과 샘플링)」 · 「다음 장에서는」 → 14 · 19장 링크.
+- **반영** (2026-12-05, 1~2 전부): 사전 `overfitting` 항목(분류 nn, 08장 심화 `training-generalization`과 이 장에 연결, 관련어 평가 세트 · 회귀 · 손실)을 추가하고 회귀 항목의 관련어에 넣었다. 나머지 표현을 모두 바꿨다.
+- **반영 안 함**: 없음.
+- **바꾼 파일**: `src/chapters/16-prompt-evaluation.tsx`, `src/chapters/7b-training.tsx`(심화의 「과적합」에 사전 링크), `src/glossary/data.ts`
+- **확인**: 빌드·린트 통과. 표준 묶음(`verify-glossary-data` 포함)과 `verify-applied-w2` 통과. 용어 카드 4개, 콘솔 오류 · 390px·320px 가로 넘침 없음.

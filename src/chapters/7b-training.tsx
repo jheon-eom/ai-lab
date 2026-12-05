@@ -253,7 +253,7 @@ export function TrainingChapter() {
           <p>
             연습 문제의 손실만 계속 낮아진다고 좋은 모델이 된 것은 아닙니다.
             <b>처음 보는 자료에서도 잘 작동하는 능력</b>을 일반화라고 합니다.
-            연습 자료에는 잘 맞지만 새 자료에서는 성능이 나빠지는 현상이 <b>과적합</b>입니다.
+            연습 자료에는 잘 맞지만 새 자료에서는 성능이 나빠지는 현상이 <b><Term id="overfitting">과적합</Term></b>입니다.
           </p>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: 16 }}>
             <div className="card">

@@ -826,8 +826,25 @@ export const glossary: GlossaryTerm[] = [
       '프롬프트나 모델을 바꾸었을 때 이전에는 잘 되던 사례가 오히려 나빠지는 현상. 전체 통과율이 오르더라도 특정 사례군에서 회귀가 나오면 새 변경이 안전하지 않을 수 있다.',
     example:
       '"담당자를 반드시 명시"라는 완료 기준을 넣었더니 정상 사례는 개선됐지만, 담당자가 자료에 없는 사례에서는 모델이 사람 이름을 지어내는 회귀가 발생.',
-    related: ['eval-set', 'task-spec'],
+    related: ['eval-set', 'task-spec', 'overfitting'],
     learnIn: ['prompt-evaluation', 'prompt-spec'],
+  },
+  {
+    id: 'overfitting',
+    ko: '과적합',
+    en: 'overfitting',
+    aliases: ['오버피팅', 'overfit'],
+    category: 'nn',
+    short: '연습에 쓴 자료에는 잘 맞지만 처음 보는 자료에서는 성능이 떨어지는 상태. 자료를 외웠을 뿐 일반 규칙을 익히지 못한 것이다.',
+    example:
+      '학습 손실은 계속 내려가는데 검증 손실이 다시 오르기 시작하면 과적합을 의심한다. 프롬프트도 같은 검증 세트를 여러 번 보며 고치면 그 세트에만 맞춰진다.',
+    long:
+      '모델 학습뿐 아니라 프롬프트 개선에도 생긴다. 확인용으로 남겨 둔 검증(holdout) 세트를 보고 다시 고치기를 반복하면, 그 세트의 점수는 오르지만 새 사례에서의 성능은 알 수 없게 된다.',
+    related: ['eval-set', 'regression', 'loss'],
+    learnIn: [
+      { chapterId: 'training', anchor: 'training-generalization', label: '학습과 역전파 · 심화: 일반화와 과적합' },
+      'prompt-evaluation',
+    ],
   },
   {
     id: 'context-budget',

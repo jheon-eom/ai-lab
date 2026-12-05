@@ -1,4 +1,5 @@
 import { ChapterHeader } from '../components/ChapterHeader'
+import { ChapterRef } from '../components/ChapterRef'
 import { ChapterTerms } from '../components/ChapterTerms'
 import { LabShortcut } from '../components/LabShortcut'
 import { LearningObjectives } from '../components/LearningObjectives'
@@ -25,7 +26,7 @@ export function PromptEvaluationChapter() {
         ]}
       />
 
-      <ChapterTerms ids={['eval-set', 'regression', 'task-spec', 'few-shot']} />
+      <ChapterTerms ids={['eval-set', 'regression', 'overfitting', 'hallucination']} />
 
       <section id="prompt-eval-intro" className="section">
         <h2>왜 평가 세트인가</h2>
@@ -36,7 +37,7 @@ export function PromptEvaluationChapter() {
         </p>
         <p>
           이 실습은 12개 사례를 개발 세트 8건 + 검증(holdout) 세트 4건으로 분리해 놓았습니다.
-          A(최소 프롬프트)와 B(과장된 프롬프트)의 사전 작성 출력을 같은 사례에서 나란히 채점합니다.
+          A(최소 프롬프트)와 B(다섯 요소를 모두 채운 공들인 프롬프트)의 사전 작성 출력을 같은 사례에서 나란히 채점합니다.
           자유롭게 편집한 프롬프트의 성능을 측정하지는 않습니다 — 그건 서버 없이는 안전하게 재현할 수 없습니다.
         </p>
         <div className="callout">
@@ -44,7 +45,7 @@ export function PromptEvaluationChapter() {
           이렇게 다양한 실패 축을 함께 두어야, "정상 통과율이 올랐지만 답 없는 사례에서는 회귀"라는 상황을 놓치지 않습니다.
         </div>
         <p>
-          한 가지 더. 같은 프롬프트라도 <Term id="sampling">샘플링</Term> 때문에 실행할 때마다 출력이 달라질 수 있습니다(⑤ 로짓과 샘플링).
+          한 가지 더. 같은 프롬프트라도 <Term id="sampling">샘플링</Term> 때문에 실행할 때마다 출력이 달라질 수 있습니다(<ChapterRef id="sampling" />).
           그래서 실제 평가에서는 사례마다 여러 번 실행해 통과 비율을 보거나, 설정을 고정해 놓고 비교합니다.
           이 실습은 사례마다 사전 작성 출력 하나만 채점하므로 이 흔들림은 재생하지 않습니다.
         </p>
@@ -53,12 +54,12 @@ export function PromptEvaluationChapter() {
       <section id="prompt-eval-lab" className="section">
         <h2>실습 · 개발 세트에서 A와 B를 비교</h2>
         <p>
-          아래 실습에서 각 사례의 A/B 출력은 <b>사전 작성 예시</b>입니다. 사례별 통과 여부는 명세 저자가 미리 지정한
+          아래 실습에서 각 사례의 A/B 출력은 <b>사전 작성 예시</b>입니다. 사례별 통과 여부는 미리 정해 둔
           정답 기준으로 채점되고, 형식 사례의 JSON 구조는 브라우저에서 실제 코드로 검사합니다.
           이 두 출처는 "사전 작성 예시" / "실제 계산" 뱃지로 구분해 표시합니다.
         </p>
         <p>
-          <b>확인할 것.</b> B는 5요소를 다 채우고 "담당자를 반드시 명시"를 강제해서 정상 사례에서는 개선됩니다.
+          <b>확인할 것.</b> B는 다섯 요소를 다 채우고 "담당자를 반드시 명시"를 강제해서 정상 사례에서는 개선됩니다.
           하지만 답 없는 사례에서는 사람 이름을 지어내고, 상충 사례에서는 폐기된 문서까지 결과에 담습니다 —
           이것이 바로 <Term id="regression">회귀</Term>입니다.
         </p>
@@ -84,7 +85,7 @@ export function PromptEvaluationChapter() {
             </li>
             <li>
               <b>"검증 세트도 반복해서 봐도 된다"</b> — 검증(holdout)을 여러 번 보고 프롬프트를 조정하면
-              그 세트에 <b>과적합</b>됩니다. 검증 세트는 최종 확인 한 번용으로 남겨 두고, 새 판단이 필요하면 새 독립 세트를 만듭니다.
+              그 세트에 <b><Term id="overfitting">과적합</Term></b>됩니다. 검증 세트는 최종 확인 한 번용으로 남겨 두고, 새 판단이 필요하면 새 독립 세트를 만듭니다.
             </li>
             <li>
               <b>"통과 수가 많은 쪽이 더 나은 프롬프트다"</b> — 검증 세트 4건만 보면 B(3/4)가 A(2/4)보다 높습니다.
@@ -94,7 +95,7 @@ export function PromptEvaluationChapter() {
           </ul>
         </div>
         <p>
-          평가 세트는 프롬프트를 바꿀 때마다 다시 돌리는 기준선입니다. 다음 장에서는 프롬프트에 넣을 자료를 고르는 일을 다룹니다.
+          평가 세트는 프롬프트를 바꿀 때마다 다시 돌리는 기준선입니다. 다음 장(<ChapterRef id="context-design" />)에서는 프롬프트에 넣을 자료를 고르는 일을 다룹니다.
           답 없는 사례에서 지어내는 문제(<Term id="hallucination">환각</Term>)는 자료 선택과 근거 연결로도 줄일 수 있습니다.
         </p>
       </section>
@@ -103,7 +104,7 @@ export function PromptEvaluationChapter() {
         chapterId="prompt-evaluation"
         questions={[
           {
-            q: '"B가 A보다 dev 세트에서 형식 통과율이 높다"고 관찰했습니다. 이것만으로 B가 A보다 낫다고 결론지어도 될까요?',
+            q: '"B가 A보다 개발 세트에서 형식 통과율이 높다"고 관찰했습니다. 이것만으로 B가 A보다 낫다고 결론지어도 될까요?',
             options: [
               '된다 · 형식이 지켜졌다면 내용도 명세를 따랐다고 볼 수 있다',
               '안 된다 · 형식과 내용은 별개라, 사례 유형별 내용 통과를 따로 봐야 한다',
