@@ -38,7 +38,7 @@ record('초기 이해도 = 0%', beforePct === '0%', `현재 "${beforePct}"`)
 // scroll to quiz, answer correctly
 await page.evaluate(() => document.querySelector('.content').scrollTo({ top: 999999 }))
 await page.waitForTimeout(200)
-const answers = [1, 1, 1]
+const answers = [1, 1, 1, 1]
 for (let qi = 0; qi < answers.length; qi++) {
   // 보기 순서는 매번 섞이므로 화면 위치가 아니라 원래 인덱스(value)로 고른다.
   await page.locator(`input[type="radio"][name="memory-q${qi}"][value="${answers[qi]}"]`).check()
@@ -82,6 +82,9 @@ await page.keyboard.press('Escape')
 
 // 3) 4-memory 심화 섹션이 기본 접혀 있음 (React state 완전 리셋을 위해 reload)
 await page.goto(`${BASE}/#memory`, { waitUntil: 'networkidle' })
+// Step 1 passed this quiz, and the quiz restores its graded state in the same tab. Clear that draft
+// so this step starts from an unanswered quiz.
+await page.evaluate(() => sessionStorage.removeItem('ai-lab.quiz-draft.v1.memory'))
 await page.reload({ waitUntil: 'networkidle' })
 await page.waitForSelector('.chapter-header h1', { timeout: 5000 })
 await page.waitForTimeout(300)
@@ -97,6 +100,9 @@ record('클릭 후 심화 섹션 1개가 펼쳐짐', expandedAfter === 1)
 
 // 4) 오답 → review link 노출 및 스크롤 동작
 await page.goto(`${BASE}/#memory`, { waitUntil: 'networkidle' })
+// Step 1 passed this quiz, and the quiz restores its graded state in the same tab. Clear that draft
+// so this step starts from an unanswered quiz.
+await page.evaluate(() => sessionStorage.removeItem('ai-lab.quiz-draft.v1.memory'))
 await page.reload({ waitUntil: 'networkidle' })
 await page.waitForSelector('.chapter-header h1', { timeout: 5000 })
 await page.waitForTimeout(400)
@@ -104,7 +110,7 @@ await page.evaluate(() => document.querySelector('.content').scrollTo({ top: 999
 await page.waitForTimeout(400)
 
 // intentionally answer all wrong (correct index for every question is 1, so pick 0)
-for (let qi = 0; qi < 3; qi++) {
+for (let qi = 0; qi < 4; qi++) {
   await page.locator(`input[type="radio"][name="memory-q${qi}"][value="0"]`).check()
 }
 // wait for check button to enable

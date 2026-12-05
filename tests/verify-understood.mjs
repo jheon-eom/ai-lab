@@ -1,7 +1,7 @@
 // 퀴즈 통과 → understood 저장 + 사이드바 별표 표시 확인
 import { chromium } from 'playwright'
 
-const BASE = 'http://localhost:5173'
+const BASE = process.env.BASE ?? 'http://localhost:5173'
 const browser = await chromium.launch({ headless: true })
 const context = await browser.newContext({ viewport: { width: 1440, height: 900 } })
 const page = await context.newPage()
@@ -24,8 +24,8 @@ await page.evaluate(() => {
 })
 await page.waitForTimeout(200)
 
-// Answer all correct: q1 → 1, q2 → 1, q3 → 1 (Ch4 quiz "basic" 3문항 인덱스)
-const correctIdx = [1, 1, 1]
+// Answer all correct: every question's correct original index is 1 (Ch4 quiz, 4문항)
+const correctIdx = [1, 1, 1, 1]
 for (let qi = 0; qi < correctIdx.length; qi++) {
   const oi = correctIdx[qi]
   // 보기 순서는 매번 섞이므로 화면 위치가 아니라 원래 인덱스(value)로 고른다.

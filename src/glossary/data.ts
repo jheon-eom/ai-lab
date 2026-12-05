@@ -1173,6 +1173,20 @@ export const glossary: GlossaryTerm[] = [
 
   // ── 하드웨어 · 성능 ─────────────────────────────────────
   {
+    id: 'cache',
+    ko: '캐시',
+    en: 'cache',
+    aliases: ['캐시 메모리', 'L1 캐시', 'L2 캐시', 'L3 캐시', 'CPU 캐시'],
+    category: 'hw',
+    short: '프로세서 바로 옆에 두는 작고 빠른 메모리. 방금 쓴 데이터나 곧 쓸 데이터를 잠깐 담아 두어, 느린 메인 메모리까지 가는 횟수를 줄입니다.',
+    example: 'CPU의 L1 캐시는 수십 KB, L3 캐시는 수십 MB입니다. 수 GB인 LLM의 숫자는 통째로 들어가지 못합니다.',
+    long:
+      '빠른 저장 장치일수록 비싸고 칩 면적을 많이 차지해서 크게 만들 수 없습니다. 그래서 작고 빠른 캐시를 여러 층(L1, L2, L3)으로 두고, 자주 쓰는 데이터를 위층에 둡니다.\n' +
+      '「KV 캐시」는 LLM이 앞 단어들의 정보를 적어 두는 데이터의 이름으로, 여기서 말하는 하드웨어 캐시와는 다른 것입니다. KV 캐시는 보통 HBM에 있습니다.',
+    related: ['hbm', 'bandwidth', 'latency', 'kv-cache'],
+    learnIn: [{ chapterId: 'memory', anchor: 'memory-pyramid', label: '메모리 계층 · 피라미드' }],
+  },
+  {
     id: 'transistor',
     ko: '트랜지스터',
     en: 'transistor',
@@ -1578,7 +1592,9 @@ export const chapterContext: Record<string, string> = {
   'memory:kv-cache':
     '컨텍스트가 길수록 KV 캐시가 커져서 가중치와 함께 HBM 대역폭 병목의 주범이 됩니다.',
   'memory:bandwidth':
-    'decode 한 스텝의 이론 하한은 "다시 읽어야 하는 바이트 ÷ HBM 대역폭"으로 근사할 수 있습니다.',
+    '이 장에서는 단어(토큰) 하나의 최소 시간을 "다시 읽어야 하는 바이트 ÷ HBM 대역폭"으로 어림합니다. 8B 모델·H100이면 약 4.8 ms입니다.',
+  'memory:cache':
+    '이 장에서는 캐시가 왜 작을 수밖에 없는지, 그래서 수 GB인 LLM의 숫자가 통째로 들어가지 못한다는 점을 다룹니다.',
   'memory:decode':
     'decode 스텝에서는 매번 모델 전체 가중치를 스트리밍해야 해서 대역폭에 걸립니다.',
   'memory:parameter':

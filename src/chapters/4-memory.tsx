@@ -10,21 +10,34 @@ import { Term } from '../components/Term'
 type Layer = {
   name: string
   latencyNs: number
+  /** Shown instead of the number when the latency is only known as a range. */
+  latencyLabel?: string
   bandwidth: string
   size: string
   color: string
   note: string
 }
 
+// CPU computer only, so every column gets faster and smaller going up. GPU memory (HBM) is a
+// different machine's main memory and is drawn separately below, not slotted into this order.
 const layers: Layer[] = [
-  { name: '레지스터', latencyNs: 0.3, bandwidth: '수 TB/s', size: '수 KB', color: '#00ffb0', note: 'ALU 옆에 붙어있음. 한 클럭에 접근.' },
-  { name: 'L1 캐시', latencyNs: 1, bandwidth: '~1 TB/s', size: '32~128 KB', color: '#00ffb0', note: '코어 전용. 가장 뜨거운 데이터가 여기 산다.' },
-  { name: 'L2 캐시', latencyNs: 4, bandwidth: '~500 GB/s', size: '수 MB', color: '#b8b2fc', note: '코어별 or 클러스터 공유.' },
-  { name: 'L3 캐시', latencyNs: 15, bandwidth: '~200 GB/s', size: '수십 MB', color: '#bbaffd', note: 'CPU에서는 공유 캐시. GPU는 L2까지가 보통.' },
-  { name: 'HBM / VRAM', latencyNs: 100, bandwidth: '수 TB/s (H100 3.35 · H200 4.8)', size: '80 GB~ (세대마다 증가)', color: '#f2af55', note: 'GPU에 붙은 대형 메모리. 여기서 모델을 스트리밍한다.' },
-  { name: 'DRAM (호스트)', latencyNs: 100, bandwidth: '~100 GB/s', size: '수백 GB', color: '#fda581', note: '메인 메모리. PCIe로 GPU와 오간다.' },
-  { name: 'SSD', latencyNs: 100_000, bandwidth: '~7 GB/s', size: 'TB급', color: '#ff9fa9', note: '체크포인트, 모델 로딩. 추론 중엔 안 건드림.' },
+  { name: '레지스터', latencyNs: 0.3, bandwidth: '수 TB/s', size: '수 KB', color: '#00ffb0', note: '계산 회로 바로 옆. 지금 계산하는 숫자 몇 개만 둡니다.' },
+  { name: 'L1 캐시', latencyNs: 1, bandwidth: '~1 TB/s', size: '32~128 KB', color: '#00ffb0', note: '코어마다 하나씩. 방금 쓴 숫자를 곧바로 다시 쓰려고 둡니다.' },
+  { name: 'L2 캐시', latencyNs: 4, bandwidth: '~500 GB/s', size: '수 MB', color: '#b8b2fc', note: '코어마다 하나씩이거나, 코어 몇 개가 함께 씁니다.' },
+  { name: 'L3 캐시', latencyNs: 15, bandwidth: '~200 GB/s', size: '수십 MB', color: '#bbaffd', note: '모든 코어가 함께 쓰는 가장 큰 캐시입니다.' },
+  { name: 'DRAM (메인 메모리)', latencyNs: 100, bandwidth: '~100 GB/s', size: '수십~수백 GB', color: '#fda581', note: '흔히 말하는 컴퓨터 메모리(RAM). 실행 중인 프로그램과 데이터가 여기 있습니다.' },
+  { name: 'SSD', latencyNs: 100_000, bandwidth: '~7 GB/s', size: 'TB급', color: '#ff9fa9', note: '전원을 꺼도 남는 저장 장치. 모델 파일은 여기서 메모리로 한 번 올려 둡니다.' },
 ]
+
+const gpuMainMemory: Layer = {
+  name: 'HBM (GPU 메인 메모리)',
+  latencyNs: 300,
+  latencyLabel: '수백 ns',
+  bandwidth: '3.35 TB/s (H100)',
+  size: '80 GB (H100)',
+  color: '#f2af55',
+  note: 'GPU 칩 바로 옆에 쌓아 올린 메모리. 모델 숫자 전체가 여기 올라가고, GPU는 계산할 때마다 여기서 읽어 옵니다.',
+}
 
 export function MemoryChapter() {
   return (
@@ -32,60 +45,98 @@ export function MemoryChapter() {
       <ChapterHeader
         eyebrow="04 · 하드웨어"
         title="메모리 계층: 데이터가 있어야 계산이 있다"
-        lead="GPU가 아무리 빨라도 데이터가 도착 못하면 놉니다. 이 챕터는 '메모리는 왜 계층으로 되어 있는가 · 왜 큰 모델은 캐시에 안 담기는가'까지가 기본이고, 뒤쪽 심화는 뉴런/어텐션을 배운 뒤 다시 오면 자연스럽게 이어집니다."
+        lead="GPU가 아무리 빨라도 계산할 숫자가 도착하지 않으면 기다려야 합니다. 숫자는 어디에 보관되고, 얼마나 빨리 계산 회로까지 올까요? 메모리의 층을 따라 내려가며, LLM이 답을 만드는 속도를 정하는 진짜 한계가 어디 있는지 봅니다."
       />
 
       <LabShortcut anchor="memory-pyramid" label="직접 살펴보기" />
 
       <LearningObjectives items={[
-        '레지스터→L1→L2→HBM→DRAM→SSD 순서와 각 층의 대략적 지연·대역폭·용량 감각을 갖는다.',
+        '레지스터→캐시(L1·L2·L3)→메인 메모리(DRAM)→SSD 순서와 각 층의 대략적인 지연·대역폭·용량 감각을 갖고, GPU에서는 HBM이 메인 메모리 자리에 있다는 것을 안다.',
         '왜 위로 갈수록 빠르고 작아지고, 아래로 갈수록 크고 느려지는지 한 문장으로 설명한다.',
-        '수 GB 크기의 모델 가중치가 왜 캐시(수십 MB)에 통째로 담기지 않는지 이해한다.',
-        '(심화) LLM 추론이 계산이 아니라 메모리 대역폭에 걸리는 상황을 뉴런·어텐션 챕터 후에 다시 볼 수 있다.',
+        '수 GB 크기의 모델 숫자가 왜 캐시(수십 MB)에 통째로 담기지 않는지 이해한다.',
+        '단어(토큰) 하나를 만들 때마다 모델 전체를 메모리에서 읽어야 해서, 계산 속도가 아니라 대역폭이 속도의 한계가 되는 경우를 계산으로 설명한다.',
       ]} />
 
-      <ChapterTerms ids={['weight', 'bandwidth', 'latency', 'hbm', 'activation', 'kv-cache', 'decode']} />
+      <ChapterTerms ids={['bandwidth', 'cache', 'latency', 'hbm', 'kv-cache']} />
 
       <section id="memory-pyramid" className="section">
         <h2>1) 피라미드: 빠르면 작고, 크면 느리다</h2>
         <p>
-          컴퓨터의 메모리는 <b>딱 하나</b>가 아니라, 아주 빠르지만 작은 것부터 아주 크지만 느린 것까지 여러 층이 쌓여 있어요.
-          위쪽은 프로세서 코어에 붙어있는 <b>레지스터·캐시</b>, 아래쪽은 우리가 흔히 아는 <b>DRAM·SSD</b>입니다.
-          트레이드오프는 한 문장으로 정리됩니다 — <b>빠른 저장소는 비싸서 크게 못 만든다</b>.
+          컴퓨터의 메모리는 <b>딱 하나</b>가 아니라, 아주 빠르지만 작은 것부터 아주 크지만 느린 것까지 여러 층이 쌓여 있습니다.
+          위쪽은 프로세서 코어에 붙어 있는 <b>레지스터·<Term id="cache">캐시</Term></b>, 아래쪽은 우리가 흔히 아는{' '}
+          <b>메모리(DRAM)·SSD</b>입니다. 이렇게 나눈 이유는 한 문장으로 정리됩니다. <b>빠른 저장소는 비싸서 크게 못 만듭니다.</b>
         </p>
         <div className="card padded">
           {layers.map((l, i) => (
             <MemoryBar key={l.name} l={l} i={i} />
           ))}
           <div className="mono mute" style={{ fontSize: 11, marginTop: 6 }}>
-            막대 폭은 용량 순서를 나타낸 개념도입니다(비례 아님). 위로 갈수록 좁고 빠르고, 아래로 갈수록 넓고 느립니다.
-            CPU 쪽 계층(레지스터~L3·호스트 DRAM)과 GPU 쪽 메모리(HBM)를 한 줄에 세워 둔 그림이에요.
+            위 여섯 줄은 CPU 컴퓨터 기준입니다. 막대 폭은 용량 순서를 나타낸 개념도입니다(비례 아님). 막대 안의 숫자는
+            지연시간 · 대역폭입니다.
+          </div>
+          <div className="mono dim" style={{ fontSize: 11, margin: '18px 0 0' }}>GPU 쪽 · 메인 메모리 자리</div>
+          <MemoryBar l={gpuMainMemory} i={4} />
+          <div className="mono mute" style={{ fontSize: 11, marginTop: 6 }}>
+            GPU에서는 HBM이 메인 메모리 자리에 있습니다. CPU의 메인 메모리(~100 GB/s)보다 30배 넘게 빠르게 숫자를 보냅니다.
           </div>
         </div>
         <div className="callout">
-          <b>왜 GPU에는 HBM이 붙어 있나?</b> LLM은 매 계산마다 어마어마한 양의 숫자(=<Term id="weight">가중치</Term>)를 읽어야 합니다.
-          일반 DRAM(~100 GB/s)으로는 계산 유닛이 놀아버려요. 그래서 GPU 다이(die) 옆에 <b>초고대역폭 메모리(<Term id="hbm">HBM</Term>)</b>를
-          바로 붙여, 초당 수 TB로 숫자를 퍼올려 넣습니다 — 이 초당 처리량을 <Term id="bandwidth">대역폭</Term>이라 부릅니다.
-          HBM도 DRAM의 한 종류입니다. 칩을 수직으로 쌓고 GPU와 잇는 통로를 아주 넓게 내어 대역폭을 키운 것이에요.
+          <b>왜 GPU에는 HBM이 붙어 있나?</b> LLM은 계산할 때마다 어마어마한 양의 숫자(=<Term id="weight">가중치</Term>)를 읽어야 합니다.
+          일반 메모리(~100 GB/s)로는 계산 회로가 숫자를 기다리느라 대부분의 시간을 쉬게 됩니다. 그래서 GPU 칩 바로 옆에{' '}
+          <b>초고대역폭 메모리(<Term id="hbm">HBM</Term>)</b>를 붙여, 초당 수 TB로 숫자를 보냅니다. 이 초당 전송량을{' '}
+          <Term id="bandwidth">대역폭</Term>이라 부릅니다. HBM도 DRAM의 한 종류입니다. 메모리 칩을 수직으로 쌓고 GPU와 잇는
+          통로를 아주 넓게 내어 대역폭을 키운 것입니다.
         </div>
       </section>
 
       <section id="memory-scale" className="section">
         <h2>2) 왜 큰 모델은 캐시에 안 들어가는가</h2>
         <p>
-          여기서 처음으로 <b>"모델의 크기"</b>가 이야기에 등장합니다. 지금은 <Term id="weight">가중치</Term>가 무엇인지 정확히 몰라도 좋아요 —
-          <b>모델이 담고 있는 숫자들의 총합</b>이라고만 생각하면 됩니다. 뉴런 챕터에서 곧 자세히 배웁니다.
+          여기서 처음으로 <b>"모델의 크기"</b>가 이야기에 등장합니다. 지금은 <Term id="weight">가중치</Term>가 무엇인지 정확히
+          몰라도 좋습니다. <b>모델이 담고 있는 숫자들의 총합</b>이라고만 생각하면 됩니다. 뉴런 장에서 곧 자세히 배웁니다.
         </p>
         <p>
-          위 피라미드에서 캐시(L1/L2)는 최대 <b>수십 MB</b> 수준입니다. 그런데 요즘 오픈 LLM 하나의 크기는 <b>수 GB에서 수백 GB</b>예요.
-          <b>모델 전체는커녕 한 층의 숫자도 캐시에 안 들어갑니다.</b>
-          그래서 GPU는 매번 필요한 조각만 HBM에서 <b>스트리밍</b>해서 계산 유닛에 흘려보내고, 다 쓰면 버리고 다음 조각을 또 읽어옵니다.
+          위 피라미드에서 캐시는 크게 잡아도 <b>수십 MB</b> 수준입니다. 그런데 요즘 공개 LLM 하나의 크기는 <b>수 GB에서 수백 GB</b>입니다.
+          <b> 모델 전체는커녕 한 층의 숫자도 캐시에 안 들어갑니다.</b> 그래서 GPU는 필요한 조각만 HBM에서 차례로 읽어 와
+          계산 회로에 흘려보내고, 다 쓰면 버리고 다음 조각을 또 읽어 옵니다.
         </p>
         <div className="callout">
           <b>먼저 예측해 보세요.</b> 16 GB짜리 모델의 한 층(약 500 MB)은 50 MB짜리 GPU L2 캐시에 통째로 들어갈까요?
           아래 막대에서 두 줄의 값을 비교해 확인해 보세요.
         </div>
         <CacheVsWeightsVisual />
+      </section>
+
+      <section id="memory-per-token" className="section">
+        <h2>3) 단어 하나에 모델 전체를 한 번 읽는다</h2>
+        <p>
+          LLM은 답을 단어 하나(정확히는 토큰 하나)씩 만듭니다. 그리고 단어 하나를 만들 때마다 모델의 숫자를{' '}
+          <b>처음부터 끝까지 한 번씩</b> 다 씁니다. 위에서 봤듯 이 숫자들은 캐시에 남아 있을 수 없으니, 단어마다 HBM에서{' '}
+          <b>모델 전체를 다시 읽어 옵니다.</b> 그러면 계산이 아무리 빨라도 넘을 수 없는 한계가 생깁니다.
+        </p>
+        <div className="callout">
+          <b>먼저 예측해 보세요.</b> 아래 계산에서 GPU의 계산 회로를 두 배로 늘리면, 단어 하나에 걸리는 최소 시간은 어떻게 될까요?
+        </div>
+        <pre>{`단어 하나의 최소 시간 ≈ 읽어야 할 숫자의 양 ÷ 메모리 대역폭
+                     ≈ 16 GB (8B 모델, 16비트) ÷ 3.35 TB/s (H100)
+                     ≈ 4.8 ms   → 1초에 많아야 약 200단어(토큰)`}</pre>
+        <p>
+          이 식에는 계산 속도가 들어 있지 않습니다. 계산 회로를 두 배로 늘려도 숫자가 도착하는 속도가 그대로면 이 한계도
+          그대로입니다. 그래서 LLM이 답을 만드는 속도는 계산보다 <b>메모리 <Term id="bandwidth">대역폭</Term></b>에 더 자주
+          묶입니다. 이것은 한 사람의 질문에 단어를 하나씩 만드는 상황 기준이고, 여러 질문을 묶어 처리하면 한 번 읽은 숫자를
+          함께 쓸 수 있습니다. 자세한 계산은 아래 심화에 있습니다.
+        </p>
+        <p>
+          대화가 길어지면 읽을 것이 하나 더 늘어납니다. 모델은 앞에서 나온 단어들의 정보를 메모리에 적어 두고(
+          <Term id="kv-cache">KV 캐시</Term>), 새 단어를 만들 때마다 그것도 함께 읽습니다. Llama 3 8B 기준으로 대화가
+          4천 토큰이면 약 0.5 GB지만, 13만 토큰이면 약 16 GB로 <b>모델 크기만큼</b> 커집니다. 대화가 길수록 답이 느려지고
+          메모리를 더 쓰는 이유입니다. (이름에 「캐시」가 들어가지만 위의 하드웨어 캐시와는 다른 것으로, 보통 HBM에
+          있습니다.)
+        </p>
+        <div className="callout">
+          <b>정리</b>: GPU가 빨라지려면 계산 회로만이 아니라 <b>숫자를 가져오는 길</b>도 넓어야 합니다. 그래서 GPU 세대가
+          바뀔 때마다 HBM 대역폭도 함께 커집니다(H100 3.35 TB/s → B200 8 TB/s).
+        </div>
       </section>
 
       <Quiz
@@ -95,19 +146,19 @@ export function MemoryChapter() {
             q: '메모리 계층에서 "위로 갈수록 어떤 특성"인가?',
             options: ['빠르고 크고 비싸다', '빠르고 작고 비싸다', '느리고 크고 싸다', '빠르고 크고 싸다'],
             answer: 1,
-            explain: '위쪽(레지스터·캐시)은 코어에 붙어 지연이 짧고 대역폭이 크지만, 실리콘 면적을 많이 먹어 용량은 작아요.',
+            explain: '위쪽(레지스터·캐시)은 코어에 붙어 지연이 짧고 대역폭이 크지만, 칩 면적을 많이 차지해 용량은 작습니다.',
             review: { label: '피라미드', href: 'memory-pyramid' },
           },
           {
             q: 'GPU에 HBM이 붙어 있는 주된 이유는?',
             options: [
               '같은 용량이면 일반 DRAM보다 값이 싸기 때문에',
-              '계산 유닛이 놀지 않게 초당 수 TB의 숫자를 대기 위해',
+              '계산 회로가 놀지 않게 초당 수 TB의 숫자를 대기 위해',
               'SSD보다 용량이 커서 모델을 오래 보관하기 좋아서',
               'CPU가 PCIe 없이 가중치를 바로 읽게 하기 위해',
             ],
             answer: 1,
-            explain: 'GPU의 연산 처리량이 워낙 커서, 일반 DRAM 대역폭(~100 GB/s)으로는 데이터를 대주지 못해요. HBM은 GPU 다이 옆에 붙어 초당 수 TB로 공급합니다. 값은 오히려 비싸고, 용량은 SSD보다 훨씬 작습니다.',
+            explain: 'GPU의 계산 처리량이 워낙 커서, 일반 메모리 대역폭(~100 GB/s)으로는 숫자를 대주지 못합니다. HBM은 GPU 칩 바로 옆에 붙어 초당 수 TB로 공급합니다. 값은 오히려 비싸고, 용량은 SSD보다 훨씬 작습니다.',
             review: { label: '피라미드', href: 'memory-pyramid' },
           },
           {
@@ -119,11 +170,27 @@ export function MemoryChapter() {
               '불가능하다 — 캐시는 가중치가 아니라 명령어만 담을 수 있다',
             ],
             answer: 1,
-            explain: 'L2가 수십 MB 수준이라 16 GB는 통째로 못 담아요(50 MB 기준 약 320배 차이). 한 층(약 500 MB)도 넘칩니다. 대신 "지금 곱하고 있는 작은 조각"만 잠깐 캐시에 머무를 수 있습니다.',
-            review: { label: '캐시 vs 가중치 시각화', href: 'memory-scale' },
+            explain: 'L2가 수십 MB 수준이라 16 GB는 통째로 못 담습니다(50 MB 기준 약 320배 차이). 한 층(약 500 MB)도 넘칩니다. 대신 "지금 곱하고 있는 작은 조각"만 잠깐 캐시에 머무를 수 있습니다.',
+            review: { label: '왜 큰 모델은 캐시에 안 들어가는가', href: 'memory-scale' },
+          },
+          {
+            q: 'H100(HBM 3.35 TB/s)에서 16 GB 모델이 한 사람의 질문에 단어를 하나씩 만들 때, 계산 회로만 두 배로 늘리면 단어 하나의 최소 시간은?',
+            options: [
+              '약 절반(2.4 ms)으로 준다',
+              '거의 그대로(약 4.8 ms)다 — 모델 전체를 읽는 시간이 한계라서',
+              '두 배(9.6 ms)로 늘어난다',
+              '0에 가까워진다 — 계산이 빨라지면 다시 읽을 필요가 없어서',
+            ],
+            answer: 1,
+            explain: '단어 하나마다 모델 숫자 16 GB를 HBM에서 읽어야 하고, 3.35 TB/s로는 약 4.8 ms가 걸립니다. 이 시간은 계산 속도와 상관없어서, 계산을 두 배로 빠르게 해도 한계는 그대로입니다. 줄이려면 대역폭을 늘리거나 읽을 양을 줄여야 합니다(정밀도 장의 양자화).',
+            review: { label: '단어 하나에 모델 전체를 한 번 읽는다', href: 'memory-per-token' },
           },
         ]}
       />
+
+      <p className="dim" style={{ fontSize: 13, marginTop: 32 }}>
+        아래 심화 네 개는 뉴런·어텐션·트랜스포머 장을 읽은 뒤 다시 와도 됩니다. 이 장을 마치는 데 꼭 필요하지는 않습니다.
+      </p>
 
       <AdvancedSection
         id="memory-contents"
@@ -153,7 +220,7 @@ export function MemoryChapter() {
           <p>
             트랜스포머는 여러 층(예: 32~80층)이 순서대로 계산됩니다. 각 층의 가중치가 이미 캐시에 안 들어간다고 위에서 봤죠?
             그래서 <Term id="decode">Decode</Term> 스텝에서 <b>토큰 하나</b>를 만드는 데도 각 층의 가중치를 HBM → 캐시 → 레지스터로 <b>다시</b> 흘려보내야 합니다.
-            아래 시각화의 "▶ next layer" 버튼을 눌러 보세요.
+            아래 시각화의 "▶ 다음 층" 버튼을 눌러 보세요.
           </p>
           <WeightStreamingFlow />
         </section>
@@ -423,14 +490,14 @@ function WeightStreamingFlow() {
           <div style={{ fontSize: 15, fontWeight: 600 }}>한 토큰을 만들기 위한 가중치 스트리밍</div>
           <div className="dim" style={{ fontSize: 13 }}>
             Llama 3 8B, 32개 층. 층마다 <b>~500 MB의 가중치</b>를 HBM에서 읽어 텐서 코어로 흘려보냅니다.
-            한 토큰당 <b>총 16 GB 가까이</b>가 HBM → 캐시 → 레지스터를 관통해 흐르고, 곧바로 <b>버려집니다</b> (다음 토큰에서 또 읽어야 함).
+            한 토큰당 <b>총 16 GB 가까이</b>가 HBM → 캐시 → 레지스터를 거쳐 흐르고, 곧바로 <b>버려집니다</b> (다음 토큰에서 또 읽어야 함).
             입력 임베딩 표처럼 한 줄만 읽는 부분이 있어 실제로 읽는 양은 이보다 조금 적습니다.
           </div>
         </div>
         <div className="hstack">
-          <button onClick={() => setTick((t) => Math.max(0, t - 1))}>◀</button>
-          <button className="primary" onClick={() => setTick((t) => (t + 1) % totalLayers)}>▶ next layer</button>
-          <button onClick={() => setTick(0)}>reset</button>
+          <button aria-label="이전 층" onClick={() => setTick((t) => Math.max(0, t - 1))}>◀</button>
+          <button className="primary" onClick={() => setTick((t) => (t + 1) % totalLayers)}>▶ 다음 층</button>
+          <button onClick={() => setTick(0)}>처음으로</button>
         </div>
       </div>
 
@@ -447,7 +514,7 @@ function WeightStreamingFlow() {
           <text x={120} y={30} textAnchor="middle" fill="#f2af55" fontSize="12" fontFamily="ui-monospace">HBM · 80 GB</text>
   
           {/* 32 layer weight blocks */}
-          <text x={120} y={58} textAnchor="middle" fill="#b0b8bd" fontSize="10" fontFamily="ui-monospace">Layer 0 ... 31 weights (16 GB)</text>
+          <text x={120} y={58} textAnchor="middle" fill="#b0b8bd" fontSize="10" fontFamily="ui-monospace">0~31층 가중치 (16 GB)</text>
           {Array.from({ length: totalLayers }, (_, i) => {
             const col = i % 8
             const row = Math.floor(i / 8)
@@ -471,21 +538,21 @@ function WeightStreamingFlow() {
   
           {/* KV cache below in HBM */}
           <rect x={30} y={170} width={180} height={38} rx={4} fill="#b8b2fc22" stroke="#b8b2fc77" />
-          <text x={120} y={186} textAnchor="middle" fill="#bbaffd" fontSize="10" fontFamily="ui-monospace">KV cache</text>
-          <text x={120} y={200} textAnchor="middle" fill="#b0b8bd" fontSize="9" fontFamily="ui-monospace">(read every step too)</text>
+          <text x={120} y={186} textAnchor="middle" fill="#bbaffd" fontSize="10" fontFamily="ui-monospace">KV 캐시</text>
+          <text x={120} y={200} textAnchor="middle" fill="#b0b8bd" fontSize="9" fontFamily="ui-monospace">(매 단계 함께 읽음)</text>
   
           {/* arrow to L2/L1 */}
           <line x1={230} y1={130} x2={310} y2={130} stroke="#00ffb0" strokeWidth={2} markerEnd="url(#ma)" strokeDasharray="4 4">
             <animate attributeName="stroke-dashoffset" from="0" to="16" dur="1s" repeatCount="indefinite" />
           </line>
-          <text x={270} y={122} textAnchor="middle" fill="#00ffb0" fontSize="10" fontFamily="ui-monospace">stream tile</text>
+          <text x={270} y={122} textAnchor="middle" fill="#00ffb0" fontSize="10" fontFamily="ui-monospace">조각씩 전송</text>
   
           {/* L2/L1 cache */}
           <rect x={320} y={90} width={140} height={80} rx={10} fill="#040907" stroke="#b8b2fc" strokeWidth={1.5} />
-          <text x={390} y={82} textAnchor="middle" fill="#bbaffd" fontSize="12" fontFamily="ui-monospace">L2/L1 · few MB</text>
+          <text x={390} y={82} textAnchor="middle" fill="#bbaffd" fontSize="12" fontFamily="ui-monospace">L2/L1 캐시 · 수 MB</text>
           <rect x={340} y={110} width={100} height={40} rx={4} fill="#00ffb022" stroke="#00ffb0" />
           <text x={390} y={128} textAnchor="middle" fill="#00ffb0" fontSize="10" fontFamily="ui-monospace">
-            W tile (L{currentLayer})
+            가중치 조각 (L{currentLayer})
           </text>
           <text x={390} y={142} textAnchor="middle" fill="#b0b8bd" fontSize="9" fontFamily="ui-monospace">
             128×128 · ~32 KB
@@ -493,14 +560,14 @@ function WeightStreamingFlow() {
   
           {/* arrow to Tensor Core */}
           <line x1={470} y1={130} x2={550} y2={130} stroke="#00ffb0" strokeWidth={2} markerEnd="url(#ma)" />
-          <text x={510} y={122} textAnchor="middle" fill="#00ffb0" fontSize="10" fontFamily="ui-monospace">MMA</text>
+          <text x={510} y={122} textAnchor="middle" fill="#00ffb0" fontSize="10" fontFamily="ui-monospace">행렬 곱</text>
   
           {/* Tensor Core */}
           <rect x={560} y={90} width={140} height={80} rx={10} fill="#050a08" stroke="#00ffb0" strokeWidth={1.5} />
-          <text x={630} y={82} textAnchor="middle" fill="#00ffb0" fontSize="12" fontFamily="ui-monospace">Tensor Core</text>
+          <text x={630} y={82} textAnchor="middle" fill="#00ffb0" fontSize="12" fontFamily="ui-monospace">텐서 코어</text>
           <text x={630} y={128} textAnchor="middle" fill="#00ffb0" fontSize="18" fontWeight="700">× 곱셈</text>
           <text x={630} y={148} textAnchor="middle" fill="#b0b8bd" fontSize="9" fontFamily="ui-monospace">
-            결과만 남기고 W 폐기
+            결과만 남기고 조각은 버림
           </text>
   
           {/* status */}
@@ -921,7 +988,8 @@ function RooflinePlot() {
 function MemoryBar({ l, i }: { l: Layer; i: number }) {
   // 피라미드: 위(빠르고 작은 층)가 좁고 아래(느리고 큰 층)가 넓다
   const widthPct = Math.min(100, 45 + i * 9)
-  const latency = l.latencyNs < 1 ? '<1 ns' : l.latencyNs < 1000 ? `${l.latencyNs} ns` : `${Math.round(l.latencyNs / 1000)} μs`
+  const latency =
+    l.latencyLabel ?? (l.latencyNs < 1 ? '<1 ns' : l.latencyNs < 1000 ? `${l.latencyNs} ns` : `${Math.round(l.latencyNs / 1000)} μs`)
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '10px 0' }}>
       <div style={{ width: 130, fontSize: 14 }}>
