@@ -844,6 +844,7 @@ export const glossary: GlossaryTerm[] = [
     learnIn: [
       { chapterId: 'training', anchor: 'training-generalization', label: '학습과 역전파 · 심화: 일반화와 과적합' },
       'prompt-evaluation',
+      'model-adaptation',
     ],
   },
   {
