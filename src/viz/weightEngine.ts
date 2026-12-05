@@ -3,7 +3,8 @@ type InputPreset = { id: string; label: string; x: [number, number] }
 export const INPUTS: InputPreset[] = [
   { id: 'cat', label: '"고양이가"', x: [0.9, 0.1] },
   { id: 'runner', label: '"선수가"', x: [0.1, 0.9] },
-  { id: 'baby', label: '"아기가"', x: [0.5, 0.4] },
+  // A subject that can plausibly sleep, run or eat, so the near-even split reads naturally.
+  { id: 'puppy', label: '"강아지가"', x: [0.5, 0.4] },
 ]
 
 export const VOCAB = ['잤어요', '달렸어요', '먹었어요']

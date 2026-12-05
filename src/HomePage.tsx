@@ -21,7 +21,7 @@ function insight(probs: number[], topIdx: number) {
   const [first, second] = [...probs].sort((a, b) => b - a)
   const top = `“${VOCAB[topIdx]}” ${pct(probs[topIdx])}`
   if (first - second < 0.1) {
-    return `${probs.map(pct).join(' · ')}로 비슷해요. 문맥이 주는 단서가 약하면 확률이 고르게 퍼져요.`
+    return `${probs.map(pct).join(' · ')}로 비슷해요. 어느 답이든 그럴듯한 문맥이면 확률이 고르게 퍼져요.`
   }
   if (topIdx !== results[0].topIdx) {
     return `입력만 바꿨는데 1등이 ${top}로 바뀌었어요. 계산 방식은 그대로고, 문맥이 결과를 바꿔요.`

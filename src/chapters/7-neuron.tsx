@@ -28,7 +28,7 @@ export function NeuronChapter() {
         '메모리 계층 장의 "가중치"와 이 장의 W가 같은 대상임을 안다.',
       ]} />
 
-      <ChapterTerms ids={['neuron', 'weight', 'bias', 'activation-fn', 'activation', 'training', 'inference', 'vector']} />
+      <ChapterTerms ids={['neuron', 'weight', 'bias', 'activation-fn', 'activation']} />
 
       <section id="neuron-what" className="section">
         <h2>뉴런 하나가 하는 일</h2>
@@ -84,10 +84,13 @@ export function NeuronChapter() {
           <b>먼저 예측해 보세요.</b> 가중치는 그대로 두고 입력만 "고양이가"에서 "선수가"로 바꾸면, 1위 후보는 그대로일까요, 바뀔까요?
         </div>
         <WeightLab />
-        <p className="dim" style={{ fontSize: 13, marginTop: 12 }}>
-          <b>예측의 답.</b> 1위가 "잤어요"(약 60%)에서 "달렸어요"(약 65%)로 바뀝니다 — 가중치 숫자는 하나도 달라지지 않았는데도요.
-          입력이 바뀌면 활성값이 새로 계산되고, 그 결과로 확률이 달라집니다.
-        </p>
+        <details className="dim" style={{ fontSize: 13, marginTop: 12 }}>
+          <summary style={{ cursor: 'pointer' }}>예측의 답 보기</summary>
+          <p style={{ margin: '8px 0 0' }}>
+            1위가 "잤어요"(약 60%)에서 "달렸어요"(약 65%)로 바뀝니다. 가중치 숫자는 하나도 달라지지 않았는데도요.
+            입력이 바뀌면 활성값이 새로 계산되고, 그 결과로 확률이 달라집니다.
+          </p>
+        </details>
       </section>
 
       <section id="neuron-nonlinear" className="section">
@@ -234,11 +237,23 @@ h2 = W2 @ h1 + b2    # 축소 (k·in → in)`}</pre>
   )
 }
 
+type Act = 'ReLU' | 'GELU' | 'SiLU' | 'sigmoid' | 'tanh'
+
+const ACT_INFO: Record<Act, string> = {
+  ReLU: 'ReLU: 음수면 0, 양수면 그대로. 가장 단순한 활성화 함수입니다.',
+  GELU: 'GELU: ReLU를 부드럽게 만든 함수입니다. 작은 음수를 0에 가깝게 조금 남깁니다. LLM에서 많이 씁니다.',
+  SiLU: 'SiLU: GELU와 비슷하게 부드럽게 꺾입니다. Llama 같은 최근 LLM이 씁니다.',
+  sigmoid: 'sigmoid: 어떤 값이든 0과 1 사이로 눌러 줍니다.',
+  tanh: 'tanh: 어떤 값이든 −1과 1 사이로 눌러 줍니다.',
+}
+
 function NeuronDemo() {
   const [x, setX] = useState([0.5, -0.3, 0.8])
-  const [w, setW] = useState([0.8, 0.4, -0.6])
+  // z starts positive (0.22), so ReLU visibly passes it through; w3 stays negative to show a negative weight.
+  const [w, setW] = useState([0.8, 0.4, -0.2])
   const [b, setB] = useState(0.1)
-  const [act, setAct] = useState<'ReLU' | 'GELU' | 'SiLU' | 'sigmoid' | 'tanh'>('GELU')
+  // Starts on ReLU because the text above explains ReLU ("negative → 0, positive unchanged").
+  const [act, setAct] = useState<Act>('ReLU')
 
   const z = x[0] * w[0] + x[1] * w[1] + x[2] * w[2] + b
   const y = applyAct(act, z)
@@ -285,12 +300,15 @@ function NeuronDemo() {
             </div>
             <div className="accent" style={{ fontSize: 16 }}>z = {z.toFixed(4)}</div>
             <div style={{ marginTop: 12 }}>
-              <span className="dim">activation: </span>
+              <span className="dim">활성화 함수: </span>
               {(['ReLU', 'GELU', 'SiLU', 'sigmoid', 'tanh'] as const).map((a) => (
-                <button key={a} className={act === a ? 'primary' : ''} onClick={() => setAct(a)} style={{ marginRight: 6 }}>
+                <button key={a} className={act === a ? 'primary' : ''} aria-pressed={act === a} onClick={() => setAct(a)} style={{ marginRight: 6 }}>
                   {a}
                 </button>
               ))}
+            </div>
+            <div className="dim" aria-live="polite" style={{ fontSize: 13, marginTop: 6, fontFamily: 'inherit' }}>
+              {ACT_INFO[act]}
             </div>
             <div className="accent" style={{ fontSize: 18, marginTop: 10 }}>
               y = σ(z) = {y.toFixed(4)}
@@ -409,15 +427,15 @@ function NetworkDiagram() {
       </svg>
 
       <div className="hstack" style={{ marginTop: 8 }}>
-        <span className="chip" style={{ color: '#b8b2fc', borderColor: '#b8b2fc55' }}>input x</span>
-        <span className="chip" style={{ color: '#00ffb0', borderColor: '#00ffb055' }}>hidden h</span>
-        <span className="chip" style={{ color: '#f2af55', borderColor: '#f2af5555' }}>output y</span>
+        <span className="chip" style={{ color: '#b8b2fc', borderColor: '#b8b2fc55' }}>입력 x</span>
+        <span className="chip" style={{ color: '#00ffb0', borderColor: '#00ffb055' }}>은닉 h</span>
+        <span className="chip" style={{ color: '#f2af55', borderColor: '#f2af5555' }}>출력 y</span>
       </div>
 
       <div className="mono dim" style={{ fontSize: 12, marginTop: 14 }}>
-        <div>h1 = σ(<span style={{ color: '#00ffb0' }}>W1</span> · x + b1)  · W1 shape [6 × 4]</div>
-        <div>h2 = σ(<span style={{ color: '#00ffb0' }}>W2</span> · h1 + b2) · W2 shape [6 × 6]</div>
-        <div>y  =   <span style={{ color: '#00ffb0' }}>W3</span> · h2 + b3   · W3 shape [3 × 6]</div>
+        <div>h1 = σ(<span style={{ color: '#00ffb0' }}>W1</span> · x + b1)  · W1 크기 [6 × 4]</div>
+        <div>h2 = σ(<span style={{ color: '#00ffb0' }}>W2</span> · h1 + b2) · W2 크기 [6 × 6]</div>
+        <div>y  =   <span style={{ color: '#00ffb0' }}>W3</span> · h2 + b3   · W3 크기 [3 × 6]</div>
         <div style={{ marginTop: 6, color: 'var(--text-mute)' }}>
           → 총 <b className="accent">4·6 + 6·6 + 6·3 = 78</b>개 가중치. LLM은 이 숫자가 층당 <b>수천만~수억</b>이 되는 거예요.
         </div>
