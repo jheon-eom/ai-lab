@@ -21,7 +21,8 @@ function PracticeChapter({ id, Lab }: { id: string; Lab: ComponentType }) {
     <>
       <ChapterHeader eyebrow="00 · 실전 설계" title={lesson.title} lead={lesson.lead} />
       <LabShortcut anchor={`${id}-lab`} label="사례로 먼저 이해하기" />
-      <LearningObjectives items={[lesson.takeaway, ...lesson.checklist]} />
+      {/* 체크리스트는 아래 「내 업무에 적용해 보기」에 그대로 나오므로 목표에는 핵심 한 줄만 둔다. */}
+      <LearningObjectives items={[lesson.takeaway]} />
       <details className="practice-prereqs">
         <summary>먼저 읽으면 좋은 내용</summary>
         <nav aria-label="선행 학습">
