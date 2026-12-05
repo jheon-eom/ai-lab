@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { LearningStart } from './components/LearningStart'
 import { INPUTS, VOCAB, W1_INIT, computeState } from './viz/weightEngine'
 import { chapters, quizChapterIds } from './chapters'
+import { courseStages } from './learning/stages'
 
 type Props = {
   lastView?: { chapterId: string; scrollTop: number }
@@ -36,13 +37,6 @@ const examples = INPUTS.map((item, i) => ({
 
 const weightLabIndex = chapters.findIndex((c) => c.id === 'neuron')
 const weightLabLabel = `이 계산 직접 바꿔 보기 · ${pad(weightLabIndex)} ${chapters[weightLabIndex]?.title ?? ''} →`
-
-// The hero's stage count and the course map below both come from this list.
-const stages = [
-  { name: '원리', groups: ['하드웨어', '신경망', 'LLM 파이프라인', '통합'] },
-  { name: '활용과 검증', groups: ['활용과 검증'] },
-  { name: '실전 설계', groups: ['실전 설계'] },
-]
 
 const paths = [
   {
@@ -170,7 +164,7 @@ export function HomePage({ lastView, onNavigate, understood }: Props) {
           <p className="home-hero-note">회원가입 없이 시작하고, 내 기기에 진도를 남겨요.</p>
           <div className="home-at-a-glance" aria-label="학습 구성">
             <div><strong>{chapters.length}<span>장</span></strong><span>하나로 이어진 과정</span></div>
-            <div><strong>{stages.length}<span>단계</span></strong><span>원리에서 실전까지</span></div>
+            <div><strong>{courseStages.length}<span>단계</span></strong><span>원리에서 실전까지</span></div>
             <div><strong>{quizChapterIds.size}<span>장</span></strong><span>확인 문제 포함</span></div>
           </div>
         </section>
@@ -250,7 +244,7 @@ export function HomePage({ lastView, onNavigate, understood }: Props) {
           <span className="dim">도입 포함 {chapters.length}장</span>
         </div>
         <div className="course-stages">
-          {stages.map((stage, i) => (
+          {courseStages.map((stage, i) => (
             <div className="course-stage" key={stage.name}>
               <h3 className="course-stage-title">
                 {i + 1}단계 · {stage.name}

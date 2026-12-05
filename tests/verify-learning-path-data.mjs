@@ -25,4 +25,4 @@ for (const path of learningPaths) {
   assert.equal(pathProgress(path, new Set(['unknown', 'intro']), quizIds).passed, 0, 'Visits are not quiz credit')
 }
 assert.equal(pathProgress(learningPaths[0], allIds, quizIds).total, learningPaths[0].chapters.length - 1)
-console.log('PASS: 30 recall tasks, valid review links, 3 continuous paths, boundary navigation, quiz-only progress')
+console.log(`PASS: 30 recall tasks, valid review links, ${learningPaths.length} continuous paths, boundary navigation, quiz-only progress`)

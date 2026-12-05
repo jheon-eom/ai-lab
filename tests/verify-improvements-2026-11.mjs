@@ -148,17 +148,23 @@ async function expandAdvanced() {
 {
   await openChapter('intro')
   const layers = await page.locator('.intro-layer').count()
-  const links = await page.locator('.intro-chapter-link').count()
-  record('코스 지도: 5개 층', layers === 5, `layers=${layers}`)
+  // The "why hardware" cards above the map link to chapters too, so count only the map's links.
+  const links = await page.locator('.intro-stack .intro-chapter-link').count()
+  record('코스 지도: 6개 층', layers === 6, `layers=${layers}`)
   record('코스 지도: 링크 수 = 챕터 수 − 1', links === chapterFiles.length - 1, `links=${links}`)
   const first = await page.locator('.intro-layer').first().locator('.intro-layer-title').textContent()
   const last = await page.locator('.intro-layer').last().locator('.intro-layer-title').textContent()
-  record('위에서부터 활용과 검증 … 하드웨어 순', first === '활용과 검증' && last === '하드웨어', `${first} … ${last}`)
-  await page.locator('.intro-chapter-link', { hasText: '로컬 LLM 구축' }).click()
+  record('위에서부터 실전 설계 … 하드웨어 순', first === '실전 설계' && last === '하드웨어', `${first} … ${last}`)
+  record('층마다 단계 표시', (await page.locator('.intro-layer-stage').count()) === layers)
+  await page.locator('.intro-stack .intro-chapter-link', { hasText: '로컬 LLM 구축' }).click()
   await page.waitForTimeout(300)
   record('지도 링크로 이동', new URL(page.url()).hash === '#local-llm')
   await openChapter('intro')
-  record('읽는 경로 3개', (await page.locator('.intro-path').count()) === 3)
+  record('읽는 경로 = 홈과 같은 공통 경로 4개', (await page.locator('.intro-path').count()) === 4)
+  await page.locator('.intro-path', { hasText: 'LLM의 원리가 궁금해요' }).locator('.intro-path-start').click()
+  await page.waitForTimeout(300)
+  const chosen = await page.evaluate(() => sessionStorage.getItem('ai-lab.learning-path.v1'))
+  record('경로 시작 → 첫 장으로 이동하고 경로를 기억', new URL(page.url()).hash === '#neuron' && chosen === 'llm', `hash=${new URL(page.url()).hash} path=${chosen}`)
 }
 
 // 8) 정밀도 장 · 양자화 오차 전파

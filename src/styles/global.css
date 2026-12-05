@@ -5192,8 +5192,10 @@ pre {
 }
 .intro-layer-rail {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 2px;
   border-right: 1px solid var(--border);
   background: var(--bg-elev-2);
 }
@@ -5201,6 +5203,11 @@ pre {
   font-size: 11px;
   color: var(--accent);
   letter-spacing: 0.06em;
+}
+.intro-layer-stage {
+  font-size: 11px;
+  color: var(--text-mute);
+  letter-spacing: 0.04em;
 }
 .intro-layer-body {
   display: flex;
@@ -5246,22 +5253,58 @@ pre {
   line-height: 1.6;
   color: var(--text-mute);
 }
-.intro-paths {
+.intro-why {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
 }
+.intro-why-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.intro-why-question {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.intro-why-answer {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.intro-why-item .intro-layer-chapters {
+  margin-top: auto;
+}
+.intro-paths {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
 @media (max-width: 900px) {
-  .intro-paths { grid-template-columns: minmax(0, 1fr); }
+  .intro-paths,
+  .intro-why { grid-template-columns: minmax(0, 1fr); }
 }
 .intro-path {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
+.intro-path.selected {
+  border-color: var(--accent-dim);
+}
 .intro-path-title {
   font-size: 15px;
   font-weight: 600;
+}
+.intro-path-current {
+  margin-left: 8px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--accent);
 }
 .intro-path-for {
   font-size: 13px;

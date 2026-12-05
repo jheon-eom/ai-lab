@@ -33,6 +33,14 @@ export const learningPaths: LearningPath[] = [
     note: '하드웨어 과정을 먼저 마치지 않아도 시작할 수 있어요. 필요한 원리는 복습 링크로 연결해요.',
     chapters: ['prompt-spec', 'prompt-evaluation', 'context-design', 'reliability', 'korean-rag', 'model-adaptation', 'multimodal', 'harness-basics', 'tool-workflows', 'agent-loop', 'harness-permissions', 'prompt-injection', 'llm-operations', 'harness-engineering'],
   },
+  {
+    id: 'harness',
+    label: 'AI에게 실제 일을 맡기고 싶어요',
+    title: '하네스로 실제 일 맡기기',
+    outcome: 'AI의 제안이 승인과 실행, 결과 확인을 거쳐 실제 작업이 되는 과정을 설계해요.',
+    note: '코드를 몰라도 회의 공지를 저장하는 예시부터 시작할 수 있어요. 도구 실행, 반복과 기억, 권한과 승인, 복구와 검증으로 이어져요.',
+    chapters: ['harness-basics', 'tool-workflows', 'agent-loop', 'harness-permissions', 'harness-engineering'],
+  },
 ]
 
 export function nextInPath(path: LearningPath, chapterId: string): string | undefined {
