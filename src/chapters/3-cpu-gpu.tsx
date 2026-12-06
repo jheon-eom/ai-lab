@@ -6,6 +6,7 @@ import { ChapterTerms } from '../components/ChapterTerms'
 import { LearningObjectives } from '../components/LearningObjectives'
 import { Quiz } from '../components/Quiz'
 import { Term } from '../components/Term'
+import { PracticeFigure } from '../viz/PracticeFigures'
 
 export function CpuGpuChapter() {
   return (
@@ -88,6 +89,7 @@ export function CpuGpuChapter() {
           코어 하나가 빠른 CPU가 유리합니다. 그래서 실제 컴퓨터는 둘을 함께 씁니다.
           CPU가 전체 진행을 맡고, 양이 많은 반복 계산만 GPU에 넘깁니다.
         </p>
+        <PracticeFigure id="parallel-dependency" />
       </section>
 
       <section id="cpu-gpu-numbers" className="section">

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { CATEGORY_LABEL, glossaryById, getChapterContext, resolveLearnRef, type GlossaryTerm } from '../glossary/data'
 import { chapters } from '../chapters'
 import { useChapterId } from '../glossary/ChapterContext'
@@ -71,7 +72,8 @@ export function Term({ id, children, inlineOnly = false }: Props) {
         {label}
         <span className="term-trigger-icon" aria-hidden="true">?</span>
       </button>
-      {open && (
+      {/* 트리거가 <p> 안에 있으므로 팝오버(<div>)는 body로 portal 해야 HTML 중첩 규칙을 지킨다. */}
+      {open && createPortal(
         <TermPopover
           term={term}
           chapterId={chapterId}
@@ -86,7 +88,8 @@ export function Term({ id, children, inlineOnly = false }: Props) {
             queueMicrotask(() => triggerRef.current?.focus())
             goToGlossary(nextId)
           }}
-        />
+        />,
+        document.body,
       )}
     </>
   )

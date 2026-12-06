@@ -5,6 +5,7 @@ import { ChapterTerms } from '../components/ChapterTerms'
 import { LearningObjectives } from '../components/LearningObjectives'
 import { Quiz } from '../components/Quiz'
 import { Term } from '../components/Term'
+import { PracticeFigure } from '../viz/PracticeFigures'
 
 type Gate = 'AND' | 'OR' | 'XOR' | 'NAND' | 'NOT'
 
@@ -321,6 +322,7 @@ export function LogicGateChapter() {
           게이트(universal gate)라고 부릅니다. NOT은 두 입력을 묶은 NAND, AND는 NAND 두 개, OR는 NAND 셋으로
           만듭니다.
         </p>
+        <PracticeFigure id="nand-universal" />
         <p>
           다만 이것은 <b>"원리상 충분하다"</b>는 뜻이지, 실제 칩이 NAND만으로 만들어진다는 뜻은 아닙니다.
           설계자는 NAND·NOR·XOR·플립플롭·가산기 셀 등 수백~수천 종이 담긴 <b>표준 셀 라이브러리</b>에서 골라 씁니다.

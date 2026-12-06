@@ -3,7 +3,7 @@
 //   - ⌘K 팔레트가 활용 파트 7개 챕터(#prompt-spec ~ #prompt-injection)를 이름 검색으로 찾는다.
 //   - ⌘K 팔레트가 활용 파트에서 추가된 신규 용어들을 사전 매칭으로 찾는다.
 //   - 사전 상세 페이지가 신규 용어 각각에 정상 렌더된다.
-//   - 홈 히어로 리드가 실제 챕터 수(24 / 23 quiz)를 반영한다 (registry-derived).
+//   - 홈 요약 숫자(registry-derived)와 README의 챕터 수 · 확인 문제 수가 일치한다.
 
 import { chromium } from 'playwright'
 
@@ -103,29 +103,28 @@ for (const id of glossaryIds) {
   record(`glossary/${id} 상세 렌더`, ok, `title=${title?.trim()?.slice(0, 30)}`)
 }
 
-// ── 홈 히어로 리드 · 실제 챕터 수 반영 (24 · 23 quiz) ──
+// ── 홈 요약 숫자 (registry-derived) ──
 await page.goto(`${BASE}/#home`, { waitUntil: 'networkidle' })
 await page.waitForSelector('.home', { timeout: 5000 })
-const heroLead = await page.locator('.home-hero-lead').textContent()
-const heroMatch = heroLead?.match(/(\d+)개 챕터의 확인 문제/)
-const heroN = heroMatch ? Number(heroMatch[1]) : NaN
-record('홈 히어로 · 확인 문제 챕터 수 = 23', heroN === 23, `heroN=${heroN}`)
-const whatLead = await page.locator('#home-what + .home-section-lead').textContent()
-const whatMatch = whatLead?.match(/(\d+)개 챕터/)
-const whatN = whatMatch ? Number(whatMatch[1]) : NaN
-record('홈 "이 서비스가 다루는 것" 리드 · 챕터 수 = 24', whatN === 24, `whatN=${whatN}`)
-const roadmap = await page.locator('.home-roadmap-item').count()
-record('홈 로드맵 5개 그룹', roadmap === 5, `count=${roadmap}`)
+const [chapterN, stageN, quizN] = await page.$$eval('.home-at-a-glance strong', (ns) =>
+  ns.map((n) => parseInt(n.textContent ?? '', 10)),
+)
+// 도입(0-intro)만 확인 문제가 없다.
+record('홈 요약 · 확인 문제 장 수 = 전체 - 1', quizN === chapterN - 1, `chapterN=${chapterN}, quizN=${quizN}`)
+const stageCount = await page.locator('.course-stage').count()
+record('홈 과정 지도 단계 수 = 요약 숫자', stageCount === stageN, `stages=${stageCount}, glance=${stageN}`)
 
-// ── README에서 "16개 챕터" 하드코딩 잔재 없어야 한다 ──
+// ── README 숫자가 홈(= registry)과 맞아야 한다 ──
 {
   const { readFileSync } = await import('node:fs')
   const { fileURLToPath } = await import('node:url')
   const { dirname, resolve } = await import('node:path')
   const __dirname = dirname(fileURLToPath(import.meta.url))
   const readme = readFileSync(resolve(__dirname, '../README.md'), 'utf-8')
-  record('README에 "16개 챕터" 하드코딩 잔재 없음', !/총 16개 챕터/.test(readme))
-  record('README에 "24개 챕터" 명시', /24개 챕터/.test(readme))
+  const readmeChapters = Number(readme.match(/총 \*\*(\d+)개 챕터\*\*/)?.[1])
+  const readmeQuiz = Number(readme.match(/\*\*(\d+)장에 확인 문제\*\*/)?.[1])
+  record('README 챕터 수 = 홈 요약', readmeChapters === chapterN, `readme=${readmeChapters}, home=${chapterN}`)
+  record('README 확인 문제 장 수 = 홈 요약', readmeQuiz === quizN, `readme=${readmeQuiz}, home=${quizN}`)
   record('README에 활용 7장 목록 명시', /C1.*C4b.*C6/.test(readme))
   record('README 안전 규칙(가짜 키·수신처) 명시', /DEMO_NOT_A_SECRET/.test(readme) && /example\.invalid/.test(readme))
 }

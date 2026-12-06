@@ -1,5 +1,5 @@
 /**
- * 실전 설계 장의 본문 그림. 숫자는 본문 · 실습과 같은 값을 쓴다.
+ * 본문 그림(실전 설계 장 외에 원리 파트 · 활용 파트 일부 장에서도 쓴다). 숫자는 본문 · 실습과 같은 값을 쓴다.
  * - 지연 타임라인: 본문의 TPOT 20 ms × 500토큰, 실습 기본값 TTFT 600 ms
  * - 꼬리 지연: 실습의 가상 요청 20건(1초 × 18건, 8초, 12초)과 같은 P95 계산(정렬 후 ceil(0.95 × 건수)번째)
  * - 환각 · 멀티모달의 예시는 각 장 실습의 가상 문서에서 가져온다.
@@ -1260,7 +1260,297 @@ function RandomnessFigure() {
   )
 }
 
+/* ── 트랜지스터 · 트랜지스터에서 MAC 회로까지, 그리고 숫자를 대 주는 메모리 ───── */
+function MacChipFigure() {
+  const line = { stroke: C.line, strokeWidth: 1.5, markerEnd: 'url(#mac-chip-arr)' }
+  return (
+    <Figure
+      width={780}
+      height={244}
+      label="트랜지스터 스위치를 엮어 논리 게이트를, 게이트를 엮어 곱셈기와 덧셈기를 만들고, 둘을 이어 MAC 회로(합에 a 곱하기 b를 더함)를 만든다. 트랜지스터가 작을수록 한 칩에 MAC 회로를 더 많이 넣고, 빠를수록 같은 시간에 더 많이 반복한다. 8B 모델은 다음 단어 하나마다 MAC을 약 80억 번 한다. MAC 회로는 메모리에서 숫자를 받아야 하고, 늦으면 회로가 쉰다."
+      caption={
+        <>
+          작은 부품이 엮여 <b>MAC 회로</b>가 되고, MAC 회로는 <b>메모리가 대 주는 숫자</b>로 일합니다.
+        </>
+      }
+    >
+      <defs>
+        <Arrow id="mac-chip-arr" />
+        <Arrow id="mac-chip-mem" color={C.violet} />
+      </defs>
+      <text x={10} y={18} fill={C.dim} fontSize="11" fontFamily={MONO}>작은 부품을 엮어 계산 회로를 만든다</text>
+      <Box x={10} y={30} w={150} h={48} title="트랜지스터" sub="켜짐 · 꺼짐 스위치" />
+      <Box x={206} y={30} w={150} h={48} title="논리 게이트" sub="NAND · XOR … (2장)" />
+      <Box x={402} y={30} w={150} h={48} title="곱셈기 · 덧셈기" sub="게이트를 엮어 만듦" />
+      <Box x={598} y={30} w={150} h={48} title="MAC 회로" sub="합 ← 합 + a × b" stroke={C.accent} />
+      <line x1={160} y1={54} x2={204} y2={54} {...line} />
+      <line x1={356} y1={54} x2={400} y2={54} {...line} />
+      <line x1={552} y1={54} x2={596} y2={54} {...line} />
+
+      <rect x={10} y={110} width={540} height={118} rx={10} fill={C.panel} stroke={C.border} />
+      <text x={28} y={140} fill={C.dim} fontSize="12">트랜지스터가 작을수록</text>
+      <text x={196} y={140} fill={C.text} fontSize="12.5">→ 한 칩에 MAC 회로를 더 많이</text>
+      <text x={28} y={170} fill={C.dim} fontSize="12">트랜지스터가 빠를수록</text>
+      <text x={196} y={170} fill={C.text} fontSize="12.5">→ 같은 시간에 더 많이 반복</text>
+      <line x1={28} y1={186} x2={532} y2={186} stroke={C.border} />
+      <text x={28} y={212} fill={C.accent} fontSize="12" fontFamily={MONO}>8B 모델 · 다음 단어 하나마다 MAC 약 80억 번</text>
+
+      <Box x={598} y={184} w={150} h={44} title="메모리" sub="가중치 · 입력 숫자" stroke={C.violet} />
+      <line x1={673} y1={184} x2={673} y2={82} stroke={C.violet} strokeWidth={1.5} markerEnd="url(#mac-chip-mem)" />
+      <text x={664} y={128} fill={C.text} fontSize="11.5" textAnchor="end">숫자 a · b 공급</text>
+      <text x={664} y={146} fill={C.warn} fontSize="11" textAnchor="end">늦으면 회로가 쉰다</text>
+    </Figure>
+  )
+}
+
+/** NAND 기호. (x, y)는 몸통 왼쪽 위, 입력은 y+10 · y+22, 출력은 (x+44, y+16). */
+function Nand({ x, y }: { x: number; y: number }) {
+  return (
+    <g>
+      <path d={`M${x},${y} h20 a16,16 0 0 1 0,32 h-20 z`} fill={C.box} stroke={C.accent} strokeWidth={1.4} />
+      <circle cx={x + 40} cy={y + 16} r={4} fill={C.box} stroke={C.accent} strokeWidth={1.4} />
+      <text x={x + 17} y={y + 19.5} fill={C.dim} fontSize="8.5" textAnchor="middle" fontFamily={MONO}>NAND</text>
+    </g>
+  )
+}
+
+/* ── 논리 게이트 · NAND만으로 NOT · AND · OR ─────────────────────────── */
+function NandUniversalFigure() {
+  const wire = { fill: 'none', stroke: C.line, strokeWidth: 1.4 }
+  const dot = (cx: number, cy: number) => <circle cx={cx} cy={cy} r={2.6} fill={C.line} />
+  const inLabel = (x: number, y: number, t: string) => (
+    <text x={x} y={y + 4} fill={C.text} fontSize="12" fontFamily={MONO} textAnchor="middle">{t}</text>
+  )
+  const panel = (x0: number, title: string, formula: string) => (
+    <g>
+      <rect x={x0} y={10} width={250} height={196} rx={10} fill={C.panel} stroke={C.border} />
+      <text x={x0 + 14} y={32} fill={C.text} fontSize="12.5">{title}</text>
+      <text x={x0 + 125} y={192} fill={C.mute} fontSize="10" fontFamily={MONO} textAnchor="middle">{formula}</text>
+    </g>
+  )
+  const out = (x0: number, from: number, label: string) => (
+    <g>
+      <path d={`M${from},118 H${x0 + 236}`} {...wire} />
+      <text x={x0 + 236} y={110} fill={C.accent} fontSize="11.5" fontFamily={MONO} textAnchor="end">{label}</text>
+    </g>
+  )
+  const a = 10
+  const b = 270
+  const c = 530
+  return (
+    <Figure
+      width={790}
+      height={216}
+      label="NAND만으로 다른 게이트 만들기. NOT은 두 입력을 묶은 NAND 1개, AND는 NAND 출력을 두 입력을 묶은 NAND에 한 번 더 넣어 NAND 2개, OR는 A와 B를 각각 묶은 NAND 두 개의 출력을 NAND 하나에 넣어 NAND 3개로 만든다."
+      caption={
+        <>
+          <b>NAND 한 종류로 NOT · AND · OR를 모두 만듭니다.</b> 기호 끝의 작은 동그라미는 결과를 뒤집는다(NOT)는 표시이고,
+          두 입력을 묶으면 같은 값이 두 번 들어갑니다.
+        </>
+      }
+    >
+      {panel(a, 'NOT = NAND 1개', 'NAND(A, A)')}
+      {inLabel(a + 16, 118, 'A')}
+      <path d={`M${a + 26},118 H${a + 60}`} {...wire} />
+      <path d={`M${a + 60},118 V112 H${a + 84} M${a + 60},118 V124 H${a + 84}`} {...wire} />
+      {dot(a + 60, 118)}
+      <Nand x={a + 84} y={102} />
+      {out(a, a + 128, 'NOT A')}
+
+      {panel(b, 'AND = NAND 2개', 'NAND(NAND(A,B), NAND(A,B))')}
+      {inLabel(b + 16, 98, 'A')}
+      {inLabel(b + 16, 138, 'B')}
+      <path d={`M${b + 26},98 H${b + 34} V112 H${b + 48} M${b + 26},138 H${b + 34} V124 H${b + 48}`} {...wire} />
+      <Nand x={b + 48} y={102} />
+      <path d={`M${b + 92},118 H${b + 104} V112 H${b + 124} M${b + 104},118 V124 H${b + 124}`} {...wire} />
+      {dot(b + 104, 118)}
+      <Nand x={b + 124} y={102} />
+      {out(b, b + 168, 'A AND B')}
+
+      {panel(c, 'OR = NAND 3개', 'NAND(NAND(A,A), NAND(B,B))')}
+      {inLabel(c + 16, 78, 'A')}
+      {inLabel(c + 16, 158, 'B')}
+      <path d={`M${c + 26},78 H${c + 34} M${c + 34},78 V72 H${c + 48} M${c + 34},78 V84 H${c + 48}`} {...wire} />
+      {dot(c + 34, 78)}
+      <path d={`M${c + 26},158 H${c + 34} M${c + 34},158 V152 H${c + 48} M${c + 34},158 V164 H${c + 48}`} {...wire} />
+      {dot(c + 34, 158)}
+      <Nand x={c + 48} y={62} />
+      <Nand x={c + 48} y={142} />
+      <path d={`M${c + 92},78 H${c + 110} V112 H${c + 130} M${c + 92},158 H${c + 118} V124 H${c + 130}`} {...wire} />
+      <Nand x={c + 130} y={102} />
+      {out(c, c + 174, 'A OR B')}
+    </Figure>
+  )
+}
+
+/* ── CPU와 GPU · 서로 기다리지 않는 일과 앞 결과를 기다리는 일 ─────────── */
+function ParallelDependencyFigure() {
+  const slotW = 70
+  const rowY = [76, 108, 140, 172]
+  const grid = (x0: number) => (
+    <g>
+      {rowY.map((y, r) => (
+        <g key={y}>
+          <text x={x0 - 8} y={y + 17} fill={C.mute} fontSize="10.5" textAnchor="end" fontFamily={MONO}>코어 {r + 1}</text>
+          {[0, 1, 2, 3].map((s) => (
+            <rect key={s} x={x0 + s * slotW + 2} y={y} width={slotW - 4} height={26} rx={5} fill="none" stroke={C.border} strokeOpacity={0.45} />
+          ))}
+        </g>
+      ))}
+      {[0, 1, 2, 3].map((s) => (
+        <text key={s} x={x0 + s * slotW + slotW / 2} y={218} fill={C.mute} fontSize="10" textAnchor="middle" fontFamily={MONO}>{s + 1}</text>
+      ))}
+      <text x={x0 - 8} y={218} fill={C.mute} fontSize="10" textAnchor="end" fontFamily={MONO}>시간 칸</text>
+    </g>
+  )
+  const L = 82
+  const R = 472
+  return (
+    <Figure
+      width={780}
+      height={262}
+      label="코어 4개와 시간 칸 4개로 비교한다. 왼쪽, 서로 기다리지 않는 곱셈 4개는 코어 4개가 첫 칸에 한꺼번에 끝낸다. 오른쪽, 앞 단계의 결과를 봐야 다음을 정하는 4단계는 코어 1이 한 칸씩 차례로 하고, 나머지 코어는 기다린다. 코어를 늘려도 4칸이 걸린다."
+      caption={
+        <>
+          코어 4개로 비교한 그림입니다. <b>왼쪽 같은 반복 계산은 GPU</b>에, <b>오른쪽처럼 차례를 지켜야 하는 진행은 CPU</b>에 맡깁니다.
+        </>
+      }
+    >
+      <defs>
+        <Arrow id="par-dep-arr" color={C.warn} />
+      </defs>
+      <rect x={10} y={10} width={370} height={244} rx={10} fill={C.panel} stroke={C.border} />
+      <text x={26} y={34} fill={C.accent} fontSize="12.5">서로 기다리지 않는 일</text>
+      <text x={26} y={52} fill={C.mute} fontSize="10.5">곱셈 4개 · 앞 장의 픽셀 칸도 같은 종류</text>
+      {grid(L)}
+      {rowY.map((y, r) => (
+        <g key={y}>
+          <rect x={L + 2} y={y} width={slotW - 4} height={26} rx={5} fill="#00ffb01f" stroke={C.accent} />
+          <text x={L + slotW / 2} y={y + 17} fill={C.text} fontSize="11" textAnchor="middle" fontFamily={MONO}>a{r + 1}×b{r + 1}</text>
+        </g>
+      ))}
+      <text x={26} y={242} fill={C.accent} fontSize="11.5">1칸에 끝 · 코어가 많을수록 빨라짐</text>
+
+      <rect x={400} y={10} width={370} height={244} rx={10} fill={C.panel} stroke={C.border} />
+      <text x={416} y={34} fill={C.warn} fontSize="12.5">앞 결과를 봐야 하는 일</text>
+      <text x={416} y={52} fill={C.mute} fontSize="10.5">앞 단계를 보고 다음에 할 일을 정함</text>
+      {grid(R)}
+      {[0, 1, 2, 3].map((s) => (
+        <g key={s}>
+          <rect x={R + s * slotW + 2} y={rowY[0]} width={54} height={26} rx={5} fill="#f2af551f" stroke={C.warn} />
+          <text x={R + s * slotW + 29} y={rowY[0] + 17} fill={C.text} fontSize="11" textAnchor="middle">{s + 1}단계</text>
+          {s < 3 && (
+            <line x1={R + s * slotW + 57} y1={rowY[0] + 13} x2={R + (s + 1) * slotW + 1} y2={rowY[0] + 13} stroke={C.warn} strokeWidth={1.3} markerEnd="url(#par-dep-arr)" />
+          )}
+        </g>
+      ))}
+      {rowY.slice(1).map((y) => (
+        <g key={y}>
+          <rect x={R + 2} y={y} width={4 * slotW - 4} height={26} rx={5} fill="none" stroke={C.mute} strokeDasharray="4 3" />
+          <text x={R + 2 * slotW} y={y + 17} fill={C.mute} fontSize="10.5" textAnchor="middle">대기</text>
+        </g>
+      ))}
+      <text x={416} y={242} fill={C.warn} fontSize="11.5">4칸이 걸림 · 코어를 늘려도 그대로</text>
+    </Figure>
+  )
+}
+
+/* ── 로컬 LLM · 메모리 예산 (실습 엔진과 같은 계산) ───────────────────── */
+// Llama 3.1 8B (8.03e9 파라미터, 32층, KV 헤드 8, 헤드 차원 128) · Q4_K_M 4.85비트
+const BUDGET_WEIGHT_GIB = (8.03e9 * 4.85) / 8 / 1024 ** 3 // ≈ 4.53
+const BUDGET_KV_GIB_PER_TOKEN = (2 * 32 * 8 * 128 * 2) / 1024 ** 3 // 128 KiB
+const BUDGET_OVERHEAD_GIB = 0.5
+const BUDGET_USABLE_GIB = 16 - 5 // 통합 메모리 16GB에서 운영체제 몫 5 GiB를 뺀 실습 가정
+
+function MemoryBudgetFigure() {
+  const x0 = 172
+  const k = 22 // px per GiB
+  const rows = [
+    { label: '파일만 보면', ctx: 0 },
+    { label: '컨텍스트 8K', ctx: 8192 },
+    { label: '컨텍스트 32K', ctx: 32768 },
+    { label: '컨텍스트 128K', ctx: 131072 },
+  ]
+  const usableX = x0 + BUDGET_USABLE_GIB * k
+  return (
+    <Figure
+      width={780}
+      height={272}
+      label={`Llama 3.1 8B Q4_K_M의 메모리 예산. 가중치는 약 ${BUDGET_WEIGHT_GIB.toFixed(1)} GiB로 고정이고, KV 캐시는 토큰당 128 KiB라 컨텍스트 8K에서 1 GiB, 32K에서 4 GiB, 128K에서 16 GiB가 된다. 런타임 여유 0.5 GiB를 더하면 합계는 약 6.0, 9.0, 21.0 GiB다. 통합 메모리 16GB에서 쓸 수 있는 몫 약 11 GiB와 비교하면 8K와 32K는 들어가고 128K는 넘친다.`}
+      caption={
+        <>
+          Llama 3.1 8B · Q4_K_M 기준, 실습과 같은 계산입니다. 가중치는 그대로인데 <b>컨텍스트를 길게 잡을수록 KV 캐시가 커져</b>{' '}
+          같은 장치에서도 넘칠 수 있습니다.
+        </>
+      }
+    >
+      <rect x={x0} y={12} width={12} height={12} rx={2} fill="#00ffb033" stroke={C.accent} />
+      <text x={x0 + 18} y={22} fill={C.dim} fontSize="11">가중치</text>
+      <rect x={x0 + 78} y={12} width={12} height={12} rx={2} fill="#b8b2fc33" stroke={C.violet} />
+      <text x={x0 + 96} y={22} fill={C.dim} fontSize="11">KV 캐시 · 토큰당 128 KiB</text>
+      <rect x={x0 + 262} y={12} width={12} height={12} rx={2} fill="#f2af5533" stroke={C.warn} />
+      <text x={x0 + 280} y={22} fill={C.dim} fontSize="11">런타임 여유 0.5 GiB</text>
+
+      {/* 용량 점선. 합계 글자가 점선 자리에 걸리는 줄(32K)에서는 점선을 끊어 글자를 가리지 않는다. */}
+      {(() => {
+        const gaps = rows
+          .map((r, i) => {
+            const total = BUDGET_WEIGHT_GIB + r.ctx * BUDGET_KV_GIB_PER_TOKEN + (r.ctx ? BUDGET_OVERHEAD_GIB : 0)
+            const labelStart = x0 + total * k + 4
+            const labelEnd = labelStart + 130
+            return total < BUDGET_USABLE_GIB && labelStart < usableX && usableX < labelEnd ? 64 + i * 42 : null
+          })
+          .filter((y): y is number => y !== null)
+        const stops = [56, ...gaps.flatMap((y) => [y + 2, y + 24]), 236]
+        return stops.flatMap((y1, i) =>
+          i % 2 === 0 ? [<line key={y1} x1={usableX} y1={y1} x2={usableX} y2={stops[i + 1]} stroke={C.text} strokeDasharray="5 4" strokeWidth={1.2} />] : [],
+        )
+      })()}
+      <text x={usableX} y={48} fill={C.text} fontSize="11" textAnchor="middle">통합 메모리 16GB · 쓸 수 있는 몫 약 11 GiB</text>
+
+      {rows.map((r, i) => {
+        const y = 64 + i * 42
+        const kv = r.ctx * BUDGET_KV_GIB_PER_TOKEN
+        const ov = r.ctx ? BUDGET_OVERHEAD_GIB : 0
+        const total = BUDGET_WEIGHT_GIB + kv + ov
+        const wW = BUDGET_WEIGHT_GIB * k
+        const kvW = kv * k
+        const fits = total <= BUDGET_USABLE_GIB
+        const end = x0 + total * k
+        return (
+          <g key={r.label}>
+            <text x={x0 - 12} y={y + 18} fill={C.text} fontSize="12" textAnchor="end">{r.label}</text>
+            <rect x={x0} y={y} width={wW} height={26} fill="#00ffb033" stroke={C.accent} />
+            <text x={x0 + wW / 2} y={y + 17} fill={C.text} fontSize="10.5" textAnchor="middle" fontFamily={MONO}>{BUDGET_WEIGHT_GIB.toFixed(1)}</text>
+            {kv > 0 && <rect x={x0 + wW} y={y} width={kvW} height={26} fill="#b8b2fc33" stroke={C.violet} />}
+            {kvW >= 40 && (
+              <text x={x0 + wW + kvW / 2} y={y + 17} fill={C.text} fontSize="10.5" textAnchor="middle" fontFamily={MONO}>{kv.toFixed(0)}</text>
+            )}
+            {ov > 0 && <rect x={x0 + wW + kvW} y={y} width={ov * k} height={26} fill="#f2af5533" stroke={C.warn} />}
+            <text x={end + 8} y={y + 17} fill={r.ctx === 0 ? C.dim : fits ? C.accent : C.warn} fontSize="11.5" fontFamily={MONO}>
+              {r.ctx === 0 ? `${total.toFixed(1)} GiB` : `≈ ${total.toFixed(1)} GiB · ${fits ? '들어감' : '넘침'}`}
+            </text>
+          </g>
+        )
+      })}
+
+      {[0, 4, 8, 12, 16, 20].map((g) => (
+        <g key={g}>
+          <line x1={x0 + g * k} y1={236} x2={x0 + g * k} y2={241} stroke={C.mute} />
+          <text x={x0 + g * k} y={256} fill={C.mute} fontSize="10" textAnchor="middle" fontFamily={MONO}>{g}</text>
+        </g>
+      ))}
+      <line x1={x0} y1={236} x2={x0 + 22 * k} y2={236} stroke={C.mute} />
+      <text x={x0 - 12} y={256} fill={C.mute} fontSize="10" textAnchor="end" fontFamily={MONO}>GiB</text>
+    </Figure>
+  )
+}
+
 const figures: Record<PracticeFigureId, ComponentType> = {
+  'mac-chip': MacChipFigure,
+  'nand-universal': NandUniversalFigure,
+  'parallel-dependency': ParallelDependencyFigure,
+  'memory-budget': MemoryBudgetFigure,
   'matmul-row': MatmulRowFigure,
   'mac-steps': MacStepsFigure,
   logits: LogitsFigure,

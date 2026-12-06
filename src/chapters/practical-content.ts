@@ -1,6 +1,10 @@
 import type { QuizQuestion } from '../components/Quiz'
 /** 본문 섹션에 넣는 그림. 그림 자체는 src/viz/PracticeFigures.tsx에 있다. */
 export type PracticeFigureId =
+  | 'mac-chip'
+  | 'nand-universal'
+  | 'parallel-dependency'
+  | 'memory-budget'
   | 'claim-check'
   | 'verdict-response'
   | 'adaptation-targets'

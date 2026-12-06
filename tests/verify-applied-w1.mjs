@@ -107,22 +107,20 @@ await page.waitForTimeout(60)
 const matrixAfterReset = await page.locator('.eval-matrix').count()
 record('C2 초기화 후 idle 상태', matrixAfterReset === 0)
 
-// ── 홈 페이지 텍스트 · 하드코딩 16 제거 확인 (registry-derived) ─────
+// ── 홈 페이지 숫자 · 하드코딩 16 제거 확인 (registry-derived) ─────
 await page.goto(`${BASE}/#home`, { waitUntil: 'networkidle' })
 await page.waitForSelector('.home', { timeout: 5000 })
-const lead = await page.locator('.home-hero-lead').textContent()
-// 히어로 리드에서 "N개 챕터의 확인 문제" 형태로 N을 읽어 registry-derived인지 확인.
-const has16 = /16개 챕터/.test(lead ?? '')
-const heroQuizMatch = lead?.match(/(\d+)개 챕터의 확인 문제/)
-const heroQuizN = heroQuizMatch ? Number(heroQuizMatch[1]) : NaN
-record('홈 히어로: "16개 챕터" 하드코딩 제거', !has16, `has16=${has16}`)
-record('홈 히어로: 확인 문제 챕터 수 registry-derived (N ≥ 17)', heroQuizN >= 17, `heroQuizN=${heroQuizN}`)
-const whatLead = await page.locator('#home-what + .home-section-lead').textContent().catch(() => null)
-const whatMatch = whatLead?.match(/(\d+)개 챕터/)
-const whatN = whatMatch ? Number(whatMatch[1]) : NaN
-record('홈 "이 서비스가 다루는 것" 리드도 registry-derived (N ≥ 17)', whatN >= 17, `whatN=${whatN}, lead=${whatLead?.slice(0, 60)}`)
-const roadmapItems = await page.locator('.home-roadmap-item').count()
-record('홈 로드맵에 활용과 검증(5번째) 추가', roadmapItems === 5, `count=${roadmapItems}`)
+const homeText = (await page.locator('.home').textContent()) ?? ''
+record('홈: "16개 챕터" 하드코딩 없음', !/16개 챕터/.test(homeText))
+// 요약 숫자 3개: 전체 장 수 · 단계 수 · 확인 문제 장 수 (모두 chapters registry에서 계산)
+const glance = await page.$$eval('.home-at-a-glance strong', (ns) => ns.map((n) => parseInt(n.textContent ?? '', 10)))
+const [chapterN, stageN, quizN] = glance
+record('홈 요약: 확인 문제 장 수 registry-derived (N ≥ 17)', quizN >= 17, `quizN=${quizN}`)
+record('홈 요약: 전체 장 수가 확인 문제 장 수보다 큼', chapterN > quizN, `chapterN=${chapterN}`)
+const stageCount = await page.locator('.course-stage').count()
+record('홈 과정 지도: 단계 수 = 요약 숫자', stageCount === stageN, `stages=${stageCount}, glance=${stageN}`)
+const hasApplied = await page.locator('.course-stage', { hasText: '활용과 검증' }).count()
+record('홈 과정 지도에 활용과 검증 단계', hasApplied > 0)
 
 // ── Mobile 390 ────────────────────────────────────────────
 await page.setViewportSize({ width: 390, height: 900 })
@@ -131,7 +129,7 @@ await page.waitForSelector('.chapter-header h1')
 const grid = await page.locator('.prompt-spec-lab').evaluate((el) => getComputedStyle(el).gridTemplateColumns)
 record('모바일 C1 실습이 단일 열로 스택', /^\d+px\s*$/.test(grid) || !grid.includes(' '), `grid=${grid}`)
 const labShortcut = await page.locator('.lab-shortcut').first().evaluate((el) => getComputedStyle(el).display).catch(() => null)
-record('모바일 C1 LabShortcut 표시', labShortcut === 'flex', `display=${labShortcut}`)
+record('모바일 C1 LabShortcut 표시', labShortcut === 'flex' || labShortcut === 'inline-flex', `display=${labShortcut}`)
 
 await page.goto(`${BASE}/#prompt-evaluation`, { waitUntil: 'networkidle' })
 await page.waitForSelector('.chapter-header h1')

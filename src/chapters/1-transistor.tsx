@@ -6,6 +6,7 @@ import { ChapterTerms } from '../components/ChapterTerms'
 import { LearningObjectives } from '../components/LearningObjectives'
 import { Quiz } from '../components/Quiz'
 import { Term } from '../components/Term'
+import { PracticeFigure } from '../viz/PracticeFigures'
 
 export function TransistorChapter() {
   return (
@@ -121,6 +122,7 @@ export function TransistorChapter() {
           다만 계산 회로가 아무리 많아도 숫자를 제때 가져오지 못하면 회로가 놉니다. 실제 LLM에서는 이 "가져오는
           속도"가 더 자주 발목을 잡는데, 그 이야기는 <a href="#memory">메모리 계층</a> 장에서 이어집니다.
         </p>
+        <PracticeFigure id="mac-chip" />
       </section>
 
       <Quiz

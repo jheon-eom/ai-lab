@@ -6,6 +6,7 @@ import { LearningObjectives } from '../components/LearningObjectives'
 import { Quiz } from '../components/Quiz'
 import { Term } from '../components/Term'
 import { LocalSizingLab } from '../labs/local/LocalSizingLab'
+import { PracticeFigure } from '../viz/PracticeFigures'
 
 export function LocalLlmChapter() {
   return (
@@ -102,6 +103,7 @@ KV 캐시  = 2 × 층 수 × KV 헤드 수 × 헤드 차원 × 컨텍스트 길�
           8B급 모델은 토큰 하나에 약 128 KiB가 들어(<ChapterRef id="attention" />의 KV 캐시 식), 컨텍스트를 8천 토큰으로 잡으면 1 GiB, 3만 2천으로 잡으면 4 GiB를 씁니다.
           양자화로 가중치를 4.5 GiB까지 줄여도, 컨텍스트를 길게 잡으면 KV 캐시가 그만큼을 다시 차지합니다.
         </p>
+        <PracticeFigure id="memory-budget" />
         <div className="grid-2">
           <div className="card">
             <div className="chip" style={{ marginBottom: 8 }}>다 올라가지 않으면</div>
