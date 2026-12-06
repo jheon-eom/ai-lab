@@ -11,6 +11,8 @@ export type PracticeFigureId =
   | 'rag-metrics'
   | 'latency-timeline'
   | 'tail-latency'
+  | 'resume-retry'
+  | 'failure-fixes'
 export type PracticeLesson = {
   id: string
   title: string

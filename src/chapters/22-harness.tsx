@@ -7,6 +7,7 @@ import { LabShortcut } from '../components/LabShortcut'
 import { AdvancedSection } from '../components/AdvancedSection'
 import { Quiz } from '../components/Quiz'
 import { HarnessBasicsLab, HarnessRecoveryLab } from '../labs/harness/HarnessLabs'
+import { PracticeFigure } from '../viz/PracticeFigures'
 
 const sources = [
   {
@@ -385,6 +386,7 @@ export function HarnessEngineeringChapter() {
           실행 실패를 단정할 수는 없습니다. 가능한 경우 먼저 처리 결과를 조회하고, 같은 의도의
           재시도에는 같은 작업 키를 유지합니다.
         </p>
+        <PracticeFigure id="resume-retry" />
         <p>
           <Term id="idempotency">멱등성</Term>은 같은 요청을 반복해도 의도한 효과가 한 번 적용된 것과 같도록 만드는 성질입니다(<ChapterRef id="tool-workflows" />의 requestId).
           키만 같고 내용이 다르면 같은 작업으로 취급하면 안 됩니다. 키와 작업 내용, 대상, 권한을
@@ -421,6 +423,7 @@ export function HarnessEngineeringChapter() {
           실패를 모두 “모델이 부족해서”라고 묶지 마세요. 자료를 못 찾은 문제, 잘못된 도구 요청, 실행
           오류, 권한 차단, 결과 검증 실패를 나눠야 고칠 위치가 보입니다.
         </p>
+        <PracticeFigure id="failure-fixes" />
         <p>
           에이전트가 읽기 쉬운 문서 지도, 재현 가능한 시작 방법, 간결한 도구 설명, 자동으로 실행할
           수 있는 검사와 로그를 마련합니다. 모델을 바꾸기 전에 환경이나 피드백을 개선하는 것만으로

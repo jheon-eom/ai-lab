@@ -638,7 +638,126 @@ function ExtractionCheckFigure() {
   )
 }
 
+/* ── 하네스 ① 응답이 사라진 뒤 재개하는 두 가지 방법 ─────────────── */
+function ResumeRetryFigure() {
+  const runner = 90,
+    tool = 300
+  const outcome = (y: number, ok: boolean, title: string, lines: string[], result: string) => (
+    <g>
+      <rect x={420} y={y} width={344} height={80} rx={8} fill={C.box} stroke={ok ? C.accent : C.warn} />
+      <text x={436} y={y + 24} fill={ok ? C.accent : C.warn} fontSize="13">{title}</text>
+      {lines.map((l, i) => (
+        <text key={l} x={436} y={y + 46 + i * 18} fill={C.dim} fontSize="11.5">{l}</text>
+      ))}
+      <text x={748} y={y + 24} fill={ok ? C.accent : C.warn} fontSize="12" textAnchor="end" fontFamily={MONO}>{result}</text>
+    </g>
+  )
+  return (
+    <Figure
+      width={780}
+      height={262}
+      label="실행기가 작업 키 K-17로 저장을 요청하고 도구는 1건을 저장했지만 성공 응답이 사라졌다. 재개할 때 처음부터 다시 저장하면 도구가 다른 요청으로 보고 2건이 된다. 같은 키로 먼저 결과를 조회하면 이미 1건 저장된 것을 확인하고 추가 저장 없이 끝난다."
+      caption={
+        <>
+          응답이 없다고 실패한 것은 아닙니다. <b>같은 작업 키로 먼저 결과를 조회</b>하면 이미 끝난 저장을
+          다시 하지 않습니다. 작업 키 K-17은 설명용 예시예요.
+        </>
+      }
+    >
+      <defs>
+        <Arrow id="resume-arr" />
+        <Arrow id="resume-warn" color={C.warn} />
+      </defs>
+      <text x={16} y={16} fill={C.mute} fontSize="10.5" fontFamily={MONO}>응답이 사라진 순간</text>
+      <text x={420} y={16} fill={C.mute} fontSize="10.5" fontFamily={MONO}>재개할 때의 두 선택</text>
+
+      {/* 생명선 */}
+      <Box x={runner - 60} y={26} w={120} h={30} title="실행기" stroke={C.violet} />
+      <Box x={tool - 60} y={26} w={120} h={30} title="저장 도구" />
+      <line x1={runner} y1={56} x2={runner} y2={250} stroke={C.violet} strokeOpacity={0.5} strokeDasharray="3 4" />
+      <line x1={tool} y1={56} x2={tool} y2={250} stroke={C.border} strokeDasharray="3 4" />
+
+      <line x1={runner} y1={86} x2={tool - 2} y2={86} stroke={C.line} strokeWidth={1.5} markerEnd="url(#resume-arr)" />
+      <text x={(runner + tool) / 2} y={79} fill={C.text} fontSize="11.5" textAnchor="middle">저장 요청 · 작업 키 K-17</text>
+      <rect x={tool - 58} y={100} width={116} height={28} rx={6} fill={C.box} stroke={C.accent} />
+      <text x={tool} y={119} fill={C.accent} fontSize="11.5" textAnchor="middle">저장 완료 · 1건</text>
+      <line x1={tool} y1={152} x2={runner + 2} y2={152} stroke={C.warn} strokeWidth={1.4} strokeDasharray="6 4" markerEnd="url(#resume-warn)" />
+      <text x={(runner + tool) / 2} y={145} fill={C.warn} fontSize="11.5" textAnchor="middle">✗ 성공 응답 유실</text>
+      <rect x={runner - 58} y={170} width={180} height={44} rx={6} fill={C.box} stroke={C.violet} />
+      <text x={runner + 32} y={188} fill={C.text} fontSize="11.5" textAnchor="middle">결과를 모른 채 중단</text>
+      <text x={runner + 32} y={205} fill={C.mute} fontSize="10" textAnchor="middle" fontFamily={MONO}>기록: 저장 요청 · K-17</text>
+
+      {/* 두 선택 */}
+      <path d={`M${runner + 122},184 C 400,184 384,70 418,70`} fill="none" stroke={C.warn} strokeWidth={1.3} markerEnd="url(#resume-warn)" />
+      <path d={`M${runner + 122},200 C 330,200 370,190 418,190`} fill="none" stroke={C.accent} strokeWidth={1.3} markerEnd="url(#resume-arr)" />
+      {outcome(30, false, '✗ 처음부터 다시 저장', ['기록을 보지 않고 새 작업으로 요청', '도구는 다른 요청으로 보고 또 저장'], '저장 2건')}
+      {outcome(150, true, '✓ 같은 키로 먼저 조회', ['K-17의 처리 결과부터 확인', '이미 1건 저장됨 → 추가 저장 없음'], '저장 1건')}
+    </Figure>
+  )
+}
+
+/* ── 하네스 ② 실패를 나누면 고칠 곳이 보인다 ──────────────────── */
+function FailureFixFigure() {
+  const rows = [
+    { fail: '자료를 못 찾음', fix: '문서 지도 · 검색', note: '어디에 무엇이 있는지 알려 준다' },
+    { fail: '잘못된 도구 요청', fix: '도구 설명 · 입력 형식', note: '짧고 분명한 설명과 스키마' },
+    { fail: '실행 오류', fix: '재현 가능한 시작 방법 · 로그', note: '같은 조건으로 다시 돌려 본다' },
+    { fail: '권한 차단', fix: '권한 정책 · 승인 지점', note: '프롬프트가 아니라 정책을 고친다' },
+    { fail: '결과 검증 실패', fix: '자동 검사 · 완료 기준', note: '결과로 확인할 수 있게 만든다' },
+  ]
+  const top = 26,
+    rowH = 54,
+    boxH = 46
+  const midY = top + (rows.length * rowH - (rowH - boxH)) / 2
+  return (
+    <Figure
+      width={780}
+      height={328}
+      label="실패 사례를 다섯 가지로 나눈다: 자료를 못 찾음은 문서 지도와 검색, 잘못된 도구 요청은 도구 설명과 입력 형식, 실행 오류는 재현 가능한 시작 방법과 로그, 권한 차단은 권한 정책과 승인 지점, 결과 검증 실패는 자동 검사와 완료 기준을 고친다."
+      caption={
+        <>
+          “모델이 부족해서”로 묶으면 고칠 곳이 안 보입니다. <b>실패를 나누면 모델을 바꾸기 전에 고칠 수
+          있는 환경</b>이 드러나요.
+        </>
+      }
+    >
+      <defs>
+        <Arrow id="failfix-arr" />
+      </defs>
+      <text x={16} y={16} fill={C.mute} fontSize="10.5" fontFamily={MONO}>모은 실패</text>
+      <text x={210} y={16} fill={C.mute} fontSize="10.5" fontFamily={MONO}>실패 유형</text>
+      <text x={460} y={16} fill={C.mute} fontSize="10.5" fontFamily={MONO}>고칠 곳</text>
+
+      <rect x={16} y={midY - 46} width={150} height={92} rx={8} fill={C.box} stroke={C.warn} strokeDasharray="4 3" />
+      <text x={91} y={midY - 14} fill={C.text} fontSize="12.5" textAnchor="middle">실패 사례 모음</text>
+      <text x={91} y={midY + 8} fill={C.mute} fontSize="10.5" textAnchor="middle">“모델이 부족해서”로</text>
+      <text x={91} y={midY + 25} fill={C.mute} fontSize="10.5" textAnchor="middle">한 번에 묶지 않기</text>
+
+      {rows.map((r, i) => {
+        const y = top + i * rowH,
+          cy = y + boxH / 2
+        return (
+          <g key={r.fail}>
+            <line x1={166} y1={midY} x2={208} y2={cy} stroke={C.line} strokeWidth={1.2} markerEnd="url(#failfix-arr)" />
+            <rect x={210} y={y} width={190} height={boxH} rx={7} fill={C.box} stroke={C.warn} />
+            <text x={305} y={cy + 4} fill={C.text} fontSize="12.5" textAnchor="middle">{r.fail}</text>
+            <line x1={400} y1={cy} x2={456} y2={cy} stroke={C.line} strokeWidth={1.4} markerEnd="url(#failfix-arr)" />
+            <rect x={460} y={y} width={304} height={boxH} rx={7} fill={C.box} stroke={C.accent} />
+            <text x={476} y={y + 20} fill={C.text} fontSize="12.5">{r.fix}</text>
+            <text x={476} y={y + 37} fill={C.mute} fontSize="10.5">{r.note}</text>
+          </g>
+        )
+      })}
+      <text x={16} y={top + rows.length * rowH + 22} fill={C.dim} fontSize="11">
+        고친 뒤에는 같은 사례로 다시 비교: 성공률 · 중복 실행 · 미검증 완료 · 재개 성공 · 시간과 비용
+      </text>
+    </Figure>
+  )
+}
+
 const figures: Record<PracticeFigureId, ComponentType> = {
+  'resume-retry': ResumeRetryFigure,
+  'failure-fixes': FailureFixFigure,
   'claim-check': ClaimCheckFigure,
   'verdict-response': VerdictResponseFigure,
   'adaptation-targets': AdaptationTargetsFigure,
