@@ -276,3 +276,25 @@
 }
 
 .practice-budget-summary { position:sticky; top:60px; z-index:5; background:#08110d; padding:8px 0; box-shadow:0 6px 12px #00212208; border-radius:16px; }
+
+/* 실전 설계 본문 그림: 좁은 화면에서는 글자를 줄이지 않고 카드 안에서 좌우로 민다 */
+.practice-figure {
+  margin: 18px 0 22px;
+  padding: 14px 16px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-elev);
+}
+.practice-figure svg {
+  margin: 0 auto;
+  width: 100%;
+  min-width: 620px;
+  max-width: 800px;
+  height: auto;
+}
+.practice-figure figcaption {
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--text-dim);
+}

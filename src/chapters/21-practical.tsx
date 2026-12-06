@@ -6,6 +6,7 @@ import { AdvancedSection } from '../components/AdvancedSection'
 import { Quiz } from '../components/Quiz'
 import { chapters } from './index'
 import { practiceLessons } from './practical-content'
+import { PracticeFigure } from '../viz/PracticeFigures'
 import {
   DocumentLab,
   EvidenceLab,
@@ -13,7 +14,7 @@ import {
   OperationsLab,
   StrategyLab,
 } from '../labs/practice/PracticeLabs'
-import type { ComponentType } from 'react'
+import { Fragment, type ComponentType } from 'react'
 
 function PracticeChapter({ id, Lab }: { id: string; Lab: ComponentType }) {
   const lesson = practiceLessons[id]
@@ -45,8 +46,12 @@ function PracticeChapter({ id, Lab }: { id: string; Lab: ComponentType }) {
       {lesson.sections.map((section) => (
         <section className="section" id={section.id} key={section.id}>
           <h2>{section.title}</h2>
-          {section.paragraphs.map((p) => (
-            <p key={p}>{p}</p>
+          {/* 그림은 섹션 첫 문단(개념 설명) 바로 뒤에 둔다. 뒤 문단은 예외 · 주의를 다룬다. */}
+          {section.paragraphs.map((p, i) => (
+            <Fragment key={p}>
+              <p>{p}</p>
+              {i === 0 && section.figure && <PracticeFigure id={section.figure} />}
+            </Fragment>
           ))}
           {section.points && (
             <ol className="practice-checklist">

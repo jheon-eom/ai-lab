@@ -1,4 +1,6 @@
 import type { QuizQuestion } from '../components/Quiz'
+/** 본문 섹션에 넣는 그림. 그림 자체는 src/viz/PracticeFigures.tsx에 있다. */
+export type PracticeFigureId = 'rag-pipeline' | 'rag-metrics' | 'latency-timeline' | 'tail-latency'
 export type PracticeLesson = {
   id: string
   title: string
@@ -6,7 +8,13 @@ export type PracticeLesson = {
   takeaway: string
   prereqs: string[]
   terms: string[]
-  sections: { id: string; title: string; paragraphs: string[]; points?: string[] }[]
+  sections: {
+    id: string
+    title: string
+    paragraphs: string[]
+    points?: string[]
+    figure?: PracticeFigureId
+  }[]
   advanced: { title: string; paragraphs: string[] }
   checklist: string[]
   questions: QuizQuestion[]
@@ -134,6 +142,7 @@ export const practiceLessons: Record<string, PracticeLesson> = {
     sections: [
       {
         id: 'korean-rag-flow',
+        figure: 'rag-pipeline',
         title: '검색과 답변은 서로 다른 단계다',
         paragraphs: [
           'RAG는 필요한 외부 자료를 검색해 모델의 입력에 넣는 방식입니다. 문서를 준비하고, 검색하고, 선택한 근거로 답변하는 단계가 나뉩니다. 모델이 이미 알고 있는 사실과 검색으로 전달한 자료를 구분해야 합니다.',
@@ -159,6 +168,7 @@ export const practiceLessons: Record<string, PracticeLesson> = {
       },
       {
         id: 'korean-rag-metrics',
+        figure: 'rag-metrics',
         title: '좋아 보이는 결과 대신 지표로 비교한다',
         paragraphs: [
           '정밀도 P@k는 상위 k자리 중 관련 문서가 차지하는 비율이고, 재현율 R@k는 정답으로 지정한 관련 문서 중 상위 k개에서 찾은 비율입니다. 한 질문에 필요한 문서가 3개인데 2개를 찾았다면 재현율은 2/3입니다.',
@@ -459,6 +469,7 @@ export const practiceLessons: Record<string, PracticeLesson> = {
       },
       {
         id: 'operations-latency',
+        figure: 'latency-timeline',
         title: '첫 글자가 보이는 시간과 끝나는 시간을 나눈다',
         paragraphs: [
           '스트리밍에서는 첫 토큰까지 기다리는 시간(TTFT)과 전체 출력이 끝나는 시간이 다릅니다. 첫 글자가 빨리 보이더라도 긴 답변은 오래 걸릴 수 있습니다. 대략 완료 시간 ≈ TTFT + 출력 토큰 수 × 토큰 사이 간격(TPOT)입니다. 전체 흐름 장에서 본 대로 TTFT는 주로 프롬프트 길이(prefill)가, TPOT는 모델 크기와 메모리 대역폭(decode)이 정합니다. 예를 들어 토큰 사이 간격이 20 ms면 500토큰 답변은 출력에만 약 10초가 걸립니다. 검색·도구 호출·대기열도 전체 지연에 더해집니다.',
@@ -467,6 +478,7 @@ export const practiceLessons: Record<string, PracticeLesson> = {
       },
       {
         id: 'operations-observe',
+        figure: 'tail-latency',
         title: '평균 뒤에 숨어 있는 느린 요청을 본다',
         paragraphs: [
           '20건 중 18건이 빨라도 나머지 두 사용자는 오래 기다릴 수 있습니다. 평균뿐 아니라 P95 같은 꼬리 지연, 오류율, 재시도율, 근거 부족률을 함께 봅니다. 표본이 너무 작거나 질문 종류가 바뀌면 숫자 해석도 달라집니다.',
