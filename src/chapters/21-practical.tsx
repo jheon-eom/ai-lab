@@ -46,11 +46,13 @@ function PracticeChapter({ id, Lab }: { id: string; Lab: ComponentType }) {
       {lesson.sections.map((section) => (
         <section className="section" id={section.id} key={section.id}>
           <h2>{section.title}</h2>
-          {/* 그림은 섹션 첫 문단(개념 설명) 바로 뒤에 둔다. 뒤 문단은 예외 · 주의를 다룬다. */}
+          {/* 그림은 그것이 설명하는 문단 바로 뒤에 둔다(기본은 첫 문단). */}
           {section.paragraphs.map((p, i) => (
             <Fragment key={p}>
               <p>{p}</p>
-              {i === 0 && section.figure && <PracticeFigure id={section.figure} />}
+              {i === (section.figureAfter ?? 0) && section.figure && (
+                <PracticeFigure id={section.figure} />
+              )}
             </Fragment>
           ))}
           {section.points && (

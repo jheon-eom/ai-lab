@@ -1,6 +1,16 @@
 import type { QuizQuestion } from '../components/Quiz'
 /** 본문 섹션에 넣는 그림. 그림 자체는 src/viz/PracticeFigures.tsx에 있다. */
-export type PracticeFigureId = 'rag-pipeline' | 'rag-metrics' | 'latency-timeline' | 'tail-latency'
+export type PracticeFigureId =
+  | 'claim-check'
+  | 'verdict-response'
+  | 'adaptation-targets'
+  | 'data-split'
+  | 'image-patches'
+  | 'extraction-check'
+  | 'rag-pipeline'
+  | 'rag-metrics'
+  | 'latency-timeline'
+  | 'tail-latency'
 export type PracticeLesson = {
   id: string
   title: string
@@ -14,6 +24,8 @@ export type PracticeLesson = {
     paragraphs: string[]
     points?: string[]
     figure?: PracticeFigureId
+    /** 그림을 넣을 문단 번호(0부터). 없으면 첫 문단 뒤. */
+    figureAfter?: number
   }[]
   advanced: { title: string; paragraphs: string[] }
   checklist: string[]
@@ -40,6 +52,7 @@ export const practiceLessons: Record<string, PracticeLesson> = {
       },
       {
         id: 'reliability-claims',
+        figure: 'claim-check',
         title: '답변을 작은 주장으로 나눠 대조한다',
         paragraphs: [
           '“전국 지점에서 대기 시간이 12% 줄었다”에는 대상, 범위, 지표, 수치라는 확인 항목이 숨어 있습니다. 원문이 “시범 지점 3곳의 평균”만 말한다면 전국 전체로 확대하면 안 됩니다.',
@@ -54,6 +67,7 @@ export const practiceLessons: Record<string, PracticeLesson> = {
       },
       {
         id: 'reliability-abstain',
+        figure: 'verdict-response',
         title: '모른다고 말하는 것도 유용한 답이다',
         paragraphs: [
           '좋은 보류 응답은 “모르겠습니다”로 끝나지 않습니다. 확인된 사실, 부족한 자료, 다음 확인 방법을 나눠 알려줍니다. 예를 들어 “정산 대상은 확인되지만 한도는 이 문서에 없습니다. 현행 한도표가 필요합니다”라고 답할 수 있습니다.',
@@ -260,6 +274,7 @@ export const practiceLessons: Record<string, PracticeLesson> = {
       },
       {
         id: 'adaptation-options',
+        figure: 'adaptation-targets',
         title: '각 방법은 바꾸는 대상이 다르다',
         paragraphs: [
           '프롬프트 개선은 요청의 목표·조건·예시를 바꿉니다. RAG는 모델이 참고할 외부 자료를 찾아 입력에 전달합니다. 파인튜닝은 학습 예시를 통해 모델의 가중치를 조정합니다. 세 방법은 서로 대체재이기만 한 것이 아니라 함께 쓸 수도 있습니다.',
@@ -268,6 +283,8 @@ export const practiceLessons: Record<string, PracticeLesson> = {
       },
       {
         id: 'adaptation-data',
+        figure: 'data-split',
+        figureAfter: 1,
         title: '파인튜닝에는 좋은 예시와 별도의 시험이 필요하다',
         paragraphs: [
           '파인튜닝은 문서 파일을 올리면 모든 내용을 정확히 기억하는 마법이 아닙니다. 학습 데이터가 보여주는 행동을 바꾸는 방법으로 이해하면 좋습니다. 원하는 입력과 바람직한 출력, 일관된 라벨 기준이 필요합니다.',
@@ -354,6 +371,8 @@ export const practiceLessons: Record<string, PracticeLesson> = {
     sections: [
       {
         id: 'multimodal-input',
+        figure: 'image-patches',
+        figureAfter: 1,
         title: '텍스트 외의 입력도 모델이 처리할 수 있는 표현으로 바뀐다',
         paragraphs: [
           '멀티모달 모델은 이미지나 음성 등 여러 종류의 입력을 처리합니다. 모델에 따라 입력을 나누고 수치 표현으로 바꾸는 과정이 다릅니다. 모든 모델이 같은 방식으로 이미지를 토큰화한다고 생각하면 안 됩니다.',
@@ -371,6 +390,7 @@ export const practiceLessons: Record<string, PracticeLesson> = {
       },
       {
         id: 'multimodal-check',
+        figure: 'extraction-check',
         title: '추출과 검산을 따로 한다',
         paragraphs: [
           '모델이 읽은 원문 조각과 정규화한 숫자를 나란히 저장하면 오류를 찾기 쉽습니다. 쉼표·소수점·음수 표시·원과 천원 같은 단위를 확인하고, 합산은 코드로 수행한 뒤 원본의 합계와 대조하세요.',

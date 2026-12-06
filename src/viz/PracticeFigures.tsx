@@ -2,6 +2,8 @@
  * 실전 설계 장의 본문 그림. 숫자는 본문 · 실습과 같은 값을 쓴다.
  * - 지연 타임라인: 본문의 TPOT 20 ms × 500토큰, 실습 기본값 TTFT 600 ms
  * - 꼬리 지연: 실습의 가상 요청 20건(1초 × 18건, 8초, 12초)과 같은 P95 계산(정렬 후 ceil(0.95 × 건수)번째)
+ * - 환각 · 멀티모달의 예시는 각 장 실습의 가상 문서에서 가져온다.
+ * 확인 문제의 정답 숫자(예: 120 · 35 · 40천원의 합계, 관련 4개 중 k = 3)는 그림에 넣지 않는다.
  * 색만으로 뜻을 전하지 않도록 상태는 글자(관련 ✓, 무관, 느린 2건)로도 적는다.
  */
 import type { ComponentType, ReactNode } from 'react'
@@ -322,7 +324,327 @@ function TailLatencyFigure() {
   )
 }
 
+/* ── 환각 ① 답변 한 문장을 확인 항목으로 나눈다 ─────────────────── */
+function ClaimCheckFigure() {
+  const rows = [
+    { item: '대상', answer: '지점', source: '지점', ok: true },
+    { item: '범위', answer: '전국', source: '시범 지점 3곳', ok: false },
+    { item: '지표', answer: '대기 시간', source: '대기 시간', ok: true },
+    { item: '수치', answer: '12%', source: '평균 12%', ok: true },
+  ]
+  const col = { item: 63, answer: 240, source: 519, verdict: 719 }
+  const top = 106,
+    rowH = 30
+  return (
+    <Figure
+      width={780}
+      height={278}
+      label="답변 「전국 지점에서 대기 시간이 12% 줄었다」를 대상 · 범위 · 지표 · 수치로 나눠 원문 「시범 지점 3곳의 평균 대기 시간이 12% 줄었다」와 대조한다. 대상 · 지표 · 수치는 같지만 범위가 전국으로 넓혀져 조건 왜곡이다."
+      caption={
+        <>
+          문장 전체가 그럴듯해도 <b>항목 하나만 어긋나면 결론이 바뀝니다</b>. 숫자 12%는 맞지만 범위를
+          넓혔기 때문에 이 답변은 원문이 뒷받침하지 않습니다.
+        </>
+      }
+    >
+      <rect x={116} y={22} width={248} height={52} rx={7} fill={C.box} stroke={C.violet} />
+      <text x={col.answer} y={41} fill={C.violet} fontSize="10.5" textAnchor="middle" fontFamily={MONO}>검토할 답변</text>
+      <text x={col.answer} y={62} fill={C.text} fontSize="12" textAnchor="middle">전국 지점에서 대기 시간이 12% 줄었다</text>
+      <rect x={372} y={22} width={294} height={52} rx={7} fill={C.box} stroke={C.accent} />
+      <text x={col.source} y={41} fill={C.accent} fontSize="10.5" textAnchor="middle" fontFamily={MONO}>원문</text>
+      <text x={col.source} y={62} fill={C.text} fontSize="12" textAnchor="middle">시범 지점 3곳의 평균 대기 시간이 12% 줄었다</text>
+
+      {['확인 항목', '답변', '원문', '판정'].map((h, i) => (
+        <text key={h} x={[col.item, col.answer, col.source, col.verdict][i]} y={98} fill={C.mute} fontSize="10.5" textAnchor="middle" fontFamily={MONO}>{h}</text>
+      ))}
+      {rows.map((r, i) => {
+        const y = top + i * rowH
+        return (
+          <g key={r.item}>
+            <rect x={16} y={y} width={748} height={rowH - 4} rx={5}
+              fill={r.ok ? C.panel : C.warn} fillOpacity={r.ok ? 1 : 0.12} stroke={r.ok ? C.border : C.warn} strokeOpacity={r.ok ? 0.5 : 1} />
+            <text x={col.item} y={y + 18} fill={C.dim} fontSize="12" textAnchor="middle">{r.item}</text>
+            <text x={col.answer} y={y + 18} fill={C.text} fontSize="12" textAnchor="middle">{r.answer}</text>
+            <text x={col.source} y={y + 18} fill={C.text} fontSize="12" textAnchor="middle">{r.source}</text>
+            <text x={col.verdict} y={y + 18} fill={r.ok ? C.accent : C.warn} fontSize="12" textAnchor="middle">{r.ok ? '같음 ✓' : '넓힘 ✗'}</text>
+          </g>
+        )
+      })}
+      <text x={16} y={top + 4 * rowH + 26} fill={C.warn} fontSize="12.5">결론 · 조건 왜곡</text>
+      <text x={130} y={top + 4 * rowH + 26} fill={C.dim} fontSize="12">→ 범위를 원문대로 “시범 지점 3곳”으로 좁혀야 맞는 문장이 됩니다.</text>
+    </Figure>
+  )
+}
+
+/* ── 환각 ② 판정마다 답하는 방법이 다르다 ─────────────────────── */
+function VerdictResponseFigure() {
+  const rows = [
+    { verdict: '확인됨', color: C.accent, how: '근거 구절과 함께 답한다', ex: '“사전 승인과 영수증이 있으면 출장 교통비를 정산할 수 있습니다(출장 안내 v2).”' },
+    { verdict: '모름', color: C.violet, how: '확인된 부분 · 부족한 자료 · 다음 확인을 나눠 답한다', ex: '“정산 대상은 확인되지만 한도는 이 문서에 없습니다. 현행 한도표가 필요합니다.”' },
+    { verdict: '충돌', color: C.warn, how: '두 출처를 모두 밝히고 최종본 확인을 요청한다', ex: '“공지 A는 금요일, 공지 B는 토요일 20시입니다. 어느 쪽이 최종인지 확인이 필요합니다.”' },
+    { verdict: '조건 왜곡', color: C.warn, how: '원문이 말하는 범위로 좁혀 다시 쓴다', ex: '“시범 지점 3곳에서 대기 시간이 평균 12% 줄었습니다.”' },
+  ]
+  const top = 28,
+    rowH = 58
+  return (
+    <Figure
+      width={780}
+      height={top + rows.length * rowH + 4}
+      label="판정별 답하는 법: 확인됨은 근거와 함께 답한다. 모름은 확인된 부분, 부족한 자료, 다음 확인을 나눠 답한다. 충돌은 두 출처를 밝히고 최종본 확인을 요청한다. 조건 왜곡은 원문 범위로 좁혀 다시 쓴다."
+      caption={
+        <>
+          <b>“모름”도 판정 결과의 하나</b>입니다. 보류할 때도 확인된 부분은 답하고, 무엇이 더 필요한지
+          알려 줍니다. 예시는 이 장 실습의 가상 문서에서 왔어요.
+        </>
+      }
+    >
+      <defs>
+        <Arrow id="verdict-arr" />
+      </defs>
+      <text x={16} y={16} fill={C.mute} fontSize="10.5" fontFamily={MONO}>판정</text>
+      <text x={168} y={16} fill={C.mute} fontSize="10.5" fontFamily={MONO}>답하는 법 · 예</text>
+      {rows.map((r, i) => {
+        const y = top + i * rowH
+        return (
+          <g key={r.verdict}>
+            <rect x={16} y={y} width={120} height={rowH - 10} rx={7} fill={C.box} stroke={r.color} />
+            <text x={76} y={y + 29} fill={r.color} fontSize="13" textAnchor="middle">{r.verdict}</text>
+            <line x1={138} y1={y + 24} x2={160} y2={y + 24} stroke={C.line} strokeWidth={1.4} markerEnd="url(#verdict-arr)" />
+            <rect x={164} y={y} width={600} height={rowH - 10} rx={7} fill={C.panel} stroke={C.border} />
+            <text x={178} y={y + 20} fill={C.text} fontSize="12.5">{r.how}</text>
+            <text x={178} y={y + 38} fill={C.mute} fontSize="11">{r.ex}</text>
+          </g>
+        )
+      })}
+    </Figure>
+  )
+}
+
+/* ── 파인튜닝 선택 ① 세 방법과 코드가 바꾸는 자리 ─────────────────── */
+function AdaptationTargetsFigure() {
+  const arrow = 'url(#adapt-arr)'
+  const line = { stroke: C.line, strokeWidth: 1.5, markerEnd: arrow }
+  const gray = '#8a9499'
+  const cards = [
+    { n: '①', name: '프롬프트 개선', color: C.accent, change: '목표 · 조건 · 예시', when: '자료는 있는데 형식이 틀림' },
+    { n: '②', name: 'RAG', color: C.violet, change: '입력에 넣는 외부 자료', when: '자료가 없거나 자주 바뀜' },
+    { n: '③', name: '파인튜닝', color: C.warn, change: '모델의 가중치', when: '같은 행동이 반복해서 틀림' },
+    { n: '④', name: '일반 코드 · 계산기', color: gray, change: '모델 밖에서 계산', when: '규칙이 명확한 합계 · 정렬' },
+  ]
+  const cardW = 178,
+    gap = 12,
+    cardY = 160
+  return (
+    <Figure
+      width={780}
+      height={318}
+      label="모델 호출에서 각 방법이 바꾸는 자리: ① 프롬프트 개선은 요청의 목표와 조건, ② RAG는 입력에 넣는 외부 자료, ③ 파인튜닝은 모델의 가중치를 바꾼다. ④ 규칙이 명확한 계산은 모델 밖의 코드가 맡는다."
+      caption={
+        <>
+          세 방법은 <b>서로 다른 자리</b>를 고칩니다. 그래서 함께 쓸 수도 있고, 실패한 자리와 맞지 않는
+          방법을 고르면 비용만 들고 결과는 그대로입니다.
+        </>
+      }
+    >
+      <defs>
+        <Arrow id="adapt-arr" />
+      </defs>
+      <Box x={16} y={22} w={160} title="① 요청" sub="지시 · 조건 · 예시" stroke={C.accent} />
+      <Box x={16} y={82} w={160} title="② 외부 자료" sub="검색한 문서" stroke={C.violet} />
+      <Box x={240} y={44} w={170} h={60} title="③ 모델" sub="학습으로 정해진 가중치" stroke={C.warn} />
+      <Box x={474} y={52} w={120} title="출력" sub="답변 · 분류" />
+      <Box x={636} y={52} w={128} title="④ 일반 코드" sub="합계 · 정렬 · 날짜" stroke={gray} />
+      <line x1={176} y1={44} x2={238} y2={66} {...line} />
+      <line x1={176} y1={104} x2={238} y2={84} {...line} />
+      <line x1={410} y1={74} x2={472} y2={74} {...line} />
+      <line x1={636} y1={74} x2={596} y2={74} {...line} />
+
+      <text x={16} y={150} fill={C.mute} fontSize="10.5" fontFamily={MONO}>방법마다 바꾸는 것과 먼저 떠올릴 때</text>
+      {cards.map((c, i) => {
+        const x = 16 + i * (cardW + gap)
+        return (
+          <g key={c.n}>
+            <rect x={x} y={cardY} width={cardW} height={112} rx={8} fill={C.box} stroke={c.color} />
+            <text x={x + 12} y={cardY + 22} fill={c.color} fontSize="12.5">{c.n} {c.name}</text>
+            <text x={x + 12} y={cardY + 44} fill={C.mute} fontSize="10" fontFamily={MONO}>바꾸는 것</text>
+            <text x={x + 12} y={cardY + 60} fill={C.text} fontSize="11.5">{c.change}</text>
+            <text x={x + 12} y={cardY + 82} fill={C.mute} fontSize="10" fontFamily={MONO}>이럴 때</text>
+            <text x={x + 12} y={cardY + 98} fill={C.text} fontSize="11.5">{c.when}</text>
+          </g>
+        )
+      })}
+      <text x={16} y={302} fill={C.dim} fontSize="11">어느 방법이든 출발점은 같습니다: 대표 사례 평가 → 지금 기준안과 비교 → 실패 유형 기록</text>
+    </Figure>
+  )
+}
+
+/* ── 파인튜닝 선택 ② 학습 · 검증 · 최종 시험 분리 ───────────────── */
+function DataSplitFigure() {
+  const x0 = 20,
+    month = 60
+  const sx = (m: number) => x0 + m * month
+  const parts = [
+    { name: '학습', range: '1~8월', from: 0, to: 8, color: C.violet, role: ['가중치를 조정하는 데 쓴다'] },
+    { name: '검증', range: '9~10월', from: 8, to: 10, color: C.accent, role: ['설정을 고를 때', '반복해서 본다'] },
+    { name: '최종 시험', range: '11~12월', from: 10, to: 12, color: C.warn, role: ['승인할 때', '한 번만 본다'] },
+  ]
+  const bar = { y: 30, h: 44 }
+  const chip = (cx: number, y: number) => (
+    <g>
+      <rect x={cx - 48} y={y} width={96} height={26} rx={6} fill={C.box} stroke={C.warn} strokeDasharray="4 3" />
+      <text x={cx} y={y + 17} fill={C.text} fontSize="11" textAnchor="middle" fontFamily={MONO}>문의 #1024</text>
+    </g>
+  )
+  return (
+    <Figure
+      width={760}
+      height={232}
+      label="문의 기록을 기간으로 나눈 예: 1~8월은 학습, 9~10월은 검증, 11~12월은 최종 시험. 같은 문의가 학습과 최종 시험에 함께 들어가면 외운 만큼 시험 점수가 부풀려진다."
+      caption={
+        <>
+          나누는 기준은 실제 사용 조건에 맞춥니다. 기간 말고도 <b>같은 고객 · 같은 조직의 기록은 한쪽에만</b>{' '}
+          두는 식이에요. 기간과 비율은 예시입니다.
+        </>
+      }
+    >
+      <text x={x0} y={18} fill={C.mute} fontSize="10.5" fontFamily={MONO}>예: 1년 치 문의 기록을 기간으로 나누기</text>
+      {parts.map((p) => {
+        const cx = (sx(p.from) + sx(p.to)) / 2
+        return (
+          <g key={p.name}>
+            <rect x={sx(p.from)} y={bar.y} width={sx(p.to) - sx(p.from)} height={bar.h} fill={p.color} fillOpacity={0.16} stroke={p.color} />
+            <text x={cx} y={bar.y + 19} fill={C.text} fontSize="12.5" textAnchor="middle">{p.name}</text>
+            <text x={cx} y={bar.y + 35} fill={C.mute} fontSize="10.5" textAnchor="middle" fontFamily={MONO}>{p.range}</text>
+            <text x={cx} y={bar.y + bar.h + 22} fill={C.dim} fontSize="11" textAnchor="middle">{p.role[0]}</text>
+            {p.role[1] && (
+              <text x={cx} y={bar.y + bar.h + 38} fill={C.dim} fontSize="11" textAnchor="middle">{p.role[1]}</text>
+            )}
+          </g>
+        )
+      })}
+
+      {/* 누출 */}
+      {chip(sx(4), 150)}
+      {chip(sx(11), 150)}
+      <line x1={sx(4) + 50} y1={163} x2={sx(11) - 50} y2={163} stroke={C.warn} strokeWidth={1.3} strokeDasharray="5 4" />
+      <text x={(sx(4) + sx(11)) / 2} y={156} fill={C.warn} fontSize="12" textAnchor="middle">✗ 같은 문의가 양쪽에 있다</text>
+      <text x={(sx(4) + sx(11)) / 2} y={198} fill={C.dim} fontSize="11.5" textAnchor="middle">→ 시험 점수에 “외운 만큼”이 섞여, 새 입력에서의 실력보다 높게 나온다</text>
+      <text x={(sx(4) + sx(11)) / 2} y={216} fill={C.mute} fontSize="10.5" textAnchor="middle">중복을 지운 뒤 나누고, 나눈 뒤에도 겹치는 기록이 없는지 확인한다</text>
+    </Figure>
+  )
+}
+
+/* ── 멀티모달 ① 이미지 조각과 컨텍스트 자리 ───────────────────── */
+function ImagePatchFigure() {
+  const cell = 24
+  const grid = (x: number, y: number, n: number, hot?: [number, number]) => (
+    <g>
+      <rect x={x} y={y} width={n * cell} height={n * cell} fill={C.violet} fillOpacity={0.08} stroke={C.violet} />
+      {Array.from({ length: n - 1 }, (_, i) => (
+        <g key={i}>
+          <line x1={x + (i + 1) * cell} y1={y} x2={x + (i + 1) * cell} y2={y + n * cell} stroke={C.violet} strokeOpacity={0.45} />
+          <line x1={x} y1={y + (i + 1) * cell} x2={x + n * cell} y2={y + (i + 1) * cell} stroke={C.violet} strokeOpacity={0.45} />
+        </g>
+      ))}
+      {hot && <rect x={x + hot[0] * cell} y={y + hot[1] * cell} width={cell} height={cell} fill={C.accent} fillOpacity={0.45} stroke={C.accent} />}
+    </g>
+  )
+  return (
+    <Figure
+      width={760}
+      height={262}
+      label="같은 크기의 조각으로 자르면 한 변이 2배인 이미지는 4 × 4 = 16조각에서 8 × 8 = 64조각으로 4배가 된다. 조각 하나는 벡터 하나가 되어 컨텍스트 한 자리를 차지한다."
+      caption={
+        <>
+          조각 크기가 같으면 <b>한 변을 2배로 키울 때 조각 수는 4배</b>가 되고, 그만큼 컨텍스트 자리와 비용 ·
+          지연이 늘어납니다. 조각 크기와 큰 이미지를 줄이는 규칙은 모델마다 다릅니다.
+        </>
+      }
+    >
+      <defs>
+        <Arrow id="patch-arr" />
+      </defs>
+      {grid(30, 110, 4)}
+      <text x={78} y={232} fill={C.text} fontSize="12" textAnchor="middle">4 × 4 = 16조각</text>
+      <line x1={140} y1={158} x2={214} y2={158} stroke={C.line} strokeWidth={1.5} markerEnd="url(#patch-arr)" />
+      <text x={177} y={148} fill={C.dim} fontSize="11.5" textAnchor="middle">한 변 2배</text>
+      {grid(224, 14, 8, [5, 2])}
+      <text x={320} y={232} fill={C.text} fontSize="12" textAnchor="middle">8 × 8 = 64조각 (4배)</text>
+
+      {/* 조각 하나 → 벡터 하나 → 컨텍스트 한 자리 */}
+      <line x1={368} y1={74} x2={454} y2={74} stroke={C.accent} strokeWidth={1.3} markerEnd="url(#patch-arr)" />
+      <rect x={458} y={56} width={286} height={36} rx={7} fill={C.box} stroke={C.accent} />
+      <text x={601} y={79} fill={C.text} fontSize="12" textAnchor="middle" fontFamily={MONO}>조각 1개 → 벡터 [0.12, −0.40, …]</text>
+      <text x={458} y={124} fill={C.dim} fontSize="12">벡터 하나가 글자 토큰처럼</text>
+      <text x={458} y={142} fill={C.dim} fontSize="12">컨텍스트 한 자리를 차지합니다.</text>
+      <text x={458} y={174} fill={C.warn} fontSize="12">16자리 → 64자리</text>
+      <text x={458} y={192} fill={C.dim} fontSize="12">이미지가 클수록 비용과 지연도 늘어요.</text>
+    </Figure>
+  )
+}
+
+/* ── 멀티모달 ② 추출과 검산을 나눈 흐름 ──────────────────────── */
+function ExtractionCheckFigure() {
+  const arrow = 'url(#extract-arr)'
+  const steps = [
+    { title: '① 원본 영역', sub: ['표 제목 · 단위 포함', '1쪽 지출 요약'], check: '단위 · 제목이 잘렸나' },
+    { title: '② 추출', sub: ['원문 조각 그대로', '배송 “35”'], check: '쉼표 · 소수점 · 음수' },
+    { title: '③ 정규화', sub: ['35 × 천원', '= 35,000원'], check: '원 / 천원 배수' },
+    { title: '④ 합산', sub: ['코드로 계산', '모델이 더하지 않음'], check: '같은 입력 → 같은 결과' },
+    { title: '⑤ 원본과 대조', sub: ['합계 행 · 중요 셀', '원본 위치 다시 보기'], check: '합계가 맞아도 상쇄 오류' },
+  ]
+  const w = 136,
+    gap = 22,
+    x0 = 11,
+    y = 30
+  return (
+    <Figure
+      width={790}
+      height={232}
+      label="추출과 검산 흐름: 원본 영역을 제목과 단위까지 잘라 읽고, 원문 조각을 그대로 추출한 뒤 단위를 적용해 정규화하고, 합산은 코드로 하고, 원본의 합계와 중요 셀을 다시 대조한다. 원문 값과 정규화 값은 나란히 저장한다."
+      caption={
+        <>
+          모델이 읽는 단계(①②)와 <b>규칙으로 확인하는 단계(③④⑤)를 나눕니다</b>. 원문 값과 정규화
+          값을 나란히 남겨 두면 어디서 틀렸는지 거꾸로 찾을 수 있어요.
+        </>
+      }
+    >
+      <defs>
+        <Arrow id="extract-arr" />
+      </defs>
+      <text x={x0} y={18} fill={C.violet} fontSize="10.5" fontFamily={MONO}>모델이 읽는 단계</text>
+      <text x={x0 + 2 * (w + gap)} y={18} fill={C.accent} fontSize="10.5" fontFamily={MONO}>규칙으로 확인하는 단계</text>
+      {steps.map((s, i) => {
+        const x = x0 + i * (w + gap),
+          cx = x + w / 2
+        return (
+          <g key={s.title}>
+            <rect x={x} y={y} width={w} height={72} rx={8} fill={C.box} stroke={i < 2 ? C.violet : C.accent} />
+            <text x={cx} y={y + 22} fill={C.text} fontSize="12.5" textAnchor="middle">{s.title}</text>
+            <text x={cx} y={y + 42} fill={C.mute} fontSize="10.5" textAnchor="middle">{s.sub[0]}</text>
+            <text x={cx} y={y + 58} fill={C.mute} fontSize="10.5" textAnchor="middle">{s.sub[1]}</text>
+            <text x={cx} y={y + 92} fill={C.warn} fontSize="10.5" textAnchor="middle">{s.check}</text>
+            {i < steps.length - 1 && <line x1={x + w} y1={y + 36} x2={x + w + gap - 2} y2={y + 36} stroke={C.line} strokeWidth={1.4} markerEnd={arrow} />}
+          </g>
+        )
+      })}
+
+      <text x={x0} y={158} fill={C.mute} fontSize="10.5" fontFamily={MONO}>값과 함께 저장하는 것 (② · ③의 결과)</text>
+      <rect x={x0} y={166} width={768} height={40} rx={7} fill={C.panel} stroke={C.border} />
+      <text x={x0 + 384} y={191} fill={C.text} fontSize="11.5" textAnchor="middle" fontFamily={MONO}>
+        {'{ raw: "35", value: 35000, unit: "KRW", sourceUnit: "천원", page: 1, verified: false }'}
+      </text>
+    </Figure>
+  )
+}
+
 const figures: Record<PracticeFigureId, ComponentType> = {
+  'claim-check': ClaimCheckFigure,
+  'verdict-response': VerdictResponseFigure,
+  'adaptation-targets': AdaptationTargetsFigure,
+  'data-split': DataSplitFigure,
+  'image-patches': ImagePatchFigure,
+  'extraction-check': ExtractionCheckFigure,
   'rag-pipeline': RagPipelineFigure,
   'rag-metrics': RagMetricsFigure,
   'latency-timeline': LatencyTimelineFigure,
