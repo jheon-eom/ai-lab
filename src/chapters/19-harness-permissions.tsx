@@ -7,6 +7,7 @@ import { LearningObjectives } from '../components/LearningObjectives'
 import { Quiz } from '../components/Quiz'
 import { Term } from '../components/Term'
 import { PermissionLab } from '../labs/applied/PermissionLab'
+import { PracticeFigure } from '../viz/PracticeFigures'
 
 export function HarnessPermissionsChapter() {
   return (
@@ -54,6 +55,7 @@ export function HarnessPermissionsChapter() {
             <li><b>승인 무효화.</b> 문서 외부 편집·요청자 변경·내용 변경은 승인을 무효로 만들어 재승인이 필요합니다.</li>
           </ul>
         </div>
+        <PracticeFigure id="policy-gates" />
       </section>
 
       <section id="perm-lab" className="section">

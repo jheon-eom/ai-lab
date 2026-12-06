@@ -6,6 +6,7 @@ import { LearningObjectives } from '../components/LearningObjectives'
 import { Quiz } from '../components/Quiz'
 import { Term } from '../components/Term'
 import { PromptSpecLab } from '../labs/applied/PromptSpecLab'
+import { PracticeFigure } from '../viz/PracticeFigures'
 
 export function PromptSpecChapter() {
   return (
@@ -55,6 +56,7 @@ export function PromptSpecChapter() {
             <li><b>불확실성 처리</b> — 자료 부족·상충 시 어떻게 답할 것인가.</li>
           </ol>
         </div>
+        <PracticeFigure id="prompt-spec" />
         <div className="callout">
           <b>프롬프트로 풀 문제인가.</b> 모델의 행동을 바꾸는 길은 세 가지입니다. 이 장의 <b>프롬프트</b>(가중치는 그대로, 요청에 정보를 넣음),
           <ChapterRef id="context-design" />에서 다루는 <Term id="rag">검색으로 자료 넣기</Term>(가중치는 그대로, 필요한 문서를 찾아 넣음),

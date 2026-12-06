@@ -6,6 +6,7 @@ import { LearningObjectives } from '../components/LearningObjectives'
 import { Quiz } from '../components/Quiz'
 import { Term } from '../components/Term'
 import { ContextLab } from '../labs/applied/ContextLab'
+import { PracticeFigure } from '../viz/PracticeFigures'
 
 export function ContextDesignChapter() {
   return (
@@ -43,6 +44,7 @@ export function ContextDesignChapter() {
           <Term id="grounding">실제 근거</Term>에 있는지 확인하는 흐름이 이 장의 실습입니다.
           이렇게 자료를 찾아 넣고 그것을 근거로 답하게 하는 구성을 <Term id="rag">RAG(검색 증강 생성)</Term>라고 부릅니다.
         </p>
+        <PracticeFigure id="context-choice" />
         <div className="callout">
           <b>이 실습에서 검색은 임베딩이 아닙니다.</b>
           이 실습의 검색은 소문자로 바꾼 글자가 문서에 들어 있는지만 봅니다. 그래서 점수가 낮은 무관 문서도 그대로 보입니다.

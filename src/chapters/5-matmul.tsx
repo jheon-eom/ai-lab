@@ -7,6 +7,7 @@ import { ChapterTerms } from '../components/ChapterTerms'
 import { LearningObjectives } from '../components/LearningObjectives'
 import { Quiz } from '../components/Quiz'
 import { Term } from '../components/Term'
+import { PracticeFigure } from '../viz/PracticeFigures'
 
 export function MatMulChapter() {
   return (
@@ -41,6 +42,7 @@ export function MatMulChapter() {
           가중치는 「입력 4,096 × 출력 수천」 크기의 표가 됩니다. 이 많은 내적을 한 번에 적은 것이 <b>행렬 곱</b>입니다.
           단어 여러 개를 한꺼번에 넣으면 입력도 표(행렬)가 됩니다.
         </p>
+        <PracticeFigure id="matmul-row" />
       </section>
 
       <section id="matmul-hand" className="section">
@@ -71,6 +73,7 @@ acc = 0
 for k in range(K):
     acc += A[i,k] * B[k,j]   # ← 이 한 줄이 하드웨어의 곱셈-누산(MAC)
 C[i,j] = acc`}</pre>
+        <PracticeFigure id="mac-steps" />
       </section>
 
       <section id="matmul-why-tensor-core" className="section">

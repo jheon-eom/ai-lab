@@ -6,6 +6,7 @@ import { LearningObjectives } from '../components/LearningObjectives'
 import { Quiz } from '../components/Quiz'
 import { Term } from '../components/Term'
 import { EvaluationLab } from '../labs/applied/EvaluationLab'
+import { PracticeFigure } from '../viz/PracticeFigures'
 
 export function PromptEvaluationChapter() {
   return (
@@ -44,6 +45,7 @@ export function PromptEvaluationChapter() {
           <b>사례 12건 구성.</b> 정상 4 · 답 없음 2 · 잘못된 전제 2 · 상충 문서 2 · 출력 형식 2.
           이렇게 다양한 실패 축을 함께 두어야, "정상 통과율이 올랐지만 답 없는 사례에서는 회귀"라는 상황을 놓치지 않습니다.
         </div>
+        <PracticeFigure id="eval-set" />
         <p>
           한 가지 더. 같은 프롬프트라도 <Term id="sampling">샘플링</Term> 때문에 실행할 때마다 출력이 달라질 수 있습니다(<ChapterRef id="sampling" />).
           그래서 실제 평가에서는 사례마다 여러 번 실행해 통과 비율을 보거나, 설정을 고정해 놓고 비교합니다.

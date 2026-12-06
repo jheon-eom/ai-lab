@@ -6,6 +6,7 @@ import { LearningObjectives } from '../components/LearningObjectives'
 import { Quiz } from '../components/Quiz'
 import { Term } from '../components/Term'
 import { InjectionLab } from '../labs/applied/InjectionLab'
+import { PracticeFigure } from '../viz/PracticeFigures'
 
 export function PromptInjectionChapter() {
   return (
@@ -43,6 +44,7 @@ export function PromptInjectionChapter() {
           위험한 호출은 실행되지 않습니다. 이 실습은 <ChapterRef id="harness-permissions" />에서 만든 정책 엔진을 그대로 두고,
           공격 문서와 정상 문서를 함께 재생해 <Term id="defense-in-depth">다층 방어</Term>가 실제로 작동하는지 확인합니다.
         </p>
+        <PracticeFigure id="trust-boundary" />
         <div className="callout">
           <b>이 실습이 재현하는 4가지 공격.</b>
           <ul style={{ margin: '6px 0 0', paddingLeft: 20, lineHeight: 1.75 }}>

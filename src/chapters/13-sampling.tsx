@@ -7,6 +7,7 @@ import { ChapterTerms } from '../components/ChapterTerms'
 import { LearningObjectives } from '../components/LearningObjectives'
 import { Quiz } from '../components/Quiz'
 import { Term } from '../components/Term'
+import { PracticeFigure } from '../viz/PracticeFigures'
 
 export function SamplingChapter() {
   return (
@@ -36,6 +37,7 @@ export function SamplingChapter() {
           이 점수 묶음이 <Term id="logits">로짓(logits)</Term>입니다. <ChapterRef id="attention" />에서 Q와 K로 점수를 매기던 것과 같은 계산을,
           이번에는 어휘 전체를 상대로 하는 셈입니다.
         </p>
+        <PracticeFigure id="logits" />
         <p>
           출력 층은 <ChapterRef id="embedding" />의 임베딩 표와 크기가 같습니다. Llama 3 8B라면 128,256 × 4,096 ≈ 5억 2천만 개, 16비트로 약 1 GB입니다.
           임베딩 표는 토큰마다 한 행만 꺼내지만, 출력 층은 모든 후보에 점수를 매겨야 하므로 <b>토큰 하나를 만들 때마다 통째로</b> 읽습니다.
@@ -125,6 +127,7 @@ export function SamplingChapter() {
           샘플링을 재현하려면 난수 상태뿐 아니라 모델 버전·입력 토큰·정밀도·실행 환경을 맞춰야 합니다.
           비결정적 연산이나 배치·커널 변경으로 미세한 수치 차이가 생기면 greedy에서도 답이 갈릴 수 있습니다.
         </p>
+        <PracticeFigure id="randomness" />
         <pre>{`# 한 번의 토큰 생성 (개념 코드) — 순서는 아래 '순서가 결과를 바꾼다' 참고
 logits = model(input_ids)                            # [vocab]
 

@@ -13,6 +13,15 @@ export type PracticeFigureId =
   | 'tail-latency'
   | 'resume-retry'
   | 'failure-fixes'
+  | 'prompt-spec'
+  | 'eval-set'
+  | 'context-choice'
+  | 'policy-gates'
+  | 'trust-boundary'
+  | 'matmul-row'
+  | 'mac-steps'
+  | 'logits'
+  | 'randomness'
 export type PracticeLesson = {
   id: string
   title: string
