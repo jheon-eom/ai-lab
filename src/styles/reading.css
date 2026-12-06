@@ -1,0 +1,93 @@
+/* Approved reading-first dark theme. Keep diagrams and code in their existing
+   monospace fonts. Screen-only overrides preserve the print stylesheet. */
+@media screen {
+:root {
+ --bg:#101715; --bg-elev:#17211e; --bg-elev-2:#1c2924;
+ --text:#e5ece8; --text-dim:#b5c2bb; --text-mute:#92a69b;
+ --border:#2b3b33; --border-strong:#426353;
+ --accent:#6ce2b1; --accent-dim:#6ce2b1; --on-accent:#10261c;
+ --font-display:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif;
+ --font-hud:var(--font-display); --panel:#17211e;
+ --text-glow:none; --glow:none; --glow-soft:none;
+}
+html,body {background:#101715!important;}
+body {font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif!important;background-image:none!important;color:var(--text);}
+*,*::before,*::after {text-shadow:none!important;box-shadow:none!important;}
+body::after {display:none!important;}
+button,input,select,textarea,h1,h2,h3 {font-family:inherit!important;}
+.chapter-header h1::before,.chapter-header h1::after {display:none!important;}
+.sidebar {background:#111b16!important;border-right:1px solid #29382f!important;border-image:none!important;}
+.sidebar-brand {font-family:inherit!important;letter-spacing:-.03em;}
+.sidebar .group-title {color:#a9bcb0!important;font-size:13px;}
+.sidebar .nav-item {font-size:14px;min-height:42px;border-radius:7px!important;}
+.sidebar .nav-item.active {background:#223e30!important;border-left:3px solid #6ce2b1;color:#a5f0cb!important;}
+.sidebar .nav-item.active * {color:#a5f0cb!important;}
+.sidebar-intro {font-size:12px;line-height:1.8;}
+.sidebar-home-btn .dot,.top-bar .dot {border-radius:6px!important;background:#6ce2b1!important;}
+.sidebar-home-btn .dot::after,.top-bar .dot::after {background:#173725!important;}
+.top-bar,.section-nav {background:#101715!important;border:1px solid #2b3b33!important;border-radius:8px!important;}
+.section-nav {font-size:13px;}
+.palette-open-btn {background:#19241e!important;border:1px solid #34483b!important;border-radius:8px!important;}
+.content-inner {max-width:1040px;}
+.chapter-header {padding-top:22px!important;padding-bottom:12px!important;}
+.chapter-header h1 {font-size:36px!important;line-height:1.4!important;letter-spacing:-.035em;color:#eff5f1!important;}
+.chapter-header p.lead {font-size:17px;line-height:1.85;max-width:760px;color:#b5c2bb!important;margin-top:16px;}
+.reading-toolbar {padding-bottom:8px;}
+.reading-size {border-radius:7px!important;background:#19251e!important;}
+.section > p,.advanced-body > p,.section > ul,.section > ol {font-size:17px!important;line-height:1.85!important;color:#c4cec8!important;max-width:760px;}
+.section > p[style*='13'] {font-size:14px!important;}
+.section > h2 {font-size:24px;letter-spacing:-.025em;color:#eaf2ed!important;border-image:none!important;border-bottom:1px solid #2b3b33!important;}
+.section strong {color:#edf4ef!important;}
+.section {margin-top:36px;}
+.learning-objectives {background:#182b21!important;border:1px solid #304a3a!important;border-radius:10px!important;}
+.card,.section .card,.first-experiment,.learning-start {background:#17211e!important;border:1px solid #304238!important;border-radius:12px!important;}
+.callout,.advanced {background:#16231c!important;border-radius:10px!important;}
+.card.padded {padding:24px!important;}
+button {border-radius:7px!important;}
+button.primary,.home-cta-primary {background:#6ce2b1!important;color:#10261c!important;border-color:#6ce2b1!important;}
+.home-intro-grid .home-hero-title {font-size:52px!important;line-height:1.26!important;letter-spacing:-.055em!important;color:#f0f5f1!important;}
+.home-hero-title .accent {color:#79dfb2!important;}
+.home-intro-grid .home-hero-lead {font-size:17px;line-height:1.85;color:#b5c2bb;}
+.home-intro-grid .first-experiment {padding:30px!important;}
+.home-intro-grid .experiment-heading h2 {font-size:24px!important;}
+.example-choices button {border-color:#3d594a!important;color:#b9cdc0!important;}
+.example-choices button[aria-pressed='true'] {background:#6ce2b1!important;color:#10261c!important;}
+.experiment-insight {background:#21382c!important;color:#d9e9df!important;border-left:3px solid #6ce2b1;border-radius:7px!important;font-size:15px;}
+.experiment-footer {border-color:#304238!important;}
+.experiment-footer>span {color:#aabcb0!important;}
+.example-track {background:#263c30!important;}
+.example-track>div {background:#3b8963!important;}
+.example-result.winner .example-track>div {background:#6ce2b1!important;}
+.learning-goals button[aria-pressed='true'] {background:#244333!important;color:#b0f0ce!important;}
+.home-at-a-glance strong {color:#dfeee5!important;font-family:inherit!important;}
+.section table {font-size:15px!important;max-width:760px;margin-inline:auto;border-collapse:collapse;}
+.section th,.section td {font-size:15px!important;line-height:24px!important;padding:11px 18px!important;text-align:left;font-variant-numeric:tabular-nums;border-bottom:1px solid #304037!important;}
+.section th {background:#223229!important;color:#b4cabb!important;font-weight:600!important;}
+.section td {color:var(--text);}
+.section tbody tr:nth-child(even) {background:#1b2821;}
+.quantization-table-panel {max-width:880px;margin-inline:auto;}
+.quantization-table-panel table td:nth-child(2) {color:#87dfb3!important;}
+.quantization-table-panel table tbody tr:hover {background:#293f31;}
+.quiz-question legend {font-weight:500!important;line-height:1.8!important;}
+.quiz-option {border-radius:8px!important;}
+#root button,#root .nav-item,#root .section-nav,#root .reading-size {border-radius:7px!important;}
+#root .card,#root .learning-objectives,#root .first-experiment,#root .learning-start {border-radius:12px!important;}
+#root .home-cta-primary:not(.primary) {background:transparent!important;color:#b6c9bd!important;border-color:#405c4a!important;}
+#root .home-cta-primary.primary,#root .home-cta-secondary.primary {background:#6ce2b1!important;color:#10261c!important;}
+#root .example-choices button[aria-pressed='true'] {background:#6ce2b1!important;color:#10261c!important;}
+@media(max-width:600px) {
+ .chapter-header h1 {font-size:28px!important;}
+ .chapter-header {padding-top:16px!important;padding-bottom:8px!important;}
+ .chapter-header p.lead,.section>p {font-size:16px!important;line-height:1.85!important;}
+ .card.padded {padding:16px!important;}
+ .section th,.section td {font-size:14px!important;padding:10px 8px!important;}
+ .home-intro-grid .home-hero-title {font-size:36px!important;}
+}
+
+/* Numeric columns align for comparison; prose tables retain left alignment. */
+.quant-output-scroll {max-width:100%;overflow-x:auto;}
+.quantization-table-panel th,.quantization-table-panel td,.quant-err-out th,.quant-err-out td {text-align:right!important;}
+/* Large reading mode remains stronger than the responsive defaults. */
+.reading-large .section > p,.reading-large .section > ul,.reading-large .section > ol,.reading-large .advanced-body > p,.reading-large .chapter-header p.lead,.reading-large .section .callout,.reading-large .quiz-option-label,.reading-large .quiz-explanation {font-size:19px!important;line-height:1.95!important;}
+:focus-visible {outline:2px solid var(--accent);outline-offset:3px;}
+}

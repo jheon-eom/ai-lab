@@ -7,6 +7,7 @@ import './styles/harness.css'
 import './styles/editorial.css'
 import './styles/learning-path.css'
 import './styles/crt.css'
+import './styles/reading.css'
 import App from './App.tsx'
 
 createRoot(document.getElementById('root')!).render(

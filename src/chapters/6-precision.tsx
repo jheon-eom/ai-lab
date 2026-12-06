@@ -479,7 +479,7 @@ function QuantDemo() {
   const deq = q.map((qi) => (bits === 1 ? qi * max : qi * scale))
 
   return (
-    <div className="card padded">
+    <div className="card padded quantization-table-panel">
       <div className="hstack">
         <span className="dim">비트 수</span>
         {[8, 4, 2, 1].map((b) => (
@@ -623,6 +623,7 @@ function QuantErrorDemo() {
 
         <div>
           <div className="mono dim quant-err-label">출력 y = W · x</div>
+          <div className="quant-output-scroll" data-scroll-region role="region" aria-label="출력 원본과 양자화 결과 비교 표" tabIndex={0}>
           <table className="quant-err-out">
             <thead>
               <tr>
@@ -651,6 +652,7 @@ function QuantErrorDemo() {
               ))}
             </tbody>
           </table>
+          </div>
           <div className="dim" style={{ fontSize: 12, marginTop: 8, lineHeight: 1.7 }}>
             출력 오차의 최댓값은 <b className="mono">{maxErr.toFixed(3)}</b>입니다.
             가중치 하나의 오차 한계({(scale / 2).toFixed(3)})보다{' '}
