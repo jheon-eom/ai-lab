@@ -521,7 +521,8 @@ export default function App() {
 
           <footer className="site-footer">
             <span className="mute mono" style={{ fontSize: 11 }}>
-              AI Lab · 하드웨어부터 이해하는 AI · 오픈소스 학습 자료
+              AI Lab · 하드웨어부터 이해하는 AI · 오픈소스 학습 자료 · 문의{' '}
+              <a className="site-footer-mail" href="mailto:e4033jh@gmail.com">e4033jh@gmail.com</a>
             </span>
           </footer>
         </div>

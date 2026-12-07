@@ -444,6 +444,17 @@ pre {
   text-align: center;
 }
 
+.site-footer-mail {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+}
+
+.site-footer-mail:hover {
+  color: var(--text);
+}
+
 /* backdrop for mobile sidebar */
 .sidebar-backdrop {
   display: none;
