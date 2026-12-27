@@ -1,0 +1,71 @@
+.tri-window {
+  border-top: 1px solid var(--edge);
+  margin-top: 22px;
+  padding-top: 10px;
+}
+.tri-window .j-token-row {
+  font-size: 18px;
+  gap: 14px;
+  margin: 18px 0;
+}
+.tri-window b {
+  color: var(--mint);
+  font-size: 15px;
+}
+.tri-results {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.tri-results .j-token-row {
+  margin: 24px 0;
+  font-size: 20px;
+}
+.tri-results .j-chart > div {
+  grid-template-columns: 5em 1fr 7em;
+}
+.tri-results section:last-child {
+  border-color: #497d73;
+  background: linear-gradient(145deg, #172d30, #181d26);
+}
+.tri-slides .j-token-row {
+  font-size: 13px;
+  gap: 4px;
+}
+.tri-slides .j-token-row span {
+  padding: 4px 6px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tri-window .j-token-row span,
+  .tri-results .j-token-row span {
+    transition:
+      background 0.25s,
+      color 0.25s,
+      border-color 0.25s;
+  }
+}
+.tri-shift,
+.tri-groups > div {
+  padding: 8px 0;
+  border-top: 1px solid var(--edge);
+}
+.tri-groups .j-token-row {
+  gap: 5px;
+}
+.tri-groups .j-token-row span {
+  padding: 3px 6px;
+  font-size: 13px;
+}
+.tri-groups .j-token-row .tri-banana {
+  background: #302a46;
+  color: #d6c8ff;
+  border-color: #7660a7;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tri-shift,
+  .tri-groups > div {
+    animation: j-rise 0.4s both;
+  }
+  .tri-shift:last-child,
+  .tri-groups > div:last-child {
+    animation-delay: 0.55s;
+  }
+}

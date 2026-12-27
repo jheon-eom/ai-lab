@@ -1,0 +1,1141 @@
+.journey {
+  --mint: #76edc7;
+  --edge: #303844;
+  --muted: #b2bece;
+  --type: ui-monospace, Menlo, Consolas, monospace;
+  min-height: 100dvh;
+  background: radial-gradient(ellipse at top, #15202d70, transparent 65%), #0d1016;
+  color: #edf1f8;
+  font:
+    16px/1.65 -apple-system,
+    BlinkMacSystemFont,
+    'Apple SD Gothic Neo',
+    sans-serif;
+  word-break: keep-all;
+  text-shadow: none;
+  letter-spacing: -0.015em;
+}
+.journey:has(.j-intro) {
+  background:
+    radial-gradient(ellipse at 50% 35%, #18494036, transparent 55%),
+    radial-gradient(#879db314 0.9px, transparent 1px) center / 20px 20px,
+    #0d1016;
+}
+.journey header,
+.journey nav,
+.j-row,
+.j-book,
+.j-controls,
+.j-choices,
+.j-brand,
+.j-action {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.journey header {
+  padding: 0 4.5%;
+  height: 68px;
+  border-bottom: 1px solid #252c36;
+  background: #0e1117;
+}
+.journey a,
+.journey button {
+  color: #d5deea;
+  font-size: 14px;
+  text-decoration: none;
+  letter-spacing: -0.01em;
+}
+.journey a:hover {
+  color: var(--mint);
+}
+.journey a:focus-visible,
+.journey button:focus-visible {
+  outline: 3px solid #bcaaff;
+  outline-offset: 3px;
+}
+.journey a.j-brand {
+  color: white;
+  font-size: 21px;
+  font-weight: 720;
+  letter-spacing: -1px;
+}
+.j-brand i {
+  width: 23px;
+  height: 21px;
+  transform: skew(-18deg);
+  background: repeating-linear-gradient(90deg, var(--mint) 0 5px, transparent 5px 9px);
+}
+.j-location {
+  margin-left: 6px;
+  padding-left: 18px;
+  border-left: 1px solid #39414b;
+  color: var(--muted);
+  font-size: 14px;
+}
+.j-book {
+  margin-left: auto;
+  gap: 8px;
+}
+.journey main {
+  width: min(1180px, 92%);
+  margin: auto;
+  padding: clamp(28px, 5vh, 62px) 0;
+}
+.journey .j-prologue {
+  max-width: 920px;
+}
+.journey .j-intro {
+  text-align: center;
+  max-width: 840px;
+  padding-top: clamp(20px, 7vh, 96px);
+}
+.j-art {
+  display: block;
+  width: 100%;
+  margin: auto auto 24px;
+  max-height: 24vh;
+}
+.journey h1,
+.journey h2 {
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.35;
+  color: #f3f7ff;
+  outline: 0;
+}
+.journey h1 {
+  font-size: clamp(26px, 3vw, 38px);
+  margin: 10px 0 26px;
+}
+.journey h2 {
+  font-size: 21px;
+  margin: 12px 0;
+}
+.journey .j-intro h1 {
+  font-size: clamp(31px, 4vw, 48px);
+  margin: 12px 0;
+}
+.journey p {
+  color: var(--muted);
+  margin: 12px 0;
+}
+.journey small,
+.j-flag,
+.journey pre,
+.journey code,
+.j-controls span {
+  font: 13px/1.65 var(--type);
+  color: var(--muted);
+}
+.j-flag,
+.journey strong,
+.j-preview > small:first-child {
+  color: var(--mint);
+}
+.j-flag span {
+  color: #647286;
+  margin: 0 5px;
+}
+.j-surface,
+.j-message {
+  padding: clamp(18px, 2.6vw, 32px);
+  background: #181d26;
+  border: 1px solid var(--edge);
+  border-radius: 15px;
+  min-width: 0;
+}
+.j-surface + .j-surface:not(.j-duo *),
+.j-duo + .j-surface {
+  margin-top: 18px;
+}
+.j-message {
+  margin: 0 0 20px auto;
+  width: fit-content;
+  padding: 14px 22px;
+  background: #252c38;
+  border-bottom-right-radius: 3px;
+}
+.j-composer {
+  text-align: left;
+  max-width: 690px;
+  margin: 34px auto 18px;
+  background: linear-gradient(115deg, #1b222d, #171b25);
+  border-color: #3b4755;
+  box-shadow: 0 16px 55px #0003;
+  padding: 24px 28px;
+}
+.j-composer > div:first-of-type {
+  font-size: 20px;
+  margin: 12px 0 26px;
+  letter-spacing: -0.035em;
+}
+.j-composer .j-row {
+  color: var(--muted);
+  font-size: 13px;
+}
+.j-row,
+.journey nav {
+  justify-content: space-between;
+}
+.journey a.j-action {
+  background: var(--mint);
+  padding: 12px 19px;
+  color: #09241c;
+  border-radius: 9px;
+  font-weight: 700;
+  justify-content: center;
+  gap: 16px;
+}
+.journey a.j-action:hover {
+  background: #a6ffdf;
+  color: #0f3228;
+}
+.j-action span {
+  font: 20px/1 system-ui;
+}
+.journey a.j-skip {
+  display: inline-block;
+  padding: 10px;
+  color: var(--muted);
+}
+.journey nav {
+  margin-top: 26px;
+  border-top: 1px solid var(--edge);
+  padding-top: 20px;
+}
+.j-duo {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 18px;
+}
+.journey button {
+  background: #222934;
+  border: 1px solid #424e5f;
+  padding: 9px 13px;
+  min-height: 44px;
+  box-shadow: none;
+  font-weight: 500;
+  text-shadow: none;
+}
+.journey button:hover:not(:disabled),
+.journey button[aria-pressed='true'] {
+  color: var(--mint);
+  border-color: #5dbda3;
+  background: #173731;
+}
+.j-output {
+  margin: 14px 0;
+  border-left: 2px solid var(--mint);
+  padding: 6px 14px;
+  white-space: pre-wrap;
+}
+.j-choices,
+.j-controls {
+  margin: 16px 0;
+  gap: 8px;
+}
+.j-controls button {
+  min-width: 44px;
+}
+.j-controls span {
+  margin-left: auto;
+}
+.j-chart > div {
+  display: grid;
+  grid-template-columns: 4em 1fr 6.1em;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0;
+  font-size: 14px;
+}
+.j-chart b {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.j-chart > div > div {
+  height: 10px;
+  background: #313946;
+  border-radius: 3px;
+}
+.j-chart i {
+  display: block;
+  height: 100%;
+  background: #ad9aff;
+  border-radius: 3px;
+  transform-origin: left;
+}
+.j-chart > div:first-child i {
+  background: var(--mint);
+}
+.j-ide {
+  display: grid;
+  grid-template-columns: 155px minmax(0, 1fr) minmax(300px, 33%);
+  background: #181d26;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  overflow: hidden;
+  font-size: 15px;
+}
+.j-ide aside {
+  padding: 16px 8px;
+  background: #191f2a;
+  border-right: 1px solid var(--edge);
+}
+.j-ide aside small {
+  display: block;
+  padding: 0 10px 8px;
+}
+.j-ide aside button {
+  display: block;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  width: 100%;
+  font: 13px var(--type) !important;
+}
+.j-editor {
+  min-width: 0;
+  background: #11151c;
+}
+.j-editor .j-row {
+  padding: 10px 18px;
+  background: #222934;
+}
+.j-editor code {
+  color: #d9dcff;
+}
+.j-role {
+  display: block;
+  color: var(--muted);
+  font:
+    12px/1.6 system-ui,
+    sans-serif;
+  margin-top: 3px;
+}
+.j-file-note {
+  font-size: 14px;
+  padding: 12px 16px;
+  color: #d3dfef;
+  border-bottom: 1px solid var(--edge);
+}
+.j-file-note small {
+  display: block;
+  margin-top: 4px;
+}
+.j-source-lines {
+  padding: 10px 0;
+  min-height: 160px;
+}
+.journey button.j-source-line {
+  display: grid;
+  grid-template-columns: 27px minmax(0, 1fr) 16px;
+  gap: 8px;
+  align-items: start;
+  text-align: left;
+  width: 100%;
+  padding: 4px 8px;
+  min-height: 32px;
+  border: 0;
+  background: transparent;
+  color: #a0b2c7;
+}
+.j-source-line code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.j-source-line span:first-child {
+  text-align: right;
+}
+.journey button.j-source-line:focus-visible {
+  outline-offset: -3px;
+}
+.journey button.j-source-line.j-on {
+  background: #1b3936;
+  color: var(--mint);
+}
+.journey button.j-source-line.j-on code {
+  color: #96ffdc;
+}
+.journey button.j-source-line[aria-expanded='true'] {
+  background: #363052;
+  color: #ece4ff;
+}
+.j-line-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  justify-content: space-between;
+  padding: 12px 8px 12px 20px;
+  background: #221f33;
+  font-size: 14px;
+  border-left: 3px solid #b8a3ff;
+}
+.j-line-note strong {
+  color: #d0bfff;
+}
+.j-line-note code {
+  display: block;
+  color: #eee5ff;
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+.j-line-note button {
+  padding: 0;
+  min-width: 34px;
+  min-height: 34px;
+  font-size: 20px;
+}
+@media (pointer: coarse) {
+  .journey button.j-source-line {
+    min-height: 44px;
+    align-items: center;
+  }
+}
+.j-shell {
+  padding: 14px 18px;
+  border-top: 1px solid var(--edge);
+  background: #0f1319;
+  font-size: 14px;
+}
+.j-shell code {
+  display: block;
+  margin: 4px 0 10px;
+}
+.j-shell .j-output {
+  margin: 6px 0;
+}
+.j-shell .j-controls {
+  margin: 8px 0;
+}
+.j-shell .j-text {
+  color: var(--mint);
+  border: none;
+  background: transparent;
+  padding: 0;
+}
+.j-preview {
+  border-left: 1px solid var(--edge);
+  padding: 21px;
+}
+.j-paper {
+  color: #252236;
+  background: #fbf9f5;
+  border-radius: 11px;
+  padding: 16px;
+  margin: 16px 0;
+  min-height: 154px;
+}
+.j-paper div {
+  font-size: 20px;
+  margin: 12px 0;
+}
+.j-paper small,
+.j-paper em {
+  font-style: normal;
+  color: #656078;
+}
+.j-paper button,
+.j-paper button:hover:not(:disabled) {
+  background: #ede9ff;
+  color: #49388e;
+  border-color: #c9baff;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes j-rise {
+    from {
+      opacity: 0.25;
+      transform: translateY(7px);
+    }
+  }
+  @keyframes j-flow {
+    to {
+      stroke-dashoffset: -100;
+    }
+  }
+  @keyframes j-fill {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  .j-rise,
+  .j-on,
+  .j-paper,
+  .j-message,
+  .j-intro .j-surface {
+    animation: j-rise 0.4s ease-out;
+  }
+  .j-signal {
+    animation: j-flow 3.5s linear infinite;
+  }
+  .j-chart i {
+    animation: j-fill 0.7s ease-out;
+  }
+}
+@media (max-width: 980px) {
+  .j-ide {
+    grid-template-columns: minmax(0, 1fr) 315px;
+  }
+  .j-ide aside {
+    grid-column: 1/-1;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 6px;
+  }
+  .j-ide aside small {
+    padding-bottom: 0;
+  }
+  .j-ide aside button {
+    width: auto;
+  }
+}
+@media (max-width: 760px) {
+  .j-duo,
+  .j-ide {
+    display: block;
+  }
+  .j-duo .j-surface + .j-surface {
+    margin-top: 12px;
+  }
+  .journey header {
+    height: 58px;
+  }
+  .j-location {
+    display: none;
+  }
+  .j-ide aside small {
+    display: none;
+  }
+  .j-source-line code {
+    font-size: 12px;
+  }
+  .journey button.j-source-line {
+    grid-template-columns: 18px minmax(0, 1fr) 12px;
+    gap: 5px;
+  }
+  .j-preview {
+    border: 0;
+    border-top: 1px solid var(--edge);
+    padding: 16px;
+  }
+  .j-art {
+    width: 100%;
+    min-height: 124px;
+    margin-bottom: 14px;
+  }
+  .journey .j-intro {
+    padding-top: 28px;
+  }
+  .j-composer {
+    padding: 18px;
+    margin-top: 25px;
+  }
+  .j-composer .j-action {
+    width: 100%;
+  }
+  .journey a.j-action {
+    padding: 12px;
+    gap: 6px;
+  }
+  .j-composer > div:first-of-type {
+    font-size: 18px;
+  }
+  .j-flag {
+    font-size: 12px;
+  }
+  .journey nav {
+    margin-top: 16px;
+  }
+  .j-shell {
+    padding: 10px;
+  }
+}
+@media (min-width: 981px) {
+  .journey main:has(.j-ide) {
+    padding: 24px 0;
+  }
+  .j-shell {
+    padding: 10px 18px;
+  }
+  .j-shell .j-chart > div {
+    margin: 8px 0;
+  }
+  .j-ide + nav {
+    margin-top: 14px;
+    padding-top: 14px;
+  }
+}
+
+/* Keep the feature visible while the implementation step changes. */
+.j-task-heading {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0 14px;
+  margin-bottom: 18px;
+  background: #0e1219;
+  border-bottom: 1px solid var(--edge);
+}
+.journey .j-workspace {
+  padding-top: 14px;
+}
+.journey .j-workspace h1 {
+  font-size: clamp(22px, 2.4vw, 29px);
+  margin: 4px 0 0;
+}
+.j-workspace :is(button, a, .j-line-note) {
+  scroll-margin-top: 110px;
+}
+.j-phases {
+  list-style: none;
+  display: flex;
+  padding: 0;
+  margin: 0;
+  gap: 16px;
+}
+.j-phases li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #a3afc1;
+  font-size: 13px;
+}
+.j-phases span {
+  display: grid;
+  place-items: center;
+  border: 1px solid #465362;
+  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  font: 12px var(--type);
+}
+.j-phases [aria-current] {
+  color: var(--mint);
+  font-weight: 700;
+}
+.j-phases [aria-current] span {
+  color: #0c211c;
+  background: var(--mint);
+  border-color: var(--mint);
+}
+.j-task-step {
+  margin: 0 0 18px;
+  padding-left: 14px;
+  border-left: 2px solid var(--mint);
+}
+.j-task-step h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.j-task-step p {
+  margin: 4px 0 0;
+  font-size: 15px;
+}
+@media (max-width: 980px) {
+  .j-phases li:not([aria-current]) {
+    display: none;
+  }
+  .j-phases [aria-current] span {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .j-task-heading {
+    display: block;
+    padding: 10px 0;
+    margin-bottom: 14px;
+  }
+  .j-task-heading h1 {
+    text-wrap: balance;
+  }
+  .j-phases {
+    position: absolute;
+    right: 0;
+    top: 10px;
+  }
+  .j-task-step h2 {
+    font-size: 18px;
+  }
+  .j-task-step p {
+    font-size: 14px;
+  }
+  .j-workspace :is(button, a, .j-line-note) {
+    scroll-margin-top: 128px;
+  }
+}
+.j-day aside div {
+  padding: 16px 10px 6px;
+  font-family: var(--type);
+}
+.j-brief {
+  padding: clamp(24px, 4vw, 56px);
+  background:
+    radial-gradient(ellipse at 20% 12%, #23524c55, transparent 65%),
+    radial-gradient(#859ab51f 1px, transparent 1px) center / 18px 18px;
+}
+.j-brief svg {
+  display: block;
+  margin-bottom: 18px;
+}
+.j-brief small {
+  color: var(--mint);
+}
+.j-brief h2 {
+  font-size: clamp(26px, 2.5vw, 34px);
+  margin: 8px 0 12px;
+}
+.j-brief p {
+  max-width: 390px;
+  text-wrap: pretty;
+}
+.j-brief .j-action {
+  width: fit-content;
+  margin-top: 26px;
+}
+.j-brief .j-source {
+  font-size: 13px;
+  margin: 8px 0 0;
+}
+.j-day .j-preview {
+  padding: clamp(18px, 2vw, 32px);
+}
+.j-day .j-preview h2 {
+  font-size: 18px;
+  margin-top: 34px;
+}
+.j-day ol {
+  list-style: none;
+  padding: 0;
+  counter-reset: task;
+  margin-top: 20px;
+}
+.j-day li {
+  counter-increment: task;
+  padding: 12px 0;
+  border-top: 1px solid var(--edge);
+}
+.j-day li:before {
+  content: '0' counter(task);
+  font: 13px var(--type);
+  color: var(--mint);
+  margin-right: 15px;
+}
+.j-day i {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  background: currentColor;
+  vertical-align: middle;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes opening {
+    from {
+      opacity: 0.25;
+      transform: translateY(16px) scale(0.985);
+    }
+  }
+  @keyframes insert {
+    from {
+      transform: translateY(16px);
+      opacity: 0;
+    }
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  .j-day {
+    animation: opening 0.48s ease-out;
+  }
+  .j-sheet {
+    animation: insert 0.45s 0.3s both;
+  }
+  .j-day i {
+    animation: blink 1.2s 3;
+  }
+}
+@media (max-width: 980px) {
+  .j-day aside div {
+    padding: 4px 10px;
+  }
+}
+@media (max-width: 760px) {
+  .j-day aside small:last-child {
+    display: block;
+  }
+  .j-day .j-brief svg {
+    width: 68px;
+    height: 54px;
+  }
+}
+.j-utterance {
+  font-size: clamp(23px, 3vw, 32px);
+  font-weight: 650;
+  margin: 12px 0 26px;
+  letter-spacing: -0.04em;
+}
+.j-utterance strong:after {
+  content: '';
+  display: inline-block;
+  height: 1em;
+  width: 2px;
+  background: var(--mint);
+  margin-left: 4px;
+  vertical-align: middle;
+}
+.j-freeze {
+  padding-top: 24px;
+  border-top: 1px solid var(--edge);
+}
+.j-freeze small {
+  color: var(--mint);
+}
+.j-picks {
+  display: flex;
+  gap: 12px;
+  margin: 20px 0;
+}
+.j-picks button {
+  font-size: 19px;
+  flex: 1;
+  padding: 17px 6px;
+}
+.j-wait {
+  color: var(--muted);
+  font-size: 14px;
+}
+.j-reveal .j-prologue {
+  max-width: 1080px;
+}
+.j-compare {
+  display: grid;
+  grid-template-columns: minmax(0, 1.27fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+.j-compare .j-surface {
+  padding: 22px;
+  scroll-margin-top: 12px;
+}
+.j-tape {
+  font-size: clamp(18px, 2vw, 24px);
+  font-weight: 600;
+  margin: 15px 0 24px;
+  border-bottom: 1px solid var(--edge);
+  padding-bottom: 15px;
+  line-height: 2.1;
+}
+.j-tape span {
+  display: inline-block;
+  margin: 0 2px;
+  padding: 0 7px;
+  border-radius: 6px;
+  background: #28354a;
+  color: #ccdaef;
+  line-height: 1.7;
+}
+.j-tape .j-picked {
+  background: var(--mint);
+  color: #10221d;
+}
+.j-distribution > div {
+  display: grid;
+  grid-template-columns: 6.6em 1fr 4em;
+  gap: 6px;
+  align-items: center;
+  font-size: 14px;
+  padding: 6px 0;
+  font-variant-numeric: tabular-nums;
+}
+.j-distribution {
+  margin: 10px 0;
+}
+.j-distribution > div > div {
+  height: 9px;
+  border-radius: 4px;
+  background: #303847;
+}
+.j-distribution i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: #958ad3;
+  transform-origin: left;
+}
+.j-chosen i {
+  background: var(--mint);
+}
+.j-chosen {
+  color: var(--mint);
+}
+.j-compare p {
+  font-size: 15px;
+}
+.j-paths {
+  display: grid;
+  gap: 10px;
+  margin-top: 22px;
+}
+.j-paths button {
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px;
+  background: #151b25;
+}
+.j-paths small {
+  flex: none;
+  font-size: 12px;
+}
+.j-under {
+  margin-top: 18px;
+  text-align: center;
+}
+.j-under > button {
+  background: transparent;
+  border: none;
+  color: #c2b6ff;
+}
+.j-depth {
+  padding: 16px;
+  background: radial-gradient(ellipse at center, #1e2d3b, transparent 70%);
+}
+.j-depth span {
+  display: block;
+  color: var(--mint);
+}
+@media (max-width: 860px) {
+  .j-compare {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .j-compare .j-surface {
+    padding: 16px;
+  }
+  .j-paths small {
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes word-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  .j-utterance span,
+  .j-utterance strong,
+  .j-depth div,
+  .j-tape .j-picked {
+    animation: word-in 0.32s both;
+  }
+  .j-freeze {
+    animation: word-in 0.4s 0.95s both;
+  }
+  .j-utterance strong:after {
+    animation: blink 1s 3;
+  }
+  .j-distribution i {
+    animation: j-fill 0.6s ease-out;
+  }
+}
+.j-takeaway {
+  margin-top: 18px;
+  border-left: 2px solid var(--mint);
+  padding-left: 14px;
+  font-size: 15px;
+}
+.j-reveal .j-prologue {
+  padding-top: 24px;
+}
+.j-reveal .j-surface:focus {
+  outline: none;
+}
+.j-reveal .j-surface:focus-visible {
+  outline: 2px solid var(--mint);
+}
+.j-depth p {
+  color: var(--mint);
+}
+
+body:has(.j-guide[open]) {
+  overflow: hidden;
+}
+.journey button.j-book {
+  display: flex;
+  background: transparent;
+  border-color: transparent;
+  padding: 8px;
+}
+.j-guide {
+  width: min(100%, 490px);
+  height: 100dvh;
+  max-width: 100%;
+  max-height: 100dvh;
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: none;
+  border-left: 1px solid #344253;
+  color: #eef4fc;
+  background: #141922;
+  text-align: left;
+  overscroll-behavior: contain;
+}
+.j-guide::backdrop {
+  background: #04080fb0;
+}
+.j-guide > .j-row {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #191f29;
+  border-bottom: 1px solid var(--edge);
+  padding: 10px 22px;
+}
+.j-guide > .j-row button {
+  width: 44px;
+  font-size: 22px;
+  line-height: 1;
+}
+.j-guide > .j-row small {
+  color: var(--mint);
+}
+.j-guide-body {
+  padding: clamp(18px, 4vw, 30px);
+  font-size: 15px;
+}
+.j-guide h2 {
+  font-size: 25px;
+  margin: 0 0 16px;
+}
+.j-guide h3 {
+  color: #edf1f7;
+  font-size: 17px;
+  margin: 24px 0 8px;
+}
+.j-guide p {
+  color: #c3cfdf;
+  line-height: 1.75;
+}
+.j-guide .j-output {
+  background: #0d131c;
+  padding: 15px;
+  line-height: 1.9;
+}
+.j-guide-body > button {
+  margin: 16px 0;
+  width: 100%;
+}
+.j-token-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+.j-token-row span {
+  padding: 4px 10px;
+  border: 1px solid #416d65;
+  background: #193431;
+  color: var(--mint);
+  border-radius: 6px;
+}
+.j-token-row .j-ignored {
+  background: transparent;
+  border: 1px dashed #586579;
+  color: #a9b5c6;
+  text-decoration: line-through;
+}
+.j-window {
+  border-block: 1px solid var(--edge);
+  margin-top: 20px;
+}
+.j-window button {
+  padding: 8px 10px;
+  font-size: 13px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes j-open-guide {
+    from {
+      transform: translateX(100%);
+    }
+  }
+  .j-guide[open] {
+    animation: j-open-guide 0.23s ease-out;
+  }
+}
+
+.j-memo:focus-visible {
+  outline: 2px solid #bdb0ff;
+  outline-offset: 3px;
+}
+.j-memo .j-written {
+  font-size: 20px;
+  line-height: 1.6;
+  margin: 12px 0 18px;
+}
+.j-written span {
+  color: #493689;
+  font-weight: 600;
+}
+.j-written i {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  background: #655292;
+  vertical-align: middle;
+  margin-left: 3px;
+}
+.j-memo .j-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 8px 0;
+}
+.j-memo .j-suggestions button {
+  padding: 8px 11px;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+.j-memo .j-suggestions span {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.j-memo .j-suggestions .j-best {
+  background: #5941a1;
+  color: white;
+  border-color: #5941a1;
+}
+.j-memo .j-suggestions button:hover:not(:disabled) {
+  background: #d7cfff;
+  color: #2d205e;
+}
+.j-memo button:focus-visible {
+  outline-color: #5941a1;
+}
+.j-memo button.j-undo {
+  background: transparent;
+  border: 0;
+  padding: 4px 0;
+  color: #49388e;
+}
+.j-memo p {
+  color: #35524b;
+  font-size: 14px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .j-written span,
+  .j-suggestions button {
+    animation: j-rise 0.25s both;
+  }
+}

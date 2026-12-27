@@ -8,10 +8,10 @@ import './styles/editorial.css'
 import './styles/learning-path.css'
 import './styles/crt.css'
 import './styles/reading.css'
-import App from './App.tsx'
+import { Root } from './Root'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <Root />
   </StrictMode>,
 )

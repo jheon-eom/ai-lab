@@ -1,0 +1,83 @@
+.sample-slots {
+  display: flex;
+  gap: 5px;
+  margin: 20px 0 8px;
+}
+.sample-slots > div {
+  flex: 1;
+  text-align: center;
+  padding: 10px 0;
+  background: #232a39;
+  border: 1px solid #414c65;
+  color: #ccd9ee;
+  font-size: 14px;
+  border-radius: 6px;
+}
+.sample-slots small {
+  display: block;
+  font-size: 11px;
+}
+.sample-slots .slot-hit {
+  background: #173e38;
+  color: var(--mint);
+  border-color: var(--mint);
+}
+.sample-scale {
+  display: grid;
+  grid-template-columns: 1fr 3fr;
+  line-height: 26px;
+  font: 13px/26px var(--type);
+  text-align: center;
+  color: #121723;
+}
+.sample-scale span:first-child {
+  background: #78e3c3;
+}
+.sample-scale span:last-child {
+  background: #b6a4f8;
+}
+.sample-range {
+  width: 100%;
+  height: 32px;
+  margin: 4px 0 0;
+  accent-color: var(--mint);
+  cursor: pointer;
+}
+.sample-pair .j-paper {
+  min-height: auto;
+}
+.sample-pair .j-paper span,
+.j-preview .j-paper span:not(button span) {
+  color: #50358b;
+}
+.sample-pair .j-chart > div {
+  margin: 9px 0;
+  grid-template-columns: 5em 1fr 4em;
+}
+@media (max-width: 1050px) {
+  .j-preview .sample-slots {
+    flex-wrap: wrap;
+  }
+  .j-preview .sample-slots > div {
+    min-width: 60px;
+  }
+}
+.sample-summary {
+  display: none;
+}
+@media (max-width: 760px) {
+  .sample-summary {
+    display: grid;
+    padding: 12px;
+    background: #181d26;
+    border: 1px solid var(--edge);
+    border-radius: 10px;
+    margin-top: 12px;
+    gap: 6px;
+    font-size: 14px;
+  }
+  .sample-summary small {
+    display: inline-block;
+    width: 76px;
+  }
+}

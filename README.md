@@ -1,4 +1,14 @@
-# AI Lab · 하드웨어부터 이해하는 AI
+# AI Lab · AI 개발 실습실
+
+[기획 허브](docs/ai-company/README.md) · [새 세션 인수인계](docs/ai-company/06-handoff/README.md)
+
+기본 경로에서 비 오는 출근길 질문에 답할 다음 토큰을 고르고 여러 답변 경로를 비교한 뒤 첫 개발 과제로 Bigram 기반 메모장 자동 완성을 구현한다. 코드와 실행 결과는 브라우저에서 재생하는 교육용 예시다. Python과 모델 설치가 필요 없다.
+
+- `npm install` 후 `npm run dev`로 시작한다.
+- `/` 또는 `/#lab/start`에서 프롤로그를 시작한다. `/#lab/predict`는 첫 실습, `/#lab/trigram`은 두 번째 실습이다. 두 번째 실습에서는 같은 여덟 문장으로 Bigram과 Trigram의 추천을 비교하고, 처음 보는 문맥에서 추천을 복구한다. 세 번째 실습 `/#lab/sampling`에서는 메모장 초안을 생성하며 Greedy와 샘플링, 출력 예산을 비교한다. 상단 원리 참고서에서 각 단계의 개념과 예시를 확인할 수 있다. `/#home`은 개편 기간에만 유지하는 구버전이다.
+- 개발 서버가 실행 중일 때 `npm run test:journey`로 Chromium 동작을 검사한다. 서버 주소가 다르면 `BASE=http://127.0.0.1:5183 npm run test:journey`처럼 지정한다.
+
+## 구버전 · 하드웨어부터 이해하는 AI
 
 전자 스위칭에서 시작해서, LLM이 프롬프트에 답하기까지의 여정을 층별로 쌓아 올려 이해하는 학습 사이트.
 

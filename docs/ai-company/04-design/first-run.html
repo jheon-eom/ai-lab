@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Lab · 첫 방문 UX 시안</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101216;color:#edf1f7;font:16px/1.65 system-ui,sans-serif;word-break:keep-all;--mint:#71ebc5;--line:#303640;--muted:#acb6c5}
+header,footer,.row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}header,footer{padding:16px 4%;border-bottom:1px solid var(--line)}.push{margin-left:auto}small,p,footer{color:var(--muted)}small,.tag,code,pre,.num{font:13px/1.7 ui-monospace,monospace}.tag,strong,.num{color:var(--mint)}.logo{display:inline-block;vertical-align:middle;width:24px;height:22px;transform:skew(-18deg);background:repeating-linear-gradient(90deg,var(--mint) 0 5px,transparent 5px 9px);margin-right:10px}
+button,select{font:inherit;font-size:14px;color:inherit;background:#1d222b;padding:10px 16px;border:1px solid #404855;border-radius:8px;cursor:pointer;min-height:44px}
+button:hover,button[aria-pressed=true]{border-color:var(--mint);color:var(--mint);background:#19322c}button.primary{background:var(--mint);color:#09261f;border-color:transparent;font-weight:700}button.primary:hover{background:#acffe5}button:disabled{opacity:.4;cursor:default}button:focus-visible,select:focus-visible{outline:3px solid #bfafff;outline-offset:4px}
+main,footer{width:min(1100px,92%);margin:auto}main{padding:clamp(24px,5vh,60px) 0;min-height:65vh}footer{border:0;border-top:1px solid var(--line);padding:16px 0;font-size:14px}
+h1{font-size:clamp(25px,3vw,38px);letter-spacing:-.04em;line-height:1.35;margin:12px 0 20px;outline:none}h2{font-size:20px;margin:0 0 12px}p{margin:12px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.card,.bubble{border:1px solid var(--line);border-radius:14px;background:#191d24;padding:clamp(16px,2.5vw,28px);min-width:0}.bubble{background:#232934;width:fit-content;margin:0 0 24px auto;border-bottom-right-radius:2px}.hero{max-width:730px;margin:6vh auto 2vh}.hero h1{font-size:clamp(32px,4vw,48px)}.hero .card{margin-top:32px;box-shadow:0 20px 60px #0003}.query{font-size:20px;margin:12px 0 28px}.line{padding:12px 0;border-bottom:1px solid var(--line)}.line:last-child{border:none}.path button{display:block;width:100%;text-align:left;margin:6px 0}.path button:before{content:attr(data-index);font-family:monospace;margin-right:16px;color:var(--muted)}
+.bar{display:grid;grid-template-columns:5em 1fr 5em;align-items:center;gap:10px;margin:18px 0;font-size:14px}.track{height:12px;border-radius:3px;background:#2e3541}.track i{display:block;height:100%;background:#a997ff;border-radius:3px}.bar:first-of-type i{background:var(--mint)}
+mark{background:#20483e;color:#98ffdc;border-radius:4px;padding:2px 4px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#101319;color:#cdd5e3;padding:16px;border-radius:8px}pre span{display:block}.on{background:#224239;color:#90ffda}hr{border:0;border-top:1px solid var(--line);margin:22px 0}.controls{margin:14px 0}.terminal{border-left:2px solid var(--mint);padding-left:16px;margin:16px 0}summary{cursor:pointer;color:#c3b8ff}details{margin-top:18px}.note{margin-top:24px}.stage{height:3px;background:var(--mint)}
+@media(max-width:760px){.grid{grid-template-columns:1fr}header small{display:none}header,.row,footer{gap:8px}.hero{margin:2vh auto}select{max-width:58vw}footer .push{margin-left:0}footer{justify-content:space-between}.bar{grid-template-columns:4em 1fr 4.7em}button{padding:9px 12px}main{min-height:auto}.path{display:grid;grid-template-columns:1fr 1fr;gap:4px}.path button{margin:0}.path button:before{margin-right:6px}}
+
+.ide{display:grid;grid-template-columns:155px minmax(0,1fr) minmax(300px,34%);border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#171a21}
+.ide>section,.ide>aside{min-width:0;padding:16px}.ide>aside{background:#1d212a;border-right:1px solid var(--line);padding:14px 8px}
+.ide button{font-size:13px;padding:8px 11px}.ide aside button{display:block;width:100%;text-align:left;font-family:monospace;background:transparent;border:0}
+.ide aside button[aria-pressed=true]{background:#28403f}
+.ide pre{padding:12px 0;background:transparent;min-height:146px;margin:0;line-height:1.8}
+.ide pre span{padding-left:40px;text-indent:-32px}
+.ide pre span:before{content:attr(data-line);color:#8995a8;display:inline-block;text-indent:0;width:32px}
+.ide .editor{padding:0;background:#12151b}
+.tabs,.shell,.status{padding:10px 14px;border-bottom:1px solid var(--line)}
+.tabs{background:#20242c}.shell{border-top:1px solid var(--line);background:#0f1116;font-size:14px}
+.shell code{display:block;margin-bottom:10px}.shell .controls{gap:6px;margin:10px 0}
+.ide .bar{grid-template-columns:4em 1fr 6em}.ide .row{gap:6px}
+.preview{border-left:1px solid var(--line);font-size:14px}.preview h2{margin:10px 0}
+.paper{padding:16px;background:#fcfaf6;color:#242433;border-radius:10px;margin:14px 0}
+.paper small{color:#575262}.paper .draft{font-size:20px;margin:16px 0 24px}.paper em{color:#646078;font-style:normal}
+.paper button{background:#ede9ff;border:1px solid #c8c0ef;color:#49388e}
+.added{background:#20362e}.status{border:1px solid var(--line);border-radius:8px;margin-top:10px;font-size:14px}
+@media(max-width:970px){.ide{grid-template-columns:minmax(0,1fr) 310px}.ide aside{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap}.ide aside button{width:auto}}
+@media(max-width:740px){.ide{display:block}.ide>aside{padding:6px}.ide pre{font-size:12px}.preview{border-top:1px solid var(--line)}.ide pre span{padding-left:34px;text-indent:-28px}.ide pre span:before{width:28px}}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes reveal{from{opacity:.3;transform:translateY(6px)}}
+ @keyframes fill{from{transform:scaleX(0)}}
+ .on,.added,.terminal,.draft em,.bubble{animation:reveal .45s ease-out}
+ .track i{transform-origin:left;animation:fill .65s ease-out}
+ .stage{transition:width .4s}
+}
+.reveal{text-align:center;background:radial-gradient(ellipse at top,#223149,transparent 70%);padding:28px 0}.reveal .row{justify-content:center;margin:30px 0}.brief{padding:9%;background:linear-gradient(135deg,#143134,transparent)}.brief h2{margin-top:20px;font-size:26px}
+.ide button.inspect{width:100%;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 monospace;border:none;border-radius:0;min-height:32px;padding:5px}.inspect[aria-expanded=true]{background:#363052}</style>
+<header><b><i class="logo"></i>AI Lab</b><small>첫 방문 UX 시안</small><select class="push" aria-label="검토할 화면으로 이동" id="jump"></select></header>
+<div id="progress" class="stage"></div>
+<main id="view"></main><footer id="nav"></footer>
+<script>
+const $=id=>document.getElementById(id)
+const names=['예시 요청','다음 토큰','답변 분기','메모장 자동 완성 구현하기','첫 예측','코드와 확률','데이터 변경','문맥의 한계']
+const promptText='오늘 비가 많이 온다는데 출근할 때 뭘 챙겨야 할까?'
+let choice=-1
+function branch(i){choice=i;t=0;draw(true)}
+const first = [['우산',68],['방수',21],['여벌',11]]
+const paths = {
+  우산: [
+    [['을',82],['과',11],['은',7]],
+    [[' 꼭',60],[' 미리',25],[' 하나',15]],
+    [[' 챙기세요.',75],[' 가져가세요.',15],[' 준비하세요.',10]],
+  ],
+  방수: [
+    [[' 신발',61],[' 가방',23],[' 재킷',16]],
+    [['을',76],['이',14],['과',10]],
+    [[' 신으세요.',55],[' 준비하세요.',32],[' 챙기세요.',13]],
+  ],
+  여벌: [
+    [[' 양말',58],['의',30],[' 옷',12]],
+    [['을',64],['도',23],['이',13]],
+    [[' 챙기세요.',72],[' 준비하세요.',18],[' 가져가세요.',10]],
+  ],
+}
+
+
+const base=['나는 사과를 좋아한다','나는 바나나를 좋아한다','나는 사과를 먹는다','나는 사과를 좋아한다']
+const code=['from collections import Counter','counts = Counter()','for line in open("corpus.txt", encoding="utf-8"):','    tokens = line.split()','    for prev, word in zip(tokens, tokens[1:]):','        if prev == "나는":','            counts[word] += 1','total = sum(counts.values())','for word, n in counts.items():','    print(word, f"{n / total:.0%}")']
+const steps=[['공백으로 토큰 분리','나는  /  사과를  /  좋아한다',[3]],['이웃한 토큰을 짝짓기','나는 → 사과를  ·  사과를 → 좋아한다',[4]],['‘나는’ 뒤에 온 토큰 세기','사과를 3회  ·  바나나를 1회',[5,6]],['전체 횟수로 나누기','사과를 3/4 = 75%  ·  바나나를 1/4 = 25%',[7,8,9]]]
+let page=0,t=0,k=0,guess=-1,extra=false,context=-1
+const button=(s,fn,opts='')=>'<button '+opts+' onclick="'+fn+'">'+s+'</button>'
+const action=(s,fn)=>button(s+' →',fn,'class="primary"')
+const choices=(list,selected,variable)=>'<div class="row controls">'+list.map((v,i)=>button(v,variable+'='+i+';draw(true)','aria-pressed="'+(i===selected)+'"')).join('')+'</div>'
+const card=inner=>'<section class="card">'+inner+'</section>'
+const grid=(a,b)=>'<div class="grid">'+card(a)+card(b)+'</div>'
+const bar=(label,w,n)=>'<div class="bar"><span>'+label+'</span><div class="track"><i style="width:'+w+'%"></i></div><b>'+n+'</b></div>'
+const probs=b=>bar('사과를',b?50:75,b?'3/6 · 50%':'3/4 · 75%')+bar('바나나를',b?50:25,b?'3/6 · 50%':'1/4 · 25%')
+
+let activeFile=0,draft=[],inspected=-1
+function go(n){
+ inspected=-1
+ const forward=n>page
+ page=n
+ draft=[]
+ activeFile=n===5?1:0
+ if(forward&&(n===2||n===5)){
+   if(n===2)t=0
+   else k=0
+ }
+ draw();window.scrollTo(0,0);$('heading').focus({preventScroll:true})}
+function frame(i){
+ inspected=-1
+ if(page===2)t=i
+ else {k=i;activeFile=1;draft=[]}
+ draw(true)
+}
+function transport(i){
+ const unit=page===2?'토큰':'코드'
+ return '<div class="row controls">'+button('이전 '+unit,'frame('+(i-1)+')',i===0?'disabled':'')+
+ '<small>'+(i+1)+' / 4</small>'+
+ button('다음 '+unit,'frame('+(i+1)+')',i===3?'disabled':'')+'</div>'
+}
+function workspace(){
+ const comparing=page===6
+ const changed=comparing&&extra
+ const ready=comparing||page===5&&k===3
+ const files=page===4?['corpus.txt']:['corpus.txt','bigram.py']
+ const lines=activeFile?code:base.concat(changed?['나는 바나나를 먹는다','나는 바나나를 좋아한다']:[])
+ const roles=['학습 데이터','언어 모델 학습 코드']
+ const notes=['단어별 등장 횟수를 세는 Counter를 가져옵니다.','집계표를 비웁니다. 처음 보는 단어의 횟수는 0입니다.','corpus.txt에서 한 문장씩 읽습니다.','문장을 공백으로 나눕니다. 예를 들어 나는 / 사과를 / 좋아한다로 나뉩니다.','앞뒤 토큰을 짝지어 (나는, 사과를), (사과를, 좋아한다)를 만듭니다.','앞 토큰이 ‘나는’인 쌍만 남깁니다.','뒤 단어를 만날 때마다 횟수를 1 늘립니다.','모든 후보의 횟수를 더합니다. 합계는 '+(changed?6:4)+'입니다.','후보와 횟수를 하나씩 꺼냅니다. 예를 들어 사과를, 3입니다.','횟수를 전체로 나눠 백분율로 표시합니다. 사과를 '+(changed?'3/6 = 50%':'3/4 = 75%')]
+ const tree='<aside><small>▾ MY-AI</small>'+files.map((name,i)=>button(name+'<br><small>'+roles[i]+'</small>','inspected=-1;activeFile='+i+';draw(true)','aria-pressed="'+(activeFile===i)+'"')).join('')+'</aside>'
+ const editor='<div class="tabs"><code>'+files[activeFile]+'</code><p>'+(activeFile?'corpus.txt에서 이웃한 토큰을 세어 다음 말의 확률을 구합니다.':'학습 문장을 한 줄씩 모은 말뭉치입니다.')+'</p><small>줄을 선택하면 설명이 열립니다.</small></div>'+lines.map((l,i)=>{
+  const selected=inspected===i
+  const word=l.split(' ')[1]
+  const note=activeFile?notes[i]:'‘나는’ 뒤에 ‘'+word+'’가 나옵니다. 이 줄까지 '+lines.slice(0,i+1).filter(x=>x.split(' ')[1]===word).length+'회입니다.'
+  const active=activeFile?(page===5&&steps[k][2].includes(i)?'on':''):i>3?'added':''
+  return button((i+1)+'　'+l,'inspected='+(selected?-1:i)+';draw(true)','class="inspect '+active+'" aria-expanded="'+selected+'"')+(selected?'<div class="terminal">'+note+'</div>':'')
+ }).join('')
+ let output='<small>터미널　/　실행 예시</small>'
+ if(page===4)output+='<code>$ cat corpus.txt</code>학습 데이터 4줄을 불러왔습니다.'
+ else {
+  output+='<code>$ python bigram.py</code>'
+  if(page===5)output+='<div aria-live="polite"><strong>0'+(k+1)+' / 04　'+steps[k][0]+'</strong><div class="terminal">'+steps[k][1]+'</div></div>'+transport(k)
+  if(comparing)output+='학습 예시 '+linesCount(changed)+'줄 · bigram.py 변경 없음'
+  if(ready)output+=probs(changed)
+ }
+ let side=''
+ if(page===4){
+  side='<small>첫 미션　/　문장 자동 완성</small><h2>나는 ___</h2>네 문장에서 더 자주 나온 말을 골라 보세요.'+choices(['사과를','바나나를','잘 모르겠어요'],guess,'guess')+'<p>'+(guess<0?'':guess===2?'한 줄씩 같이 확인해요.':'예상을 기록했어요. ')+'바로 앞 토큰으로 다음 말을 예측하는 Bigram 모델을 추가해 봅시다.</p><hr><small>모델이 준비되면 이곳에 고객 화면이 열립니다.</small>'
+ }else if(!ready){
+  side='<small>자동 완성 준비 중　'+(k+1)+' / 4</small><h2>'+steps[k][0]+'</h2><p>'+['첫 줄을 공백으로 나눕니다. 이 실습에서는 각 덩어리를 토큰 하나로 봅니다.','바로 이웃한 토큰끼리 짝을 만듭니다. 이 작업을 네 줄 모두에 반복합니다.','‘나는’ 뒤에는 사과를 세 번, 바나나를 한 번 만났습니다. 이제 횟수를 비율로 바꿉니다.'][k]+'</p>'
+ }else{
+  const version=changed?'0.2':'0.1'
+  const options=draft.length===0?[['사과를',changed?50:75],['바나나를',changed?50:25]]:draft.length===2?[]:draft[0]==='바나나를'&&!changed?[['좋아한다',100]]:[['좋아한다',66.7],['먹는다',33.3]]
+  const picks=options.filter(([,pct])=>pct===options[0][1]).map(([word,pct])=>button(word+' '+pct+'%',"draft.push('"+word+"');draw(true)")).join(' ')
+  side='<small class="tag">고객 화면　/　v'+version+'</small><h2>문장 자동 완성</h2><div class="paper"><small>내 메모</small><div class="draft">나는 '+draft.join(' ')+'</div>'+(picks||'문장 완성')+(draft.length?button('한 단어 되돌리기','draft.pop();draw(true)'):'')+'</div><p>단어를 선택하면 그 뒤에 올 말을 다시 예측합니다.</p>'
+  if(comparing)side+='<hr><small>v0.1　단독 1위 → v0.2　공동 1위</small><p>'+(changed?'사과는 3회 그대로지만 전체가 6회로 늘었어요.':'바나나 문장 두 줄을 추가하면 추천은 어떻게 될까요?')+'</p>'+button(changed?'원본 4줄로 복원':'+ 바나나 문장 2줄 추가','extra=!extra;inspected=-1;draft=[];activeFile=0;draw(true)')
+  else side+='<strong>'+['예상과 같아요.','바나나를 고르셨군요. 네 줄 중 한 줄에서 나왔어요.','이제 추천을 눌러 보세요.'][guess<0?2:guess]+'</strong>'
+ }
+ return '<div class="ide">'+tree+'<section class="editor">'+editor+'<div class="shell">'+output+'</div></section><section class="preview">'+side+'</section></div>'
+}
+function linesCount(changed){return changed?6:4}
+function reset(){choice=-1;guess=context=-1;t=k=0;extra=false;go(0)}
+$('jump').innerHTML=names.map((n,i)=>'<option value="'+i+'">'+(i+1)+' / '+names.length+'　'+n+'</option>').join('')
+$('jump').onchange=e=>go(+e.target.value)
+function draw(keep=false){
+
+ const focus=keep?[...document.querySelectorAll('button')].indexOf(document.activeElement):-1
+ $('jump').value=page
+ $('progress').style.width=(page+1)*12.5+'%'
+ let html='',next='',hint=''
+ const title=s=>'<h1 tabindex="-1" id="heading">'+s+'</h1>'
+ const label='<span class="tag">'+(page<3?'00　프롤로그 / '+(page+1)+' of 3':'01　첫 언어 모델 / '+(page-2)+' of 5')+'　·　'+names[page]+'</span>'
+ switch(page){
+ case 0:
+ html='<div class="hero">'+label+title('이 답변은 어떻게 만들어질까요?')+'<p>완성된 AI 서비스를 먼저 써보고, 첫 언어 모델부터 단계별로 구현합니다.</p>'+card('<small>예시 대화　·　비 오는 출근길</small><div class="query">'+promptText+'</div><div class="row"><small>준비된 예시 대화입니다.</small><div class="push">'+action('예시 요청 보내기','go(1)')+'</div></div>')+'</div>'
+ hint='AI 서비스 개발 프로젝트';next=button('첫 개발 과제로 건너뛰기','go(3)');break
+ case 1:
+ html=label+title('다음에 올 말은 무엇일까요?')+'<div class="bubble">'+promptText+'</div>'+card('<h2>비가 많이 온다면 <strong>'+(first[choice]?.[0]??'___')+'</strong></h2><p>이번에는 당신이 AI입니다. 다음 말을 하나 골라 보세요.</p>'+choices(Object.keys(paths),choice,'choice'))
+ next=choice<0?'':action('답변 생성 과정 보기','go(2)');break
+ case 2:{
+ const word=first[choice<0?0:choice][0]
+ const rows=[first,...paths[word]]
+ const tokens=[word,...paths[word].map(r=>r[0][0])]
+ html=label+title('한 토큰씩, 답변이 만들어집니다.')+grid('<h2>비가 많이 온다면 <strong>'+tokens.slice(0,t+1).join('')+'</strong></h2><small>교육용 토큰과 확률</small>'+rows[t].map(([token,v])=>bar(token,v,v+'%'+(token===tokens[t]?' ✓':''))).join('')+transport(t),'<h2>같은 질문에 다른 대답이 나오는 이유</h2>첫 토큰을 바꿔 보세요. 이후에는 확률이 가장 높은 토큰을 붙입니다.<div class="path">'+Object.keys(paths).map((w,i)=>button(w+(t===3?paths[w].map(r=>r[0][0]).join(''):' …'),'branch('+i+')','aria-pressed="'+(w===word)+'"')).join('')+'</div>선택한 토큰이 다음 예측의 입력이 됩니다.')
+ html+='<p>이제 문장 네 줄로 다음 단어를 예측하는 모델을 직접 만들어 보세요.</p>';next=action('시작하기','go(3)');break}
+ case 3:
+ html=label+title('메모장 자동 완성 구현하기')+'<div class="ide"><aside><small>파일 탐색기</small><p>▾ my-ai</p>파일 0개</aside><section class="editor"><div class="tabs">my-ai　/　시작하기</div><div class="brief"><strong>TASK 01　/　첫 번째 개발 과제</strong><h2>메모장에 다음 단어를 추천하는 기능을 구현해야 합니다.</h2><p>문장 네 줄을 학습 데이터로 사용합니다. 각 단어 뒤에 어떤 단어가 몇 번 나오는지 세어 추천할 단어를 정합니다.</p>'+action('corpus.txt 불러오기','go(4)')+'</div><div class="shell"><small>터미널 / 실행 예시</small><code>~ $ mkdir my-ai &amp;&amp; cd my-ai</code></div></section><section class="preview"><small>고객 화면 / 개발 전</small><div class="paper">나는 │<p><small>아직 추천 기능이 없습니다.</small></p></div><h2>기대 동작</h2><p>사용자가 ‘나는’을 입력하면 확률이 가장 높은 단어를 추천합니다. 공동 1위는 모두 표시합니다. 추천을 선택하면 단어가 메모에 입력됩니다.</p>문장 네 줄 살펴보기 → 단어별 확률 계산하기 → 메모장에서 추천 확인하기</section></div>'
+ next=action('다음 단계','go(4)');break
+ case 4:
+ html=label+title('“나는” 다음에 더 자주 나온 말은?')+workspace()
+ next=action('다음 단계','go(5)');break
+ case 5:
+ html=label+title('네 문장이 추천 단어가 되기까지')+workspace()
+ hint='공백 토큰화 → 이웃 쌍 → 빈도 → 확률';next=k===3?action('다음 단계','go(6)'):button('결과 바로 보기','frame(3)');break
+ case 6:
+ html=label+title('같은 코드로 추천이 달라질까요?')+workspace()
+ next=action('다음 단계','go(7)');break
+ case 7:
+ html=label+title('어제와 오늘을 구분할 수 있을까요?')+grid('<small>같은 모델　/　'+(extra?6:4)+'줄</small><h2>어제 나는 ___</h2><h2>오늘 나는 ___</h2><p>두 입력에서 다음 단어의 확률은?</p>'+choices(['같다','다르다','이유 보기'],context,'context'),context<0?'<h2>모델이 읽는 범위를 예상해 보세요.</h2><p>첫 토큰이 바뀌었고 마지막 토큰은 같습니다.</p>':'<div aria-live="polite"><small>어제 <mark>나는</mark>　 /　오늘 <mark>나는</mark></small>'+probs(extra)+'<p>'+(context===1?'사람에게는 차이가 있지만, 이 모델은 마지막 토큰만 읽습니다.':'마지막 토큰이 둘 다 ‘나는’이어서 두 분포가 같습니다.')+'</p><hr><strong>다음 미션 · 두 토큰을 기억하는 모델</strong><p>시간 표현이 들어간 문장을 추가하고, 앞의 두 토큰을 함께 세면 어떻게 될까요?</p></div>')
+ if(context>=0)html+='<div class="status"><strong>고객 화면 · 메모 두 개</strong><div class="paper">어제 나는 <em>'+(extra?'사과를 / 바나나를':'사과를')+'</em><br>오늘 나는 <em>'+(extra?'사과를 / 바나나를':'사과를')+'</em></div>'+(extra?'두 경우 모두 두 단어가 공동 1위입니다.':'시간을 바꿔도 같은 단어를 추천합니다.')+'</div>'
+ hint='시안 끝 · 다음 미션은 예고만 제공합니다.';next=button('처음부터 다시 보기','reset()');break
+ }
+ $('view').innerHTML=html
+ $('nav').innerHTML=(page===3?button('← 프롤로그 다시 보기','go(0)'):page?button('← '+(page>3?'이전 단계':'이전 화면'),'go(page-1)'):'')+hint+'<div class="push">'+next+'</div>'
+
+ if(focus>=0)document.querySelectorAll('button')[focus]?.focus({preventScroll:true})
+}
+draw()
+</script>
+</html>

@@ -365,10 +365,10 @@ export default function App() {
               <span className="dot" aria-hidden="true" />
               AI Lab
             </button>
-            <span className="sub">배움의 공간</span>
+            <span className="sub">원리 참고서</span>
           </div>
           <div className="dim sidebar-intro">
-            작은 원리부터, AI를 이해하는 여정.
+            <a href="#lab/start">← AI 개발 실습실로</a>
           </div>
           <VisitorCount />
 

@@ -1,0 +1,33 @@
+.journey button.j-book + dialog + button.j-book {
+  margin-left: 0;
+}
+@media (max-width: 480px) {
+  .journey header {
+    gap: 4px;
+  }
+  .journey button.j-book {
+    padding: 4px;
+    gap: 5px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 359px) {
+  .j-book svg {
+    display: none;
+  }
+}
+.field-body section {
+  padding: 14px 18px;
+  border-left: 2px solid #aa9efa;
+  background: #10151e;
+}
+.field-body p {
+  max-width: 80ch;
+  color: #cad4e1;
+}
+.field-total {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,238 @@
+import { useEffect, useRef, useState } from 'react'
+import { Principles } from './Principles'
+import { FieldNote } from './FieldNote'
+import { DayOne } from './DayOne'
+import { Artwork } from './Artwork'
+import { GuessToken, TokenLab, question, type Start } from './Prologue'
+import { FirstPractice } from './FirstPractice'
+import './journey.css'
+
+import { Sampling } from './Sampling'
+import { Trigram } from './Trigram'
+import { chapterAt, routes, url } from './routes'
+const titles = [
+  '이 답변은 어떻게 만들어질까요?',
+  '다음에 올 말은 무엇일까요?',
+  '한 토큰씩, 답변이 만들어집니다.',
+  '메모장 자동 완성 구현하기',
+  '“나는” 다음에 더 자주 나온 말은?',
+  '네 문장이 추천 단어가 되기까지',
+  '데이터를 바꾸면 추천도 달라질까요?',
+  '어제와 오늘을 구분할 수 있을까요?',
+  '시간에 따라 달라지는 자동 완성',
+  '두 토큰을 묶어 확률표 만들기',
+  '같은 메모, 두 모델의 추천',
+  '학습한 적 없는 문장 처리하기',
+  '메모장에 문장 초안 생성 기능 추가하기',
+  '확률에 따라 한 단어씩 이어 쓰기',
+  '같은 입력으로 두 생성 방식 비교하기',
+  '출력 예산 안에서 초안 제공하기',
+]
+const tasks = {
+  sampling: {
+    phases: ['선택 규칙', '코드 구현', '초안 비교', '출력 예산'],
+    purpose: [
+      '',
+      '직접 고르던 추천어를 메모장이 대신 뽑고, 바뀐 문맥으로 다음 단어를 다시 고르게 합니다.',
+      '모델과 입력을 고정하고 토큰을 고르는 방식만 바꿔 완성된 메모를 비교합니다.',
+      '여러 초안을 요청할 때 생성 횟수와 중복 처리 규칙을 결정합니다.',
+    ],
+  },
+  'day-one': {
+    phases: ['과제 확인', '데이터 확인', '코드 구현', '추천 검증', '한계 찾기'],
+    purpose: [
+      '',
+      '추천 후보를 정하기 위해 ‘나는’ 바로 뒤에 어떤 단어가 나오는지 살펴봅니다.',
+      '메모장에 표시할 후보의 순서를 정하기 위해 단어별 확률을 구합니다.',
+      '추천 코드는 그대로 두고 학습 문장만 바꿔 추천되는 단어를 확인합니다.',
+      '같은 단어로 끝나는 두 입력을 비교해 자동 완성이 놓치는 단서를 찾습니다.',
+    ],
+  },
+  trigram: {
+    phases: ['요구사항', '코드 구현', '추천 검증', '예외 처리'],
+    purpose: [
+      '',
+      '메모장에서 ‘어제 나는’과 ‘오늘 나는’에 서로 다른 단어를 추천하도록 시간별로 확률을 계산합니다.',
+      '‘어제’와 ‘오늘’을 바꿔 보며 새 모델에서만 첫 추천이 달라지는지 확인합니다.',
+      '학습에 없던 ‘내일 나는’에도 추천을 제공하려면 어떻게 해야 할까요?',
+    ],
+  },
+}
+const introActions = ['예시 요청 보내기', '답변 생성 과정 보기', '시작하기']
+
+export function Journey({ scene }: { scene: number }) {
+  const heading = useRef<HTMLHeadingElement>(null)
+  const [choice, choose] = useState<Start | null>(null)
+  const [guess, setGuess] = useState('')
+  const [extra, setExtra] = useState(false)
+  const [visited, setVisited] = useState({ current: scene, previous: -1 })
+  if (visited.current !== scene) {
+    setVisited({ current: scene, previous: visited.current })
+  }
+  const [branch, setBranch] = useState<Start | null>(null)
+  const [traceFrame, rememberTrace] = useState(0)
+  const [codeFrame, rememberCode] = useState(0)
+  const [triFrame, rememberTri] = useState(0)
+  const [sampleFrame, rememberSample] = useState(0)
+  const back = visited.previous > scene
+  const first = scene === 0
+  const dayOne = routes.indexOf('day-one')
+  const triStart = routes.indexOf('trigram')
+  const sampleStart = routes.indexOf('sampling')
+  const chapter = chapterAt(scene)
+  const prologue = scene < dayOne
+  const task = prologue
+    ? null
+    : scene < triStart
+      ? tasks['day-one']
+      : scene < sampleStart
+        ? tasks.trigram
+        : tasks.sampling
+  const step = scene - chapter.start
+  const goal = titles[chapter.start]
+  const nextLabel = task
+    ? scene === routes.length - 1
+      ? '처음부터 다시 보기'
+      : '다음 단계'
+    : introActions[scene]
+  useEffect(() => {
+    document.title = [titles[scene], task && step > 0 ? goal : '', 'AI Lab'].filter(Boolean).join(' · ')
+    window.scrollTo(0, 0)
+    heading.current?.focus({ preventScroll: true })
+    return () => {
+      document.title = 'AI Lab · AI 개발 실습실'
+    }
+  }, [scene, goal, task, step])
+  const next = (
+    <a
+      className="j-action"
+      href={url((scene + 1) % routes.length)}
+      onClick={() => {
+        if (scene === routes.length - 1) {
+          setBranch(null)
+          choose(null)
+          setExtra(false)
+          setGuess('')
+        }
+      }}
+    >
+      {nextLabel} <span aria-hidden="true">→</span>
+    </a>
+  )
+  return (
+    <div className={scene === 2 ? 'journey j-reveal' : 'journey'}>
+      <header>
+        <a className="j-brand" href={url(0)}>
+          <i />
+          AI Lab
+        </a>
+        <span className="j-location">{prologue ? '개발 실습실' : '내 프로젝트　/　my-ai'}</span>
+        <Principles key={scene} scene={scene} extra={extra} word={branch ?? choice} />
+        <FieldNote key={routes[scene]} scene={scene} />
+      </header>
+      <main className={first ? 'j-intro' : prologue ? 'j-prologue' : 'j-workspace'}>
+        {first && <Artwork />}
+        <div className={task ? 'j-task-heading' : undefined}>
+          <div>
+            <div className="j-flag">
+              {chapter.label}
+              <span> / </span>
+              {step + 1} of {chapter.end - chapter.start}
+            </div>
+            <h1 ref={heading} tabIndex={-1} aria-describedby={task && step > 0 ? 'task-step' : undefined}>
+              {task ? goal : titles[scene]}
+            </h1>
+          </div>
+          {task && (
+            <ol className="j-phases" aria-label="개발 과제 진행 순서">
+              {task.phases.map((phase, i) => (
+                <li key={phase} aria-current={step === i ? 'step' : undefined}>
+                  <span aria-hidden="true">{i + 1}</span>
+                  {phase}
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
+        {task && step > 0 && (
+          <div className="j-task-step" id="task-step">
+            <h2>{titles[scene]}</h2>
+            <p>{task.purpose[step]}</p>
+          </div>
+        )}
+        {first && (
+          <>
+            <p>완성된 AI 서비스를 먼저 써 보고, 첫 언어 모델부터 단계별로 구현합니다.</p>
+            <section className="j-surface j-composer">
+              <small>예시 대화　 /　 비 오는 출근길</small>
+              <div>{question}</div>
+              <div className="j-row">
+                <span>준비된 예시 대화입니다.</span>
+                {next}
+              </div>
+            </section>
+            <a href={url(3)} className="j-skip">
+              첫 개발 과제로 건너뛰기　↗
+            </a>
+          </>
+        )}
+        {scene === 1 && (
+          <GuessToken
+            choice={choice}
+            choose={(word) => {
+              choose(word)
+              setBranch(null)
+            }}
+          />
+        )}
+        {scene === 2 && (
+          <TokenLab
+            word={branch ?? choice ?? '우산'}
+            setWord={setBranch}
+            steps={{
+              resume: back ? traceFrame : null,
+              remember: rememberTrace,
+            }}
+          />
+        )}
+        {scene === dayOne && <DayOne />}
+        {scene > dayOne && scene < triStart && (
+          <FirstPractice
+            steps={{
+              resume: back ? codeFrame : null,
+              remember: rememberCode,
+            }}
+            key={scene}
+            scene={scene}
+            guess={guess}
+            setGuess={setGuess}
+            extra={extra}
+            setExtra={setExtra}
+          />
+        )}
+        {scene >= triStart && scene < sampleStart && (
+          <Trigram
+            stage={scene - triStart}
+            steps={{
+              resume: back ? triFrame : null,
+              remember: rememberTri,
+            }}
+          />
+        )}
+        {scene >= sampleStart && (
+          <Sampling stage={step} steps={{ resume: back ? sampleFrame : null, remember: rememberSample }} />
+        )}
+        {!first && (
+          <nav aria-label="실습 이동">
+            {scene === dayOne ? (
+              <a href={url(0)}>← 프롤로그 다시 보기</a>
+            ) : (
+              <a href={url(scene - 1)}>← {task ? '이전 단계' : '이전 화면'}</a>
+            )}
+            {scene === 1 && !choice ? <span className="j-wait">다음 말을 골라 주세요 ↑</span> : next}
+          </nav>
+        )}
+      </main>
+    </div>
+  )
+}
