@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Principles } from './Principles'
 import { FieldNote } from './FieldNote'
 import { DayOne } from './DayOne'
@@ -10,6 +10,9 @@ import './journey.css'
 import { Sampling } from './Sampling'
 import { Trigram } from './Trigram'
 import { chapterAt, routes, url } from './routes'
+const Theory = lazy(() => import('./Theory'))
+const Evaluation = lazy(() => import('./Evaluation'))
+
 const titles = [
   '이 답변은 어떻게 만들어질까요?',
   '다음에 올 말은 무엇일까요?',
@@ -27,8 +30,21 @@ const titles = [
   '확률에 따라 한 단어씩 이어 쓰기',
   '같은 입력으로 두 생성 방식 비교하기',
   '출력 예산 안에서 초안 제공하기',
+  '메모장 자동 완성 평가하기',
+  '고객이 쓴 단어에 얼마나 높은 확률을 줬을까요?',
+  '학습 메모와 새 메모에서 두 모델 비교하기',
+  '추천 모델의 출시 범위 결정하기',
 ]
 const tasks = {
+  evaluation: {
+    phases: ['데이터 분리', '평가 코드', '점수 비교', '출시 판단'],
+    purpose: [
+      '',
+      '추천이 빗나갔을 때도 정답에 부여한 확률로 오차의 크기를 측정합니다.',
+      '두 모델의 확률표는 그대로 두고 채점할 메모만 바꿔 추천 성능을 비교합니다.',
+      '새 메모에서 앞선 모델을 다른 입력에도 적용할 근거가 충분한지 판단합니다.',
+    ],
+  },
   sampling: {
     phases: ['선택 규칙', '코드 구현', '초안 비교', '출력 예산'],
     purpose: [
@@ -74,6 +90,8 @@ export function Journey({ scene }: { scene: number }) {
   const [codeFrame, rememberCode] = useState(0)
   const [triFrame, rememberTri] = useState(0)
   const [sampleFrame, rememberSample] = useState(0)
+  const [evalFrame, rememberEval] = useState(0)
+  const evalStart = routes.indexOf('evaluation')
   const back = visited.previous > scene
   const first = scene === 0
   const dayOne = routes.indexOf('day-one')
@@ -87,7 +105,7 @@ export function Journey({ scene }: { scene: number }) {
       ? tasks['day-one']
       : scene < sampleStart
         ? tasks.trigram
-        : tasks.sampling
+        : scene < evalStart ? tasks.sampling : tasks.evaluation
   const step = scene - chapter.start
   const goal = titles[chapter.start]
   const nextLabel = task
@@ -127,6 +145,9 @@ export function Journey({ scene }: { scene: number }) {
           AI Lab
         </a>
         <span className="j-location">{prologue ? '개발 실습실' : '내 프로젝트　/　my-ai'}</span>
+        <Suspense fallback={<span className="j-book" aria-hidden="true">이론 학습</span>}>
+          <Theory key={scene + '-theory'} scene={scene} />
+        </Suspense>
         <Principles key={scene} scene={scene} extra={extra} word={branch ?? choice} />
         <FieldNote key={routes[scene]} scene={scene} />
       </header>
@@ -219,7 +240,12 @@ export function Journey({ scene }: { scene: number }) {
             }}
           />
         )}
-        {scene >= sampleStart && (
+        {scene >= evalStart && (
+          <Suspense fallback={<p role="status">평가 실습을 불러오는 중입니다.</p>}>
+            <Evaluation stage={step} steps={{ resume: back ? evalFrame : null, remember: rememberEval }} />
+          </Suspense>
+        )}
+        {scene >= sampleStart && scene < evalStart && (
           <Sampling stage={step} steps={{ resume: back ? sampleFrame : null, remember: rememberSample }} />
         )}
         {!first && (

@@ -2,7 +2,7 @@ import { useRef, useId, type ReactNode } from 'react'
 import { chapterAt } from './routes'
 type Props = {
   scene: number
-  label: '원리 참고서' | '실무 활용'
+  label: '원리 참고서' | '실무 활용' | '이론 학습'
   title: string
   children: ReactNode
 }
@@ -29,6 +29,8 @@ export function GuideDrawer({ scene, label, title, children }: Props) {
         >
           {label === '실무 활용' ? (
             <path d="M2 6h16v11H2zM7 6V3h6v3M2 10h16M9 10v2h2v-2" />
+          ) : label === '이론 학습' ? (
+            <path d="M1 7l9-4 9 4-9 4zM5 9v5q5 4 10 0V9M18 8v6" />
           ) : (
             <path d="M10 5Q6 2 2 4V16Q6 14 10 17Q14 14 18 16V4Q14 2 10 5V17" />
           )}
@@ -41,7 +43,7 @@ export function GuideDrawer({ scene, label, title, children }: Props) {
             {label}　 /　 {chapterAt(scene).label}
           </small>
           <button
-            aria-label={label === '원리 참고서' ? '참고서 닫기' : '실무 활용 닫기'}
+            aria-label={label === '원리 참고서' ? '참고서 닫기' : label + ' 닫기'}
             onClick={() => dialog.current?.close()}
           >
             ×

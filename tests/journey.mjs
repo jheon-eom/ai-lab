@@ -19,7 +19,7 @@ try {
     await page.clock.install()
     await page.goto(base)
     const click = async (name) => page.getByRole('button', { name }).first().click()
-    const see = async (str) => page.getByText(str, { exact: false }).first().waitFor()
+    const see = async (str) => page.getByText(str, { exact: false }).filter({ visible: true }).first().waitFor()
     const progress = async () => (await page.locator('.j-flag').innerText()).replace(/\s+/g, ' ').trim()
     const audit = async () => {
       await page.locator('.journey h1').waitFor()
@@ -33,6 +33,7 @@ try {
           {
             '01': '메모장 자동 완성 구현하기',
             '02': '시간에 따라 달라지는 자동 완성',
+            '04': '메모장 자동 완성 평가하기',
             '03': '메모장에 문장 초안 생성 기능 추가하기',
           }[chapter],
         )
@@ -78,6 +79,7 @@ try {
         trace: ['1,200', '3,600'],
         context: ['220', '800'],
         unseen: ['9,100', '5,600'],
+        'evaluation-release': ['1,100', '1,900'],
         'sampling-budget': ['900', '2,700'],
       }[new URL(page.url()).hash.split('/').pop()]
       if (totals) {
@@ -93,7 +95,26 @@ try {
       assert.equal(page.url(), before)
       assert(await trigger.evaluate((el) => el === document.activeElement))
     }
+    const theoryTitles = new Set()
+    const theory = page.getByRole('button', { name: '이론 학습', exact: true })
+    const openTheory = async (topic) => {
+      assert.equal(await page.locator('main .theory-lesson').count(), 0)
+      await theory.press('Enter')
+      if (topic) await guide.getByText(topic, { exact: false }).first().waitFor()
+      assert(await guide.evaluate((el) => el.scrollWidth <= el.clientWidth))
+      theoryTitles.add(await guide.getByRole('heading', { level: 2 }).innerText())
+      if (reduced) await audit()
+    }
+    const closeTheory = async () => {
+      await page.keyboard.press('Escape')
+      await guide.waitFor({ state: 'hidden' })
+      assert(await theory.evaluate((el) => el === document.activeElement))
+    }
     const next = async () => {
+      const before = page.url()
+      await openTheory()
+      await closeTheory()
+      assert.equal(page.url(), before)
       await checkNote()
       await checkGuide()
       await page.locator('.j-composer .j-action, nav .j-action').click()
@@ -322,8 +343,67 @@ try {
     await click('예산 안에서')
     await see('과제 완료')
     await next()
-    assert.equal(guideTitles.size, 16)
-    assert.equal(notes.size, 16)
+    await openTheory('이번에 배울 원리 · 일반화')
+    await closeTheory()
+    await see('기존 추천은 네 건 중 한 건')
+    await click('학습에 섞어 보기')
+    await see('두 후보가 공동 1위')
+    await click('검증 메모 따로 두기')
+    await see('바나나를 3/4')
+    await next()
+    await openTheory('똑같이 틀린')
+    for (const [percent, loss] of [[49, '1.029'], [1, '6.644'], [25, '2.000']]) {
+      await click('사과를 ' + percent + '%')
+      const feedback = await page.locator('.eval-loss').innerText()
+      assert(feedback.includes('오답') && feedback.includes(loss))
+    }
+    await click('실습으로 돌아가기')
+    await guide.waitFor({ state: 'hidden' })
+    for (const [name, count, example] of [
+      ['history.txt', 8, '이번 입력에서 제외'],
+      ['valid.txt', 4, 'Trigram 확률 25%'],
+      ['evaluate.py', 10, 'log2(0.25)'],
+    ]) {
+      await click(name)
+      const lines = page.locator('.j-source-line')
+      assert.equal(await lines.count(), count)
+      assert.equal(await page.locator('.j-line-note').count(), 0)
+      for (let i = 0; i < count; i++) {
+        await lines.nth(i).press('Enter')
+        const note = page.locator('.j-line-note code')
+        assert((await note.innerText()).length > 0)
+        if (!i) assert((await note.innerText()).includes(example))
+      }
+    }
+    for (const text of ['사과를 → 1 / 4', '0.415', '1.604 3.04']) {
+      await click('다음 코드')
+      await page.locator('.j-shell').getByText(text, { exact: false }).waitFor()
+    }
+    await next()
+    const scores = page.locator('.eval-total b')
+    assert.equal(await scores.last().innerText(), '1.75')
+    await see('학습에서는 바나나를')
+    await click('검증 메모 4건')
+    await openTheory('점수 두 개를 읽는 법')
+    await closeTheory()
+    assert.deepEqual(await scores.allTextContents(), ['0.862 비트', '1.82', '1.604 비트', '3.04'])
+    await click('학습 메모 4건')
+    await see('학습에서는 바나나를')
+    assert.equal(await scores.last().innerText(), '1.75')
+    await next()
+    await openTheory('과적합인지')
+    await click('이론 학습 닫기')
+    await guide.waitFor({ state: 'hidden' })
+    await click('Bigram 전면 적용')
+    await see('이번 검증에서는 앞섰지만')
+    await click('Trigram 전면 적용')
+    await see('학습 점수는 좋지만')
+    await click('다른 문맥도 검증')
+    await see('과제 완료')
+    await next()
+    assert.equal(theoryTitles.size, 20)
+    assert.equal(guideTitles.size, 20)
+    assert.equal(notes.size, 20)
     await page.goto(base + '/#home')
     await page.locator('.home-hero-title').waitFor()
     await page.goto(base + '/#attention')

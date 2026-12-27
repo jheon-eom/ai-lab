@@ -1139,3 +1139,27 @@ body:has(.j-guide[open]) {
     animation: j-rise 0.25s both;
   }
 }
+
+.theory-lesson strong,
+.theory-lesson > small:first-child {
+  color: var(--mint);
+}
+.eval-loss {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 28px;
+  padding: 12px 16px;
+  background: #0d141c;
+  border-radius: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 540px) {
+  .journey header { gap: 3px; padding: 0 3%; }
+  .journey header button.j-book { padding: 4px; font-size: 13px; }
+  header .j-book svg { display: none; }
+}
+@media (max-width: 365px) {
+  header .j-brand i { display: none; }
+  .journey header a.j-brand { font-size: 17px; }
+}
