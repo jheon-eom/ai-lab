@@ -293,6 +293,7 @@ try {
     await see('두 토큰에서 멈추기')
     await next()
     const generated = page.locator('.sample-pair .j-paper div')
+    assert.equal((await generated.last().innerText()).trim(), '오늘 나는 사과를 먹는다')
     for (const [i, expected] of [
       '사과를 먹는다',
       '바나나를 먹는다',
@@ -300,6 +301,10 @@ try {
       '바나나를 산다',
     ].entries()) {
       await click('예시 ' + (i + 1) + ' ·')
+      assert.equal((await generated.first().innerText()).trim(), '오늘 나는 바나나를 산다')
+      assert.equal((await generated.last().innerText()).trim(), '오늘 나는 ' + expected)
+      await click('처음부터 보기')
+      assert.equal((await generated.last().innerText()).trim(), '오늘 나는')
       await click('다음 토큰')
       await click('다음 토큰')
       assert.equal((await generated.first().innerText()).trim(), '오늘 나는 바나나를 산다')

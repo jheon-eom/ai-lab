@@ -187,9 +187,9 @@ function Editor({ steps }: { steps: StepState }) {
 
 function Compare() {
   const [trial, setTrial] = useState(0)
-  const [count, setCount] = useState(0)
-  function reset(i: number) {
-    setCount(0)
+  const [count, setCount] = useState(2)
+  function showDraft(i: number) {
+    setCount(2)
     setTrial(i)
   }
   return (
@@ -197,12 +197,12 @@ function Compare() {
       <div className="j-row">
         <div className="j-choices">
           {trials.map((rolls, i) => (
-            <button key={i} aria-pressed={trial === i} onClick={() => reset(i)}>
+            <button key={i} aria-pressed={trial === i} onClick={() => showDraft(i)}>
               예시 {i + 1} · {rolls.join(' / ')}
             </button>
           ))}
         </div>
-        <small>재현용 난수 두 개　 /　 같은 확률표</small>
+        <small>예시를 바꾸면 샘플링에 쓰는 난수만 달라집니다.</small>
       </div>
       <div className="j-duo sample-pair">
         {[true, false].map((greedy) => {
@@ -244,7 +244,9 @@ function Compare() {
               <p>
                 {greedy
                   ? '가장 많이 나온 단어를 고릅니다. 동률이면 파일에서 먼저 나온 단어를 씁니다.'
-                  : '난수 ' + current.roll + ' → ' + current.index + '번 칸에서 뽑습니다.'}
+                  : count === 2
+                    ? path.map((step) => step.roll + ' → ' + step.picked).join('　/　')
+                    : '난수 ' + current.roll + ' → ' + current.index + '번 칸에서 뽑습니다.'}
               </p>
             </section>
           )
@@ -271,7 +273,7 @@ function Compare() {
           <button disabled={count === 2} onClick={() => setCount(count + 1)}>
             다음 토큰
           </button>
-          <button onClick={() => reset((trial + 1) % trials.length)}>다른 예시로 다시 만들기</button>
+          <button disabled={!count} onClick={() => setCount(0)}>처음부터 보기</button>
         </div>
         <small>두 방식 함께 진행　{count} / 2</small>
       </div>
@@ -280,9 +282,9 @@ function Compare() {
           ? trial === 0
             ? '첫 선택이 달라서 두 번째 토큰을 뽑는 후보 목록도 달라졌습니다. 예시 2와 3에서는 첫 단어가 같아도 문장이 달라집니다.'
             : trial === 3
-              ? '이번에는 두 방식의 결과가 같습니다. 샘플링도 같은 답을 낼 수 있습니다.'
+              ? '난수 0.33으로 ‘바나나를’, 0.05로 ‘산다’를 뽑아 Greedy와 같은 문장이 됐습니다.'
               : '첫 토큰은 같지만 두 번째 선택이 달라져 문장이 바뀌었습니다.'
-          : '예시 번호를 고른 뒤 ‘다음 토큰’을 두 번 눌러 보세요. 입력에 붙은 단어가 다음 후보를 바꿉니다.'}
+          : '‘다음 토큰’을 누르면 두 방식이 각각 한 단어를 추가합니다. 예시를 선택하면 완성된 문장으로 돌아갑니다.'}
       </p>
     </>
   )
