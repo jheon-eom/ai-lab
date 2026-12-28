@@ -1,7 +1,8 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { DayOne } from './DayOne'
+import { ChatCode, FirstAttempt, Review, type Mission } from './Mission'
 import { Artwork } from './Artwork'
-import { GuessToken, TokenLab, question, type Start } from './Prologue'
+import { GuessToken, TokenLab, type Start } from './Prologue'
 import { FirstPractice } from './FirstPractice'
 import './journey.css'
 
@@ -102,10 +103,22 @@ const tasks = {
     ],
   },
 }
-const introActions = ['예시 요청 보내기', '답변 생성 과정 보기', '시작하기']
+const missionSteps = ['첫 시도', '내부 구현', '재도전', '전후 분석', '새 업무']
 
 export function Journey({ scene }: { scene: number }) {
   const heading = useRef<HTMLHeadingElement>(null)
+  const [mission, setMission] = useState<Mission>({})
+  const update = (change: Mission) => setMission(previous => ({ ...previous, ...change }))
+  const phase = scene === 2 ? mission.phase : undefined
+  const missionStep = phase ? { retry: 2, analysis: 3, transfer: 4, finish: 4 }[phase] : Math.min(scene, 1)
+  function reset() {
+    if (!window.confirm('첫 선택과 재도전, 분석 기록을 지우고 다시 시작할까요?')) return
+    setMission({})
+    choose(null)
+    setBranch(null)
+    rememberTrace(0)
+    window.location.assign(url(0))
+  }
   const [choice, choose] = useState<Start | null>(null)
   const [guess, setGuess] = useState('')
   const [extra, setExtra] = useState(false)
@@ -148,21 +161,23 @@ export function Journey({ scene }: { scene: number }) {
     ? scene === routes.length - 1
       ? '처음부터 다시 보기'
       : '다음 단계'
-    : introActions[scene]
+    : scene === 1 ? '답변 생성 과정 보기' : '첫 개발 과제 시작하기'
   useEffect(() => {
-    document.title = [titles[scene], task && step > 0 ? goal : '', 'AI Lab'].filter(Boolean).join(' · ')
+    document.title = [scene < 3 ? missionSteps[missionStep] + ' · 출근길 채팅' : titles[scene], task && step > 0 ? goal : '', 'AI Lab'].filter(Boolean).join(' · ')
     window.scrollTo(0, 0)
     heading.current?.focus({ preventScroll: true })
     return () => {
       document.title = 'AI Lab · AI 개발 실습실'
     }
-  }, [scene, goal, task, step])
+  }, [scene, goal, task, step, phase, missionStep, mission.first])
   const next = (
     <a
       className="j-action"
       href={url((scene + 1) % routes.length)}
       onClick={() => {
         if (scene === routes.length - 1) {
+          setMission({})
+          rememberTrace(0)
           setBranch(null)
           choose(null)
           setExtra(false)
@@ -188,22 +203,22 @@ export function Journey({ scene }: { scene: number }) {
         </a>
         <span className="j-location">{Math.ceil(chapter.chapter/3)}부 · {String(chapter.chapter).padStart(2,'0')}장</span>
         <Suspense fallback={<span className="j-book" aria-hidden="true">이론 학습</span>}>
-          <Theory key={scene + '-theory'} scene={scene} />
-          <Principles key={scene} scene={scene} extra={extra} word={branch ?? choice} />
-          <FieldNote key={routes[scene]} scene={scene} />
+          <Theory phase={phase} onOpen={first && !mission.first ? () => update({consulted:true}) : undefined} key={scene + '-theory'} scene={scene} />
+          <Principles phase={phase} key={scene} scene={scene} extra={extra} word={branch ?? choice} />
+          <FieldNote phase={phase} key={routes[scene]} scene={scene} />
         </Suspense>
       </header>
       <main className={first ? 'j-intro' : prologue ? 'j-prologue' : 'j-workspace'}>
-        {first && <Artwork />}
+        {first && !mission.first && <Artwork />}
         <div className={task ? 'j-task-heading' : undefined}>
           <div>
             <div className="j-flag">
               {chapter.label}
               <span> / </span>
-              {step + 1} of {chapter.end - chapter.start}
+              {prologue ? (missionStep + 1) + ' of 5 · ' + missionSteps[missionStep] : (step + 1) + ' of ' + (chapter.end - chapter.start)}
             </div>
             <h1 ref={heading} tabIndex={-1} aria-describedby={task && step > 0 ? 'task-step' : undefined}>
-              {task ? goal : titles[scene]}
+              {prologue ? '출근길 질문에 답하는 채팅 만들기' : goal}
             </h1>
           </div>
           {task && (
@@ -226,34 +241,36 @@ export function Journey({ scene }: { scene: number }) {
         {first && (
           <>
             <p>완성된 AI 서비스를 먼저 써 보고, 첫 언어 모델부터 단계별로 구현합니다.</p>
-            <section className="j-surface j-composer">
-              <small>예시 대화　 /　 비 오는 출근길</small>
-              <div>{question}</div>
-              <div className="j-row">
-                <span>준비된 예시 대화입니다.</span>
-                {next}
-              </div>
-            </section>
+            <FirstAttempt state={mission} update={update} reset={reset}/>
             <a href={url(3)} className="j-skip">
               첫 개발 과제로 건너뛰기　↗
             </a>
           </>
         )}
-        {scene === 1 && (
+        {scene === 1 && !mission.first && <a href={url(0)}>기준 예시를 보고 있습니다 · 첫 시도부터 시작하기 →</a>}
+        {scene === 1 && <ChatCode state={mission} update={update} word={choice}/>}
+        {scene === 1 && mission.applied && (
           <GuessToken
             choice={choice}
             choose={(word) => {
+              rememberTrace(0)
               choose(word)
               setBranch(null)
             }}
           />
         )}
-        {scene === 2 && (
+        {phase && <Review key={phase} state={mission} update={update} reset={reset}/>}
+        {scene === 2 && !phase && <div className="mission">
+          <strong>개발자　/　{titles[2]}</strong>
+          <p>첫 토큰을 바꾸고 마침표까지 이어 보세요. 문장이 달라져도 외부 날씨 조회는 0회입니다.</p>
+          {!mission.first && <a href={url(0)}>기준 예시를 보고 있습니다 · 첫 시도부터 시작하기 →</a>}
+        </div>}
+        {scene === 2 && !phase && (
           <TokenLab
             word={branch ?? choice ?? '우산'}
             setWord={setBranch}
             steps={{
-              resume: back ? traceFrame : null,
+              resume: traceFrame,
               remember: rememberTrace,
             }}
           />
@@ -300,14 +317,21 @@ export function Journey({ scene }: { scene: number }) {
         {scene >= sampleStart && scene < evalStart && (
           <Sampling stage={step} steps={{ resume: back ? sampleFrame : null, remember: rememberSample }} />
         )}
-        {!first && (
+        {!first && (!phase || phase === 'finish') && (
           <nav aria-label="실습 이동">
-            {scene === dayOne ? (
+            {phase === 'finish' ? (
+              <a href={url(0)}>← 첫 시도 확인하기</a>
+            ) : scene === dayOne ? (
               <a href={url(0)}>← 프롤로그 다시 보기</a>
             ) : (
               <a href={url(scene - 1)}>← {task ? '이전 단계' : '이전 화면'}</a>
             )}
-            {scene === 1 && !choice ? <span className="j-wait">다음 말을 골라 주세요 ↑</span> : next}
+            {scene === 1 && (!choice || !mission.applied) ? <span className="j-wait">코드를 적용하고 다음 말을 골라 주세요 ↑</span>
+              : scene === 2 && !phase && mission.first
+                ? <button className="mission-next" disabled={traceFrame !== 3} onClick={() => update({ phase:'retry', word: branch ?? choice ?? '우산' })}>
+                    {traceFrame === 3 ? '같은 질문에 재도전' : '마침표까지 토큰을 이어 보세요'}
+                  </button>
+                : next}
           </nav>
         )}
       </main>

@@ -4,9 +4,10 @@ type Props = {
   scene: number
   label: '원리 참고서' | '실무 활용' | '이론 학습'
   title: string
+  onOpen?: () => void
   children: ReactNode
 }
-export function GuideDrawer({ scene, label, title, children }: Props) {
+export function GuideDrawer({ scene, label, title, onOpen, children }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const id = useId()
   return (
@@ -16,6 +17,7 @@ export function GuideDrawer({ scene, label, title, children }: Props) {
         aria-haspopup="dialog"
         onClick={() => {
           dialog.current?.showModal()
+          onOpen?.()
         }}
       >
         <svg

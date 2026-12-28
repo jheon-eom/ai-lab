@@ -1,3 +1,4 @@
+import type { Mission } from './Mission'
 import { GuideDrawer } from './GuideDrawer'
 import { useState } from 'react'
 import { routes } from './routes'
@@ -286,7 +287,7 @@ const notes: Record<(typeof routes)[number], Note> = {
   },
 }
 
-export default function FieldNote({ scene }: { scene: number }) {
+export default function FieldNote({ scene, phase }: { scene: number; phase?: Mission['phase'] }) {
   const note = notes[routes[scene]]
   const [index, setIndex] = useState(0)
   const example = note.comparison
@@ -294,6 +295,8 @@ export default function FieldNote({ scene }: { scene: number }) {
   return (
     <GuideDrawer scene={scene} label="실무 활용" title={note.title}>
       <div className="field-body">
+      {phase && <p>{phase === 'analysis' || phase === 'retry' ? '장애 응답을 요약할 때 같은 로그로 요약 지시만 바꿔 보세요. 호출량이 줄어도 필수 오류가 빠지면 채택을 보류합니다.' : '서비스 중단 제보를 받았을 때는 모니터링 기록으로 영향 범위를 확인한 뒤 공지합니다. 제보 건수만으로 전체 장애라고 판단하기 어렵습니다.'}</p>}
+      {scene < 3 && !phase && <p>배송 안내도 발송 기록의 출처와 갱신 시각을 확인하세요. 배송 중이라는 기록만으로 도착 시각을 약속할 수 없습니다. 확답이 필요하면 배송 담당자에게 인계하세요.</p>}
         <p>{note.apply}</p>
         {example && option && (
           <section>

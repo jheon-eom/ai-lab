@@ -1,14 +1,20 @@
 # 새 세션 인수인계
 
-기록일 2026-12-28 · **프롤로그·Bigram·Trigram·샘플링·모델 평가·뉴런·벡터와 행렬 리뷰 완료, D27·D28 교육 원칙 확정, 개발 로드맵 리뷰 완료, 공통 실습 시안 리뷰 완료 · 프롤로그 본편 적용 승인**
+기록일 2026-12-28 · **프롤로그·Bigram·Trigram·샘플링·모델 평가·뉴런·벡터와 행렬 리뷰 완료, D27·D28 교육 원칙 확정, 개발 로드맵 리뷰 완료, 공통 실습 시안 리뷰 완료 · 프롤로그 본편 개편 리뷰 완료 · Bigram 적용 승인**
 
 ## 새 세션에서 바로 이어갈 지점
 
-- 마지막으로 리뷰와 푸시를 마친 작업은 전체 개발 로드맵이다. 커밋 `d00f2d3`을 원격 main에서 확인했다. 현재 작업은 main에서 계속한다. 시작할 때 `git status -sb`와 `git log -1 --oneline`으로 이후 변경도 확인한다.
+- 마지막으로 리뷰와 푸시를 마친 작업은 공통 실습 설계 시안이다. 커밋 `0217637`을 원격 main에 푸시했다. 현재 작업은 main에서 계속한다. 시작할 때 `git status -sb`와 `git log -1 --oneline`으로 이후 변경도 확인한다.
 - **공통 실습 시안 리뷰 완료 · 프롤로그 본편 적용 승인**　2026-12-28 다음 작업 요청에 따라 [설계안](../04-design/practice.md)과 [클릭 시안](http://127.0.0.1:5183/docs/ai-company/04-design/practice.html)을 작성했다. docs/ai-company/04-design/practice.html은 앱과 별도다. node tests/practice-design.mjs로 375·760·1360px에서 전체 흐름과 760px 접근성 검사를 통과했다. npm run lint 통과.
 - 2026-12-28 사용자가 시안 리뷰 완료와 프롤로그 본편 적용을 요청했다. 이후 기존 여섯 실습 순차 개편 → 신규 실습 재개는 제안 단계다.
-- **확정과 구현 구분**　D27·D28은 확정됐다. 로드맵에서 90개 활동을 미리 볼 수 있지만, 사용자 첫 시도와 재도전을 기록·비교하는 공통 시스템은 미구현이다. [진행 기준](../03-curriculum/playbook.md)과 [기술별 실습표](../03-curriculum/implementation-practice.md)를 참고한다. 02.03 활성화 함수와 MLP는 신규 실습을 재개할 때의 후보다.
+- **확정과 구현 구분**　D27·D28은 확정됐다. 로드맵에서 90개 활동을 미리 볼 수 있지만, 첫 시도와 재도전을 기록·비교하는 흐름은 현재 프롤로그에만 구현했다. [진행 기준](../03-curriculum/playbook.md)과 [기술별 실습표](../03-curriculum/implementation-practice.md)를 참고한다. 02.03 활성화 함수와 MLP는 신규 실습을 재개할 때의 후보다.
 - [앱](http://127.0.0.1:5183/)과 [로드맵](http://127.0.0.1:5183/#lab/roadmap/04)은 로컬 주소다. 서버 상태를 확인하고 필요하면 저장소 루트에서 `npm run dev -- --host 127.0.0.1 --port 5183 --strictPort`로 시작한다.
+
+## 프롤로그 본편 개편 · 2026-12-28
+
+[플레이](http://127.0.0.1:5183/#lab/start) · [설계와 적용 범위](../04-design/practice.md) · 사용자 리뷰 완료. src/journey/Journey.tsx와 Mission.tsx, mission.css에서 사용자·개발자·분석을 연결했다. Prologue.tsx의 수동 토큰 추적을 유지하고 학습 메뉴 세 개와 GuideDrawer.tsx, roadmapData.ts, 커리큘럼을 갱신했다. 시도 기록은 새로고침 시 초기화한다. 2026-12-28 사용자가 본편 리뷰 완료 및 다음 실습 Bigram 적용을 요청했다.
+
+검증 완료 · npm run build, npm run lint, npm run test:journey(375·760·1360px, 760px axe 포함), npm run test:roadmap(320·375·760·1360px), node tests/prologue.mjs(중간 진입·인계·로드맵 복귀·첨부 근거·기록 초기화). 브라우저 테스트는 BASE=http://127.0.0.1:5183에서 실행했다.
 
 ## 챕터별 진행 · D13 · D23
 

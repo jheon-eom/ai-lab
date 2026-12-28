@@ -1,3 +1,4 @@
+import type { Mission } from './Mission'
 import { GuideDrawer } from './GuideDrawer'
 import { useState } from 'react'
 import { routes } from './routes'
@@ -242,8 +243,8 @@ function WindowExample({ extra }: { extra: boolean }) {
   )
 }
 
-type Props = { scene: number; extra: boolean; word: Start | null }
-export default function Principles({ scene, extra, word }: Props) {
+type Props = { phase?: Mission['phase']; scene: number; extra: boolean; word: Start | null }
+export default function Principles({ phase, scene, extra, word }: Props) {
   const topic = routes[scene]
   const guide = guides[topic]
   const tokens =
@@ -252,6 +253,8 @@ export default function Principles({ scene, extra, word }: Props) {
       : ['나는', '사과를', '먹는다']
   return (
     <GuideDrawer scene={scene} label="원리 참고서" title={guide.title}>
+      {phase && <p>{phase === 'analysis' || phase === 'retry' ? '단정 횟수의 변화는 재도전 건수에서 첫 시도 건수를 뺀 값입니다. 음수면 감소, 0이면 유지, 양수면 증가입니다.' : '제보는 관찰자가 전달한 내용입니다. 게시할 사실을 뒷받침하는 공식 운행 기록과 구별해야 합니다.'}</p>}
+      {scene < 3 && !phase && <p>조건부 조언은 가정이 맞을 때의 제안입니다. 이 실습에서 예보 근거는 날짜·지역·시각·출처가 모두 맞는 자료입니다. 생성 확률이 높아도 근거 유무는 달라지지 않습니다. 총토큰은 각 호출의 입력과 출력을 더합니다.</p>}
       {(topic === 'neuron' || topic.startsWith('neuron-')) && (
         <section>
           <h3>뉴런이란?</h3>

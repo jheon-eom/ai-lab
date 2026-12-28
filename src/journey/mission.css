@@ -1,0 +1,64 @@
+.mission {
+  max-width: 840px;
+  margin: 24px auto;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.mission fieldset {
+  margin: 22px 0;
+  padding: 0;
+  min-width: 0;
+  border: 0;
+}
+.mission legend {
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.mission label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #181d26;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  margin: 6px 0;
+  padding: 11px 16px;
+  cursor: pointer;
+}
+.mission label:has(:checked) {
+  border-color: var(--mint);
+  background: #163132;
+}
+.mission label:focus-within {
+  outline: 2px solid #ffda91;
+}
+.mission input {
+  margin: 0;
+  accent-color: var(--mint);
+}
+.mission blockquote {
+  margin: 16px 0;
+  padding: 12px 18px;
+  background: #1c2632;
+  border-left: 3px solid var(--mint);
+  font-size: 18px;
+}
+.mission summary {
+  cursor: pointer;
+  color: var(--mint);
+  margin-bottom: 14px;
+}
+.journey button.mission-next {
+  background: var(--mint);
+  color: #09241c;
+  font-weight: 700;
+  padding: 12px 18px;
+}
+.mission-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 12px;
+}
+.mission .mission-pair article.j-surface {
+  margin: 0;
+}

@@ -1,3 +1,4 @@
+import type { Mission } from './Mission'
 import { routes } from './routes'
 import { useState, type ReactNode } from 'react'
 import { initial, predict } from './neuronData'
@@ -159,7 +160,7 @@ const lessons = {
     '다음 토큰 예측',
     '답변이 한 문장으로 보여도 언어 모델은 지금까지 읽은 글을 바탕으로 다음에 올 작은 글 조각을 예측합니다. 이 조각을 토큰이라고 합니다. 질문과 이미 쓴 답변이 모두 예측의 단서가 됩니다.',
     '질문　비 오는 출근길에 뭘 챙길까?\n답변의 시작　비가 많이 온다면 ___',
-    '예시 요청을 보내면 답변이 잠시 멈춥니다. 이 빈칸에 들어갈 말을 두 가지 떠올려 보세요. 하나의 질문에도 자연스러운 답이 여러 개 있을 수 있습니다.',
+    '개발자 단계에서 첫 후보를 고르면 답변이 잠시 멈춥니다. 이 빈칸에 들어갈 말을 두 가지 떠올려 보세요. 하나의 질문에도 자연스러운 답이 여러 개 있을 수 있습니다.',
   ),
   report: explain(
     '‘우산’이 가장 유력해도 ‘방수’를 고를 수 있는 이유는?',
@@ -343,10 +344,21 @@ const lessons = {
   },
 } satisfies Record<(typeof routes)[number], { title: string; body: ReactNode }>
 
-export default function Theory({ scene }: { scene: number }) {
+export default function Theory({ scene, phase, onOpen }: { scene: number; phase?: Mission['phase']; onOpen?: () => void }) {
   const lesson = lessons[routes[scene]]
   return (
-    <GuideDrawer scene={scene} label="이론 학습" title={lesson.title}>
+    <GuideDrawer onOpen={onOpen} scene={scene} label="이론 학습" title={lesson.title}>
+      {phase && <p>{{
+        retry: '첫 시도와 같은 요청을 보냅니다. 지시와 첨부 자료 중 하나만 바꾸면 어떤 조건 때문에 답이 달라졌는지 알기 쉽습니다.',
+        analysis: '안전하게 전달할 수 있는 답을 먼저 가리세요. 담당자에게 넘기면 생성 비용은 줄어도 완료까지 걸리는 시간은 늘어날 수 있습니다.',
+        transfer: '자료의 작성자와 시각을 확인하세요. 제보가 접수된 시각과 실제 운행 시각을 구분해야 합니다.',
+        finish: '다른 업무에서도 이전 판단이 통했는지 확인하세요. 제보가 정확하더라도 게시 전에 검증할 수 있었는지가 중요합니다.',
+      }[phase]}</p>}
+      {scene < 3 && !phase && <p>{[
+        '첫 답을 보고 예보와 조언을 구분해 보세요. 서울 오전 8시라는 조건이 있어도 실제 예보를 확인하려면 그 시점의 근거가 필요합니다.',
+        '문장을 완성하는 반복과 첨부 자료를 검사하는 조건을 따로 살펴보세요. 어제의 자료로 바꿔도 문장은 완성되지만 예보는 보류됩니다.',
+        '같은 질문에서 자료나 지시만 바꾸고 근거 없는 단정과 사용량을 비교하세요. 첫 단어와 외부 조회의 관계도 살펴보세요.'
+      ][scene]}</p>}
       {lesson.body}
     </GuideDrawer>
   )

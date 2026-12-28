@@ -224,7 +224,6 @@ export function TokenLab({
         </section>
       </div>
       <div className="j-under">
-        <p>이제 문장 네 줄로 다음 단어를 예측하는 모델을 직접 만들어 보세요.</p>
         <button aria-expanded={inside} onClick={() => setInside(!inside)}>
           다음 토큰의 확률은 어디서 나올까요? {inside ? '−' : '＋'}
         </button>
