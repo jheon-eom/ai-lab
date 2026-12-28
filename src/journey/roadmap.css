@@ -1,0 +1,751 @@
+dialog.lab-roadmap {
+  color-scheme: dark;
+  --mint: #74edc7;
+  --muted: #a4afbf;
+  --dim: #96a2b5;
+  --edge: #2b3441;
+  --panel: #151b25;
+  --mono: ui-monospace, Menlo, Consolas, monospace;
+}
+.lab-roadmap * {
+  box-sizing: border-box;
+}
+dialog.lab-roadmap {
+  margin: 0;
+  background: #0c1016;
+  color: #edf2f8;
+  font:
+    15px/1.62 -apple-system,
+    BlinkMacSystemFont,
+    'Apple SD Gothic Neo',
+    'Noto Sans KR',
+    sans-serif;
+  letter-spacing: -0.018em;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.lab-roadmap button,
+.lab-roadmap input,
+.lab-roadmap a {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+.lab-roadmap button,
+.lab-roadmap a {
+  cursor: pointer;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.lab-roadmap button:focus-visible,
+.lab-roadmap a:focus-visible,
+.lab-roadmap input:focus-visible,
+.lab-roadmap summary:focus-visible {
+  outline: 3px solid #baadff;
+  outline-offset: 2px;
+}
+.lab-roadmap button:hover,
+.lab-roadmap a:hover,
+.lab-roadmap summary:hover {
+  color: var(--mint);
+}
+.lab-roadmap svg {
+  display: block;
+  flex-shrink: 0;
+}
+.lab-roadmap h1,
+.lab-roadmap h2,
+.lab-roadmap h3,
+.lab-roadmap p {
+  margin: 0;
+}
+.lab-roadmap h1,
+.lab-roadmap h2,
+.lab-roadmap h3 {
+  letter-spacing: -0.04em;
+  line-height: 1.35;
+}
+.lab-roadmap h1 {
+  font-size: 32px;
+}
+.lab-roadmap h2 {
+  font-size: 28px;
+}
+.lab-roadmap h3 {
+  font-size: 18px;
+}
+.lab-roadmap small,
+.lab-roadmap .rm-small {
+  font-size: 13px;
+  color: var(--muted);
+}
+.lab-roadmap code,
+.lab-roadmap .rm-num {
+  font-family: var(--mono);
+  letter-spacing: 0;
+}
+.lab-roadmap .rm-top {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #10151d;
+  border-bottom: 1px solid var(--edge);
+}
+.lab-roadmap .rm-bar,
+.lab-roadmap .rm-page {
+  width: min(1200px, 92%);
+  margin: auto;
+}
+.lab-roadmap .rm-bar,
+.lab-roadmap .rm-row,
+.lab-roadmap .rm-brand,
+.lab-roadmap .rm-btn,
+.lab-roadmap .rm-part,
+.lab-roadmap .rm-item,
+.lab-roadmap .rm-tabs,
+.lab-roadmap .rm-case-head,
+.lab-roadmap .rm-lesson,
+.lab-roadmap .rm-pager,
+.lab-roadmap .rm-tagline,
+.lab-roadmap .rm-searchline {
+  display: flex;
+  align-items: center;
+}
+.lab-roadmap .rm-bar {
+  height: 66px;
+  gap: 18px;
+}
+.lab-roadmap .rm-brand {
+  color: #edf2f8;
+  font-size: 21px;
+  font-weight: 730;
+  letter-spacing: -0.05em;
+  gap: 10px;
+}
+.lab-roadmap .rm-brand i {
+  width: 22px;
+  height: 20px;
+  transform: skew(-18deg);
+  background: repeating-linear-gradient(90deg, var(--mint) 0 5px, transparent 5px 9px);
+}
+.lab-roadmap .rm-crumb {
+  border-left: 1px solid #384251;
+  padding-left: 17px;
+  color: #b6c1d0;
+  font-size: 14px;
+}
+.lab-roadmap .rm-grow {
+  flex: 1;
+}
+.lab-roadmap .rm-btn {
+  gap: 8px;
+  font-size: 14px;
+  justify-content: center;
+  min-height: 42px;
+  border-radius: 9px;
+  padding: 0 14px;
+  border: 1px solid #354151;
+  background: #19212d;
+}
+.lab-roadmap .rm-btn:hover {
+  background: #202e38;
+  border-color: #577d7a;
+}
+.lab-roadmap kbd {
+  font: 13px var(--mono);
+  border: 1px solid #485463;
+  border-radius: 4px;
+  padding: 1px 5px;
+  color: #b8c5d4;
+  margin-left: 12px;
+}
+.lab-roadmap .rm-intro {
+  padding: 25px 0 21px;
+  gap: 12px;
+}
+.lab-roadmap .rm-intro p {
+  color: #abb7c8;
+  margin-top: 6px;
+}
+.lab-roadmap .rm-intro .rm-btn {
+  margin-left: auto;
+  flex-shrink: 0;
+  color: var(--mint);
+  background: #122a28;
+  border-color: #2e554d;
+}
+.lab-roadmap .rm-layout {
+  display: grid;
+  grid-template-columns: 322px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.lab-roadmap aside {
+  border: 1px solid var(--edge);
+  border-radius: 15px;
+  background: #121822;
+  overflow: hidden;
+}
+.lab-roadmap .rm-asidehead {
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--edge);
+}
+.lab-roadmap .rm-asidehead b {
+  font-size: 14px;
+}
+.lab-roadmap .rm-part {
+  width: 100%;
+  gap: 13px;
+  padding: 17px 16px;
+  text-align: left;
+}
+.lab-roadmap .rm-group + .rm-group {
+  border-top: 1px solid #26303d;
+}
+.lab-roadmap .rm-part small {
+  display: block;
+  font: 12px/1.6 var(--mono);
+  color: var(--dim);
+}
+.lab-roadmap .rm-part b {
+  font-size: 15px;
+  font-weight: 600;
+}
+.lab-roadmap .rm-part > i {
+  width: 37px;
+  height: 37px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #202937;
+  color: #b8c6d9;
+}
+.lab-roadmap .rm-part[aria-expanded='true'] i {
+  background: #183b34;
+  color: var(--mint);
+}
+.lab-roadmap .rm-part[aria-expanded='true'] b,
+.lab-roadmap .rm-part[aria-expanded='true'] small {
+  color: var(--mint);
+}
+.lab-roadmap .rm-part[aria-expanded='true'] > svg {
+  transform: rotate(90deg);
+}
+.lab-roadmap .rm-part > svg {
+  color: var(--dim);
+}
+.lab-roadmap .rm-part:hover,
+.lab-roadmap .rm-item:hover {
+  background: #1a2330;
+}
+.lab-roadmap .rm-branch {
+  padding: 0 10px 12px 20px;
+}
+.lab-roadmap .rm-item {
+  gap: 12px;
+  width: 100%;
+  position: relative;
+  text-align: left;
+  padding: 10px 12px;
+  font-size: 14px;
+  border-radius: 8px;
+  min-height: 45px;
+  color: #c4cfde;
+}
+.lab-roadmap .rm-item .rm-num {
+  font-size: 12px;
+  color: var(--dim);
+}
+.lab-roadmap .rm-item[aria-current='page'] {
+  background: #193531;
+  color: #92f5d6;
+  font-weight: 650;
+}
+.lab-roadmap .rm-item[aria-current='page'] .rm-num {
+  color: var(--mint);
+}
+.lab-roadmap .rm-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  background: var(--mint);
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px #72f2c316;
+}
+.lab-roadmap .rm-footnote {
+  padding: 14px 4px;
+  gap: 9px;
+  font-size: 13px;
+  color: var(--dim);
+}
+.lab-roadmap .rm-card {
+  border: 1px solid var(--edge);
+  border-radius: 15px !important;
+  background: var(--panel);
+  overflow: hidden;
+}
+.lab-roadmap .rm-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 33%;
+  align-items: center;
+  min-height: 212px;
+  background:
+    radial-gradient(ellipse at 92% 40%, #163738aa, transparent 58%), linear-gradient(115deg, #161e2a, #111a24);
+  border-bottom: 1px solid var(--edge);
+}
+.lab-roadmap .rm-hero:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(#7cc7c035 0.8px, transparent 1px) 0 0/16px 16px;
+  mask-image: linear-gradient(90deg, transparent 40%, black);
+  pointer-events: none;
+}
+.lab-roadmap .rm-hero-text {
+  position: relative;
+  padding: 22px 0 22px 28px;
+}
+.lab-roadmap .rm-tagline {
+  font: 13px var(--mono);
+  color: var(--mint);
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-bottom: 12px;
+}
+.lab-roadmap .rm-tagline span {
+  font:
+    12px -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  color: #c6cfdb;
+  border: 1px solid #475568;
+  border-radius: 6px;
+  padding: 3px 7px;
+}
+.lab-roadmap .rm-hero p {
+  margin: 12px 0 17px;
+  color: #c2cddc;
+  max-width: 43ch;
+}
+.lab-roadmap .rm-tags {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.lab-roadmap .rm-tags span {
+  font-size: 13px;
+  color: #c5d3e4;
+  background: #23303e;
+  border-radius: 6px;
+  padding: 3px 9px;
+}
+.lab-roadmap .rm-art {
+  position: relative;
+  width: 100%;
+  max-width: 300px;
+  justify-self: center;
+}
+.lab-roadmap .rm-content {
+  padding: 18px 28px;
+}
+.lab-roadmap .rm-lesson {
+  width: 100%;
+  gap: 12px;
+  min-height: 50px;
+  font-size: 15px;
+}
+.lab-roadmap .rm-lesson + .rm-lesson {
+  border-top: 1px solid var(--edge);
+}
+.lab-roadmap .rm-lesson code {
+  color: var(--muted);
+  font-size: 12px;
+}
+.lab-roadmap .rm-lesson .rm-go {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  font-size: 14px;
+  flex-shrink: 0;
+  color: #ced8e5;
+}
+.lab-roadmap .rm-lesson.rm-feature .rm-go {
+  color: var(--mint);
+  font-weight: 650;
+}
+.lab-roadmap .rm-lesson.rm-feature b {
+  color: var(--mint);
+}
+.lab-roadmap .rm-lesson > svg {
+  color: #9bafc6;
+}
+.lab-roadmap .rm-lesson.rm-feature > svg {
+  color: var(--mint);
+}
+.lab-roadmap .rm-lessontitle {
+  margin-bottom: 5px;
+  gap: 12px;
+}
+.lab-roadmap .rm-info {
+  border-top: 1px solid var(--edge);
+  margin-top: 12px;
+  padding-top: 12px;
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+  color: #b8c6d7;
+  font-size: 14px;
+}
+.lab-roadmap .rm-info b {
+  flex-shrink: 0;
+  color: #d6e0ee;
+}
+.lab-roadmap .rm-info + .rm-info {
+  margin-top: 7px;
+  padding-top: 0;
+  border: 0;
+}
+.lab-roadmap .rm-details {
+  margin-top: 12px;
+  color: #c1cddd;
+  font-size: 14px;
+}
+.lab-roadmap details p {
+  padding: 12px 0 0;
+}
+.lab-roadmap summary {
+  cursor: pointer;
+}
+.lab-roadmap .rm-case {
+  margin-top: 18px;
+  padding: 22px 28px;
+}
+.lab-roadmap .rm-case-head {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.lab-roadmap .rm-case-head small {
+  color: #bcb0ff;
+  font-weight: 600;
+}
+.lab-roadmap .rm-case-head .rm-preview {
+  font-size: 12px;
+  color: var(--muted);
+  margin-left: auto;
+}
+.lab-roadmap .rm-tabs {
+  gap: 4px;
+  margin: 17px 0 13px;
+  flex-wrap: wrap;
+}
+.lab-roadmap .rm-tabs button {
+  flex: 1;
+  white-space: nowrap;
+  padding: 9px 2px;
+  border-bottom: 2px solid #354152;
+  font-size: 14px;
+  color: #b7c3d5;
+}
+.lab-roadmap .rm-tabs button[aria-pressed='true'] {
+  border-color: #ad9cff;
+  color: #d2c8ff;
+  background: linear-gradient(transparent, #a897ff0e);
+}
+.lab-roadmap .rm-tabs button:hover {
+  color: white;
+}
+.lab-roadmap .rm-case p {
+  color: #d3dbe8;
+  min-height: 50px;
+}
+.lab-roadmap .rm-pager {
+  justify-content: space-between;
+  gap: 18px;
+  padding: 18px 3px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.lab-roadmap .rm-pager button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  text-align: left;
+  min-height: 44px;
+}
+.lab-roadmap .rm-pager button:last-child {
+  text-align: right;
+  color: #d6e3ef;
+}
+.lab-roadmap dialog {
+  width: min(660px, 94%);
+  border: 1px solid #3a495b;
+  border-radius: 16px;
+  background: #141b25;
+  color: inherit;
+  padding: 0;
+  max-height: 88dvh;
+}
+.lab-roadmap dialog::backdrop {
+  background: #03070dcc;
+}
+body:has(.lab-roadmap[open]),
+.lab-roadmap:has(dialog[open]) {
+  overflow: hidden;
+}
+.lab-roadmap .rm-searchline {
+  gap: 10px;
+  border-bottom: 1px solid var(--edge);
+  padding: 12px 20px;
+  position: sticky;
+  top: 0;
+  background: #141b25;
+}
+.lab-roadmap .rm-searchline input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: 0;
+  padding: 8px;
+}
+.lab-roadmap .rm-searchline button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+}
+.lab-roadmap .rm-results {
+  padding: 10px 14px 22px;
+}
+.lab-roadmap .rm-results h3 {
+  font-size: 14px;
+  margin: 16px 12px 4px;
+  color: var(--mint);
+}
+.lab-roadmap .rm-results .rm-item {
+  min-height: 48px;
+}
+.lab-roadmap .rm-results p {
+  padding: 20px;
+}
+.lab-roadmap .rm-outcome {
+  color: #aebacc;
+  font-size: 13px;
+  margin: 0 12px 5px;
+}
+@media (max-width: 1040px) {
+  .lab-roadmap .rm-layout {
+    grid-template-columns: 272px minmax(0, 1fr);
+    gap: 16px;
+  }
+  .lab-roadmap .rm-hero {
+    grid-template-columns: minmax(0, 1fr) 29%;
+  }
+  .lab-roadmap .rm-hero-text {
+    padding-left: 21px;
+  }
+  .lab-roadmap .rm-part {
+    gap: 9px;
+  }
+  .lab-roadmap .rm-part b {
+    font-size: 14px;
+  }
+  .lab-roadmap .rm-part > i {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+  }
+  .lab-roadmap .rm-content,
+  .lab-roadmap .rm-case {
+    padding: 20px;
+  }
+  .lab-roadmap .rm-hero h2 {
+    font-size: 24px;
+  }
+}
+@media (max-width: 840px) {
+  .lab-roadmap .rm-layout {
+    display: block;
+  }
+  .lab-roadmap .rm-rail {
+    display: none;
+  }
+  .lab-roadmap .rm-bar {
+    height: 58px;
+  }
+  .lab-roadmap .rm-intro {
+    padding: 20px 0;
+  }
+  .lab-roadmap .rm-intro p {
+    font-size: 14px;
+  }
+  .lab-roadmap .rm-intro h1 {
+    font-size: 26px;
+  }
+  .lab-roadmap .rm-hero {
+    grid-template-columns: minmax(0, 1fr) 33%;
+  }
+  .lab-roadmap .rm-intro .rm-btn {
+    padding: 0 9px;
+  }
+  .lab-roadmap .rm-crumb {
+    display: none;
+  }
+  .lab-roadmap .rm-case p {
+    min-height: 0;
+  }
+  .lab-roadmap .rm-bar {
+    gap: 10px;
+  }
+}
+@media (max-width: 580px) {
+  .lab-roadmap .rm-bar kbd,
+  .lab-roadmap .rm-bar > .rm-small {
+    display: none;
+  }
+  .lab-roadmap .rm-hero {
+    display: block;
+    min-height: 0;
+  }
+  .lab-roadmap .rm-hero-text {
+    padding: 20px;
+  }
+  .lab-roadmap .rm-hero p {
+    font-size: 14px;
+    max-width: none;
+  }
+  .lab-roadmap .rm-hero h2 {
+    font-size: 22px;
+  }
+  .lab-roadmap .rm-intro {
+    align-items: flex-start;
+    position: relative;
+  }
+  .lab-roadmap .rm-intro .rm-btn {
+    position: absolute;
+    right: 0;
+    top: 16px;
+    font-size: 13px;
+    min-height: 38px;
+  }
+  .lab-roadmap .rm-intro p {
+    margin-top: 12px;
+  }
+  .lab-roadmap .rm-art {
+    display: none;
+  }
+  .lab-roadmap .rm-hero:before {
+    opacity: 0.45;
+  }
+  .lab-roadmap .rm-content,
+  .lab-roadmap .rm-case {
+    padding: 18px 16px;
+  }
+  .lab-roadmap .rm-lesson {
+    gap: 8px;
+    font-size: 14px;
+    min-height: 58px;
+  }
+  .lab-roadmap .rm-lesson .rm-go {
+    font-size: 13px;
+  }
+  .lab-roadmap .rm-lesson > svg {
+    display: none;
+  }
+  .lab-roadmap .rm-case-head {
+    gap: 8px;
+  }
+  .lab-roadmap .rm-case-head h3 {
+    font-size: 16px;
+  }
+  .lab-roadmap .rm-tabs button {
+    font-size: 13px;
+    min-height: 44px;
+  }
+  .lab-roadmap .rm-case p,
+  .lab-roadmap .rm-info {
+    font-size: 14px;
+  }
+  .lab-roadmap .rm-pager {
+    font-size: 13px;
+  }
+  .lab-roadmap .rm-pager button {
+    max-width: 48%;
+  }
+  .lab-roadmap .rm-tagline {
+    font-size: 12px;
+  }
+  .lab-roadmap .rm-info {
+    gap: 10px;
+  }
+  .lab-roadmap .rm-case-head .rm-preview {
+    font-size: 11px;
+  }
+  .lab-roadmap .rm-btn {
+    padding: 0 10px;
+  }
+  .lab-roadmap .rm-intro h1 {
+    font-size: 23px;
+  }
+  .lab-roadmap .rm-bar .rm-btn {
+    font-size: 13px;
+  }
+  .lab-roadmap .rm-brand {
+    font-size: 19px;
+  }
+}
+dialog.lab-roadmap {
+  position: fixed;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  width: 100%;
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  scroll-padding-top: 72px;
+  overscroll-behavior: contain;
+  text-shadow: none;
+  text-align: left;
+}
+.lab-roadmap::backdrop {
+  background: #0c1016;
+}
+.lab-roadmap button,
+.lab-roadmap a,
+.lab-roadmap h1,
+.lab-roadmap h2,
+.lab-roadmap h3 {
+  text-shadow: none;
+  box-shadow: none;
+}
+.lab-roadmap button:hover:not(:disabled) {
+  box-shadow: none;
+}
+.lab-roadmap h1,
+.lab-roadmap h2,
+.lab-roadmap h3 {
+  color: inherit;
+}
+.lab-roadmap .rm-return {
+  color: var(--mint);
+}
+.lab-roadmap .rm-page h2:focus {
+  outline: none;
+}
+@media (max-width: 480px) {
+  .lab-roadmap .rm-bar {
+    gap: 6px;
+  }
+  .lab-roadmap .rm-bar .rm-btn {
+    padding: 0 7px;
+    gap: 4px;
+  }
+  .lab-roadmap .rm-lesson code {
+    white-space: nowrap;
+  }
+}

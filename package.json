@@ -16,7 +16,8 @@
     "test:design": "node tests/verify-redesign.mjs && node tests/verify-design-journey.mjs",
     "test:practice": "node tests/verify-practice-engine.mjs && node tests/verify-practice.mjs",
     "test:harness": "node tests/verify-harness-engine.mjs && node tests/verify-harness.mjs",
-    "test:journey": "node tests/journey.mjs"
+    "test:journey": "node tests/journey.mjs",
+    "test:roadmap": "node tests/roadmap.mjs"
   },
   "dependencies": {
     "react": "^19.2.8",

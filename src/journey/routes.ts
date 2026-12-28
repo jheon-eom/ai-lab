@@ -29,22 +29,39 @@ export const routes = [
   'matrix-parallel',
 ] as const
 export const url = (i: number) => '#lab/' + routes[i]
-export function getScene() {
-  return location.hash ? routes.findIndex((_, i) => url(i) === location.hash) : 0
+export function getScene(hash: string) {
+  return hash ? routes.findIndex((_, i) => url(i) === hash) : 0
 }
 
+// A curriculum chapter may contain more than one playable development task.
+export const lessons = [
+  { route: 'start', chapter: 1, label: '00　프롤로그', title: '프롤로그 · 다음 토큰 예측' },
+  { route: 'day-one', chapter: 2, label: '01　첫 언어 모델', title: 'Bigram 자동 완성' },
+  { route: 'trigram', chapter: 2, label: '02　두 토큰의 문맥', title: '시간에 따라 달라지는 추천' },
+  { route: 'sampling', chapter: 3, label: '03　샘플링', title: '샘플링으로 초안 만들기' },
+  { route: 'evaluation', chapter: 3, label: '04　모델 평가', title: '자동 완성 평가하기' },
+  { route: 'neuron', chapter: 4, label: '05　뉴런', title: '뉴런 하나로 추천 조정하기' },
+  { route: 'matrix', chapter: 4, label: '06　벡터와 행렬', title: '벡터와 행렬로 세 후보 계산하기' },
+] as const
+
 export function chapterAt(scene: number) {
-  const first = routes.indexOf('day-one')
-  const second = routes.indexOf('trigram')
-  const third = routes.indexOf('sampling')
-  if (scene < first) return { label: '00　프롤로그', start: 0, end: first }
-  if (scene < second) return { label: '01　첫 언어 모델', start: first, end: second }
-  if (scene < third) return { label: '02　두 토큰의 문맥', start: second, end: third }
-  const fourth = routes.indexOf('evaluation')
-  if (scene < fourth) return { label: '03　샘플링', start: third, end: fourth }
-  const fifth = routes.indexOf('neuron')
-  if (scene < fifth) return { label: '04　모델 평가', start: fourth, end: fifth }
-  const sixth = routes.indexOf('matrix')
-  if (scene < sixth) return { label: '05　뉴런', start: fifth, end: sixth }
-  return { label: '06　벡터와 행렬', start: sixth, end: routes.length }
+  const next = lessons.findIndex((lesson) => routes.indexOf(lesson.route) > scene)
+  const lesson = lessons[next < 0 ? lessons.length - 1 : next - 1]
+  return {
+    ...lesson,
+    start: routes.indexOf(lesson.route),
+    end: next < 0 ? routes.length : routes.indexOf(lessons[next].route),
+  }
+}
+
+export function roadmapUrl(chapter: number, scene: number | null) {
+  return '#lab/roadmap/' + String(chapter).padStart(2, '0') + (scene === null ? '' : '?from=' + routes[scene])
+}
+
+export function parseRoadmap(hash: string) {
+  const match = /^#lab\/roadmap(?:\/(\d{1,2}))?(?:\?(.*))?$/.exec(hash)
+  if (!match) return null
+  const from = new URLSearchParams(match[2]).get('from')
+  const index = routes.findIndex((route) => route === from)
+  return { chapter: Number(match[1] ?? 1), origin: index < 0 ? null : index }
 }

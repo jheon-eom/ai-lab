@@ -8,6 +8,16 @@
 
 [첫 방문 UX 대본](04-design/first-run.md) · [프롤로그와 첫 실습 시안](04-design/first-run.html) (검토용)
 
+[앱에서 전체 개발 로드맵 열기](http://127.0.0.1:5183/#lab/roadmap/04) · [화면 설계와 검토 경로](04-design/roadmap.md)
+
+## 최상위 교육 설계 원칙 · D27
+
+[6부 18장 커리큘럼](03-curriculum/README.md) · [개발 전후 AI 활용 실습](03-curriculum/playbook.md) · [제품 성장과 설계 선택 실습](03-curriculum/decision-labs.md) · [이전 76개 항목 대응표](03-curriculum/coverage.md)
+
+AI를 직접 만들며 배운 원리로 실제 업무에서 더 나은 사용 전략을 선택한다. 모든 장에서 사용자로 먼저 시도하고, 개발자로 내부를 이해한 뒤 같은 업무에 재도전한다. 전후 결과를 비교하고 처음 보는 업무에도 적용한다. 이 과정은 본문에서 직접 플레이한다. 세부 화면과 구현 일정은 미정이다.
+
+**D28 · 모든 핵심 기술은 개발자로 구현하고 사용자로 활용한다.** [기술별 구현·활용 실습표](03-curriculum/implementation-practice.md)에서 18장에 걸친 각 기술의 두 경험을 확인한다.
+
 ## 새 세션에서 읽는 순서
 
 1. [결정 기록](02-decisions/README.md)에서 확정 범위와 이전 제안 중 바뀐 내용을 확인한다.

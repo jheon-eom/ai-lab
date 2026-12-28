@@ -1163,3 +1163,27 @@ body:has(.j-guide[open]) {
   header .j-brand i { display: none; }
   .journey header a.j-brand { font-size: 17px; }
 }
+
+.journey .j-road-link {
+  display:flex;
+  align-items:center;
+  min-height:44px;
+  color:var(--mint);
+  font-weight:600;
+}
+.j-road-link svg {margin-right:7px}
+.j-road-link span {margin-right:4px}
+@media(max-width:760px){
+  .j-road-link svg, .j-road-link span {display:none}
+}
+@media(max-width:540px){
+  .journey .j-road-link {font-size:13px;padding:0 4px}
+}
+@media(max-width:415px){
+  .journey header .j-brand i {display:none}
+  .journey header a.j-brand {font-size:17px}
+}
+@media(max-width:350px){
+  .journey header {padding:0 2%;gap:2px}
+  .journey header button.j-book {font-size:12px;padding:3px}
+}

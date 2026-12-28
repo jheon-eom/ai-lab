@@ -7,7 +7,7 @@ import './journey.css'
 
 import { Sampling } from './Sampling'
 import { Trigram } from './Trigram'
-import { chapterAt, routes, url } from './routes'
+import { chapterAt, roadmapUrl, routes, url } from './routes'
 const Principles = lazy(() => import('./Principles'))
 const FieldNote = lazy(() => import('./FieldNote'))
 const Theory = lazy(() => import('./Theory'))
@@ -180,7 +180,13 @@ export function Journey({ scene }: { scene: number }) {
           <i />
           AI Lab
         </a>
-        <span className="j-location">{prologue ? '개발 실습실' : '내 프로젝트　/　my-ai'}</span>
+        <a className="j-road-link" href={roadmapUrl(chapter.chapter,scene)} aria-label="전체 개발 로드맵" aria-haspopup="dialog">
+          <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+            <path d="M2 4 7 2l6 2 5-2v14l-5 2-6-2-5 2zM7 2v14m6-12v14"/>
+          </svg>
+          <span>개발 </span>로드맵
+        </a>
+        <span className="j-location">{Math.ceil(chapter.chapter/3)}부 · {String(chapter.chapter).padStart(2,'0')}장</span>
         <Suspense fallback={<span className="j-book" aria-hidden="true">이론 학습</span>}>
           <Theory key={scene + '-theory'} scene={scene} />
           <Principles key={scene} scene={scene} extra={extra} word={branch ?? choice} />

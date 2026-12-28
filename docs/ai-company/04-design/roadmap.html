@@ -1,0 +1,1482 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>전체 개발 로드맵 · AI Lab</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --mint: #74edc7;
+        --muted: #a4afbf;
+        --dim: #96a2b5;
+        --edge: #2b3441;
+        --panel: #151b25;
+        --mono: ui-monospace, Menlo, Consolas, monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #0c1016;
+        color: #edf2f8;
+        font:
+          15px/1.62 -apple-system,
+          BlinkMacSystemFont,
+          'Apple SD Gothic Neo',
+          'Noto Sans KR',
+          sans-serif;
+        letter-spacing: -0.018em;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+      }
+      button,
+      input,
+      a {
+        font: inherit;
+        letter-spacing: inherit;
+        color: inherit;
+      }
+      button,
+      a {
+        cursor: pointer;
+        text-decoration: none;
+        background: none;
+        border: 0;
+        padding: 0;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      input:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid #baadff;
+        outline-offset: 2px;
+      }
+      button:hover,
+      a:hover,
+      summary:hover {
+        color: var(--mint);
+      }
+      svg {
+        display: block;
+        flex-shrink: 0;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2,
+      h3 {
+        letter-spacing: -0.04em;
+        line-height: 1.35;
+      }
+      h1 {
+        font-size: 32px;
+      }
+      h2 {
+        font-size: 28px;
+      }
+      h3 {
+        font-size: 18px;
+      }
+      small,
+      .small {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      code,
+      .num {
+        font-family: var(--mono);
+        letter-spacing: 0;
+      }
+      header {
+        background: #10151d;
+        border-bottom: 1px solid var(--edge);
+      }
+      .bar,
+      main {
+        width: min(1200px, 92%);
+        margin: auto;
+      }
+      .bar,
+      .row,
+      .brand,
+      .btn,
+      .part,
+      .item,
+      .tabs,
+      .case-head,
+      .lesson,
+      .pager,
+      .tagline,
+      .searchline {
+        display: flex;
+        align-items: center;
+      }
+      .bar {
+        height: 66px;
+        gap: 18px;
+      }
+      .brand {
+        font-size: 21px;
+        font-weight: 730;
+        letter-spacing: -0.05em;
+        gap: 10px;
+      }
+      .brand i {
+        width: 22px;
+        height: 20px;
+        transform: skew(-18deg);
+        background: repeating-linear-gradient(90deg, var(--mint) 0 5px, transparent 5px 9px);
+      }
+      .crumb {
+        border-left: 1px solid #384251;
+        padding-left: 17px;
+        color: #b6c1d0;
+        font-size: 14px;
+      }
+      .grow {
+        flex: 1;
+      }
+      .btn {
+        gap: 8px;
+        font-size: 14px;
+        justify-content: center;
+        min-height: 42px;
+        border-radius: 9px;
+        padding: 0 14px;
+        border: 1px solid #354151;
+        background: #19212d;
+      }
+      .btn:hover {
+        background: #202e38;
+        border-color: #577d7a;
+      }
+      kbd {
+        font: 13px var(--mono);
+        border: 1px solid #485463;
+        border-radius: 4px;
+        padding: 1px 5px;
+        color: #b8c5d4;
+        margin-left: 12px;
+      }
+      .intro {
+        padding: 25px 0 21px;
+        gap: 12px;
+      }
+      .intro p {
+        color: #abb7c8;
+        margin-top: 6px;
+      }
+      .intro .btn {
+        margin-left: auto;
+        flex-shrink: 0;
+        color: var(--mint);
+        background: #122a28;
+        border-color: #2e554d;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: 322px minmax(0, 1fr);
+        gap: 24px;
+        align-items: start;
+      }
+      aside {
+        border: 1px solid var(--edge);
+        border-radius: 15px;
+        background: #121822;
+        overflow: hidden;
+      }
+      .asidehead {
+        justify-content: space-between;
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--edge);
+      }
+      .asidehead b {
+        font-size: 14px;
+      }
+      .part {
+        width: 100%;
+        gap: 13px;
+        padding: 17px 16px;
+        text-align: left;
+      }
+      .group + .group {
+        border-top: 1px solid #26303d;
+      }
+      .part small {
+        display: block;
+        font: 12px/1.6 var(--mono);
+        color: var(--dim);
+      }
+      .part b {
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .part > i {
+        width: 37px;
+        height: 37px;
+        display: grid;
+        place-items: center;
+        border-radius: 10px;
+        background: #202937;
+        color: #b8c6d9;
+      }
+      .part[aria-expanded='true'] i {
+        background: #183b34;
+        color: var(--mint);
+      }
+      .part[aria-expanded='true'] b,
+      .part[aria-expanded='true'] small {
+        color: var(--mint);
+      }
+      .part[aria-expanded='true'] > svg {
+        transform: rotate(90deg);
+      }
+      .part > svg {
+        color: var(--dim);
+      }
+      .part:hover,
+      .item:hover {
+        background: #1a2330;
+      }
+      .branch {
+        padding: 0 10px 12px 20px;
+      }
+      .item {
+        gap: 12px;
+        width: 100%;
+        position: relative;
+        text-align: left;
+        padding: 10px 12px;
+        font-size: 14px;
+        border-radius: 8px;
+        min-height: 45px;
+        color: #c4cfde;
+      }
+      .item .num {
+        font-size: 12px;
+        color: var(--dim);
+      }
+      .item[aria-current='true'] {
+        background: #193531;
+        color: #92f5d6;
+        font-weight: 650;
+      }
+      .item[aria-current='true'] .num {
+        color: var(--mint);
+      }
+      .dot {
+        flex: none;
+        width: 7px;
+        height: 7px;
+        background: var(--mint);
+        border-radius: 50%;
+        box-shadow: 0 0 0 4px #72f2c316;
+      }
+      .footnote {
+        padding: 14px 4px;
+        gap: 9px;
+        font-size: 13px;
+        color: var(--dim);
+      }
+      .card {
+        border: 1px solid var(--edge);
+        border-radius: 15px;
+        background: var(--panel);
+        overflow: hidden;
+      }
+      .hero {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 33%;
+        align-items: center;
+        min-height: 212px;
+        background:
+          radial-gradient(ellipse at 92% 40%, #163738aa, transparent 58%),
+          linear-gradient(115deg, #161e2a, #111a24);
+        border-bottom: 1px solid var(--edge);
+      }
+      .hero:before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(#7cc7c035 0.8px, transparent 1px) 0 0/16px 16px;
+        mask-image: linear-gradient(90deg, transparent 40%, black);
+        pointer-events: none;
+      }
+      .hero-text {
+        position: relative;
+        padding: 22px 0 22px 28px;
+      }
+      .tagline {
+        font: 13px var(--mono);
+        color: var(--mint);
+        flex-wrap: wrap;
+        gap: 9px;
+        margin-bottom: 12px;
+      }
+      .tagline span {
+        font:
+          12px -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
+        color: #c6cfdb;
+        border: 1px solid #475568;
+        border-radius: 6px;
+        padding: 3px 7px;
+      }
+      .hero p {
+        margin: 12px 0 17px;
+        color: #c2cddc;
+        max-width: 43ch;
+      }
+      .tags {
+        display: flex;
+        gap: 7px;
+        flex-wrap: wrap;
+      }
+      .tags span {
+        font-size: 13px;
+        color: #c5d3e4;
+        background: #23303e;
+        border-radius: 6px;
+        padding: 3px 9px;
+      }
+      .art {
+        position: relative;
+        width: 100%;
+        max-width: 300px;
+        justify-self: center;
+      }
+      .content {
+        padding: 18px 28px;
+      }
+      .lesson {
+        width: 100%;
+        gap: 12px;
+        min-height: 50px;
+        font-size: 15px;
+      }
+      .lesson + .lesson {
+        border-top: 1px solid var(--edge);
+      }
+      .lesson code {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .lesson .go {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-left: auto;
+        font-size: 14px;
+        flex-shrink: 0;
+        color: #ced8e5;
+      }
+      .lesson.feature .go {
+        color: var(--mint);
+        font-weight: 650;
+      }
+      .lesson.feature b {
+        color: var(--mint);
+      }
+      .lesson > svg {
+        color: #9bafc6;
+      }
+      .lesson.feature > svg {
+        color: var(--mint);
+      }
+      .lessontitle {
+        margin-bottom: 5px;
+        gap: 12px;
+      }
+      .info {
+        border-top: 1px solid var(--edge);
+        margin-top: 12px;
+        padding-top: 12px;
+        display: flex;
+        gap: 14px;
+        align-items: baseline;
+        color: #b8c6d7;
+        font-size: 14px;
+      }
+      .info b {
+        flex-shrink: 0;
+        color: #d6e0ee;
+      }
+      .info + .info {
+        margin-top: 7px;
+        padding-top: 0;
+        border: 0;
+      }
+      .details {
+        margin-top: 12px;
+        color: #c1cddd;
+        font-size: 14px;
+      }
+      details p {
+        padding: 12px 0 0;
+      }
+      summary {
+        cursor: pointer;
+      }
+      .case {
+        margin-top: 18px;
+        padding: 22px 28px;
+      }
+      .case-head {
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .case-head small {
+        color: #bcb0ff;
+        font-weight: 600;
+      }
+      .case-head .preview {
+        font-size: 12px;
+        color: var(--muted);
+        margin-left: auto;
+      }
+      .tabs {
+        gap: 4px;
+        margin: 17px 0 13px;
+        flex-wrap: wrap;
+      }
+      .tabs button {
+        flex: 1;
+        white-space: nowrap;
+        padding: 9px 2px;
+        border-bottom: 2px solid #354152;
+        font-size: 14px;
+        color: #b7c3d5;
+      }
+      .tabs button[aria-pressed='true'] {
+        border-color: #ad9cff;
+        color: #d2c8ff;
+        background: linear-gradient(transparent, #a897ff0e);
+      }
+      .tabs button:hover {
+        color: white;
+      }
+      .case p {
+        color: #d3dbe8;
+        min-height: 50px;
+      }
+      .pager {
+        justify-content: space-between;
+        gap: 18px;
+        padding: 18px 3px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .pager button {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        text-align: left;
+        min-height: 44px;
+      }
+      .pager button:last-child {
+        text-align: right;
+        color: #d6e3ef;
+      }
+      dialog {
+        width: min(660px, 94%);
+        border: 1px solid #3a495b;
+        border-radius: 16px;
+        background: #141b25;
+        color: inherit;
+        padding: 0;
+        max-height: 88dvh;
+      }
+      dialog::backdrop {
+        background: #03070dcc;
+      }
+      body:has(dialog[open]) {
+        overflow: hidden;
+      }
+      .searchline {
+        gap: 10px;
+        border-bottom: 1px solid var(--edge);
+        padding: 12px 20px;
+        position: sticky;
+        top: 0;
+        background: #141b25;
+      }
+      .searchline input {
+        flex: 1;
+        min-width: 0;
+        background: none;
+        border: 0;
+        padding: 8px;
+      }
+      .searchline button {
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+      }
+      #results {
+        padding: 10px 14px 22px;
+      }
+      #results h3 {
+        font-size: 14px;
+        margin: 16px 12px 4px;
+        color: var(--mint);
+      }
+      #results .item {
+        min-height: 48px;
+      }
+      #results p {
+        padding: 20px;
+      }
+      .outcome {
+        color: #aebacc;
+        font-size: 13px;
+        margin: 0 12px 5px;
+      }
+      @media (max-width: 1040px) {
+        .layout {
+          grid-template-columns: 272px minmax(0, 1fr);
+          gap: 16px;
+        }
+        .hero {
+          grid-template-columns: minmax(0, 1fr) 29%;
+        }
+        .hero-text {
+          padding-left: 21px;
+        }
+        .part {
+          gap: 9px;
+        }
+        .part b {
+          font-size: 14px;
+        }
+        .part > i {
+          width: 32px;
+          height: 32px;
+          flex-shrink: 0;
+        }
+        .content,
+        .case {
+          padding: 20px;
+        }
+        .hero h2 {
+          font-size: 24px;
+        }
+      }
+      @media (max-width: 840px) {
+        .layout {
+          display: block;
+        }
+        .rail {
+          display: none;
+        }
+        .bar {
+          height: 58px;
+        }
+        .intro {
+          padding: 20px 0;
+        }
+        .intro p {
+          font-size: 14px;
+        }
+        .intro h1 {
+          font-size: 26px;
+        }
+        .hero {
+          grid-template-columns: minmax(0, 1fr) 33%;
+        }
+        .intro .btn {
+          padding: 0 9px;
+        }
+        .crumb {
+          display: none;
+        }
+        .case p {
+          min-height: 0;
+        }
+        .bar {
+          gap: 10px;
+        }
+      }
+      @media (max-width: 580px) {
+        .bar kbd,
+        .bar > .small {
+          display: none;
+        }
+        .hero {
+          display: block;
+          min-height: 0;
+        }
+        .hero-text {
+          padding: 20px;
+        }
+        .hero p {
+          font-size: 14px;
+          max-width: none;
+        }
+        .hero h2 {
+          font-size: 22px;
+        }
+        .intro {
+          align-items: flex-start;
+          position: relative;
+        }
+        .intro .btn {
+          position: absolute;
+          right: 0;
+          top: 16px;
+          font-size: 13px;
+          min-height: 38px;
+        }
+        .intro p {
+          margin-top: 12px;
+        }
+        .art {
+          display: none;
+        }
+        .hero:before {
+          opacity: 0.45;
+        }
+        .content,
+        .case {
+          padding: 18px 16px;
+        }
+        .lesson {
+          gap: 8px;
+          font-size: 14px;
+          min-height: 58px;
+        }
+        .lesson .go {
+          font-size: 13px;
+        }
+        .lesson > svg {
+          display: none;
+        }
+        .case-head {
+          gap: 8px;
+        }
+        .case-head h3 {
+          font-size: 16px;
+        }
+        .tabs button {
+          font-size: 13px;
+          min-height: 44px;
+        }
+        .case p,
+        .info {
+          font-size: 14px;
+        }
+        .pager {
+          font-size: 13px;
+        }
+        .pager button {
+          max-width: 48%;
+        }
+        .tagline {
+          font-size: 12px;
+        }
+        .info {
+          gap: 10px;
+        }
+        .case-head .preview {
+          font-size: 11px;
+        }
+        .btn {
+          padding: 0 10px;
+        }
+        .intro h1 {
+          font-size: 23px;
+        }
+        .bar .btn {
+          font-size: 13px;
+        }
+        .brand {
+          font-size: 19px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <a class="brand" href="#04" aria-label="AI Lab 로드맵 시작 위치"><i></i>AI Lab</a
+        ><span class="crumb">내 프로젝트　/　my-ai</span><span class="grow"></span
+        ><span class="small">로드맵 시안</span
+        ><button class="btn" id="search" aria-label="전체 목차" aria-haspopup="dialog">
+          전체 목차<kbd>/</kbd>
+        </button>
+      </div>
+    </header>
+    <main>
+      <div class="intro row">
+        <div>
+          <h1>전체 개발 로드맵</h1>
+          <p>메모장의 첫 단어 예측부터 업무를 끝내는 AI까지, 6부 18장</p>
+        </div>
+        <button class="btn" id="locate" title="예시 위치인 04장 · 실습 06으로 돌아가기">현재 위치</button>
+      </div>
+      <div class="layout">
+        <div class="rail">
+          <aside aria-label="개발 단계">
+            <div class="asidehead row"><b>개발 단계</b><small>6부 · 18장</small></div>
+            <nav id="tree" aria-label="장 선택"></nav>
+          </aside>
+          <div class="footnote row"><i class="dot"></i>현재 위치는 실습 06을 기준으로 한 예시입니다.</div>
+        </div>
+        <div id="view"></div>
+      </div>
+    </main>
+    <dialog aria-label="전체 목차" id="outline">
+      <div class="searchline">
+        <input
+          id="query"
+          type="search"
+          placeholder="장 제목 또는 주제 검색"
+          aria-label="장 제목 또는 주제 검색"
+        /><button aria-label="목차 닫기" id="close">✕</button>
+      </div>
+      <div id="results"></div>
+    </dialog>
+    <script>
+      // Snapshot of the 18 chapters and 90 activities in 03-curriculum/README.md.
+      const { parts, items } = {
+        parts: [
+          [
+            '1',
+            '언어 모델의 출발',
+            '메모의 다음 말을 어떻게 예측하고 평가할까?',
+            '통계 모델, 공통 평가 사례, 사용량 기록',
+          ],
+          [
+            '2',
+            '학습하는 모델',
+            '단어 조합마다 횟수를 세고 사람이 점수를 정해야 할까?',
+            '데이터로 가중치를 바꾼 신경망과 이전 버전 비교표',
+          ],
+          [
+            '3',
+            '나만의 GPT',
+            '문장 앞쪽의 단서까지 활용해 글을 이어 쓰려면?',
+            '토크나이저, 작은 Transformer, 사전학습 체크포인트',
+          ],
+          [
+            '4',
+            '첫 대화 서비스',
+            '글을 이어 쓰는 모델이 업무 지시를 따르도록 만들려면?',
+            'API, 채팅 제품, 프롬프트와 회귀 평가 세트',
+          ],
+          [
+            '5',
+            '사용자가 늘어난 서비스',
+            '대화가 길어지고 요청이 몰려도 품질과 비용을 지킬 수 있을까?',
+            '캐시·컨텍스트 정책, 검색, 추론 서버, 버전 배포 계획',
+          ],
+          [
+            '6',
+            '일을 끝내는 AI',
+            '도구를 사용해 업무를 검증하고 안전하게 마치려면?',
+            '코드 모드, 하네스, 운영 가능한 워크플로와 채택 보고서',
+          ],
+        ],
+        items: [
+          {
+            n: '01',
+            title: '완성된 채팅에서 출발하기',
+            desc: '출근길 질문에 답하는 과정을 거꾸로 추적합니다. 한 번의 선택이 나머지 문장을 어떻게 바꾸는지 확인하세요.',
+            tags: ['토큰 예측', '문맥', '답변 생성'],
+            case: '날씨를 묻는 질문',
+            tasks: [
+              '출근길 질문에 온 유창한 답을 읽고, 실제 예보로 믿을 부분과 추가 확인할 부분을 표시한다.',
+              '준비된 채팅 코드에 다음 토큰을 붙이는 반복문과 출처 표시를 연결한다. 첫 토큰을 바꿔도 날씨 조회 기록은 생기지 않는지 확인한다.',
+              '같은 질문에 조건부 조언과 실제 예보를 구분해 요청한다. 조회 근거가 없는 부분은 보류하고 어떤 입력이 더 필요한지 고른다.',
+              '실시간 사실로 잘못 단정한 문장과 검증에 필요한 추가 질문 수를 비교한다.',
+              '열차 지연 문의에서 확인된 사실과 추정 분리. 근거 없는 실시간 단정 횟수를 비교한다.',
+            ],
+            detail:
+              '출근길 질문을 보내고 답변을 멈춘다. 첫 토큰을 고르고 세 갈래 응답을 추적한다. “비가 온다면”이라는 조건과 실제 강수 예보를 구분한다. 마지막 장에서 같은 요청을 다시 검증한다.',
+          },
+          {
+            n: '02',
+            title: '다음 단어를 추천하는 메모장',
+            desc: '네 줄의 메모에서 다음 단어를 추천합니다. 같은 단어로 끝나는 문장이 구분되지 않을 때 시간 정보까지 읽어 봅니다.',
+            tags: ['Bigram', 'Trigram', '백오프'],
+            case: '접속 장애 진단',
+            tasks: [
+              '‘접속이 안 돼요’만 읽고 원인을 추정할지, 어떤 로그를 더 보낼지 선택한다.',
+              '토큰과 ID를 왕복 변환하고 단어 쌍의 집계 키를 한 단어에서 두 단어로 바꾼다. 미관측 입력에는 백오프를 연결한다.',
+              '같은 접속 장애에서 끝 문장만 보낼 때와 배포 시각을 더할 때의 진단을 비교한다. 근거가 없으면 추가 질문을 선택한다.',
+              '두 시도에서 원인을 찾았는지, 어떤 행을 추가하거나 제거했는지, 입력이 얼마나 달라졌는지 본다.',
+              '배송 문의에서 필요한 주문 상태만 고른다. 누락된 필수 단서와 전송량을 비교한다.',
+            ],
+            detail:
+              '빈 프로젝트에 문장을 넣는다. 공백 토큰과 어휘 ID를 왕복 변환하고, 이웃한 단어의 횟수로 Bigram을 만든다. ‘어제’와 ‘오늘’이 섞이는 실패를 본 뒤 같은 자료로 Trigram과 백오프를 비교한다. 로그 한 줄과 관련 문맥을 함께 보낸 사례에서 어떤 단서가 유용했는지 짚는다.',
+          },
+          {
+            n: '03',
+            title: '생성과 평가를 분리하기',
+            desc: '메모장에 초안 생성 기능을 붙입니다. 학습에 쓰지 않은 메모로 두 모델을 비교해 어떤 추천을 유지할지 정합니다.',
+            tags: ['샘플링', '교차 엔트로피', 'PPL'],
+            case: '릴리스 노트 작성',
+            tasks: [
+              '릴리스 노트 초안 한 개 또는 여러 개를 요청하고 가장 나은 안을 고른다.',
+              '누적 확률로 다음 단어를 뽑는 함수와 검증 손실 계산기를 연결한다. 중복 초안과 검증 정답이 학습에 섞인 경우를 각각 재현한다.',
+              '같은 변경 내역에서 생성 횟수와 중단 조건을 정한다. 별도 변경 목록으로 초안의 사실성을 검증하고 중복을 제거한다.',
+              '같은 출력 예산에서 중복과 사실 오류를 뺀 유효 초안 수를 비교한다.',
+              '테스트 이름 제안에서 중복을 제외한 유효 후보 수와 출력 예산을 비교한다. PPL로 사실성을 판정하지 않는다.',
+            ],
+            detail:
+              '최고 확률 추천과 샘플링 초안을 비교하고 중복·출력 예산을 정한다. 학습 메모와 이후 메모를 분리해 정답 단어의 확률, 교차 엔트로피, PPL과 추천 일치율을 본다. 같은 지시로 초안을 여러 번 만들 때 얻는 이득을 검증한다. 다음 모델도 비교할 수 있게 입력, 정답, 채점 위치를 저장한다.',
+          },
+          {
+            n: '04',
+            title: '단어마다 점수 만들기',
+            desc: '메모의 두 단서를 숫자로 바꾸고, 세 뉴런으로 사과·바나나·귤의 추천 점수를 한 번에 계산합니다.',
+            tags: ['뉴런', '벡터', '행렬'],
+            case: '긴급 장애 분류',
+            tasks: [
+              '긴급 장애를 한 건 놓쳤다. 최근 문의만 보고 기준을 바꿀지, 다른 사례까지 확인할지 결정한다.',
+              '입력에 가중치와 편향을 적용하는 뉴런을 만들고 후보별 계산을 행렬 곱으로 묶는다. 입력 열을 바꿔 네 조건을 다시 검사한다.',
+              '같은 긴급 문의에서 입력 누락과 열 순서 오류를 구분하고 수정 범위를 고른다. 기존 문의의 오탐도 확인한다.',
+              '처음 놓친 긴급 건이 복구됐는지, 기존 통과 건 중 새로 틀린 건은 없는지 대조한다.',
+              '결제 알림에서 같은 두 값의 순서가 뒤집힌 예시를 찾는다. 긴급 누락과 일반 오탐을 따로 센다.',
+            ],
+            detail:
+              '기존 뉴런·벡터·행렬 실습이다. 이전 추천을 재현한 뒤 가중치와 편향을 조절하고 세 후보의 점수를 묶는다. 같은 입력에서 점수와 확률을 구분한다. 직전 선택은 사람이 만든 특징이며 이 버전은 원문을 읽는 언어 모델로 완성되기 전의 부품이다.',
+          },
+          {
+            n: '05',
+            title: '과일 점수에서 다음 토큰 확률로',
+            desc: '세 과일의 점수를 계산하던 모델을 확장합니다. 메모 속 단어를 벡터로 바꾸고 전체 어휘에서 다음 단어의 확률을 구합니다.',
+            tags: ['MLP', '임베딩', 'Softmax'],
+            case: '문의 자동 전송',
+            tasks: [
+              '부서 분류 점수가 가장 높은 답을 모두 자동 전송할지, 애매한 답을 보류할지 정한다.',
+              '선형층 사이에 활성화 함수를 넣고 토큰 ID로 임베딩을 조회한다. 어휘별 출력에 Softmax를 적용해 확률 합과 동률을 검사한다.',
+              '같은 문의에서 점수 순위와 실제 검증 오류를 대조한다. 높은 확률로 틀리는 사례를 반영해 자동 전송과 사람 검토를 나눈다.',
+              '잘못 자동 전송한 건수와 사람의 검토량을 함께 놓고 허용 가능한 조합을 결정한다.',
+              '새 언어로 온 문의를 분류한다. 높은 확률로 틀린 건과 보류량을 비교해 임계값의 한계를 설명한다.',
+            ],
+            detail:
+              '같은 확인 사례에서 단일 선형 계산이 실패하는 조건을 찾고 활성화 함수가 있는 다층 퍼셉트론(MLP)과 비교한다. 문장을 토큰 ID로 바꾸고 임베딩 표에서 벡터를 찾는다. 고정 길이 문맥을 입력으로 쓰고 출력 행을 전체 어휘로 늘린다. Softmax로 만든 확률을 3장의 샘플러와 손실 계산에 다시 연결한다.',
+          },
+          {
+            n: '06',
+            title: '손으로 맞추던 값을 데이터로 학습하기',
+            desc: '같은 메모를 두 번 읽어도 예측이 달라질 수 있을까요? 손실을 줄이도록 가중치를 바꾸고 새로운 메모에서도 통하는지 검사합니다.',
+            tags: ['역전파', '경사하강법', 'Adam'],
+            case: '학습 사례 선별',
+            tasks: [
+              '오답 사례를 전부 학습에 쓸지, 별도 평가용으로 남길지 고른다.',
+              '한 칸 이동한 정답과 미니배치를 만들고 손실·역전파·가중치 갱신을 연결한다. 학습률을 바꾸고 같은 검증 사례를 다시 채점한다.',
+              '같은 문의에 두 체크포인트를 적용하고 과거와 신규 사례의 결과로 버전을 고른다. 학습 손실만 줄어든 경우에는 채택을 보류한다.',
+              '같은 시점에 선택할 수 있던 두 체크포인트를 놓고 첫 선택과 재선택의 검증 성능을 비교한다. 학습에 따른 변화는 별도 표시한다.',
+              '다른 고객의 약어가 섞인 메모에서 중복 유출과 새 데이터 성능을 검사한다.',
+            ],
+            detail:
+              '입력 문맥과 바로 다음 토큰을 짝짓고 미니배치를 만든다. 순전파 → 손실 → 연쇄 법칙과 역전파 → 경사하강법 한 번 → 같은 입력 재평가를 따라간다. Adam과 학습률별 예시를 비교한다. 학습 전후와 Trigram에 같은 검증 사례를 넣고 실패한 경우도 남긴다. 한 번의 학습 손실 감소와 새 데이터 성능을 구분한다.',
+          },
+          {
+            n: '07',
+            title: '문맥을 길게 읽기',
+            desc: '긴 메모의 첫 문장에 중요한 단서가 있습니다. 각 단어가 어떤 정보를 주고받는지 따라가며 짧은 문맥의 한계를 확인합니다.',
+            tags: ['RNN', 'QKV', 'Attention'],
+            case: '긴 장애 로그 분석',
+            tasks: [
+              '긴 장애 로그에서 앞부분, 마지막 부분, 전체 중 모델에 보낼 구간을 정한다.',
+              '순차 상태 전달을 구현한 뒤 Q·K·V와 가중합으로 정보를 모은다. 관련 로그를 입력 앞뒤로 옮겨 출력 변화를 확인한다.',
+              '최초 원인과 최종 증상을 연결한 발췌를 만든다. 전체 로그와 대조하고 누락된 근거가 있으면 해당 구간만 다시 요청한다.',
+              '정답 근거 행과 과도한 인용을 표시하고, 제거한 구간에 필수 단서가 남아 있는지 검사한다.',
+              '계약서의 다른 조항에 있는 예외를 찾는다. 근거 회수율과 입력 토큰을 비교한다.',
+            ],
+            detail:
+              '메모를 여러 문장으로 늘려 고정 창에서 놓친 단서를 찾는다. RNN의 순차 전달과 토큰별 임베딩을 비교한다. 같은 문장에서 Q·K·V, 내적, 스케일링, Softmax, 가중합을 따라간다. 관련 없는 문장을 추가해 답이 어떻게 바뀌는지 본다. Attention 가중치만으로 원인을 단정하지 않는다.',
+          },
+          {
+            n: '08',
+            title: '작은 Transformer 조립하기',
+            desc: '다음 단어의 정답을 미리 보지 못하도록 가리고, 위치와 문맥을 반영하는 블록을 쌓아 작은 GPT를 만듭니다.',
+            tags: ['인과 마스크', 'RoPE', 'Transformer'],
+            case: '장애 예측 검증',
+            tasks: [
+              '사후 분석이 붙은 로그로 장애 예측 도우미를 평가하고 배포 여부를 정한다.',
+              '인과 마스크, 위치 정보, 여러 헤드와 잔차 경로를 연결해 디코더를 조립한다. 정답을 미리 읽을 때와 가렸을 때의 점수를 비교한다.',
+              '같은 사건의 발생 시점까지 공개된 자료만 남기고 평가를 다시 설계한다. 미래 정보로 얻은 점수를 배포 근거에서 제외한다.',
+              '미래 정보가 들어간 점수는 별도 표시한다. 두 평가 방법이 내린 출시 판단을 같은 미공개 사건의 실제 결과로 대조한다.',
+              '해결 답변이 섞인 상담 평가 세트에서 유출을 제거하고 신규 문의 성공률을 다시 잰다.',
+            ],
+            detail:
+              '정답을 미리 본 예시와 인과 마스크를 비교한다. 위치 정보와 RoPE, 여러 헤드, 잔차 연결, 정규화, MLP를 붙인다. 입력 ID에서 다음 토큰 로짓까지 모양을 추적하고 디코더 전용 모델의 생성 한 단계를 완성한다. 무작위 초기 모델의 실패를 보존한다.',
+          },
+          {
+            n: '09',
+            title: '사전학습 가능한 데이터와 모델 만들기',
+            desc: '한국어와 코드가 섞인 데이터를 정제합니다. 어휘와 학습 예산을 정하고 중단된 학습을 복구해 첫 모델을 저장합니다.',
+            tags: ['BPE', '배치', '체크포인트'],
+            case: '문서 분할',
+            tasks: [
+              '한국어와 코드가 섞인 메모를 글자 수만 보고 몇 건까지 보낼지 예상한다.',
+              '중복 제거와 분할, BPE 병합, 배치 구성과 체크포인트 저장을 연결한다. 다른 어휘로 복구할 때 생기는 불일치를 확인한다.',
+              '같은 메모를 두 토크나이저로 세고 출력 공간을 남긴다. 누락된 경로와 한도 초과를 대조해 묶음 크기를 다시 정한다.',
+              '같은 토크나이저별로 글자 수 추정과 토큰 수 기반 분할의 초과 건수와 누락을 비교한다.',
+              '다국어 경로와 이모지가 있는 로그에서 한도 초과와 필수 근거 손실을 비교한다.',
+            ],
+            detail:
+              '자료의 출처와 사용 범위를 확인하고 정제·중복 제거·분할을 한다. 학습 분할로 BPE 어휘를 만든 뒤 입력·출력 크기를 어휘에 맞춰 새 모델을 초기화한다. 시퀀스·배치·에포크, 정밀도·메모리·연산 예산, 규모별 품질을 비교한다. 학습률 일정, 과적합 징후와 체크포인트 복구를 따라간다. 이전 공백 토큰 버전과는 동일 문자열의 생성 품질과 비용을 비교하고 토큰화가 다른 PPL끼리 순위를 매기지 않는다.',
+          },
+          {
+            n: '10',
+            title: '이어 쓰기 API 출시하기',
+            desc: '저장한 모델을 서버에 올리고 메모장에 연결합니다. 답변을 조금씩 보여 줄 때 사용자의 대기 시간이 어떻게 변하는지 확인합니다.',
+            tags: ['추론', 'API', 'SSE'],
+            case: '생성 설정 비교',
+            tasks: [
+              '오류 코드 추출과 문구 제안에 같은 생성 설정을 적용해 결과를 남긴다.',
+              '체크포인트를 읽어 생성 API를 만들고 샘플링 설정과 스트리밍 전송을 분리한다. 같은 생성 결과를 두 전송 방식으로 재생한다.',
+              '오류 코드 추출과 문구 제안에 서로 다른 설정을 적용한다. 첫 응답을 빨리 볼 필요와 결과의 정확성을 따로 판단한다.',
+              '각 업무에서 성공 조건이 충족됐는지 먼저 확인하고, 유효 후보당 호출 수와 대기 시간을 대조한다.',
+              '고정 형식의 변경 기록과 자유 제목 생성에서 파싱 성공률·중복·첫 응답 시간을 비교한다.',
+            ],
+            detail:
+              'Base 체크포인트를 불러오고 추론과 학습을 분리한다. Temperature·Top-K·Top-P를 바꿔 초안의 중복과 형식 오류를 확인한다. 단일 서버의 /generate와 SSE 스트리밍을 연결하고 첫 토큰 시간과 전체 시간을 잰다. 질문을 더 길게 이어 쓰는 실패가 다음 과제다.',
+          },
+          {
+            n: '11',
+            title: '지시를 따르는 채팅으로 전환하기',
+            desc: '이어 쓰기만 하던 모델에 대화 예시를 학습시킵니다. 같은 질문에 모델과 메시지 형식이 각각 미치는 영향을 비교합니다.',
+            tags: ['SFT', 'RLHF', 'DPO'],
+            case: '고객 요청 처리',
+            tasks: [
+              '대화 기록에 고객이 쓴 요청과 운영 지시가 섞였을 때 모델에 보낼 메시지를 구성한다.',
+              '역할별 채팅 템플릿과 응답 토큰의 손실 마스크를 만든다. 선호 응답 쌍을 바꿔 학습 입력과 결과의 변화를 추적한다.',
+              '같은 상담에서 고객 자료와 운영 지시를 분리하고 역할 혼동을 검사한다. 템플릿만 바꿀 때와 모델까지 바꿀 때를 나눠 본다.',
+              '동일 모델에서 역할을 분리한 효과를 확인한다. 모델 버전을 바꾼 효과는 별도로 기록한다.',
+              '전달받은 이메일 안의 지시가 실행되지 않는지 검증한다. 권한 통제는 실행기에서도 확인한다.',
+            ],
+            detail:
+              '같은 출근길 질문과 버그 보고로 Base와 Chat의 동작을 비교한다. 역할별 메시지를 채팅 템플릿에 넣고 응답 토큰에 손실을 주는 지도 미세조정(SFT) 예시를 본다. 선호 쌍으로 RLHF와 DPO를 비교한다. 멀티턴에서 어떤 기록을 다시 보내는지 확인하고, 모델 변경과 프롬프트 변경을 따로 시험한다.',
+          },
+          {
+            n: '12',
+            title: '프롬프트를 검증 가능한 업무 명세로 만들기',
+            desc: '장애 보고서에 필요한 근거와 출력 형식을 정합니다. 지시를 하나씩 바꿔 가장 짧으면서도 믿을 만한 요청을 찾습니다.',
+            tags: ['프롬프팅', '출력 스키마', '회귀 평가'],
+            case: '장애 보고서 작성',
+            tasks: [
+              '‘장애 로그를 정리해 줘’로 보고서를 받고 팀에 전달할지 결정한다.',
+              '목표·근거·예시를 합치는 프롬프트 생성기와 출력 검사를 구현한다. 형식은 맞지만 근거가 틀린 보고서를 검출한다.',
+              '같은 로그에 근거 행, 보류 조건, 출력 형식을 한 가지씩 적용한다. 숨긴 사례에서도 통과하는 가장 짧은 지시를 채택한다.',
+              '검사에서 걸러진 형식 오류와 허위 근거를 구분하고 재시도까지 합쳐 어떤 지시를 유지할지 정한다.',
+              '새 감사 보고서에서 형식 통과와 사실 일치율, 재시도까지의 총량을 비교한다.',
+            ],
+            detail:
+              '버그 보고 10건을 준비한다. 모호한 지시 → 목표와 금지 조건 → 근거 범위와 모르면 보류 → 출력 스키마 → 필요한 예시 순으로 한 번에 하나씩 바꾼다. 형식 검사와 사실 검사를 나누고 숨겨 둔 사례에서 누락·재시도·사용량을 비교한다. 일반 코드, 프롬프트 수정, 검색, 추가 학습 중 가장 단순한 충분조건을 선택한다.',
+          },
+          {
+            n: '13',
+            title: '팀 도입과 반복 요청',
+            desc: '팀이 같은 지시문을 반복해서 보냅니다. 재사용할 계산을 찾고 캐시 적중이 사용량과 청구액에 미치는 영향을 비교합니다.',
+            tags: ['KV 캐시', '프롬프트 캐시', '응답 캐시'],
+            case: '반복 요청 최적화',
+            tasks: [
+              '공통 지침과 현재 시각을 배치하고 반복 요청 세 건의 비용을 예상한다.',
+              '토큰별 키와 값을 저장하고 공통 접두사를 찾아 재사용한다. 별도로 완성 응답 캐시에 권한·만료 검사를 붙여 잘못된 재사용을 막는다.',
+              '같은 세 요청에서 고정 지시와 가변 자료의 순서를 바꾼다. 재사용 영역과 과금 내역을 보고 캐시를 끄는 대안까지 비교한다.',
+              '요청 세 건의 입력 길이, 캐시 읽기·쓰기, 첫 응답 시간, 비용을 각각 비교한다.',
+              '매번 문서가 바뀌는 팀에서 쓰기 비용과 읽기 이득을 비교한다. 입력 길이와 청구액은 따로 기록한다.',
+            ],
+            detail:
+              '같은 안내문으로 요청이 반복된다. 요청 추적에서 지연을 대기·입력 처리·토큰 생성으로 나눈다. 생성 중 KV 캐시, 요청 간 공통 접두사 재사용, 완성 응답 재사용을 각각 켜 보고 첫 호출·반복·변경·권한 변경을 비교한다. 적중률만 보지 않고 읽기·쓰기 비용과 오래된 답변을 검사한다.',
+          },
+          {
+            n: '14',
+            title: '긴 대화와 사내 지식',
+            desc: '긴 상담에서 중요한 조건이 사라집니다. 대화 기록을 요약하고 필요한 원문을 검색해 한도 안에 핵심 근거를 남깁니다.',
+            tags: ['컨텍스트', 'RAG', '장기 기억'],
+            case: '환불 정책 확인',
+            tasks: [
+              '한도를 넘은 상담에서 최근 대화만 남기거나 요약·검색할 항목을 고른다.',
+              '출력 예산을 먼저 예약하고 오래된 대화를 압축한다. 기억 저장·삭제와 문서 검색·재정렬을 연결하고 권한 회수 뒤 결과를 검사한다.',
+              '같은 상담에서 환불 금지 조건은 따로 남기고 원문은 검색한다. 압축 전후의 누락과 요약·검색에 추가로 든 호출을 확인한다.',
+              '응답 예약량과 필수 조건 보존 여부, 요약·검색을 포함한 작업 총량을 함께 확인한다.',
+              '담당자 변경 뒤 새 사건에서 이전 권한의 문서 노출 여부와 필수 근거 보존을 검사한다.',
+            ],
+            detail:
+              '컨텍스트 한도에서 응답 자리를 먼저 확보한다. 최근 대화만 남기기, 요약, 결정 사항 구조화, 원문 검색을 비교한다. 문서 분할·임베딩·검색·재정렬·인용을 연결한 RAG와 장기 기억의 저장·삭제를 다룬다. 요약에서 빠진 금지 조건, 문서 변경과 접근 권한 회수 사례도 통과해야 한다.',
+          },
+          {
+            n: '15',
+            title: '요청 폭증과 모델 교체',
+            desc: '응답이 느려지고 모델 교체 뒤 오류가 늘었습니다. 요청 기록에서 원인을 찾아 서버 확장과 이전 버전 복귀 중 필요한 조치를 고릅니다.',
+            tags: ['연속 배치', '버전 관리', '라우팅'],
+            case: '배포 장애 대응',
+            tasks: [
+              '응답이 느려진 요청에서 더 큰 장비, 모델 변경, 대기열 조정 중 하나를 고른다.',
+              '대기열과 배치 스케줄러를 만들고 모델 등록·버전 고정·일부 배포·복구 경로를 연결한다. 폭주와 버전 회귀를 따로 재현한다.',
+              '같은 트래픽에서 지연 목표에 맞는 요청 묶음과 버전을 선택한다. 특정 고객군의 오류가 늘면 이전 버전으로 되돌린다.',
+              '같은 부하에서 대기와 생성 시간, 고객군별 위험 오류가 어떻게 바뀌었는지 보고 배포 범위를 결정한다.',
+              '작은 고객군에서만 환불 오류가 증가하는 사례로 p95·위험 오류·건당 비용을 비교한다.',
+            ],
+            detail:
+              '동시 접속 시 대기열과 p95를 확인한다. 단일 서버 유지, 추론 서버 분리, 고정·연속 배치와 자동 확장을 비교한다. 모델·토크나이저·프롬프트·도구·검색 인덱스 버전을 묶어 기록하고, 이전 요청 재평가 → 일부 트래픽 적용 → 확대 또는 복구를 선택한다. 심화에서는 PagedAttention, 양자화, FlashAttention, 추측 디코딩, 데이터·텐서·파이프라인 병렬화를 각각 다른 병목과 연결한다.',
+          },
+          {
+            n: '16',
+            title: '도구와 코드 모드로 대량 업무 처리하기',
+            desc: '주문 1만 건 중 필요한 결과만 모델에 전달합니다. 도구 호출과 코드 실행의 권한을 정하고 집계 결과를 검산합니다.',
+            tags: ['MCP', '코드 모드', '도구 권한'],
+            case: '순매출 집계',
+            tasks: [
+              '주문 1만 건의 순매출 상위 5개를 구할 때 모델에 전달할 범위와 도구를 선택한다.',
+              'MCP 서버에 도구를 등록하고 클라이언트에서 인자와 권한을 검사한다. 코드 모드 실행기가 원문 대신 집계와 검산 결과만 돌려주도록 만든다.',
+              '같은 주문 자료를 원문 전달, 고정 SQL, 코드 모드로 처리한다. 상위 상품과 합계를 검산하고 모델에 보낼 정보의 범위를 정한다.',
+              '정답 합계와 접근 범위가 일치하는 방식만 남기고 전체 모델 호출과 도구 실행 비용을 나눠 본다.',
+              '서버 로그에서 오류 상위 경로를 추출한다. 모델 호출 없이 끝내는 선택도 정확성과 비용으로 평가한다.',
+            ],
+            detail:
+              '출근길 질문에 필요한 날씨 도구와 계산기를 등록한다. 스키마와 MCP로 도구를 찾고 요청 → 인자 검사 → 권한 확인 → 실행 → 결과 재입력을 추적한다. 주문 1만 건을 그대로 보내는 방법, 정해진 집계 API, 제한된 실행 환경에서 코드로 집계하는 방법을 비교한다. 부작용 있는 작업은 승인하고 외부 문서 안의 지시를 분리한다.',
+          },
+          {
+            n: '17',
+            title: '실패를 감지하는 하네스 설계하기',
+            desc: '버그 수정을 맡긴 AI가 같은 실패를 반복합니다. 테스트와 재시도, 사람에게 넘기는 조건을 연결합니다.',
+            tags: ['하네스', '에이전트', '샌드박스'],
+            case: '버그 수정 자동화',
+            tasks: [
+              '버그 수정에 실패한 AI에게 다시 요청할지, 테스트를 요청할지, 직접 맡을지 결정한다.',
+              '계획·실행·관찰 루프에 상태 저장, 격리된 도구, 독립 테스트와 중단 규칙을 붙인다. 중단 후 복구와 작업자 간 중복 실행을 검사한다.',
+              '같은 버그에서 새 근거가 있을 때만 재시도한다. 단일 작업과 위임을 비교하고 검증기 장애가 나면 근거를 붙여 인계한다.',
+              '두 시도의 독립 테스트 결과와 누적 토큰, 중복 작업, 인계 근거를 대조한다.',
+              '검증기가 중단된 데이터 정리 작업에서 거짓 완료와 중복 변경을 막는지 확인한다.',
+            ],
+            detail:
+              '버그 수정 과제를 단일 프롬프트로 시작한다. 하네스는 모델에 줄 자료, 사용할 도구, 상태, 테스트, 재시도와 중단을 관리하는 실행 환경이다. 실패한 테스트만 다시 보내고 무한 재시도와 중복 작업을 막는다. 샌드박스, 예산, 체크포인트 복구, 사람 인계, 단일 작업자와 다중 에이전트를 비교한다.',
+          },
+          {
+            n: '18',
+            title: '모델과 워크플로를 선택해 배포하기',
+            desc: '처음 만난 출근길 질문에 다시 답합니다. 새로운 장애 접수 업무까지 설계하고 품질과 비용을 근거로 도입 여부를 결정합니다.',
+            tags: ['모델 선택', '검증', '배포'],
+            case: '최종 프로젝트',
+            tasks: [
+              '첫 장의 출근길 질문과 주문 분석을 다시 열어 자동화 범위와 성공·중단 기준을 먼저 정한다.',
+              '요청별 모델 라우터와 검증기를 연결하고 추론 예산을 넘으면 멈추도록 만든다. 한 구성 요소만 이전 버전으로 되돌려 원인을 확인한다.',
+              '첫 장의 질문과 주문 분석을 다시 실행한다. 조회한 사실과 생성한 문장을 구분하고 비용·위험 기준에 따라 배포·제한 도입·보류를 선택한다.',
+              '첫 장과 현재의 시스템 차이를 표시한다. 같은 최종 버전에서 처음 사용한 전략을 다시 실행해 사용법 개선 효과를 분리한다.',
+              '처음 보는 장애 접수를 설계한다. 품질, 위험 오류, 전체 비용, 검토 시간, 복구 가능성으로 수동 방식과 비교한다.',
+            ],
+            detail:
+              '품질·지연·비용 기록에서 실패 원인을 찾고 모델 라우팅, 검증기, 추가 추론 예산, 프롬프트 변경 중 하나를 시험한다. 심화 선택지는 RMSNorm·SwiGLU·GQA, MoE, LoRA·QLoRA, 검증 가능한 보상과 강화학습, 이미지 입력이다. 출근길 요청과 주문 분석을 재현하고 처음 보는 장애 접수 업무를 설계한다. 자동화 보류도 근거가 있으면 통과한다.',
+          },
+        ],
+      }
+      const $ = (id) => document.getElementById(id)
+      const symbols = {
+        0: 'M4 4h16v12H9l-5 4zM8 9h8M8 12h5',
+        1: 'M6 6l12 6-12 6M6 6v12M9 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0M21 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
+        2: 'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+        3: 'M3 4h18v16H3zM3 9h18M7 13l2 2-2 2M12 17h4',
+        4: 'M3 3h18v7H3zM3 14h18v7H3zM7 6.5h2M7 17.5h2',
+        5: 'M3 3h7v7H3zM14 14h7v7h-7zM14 6h4v4M10 18H6v-4M15 5l-1 1 1 1M9 17l1 1-1 1',
+        next: 'M9 6l6 6-6 6',
+        prev: 'M15 6l-6 6 6 6',
+        open: 'M6 18L18 6M7 6h11v11',
+        target:
+          'M12 2v4M12 18v4M2 12h4M18 12h4M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0M14 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
+        search: 'M16 16l5 5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0',
+        play: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M10 8l6 4-6 4z',
+      }
+      function icon(k, n = 18) {
+        return (
+          '<svg width="' +
+          n +
+          '" height="' +
+          n +
+          '" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="' +
+          symbols[k] +
+          '"/></svg>'
+        )
+      }
+      $('search').insertAdjacentHTML('afterbegin', icon('search', 16))
+      $('locate').insertAdjacentHTML('afterbegin', icon('target'))
+      const labs = [
+        [['00', '프롤로그 · 다음 토큰 예측', 'start']],
+        [
+          ['01', 'Bigram 자동 완성', 'day-one'],
+          ['02', '시간에 따라 달라지는 추천', 'trigram'],
+        ],
+        [
+          ['03', '샘플링으로 초안 만들기', 'sampling'],
+          ['04', '자동 완성 평가하기', 'evaluation'],
+        ],
+        [
+          ['05', '뉴런 하나로 추천 조정하기', 'neuron'],
+          ['06', '벡터와 행렬로 세 후보 계산하기', 'matrix'],
+        ],
+      ]
+      const challenges = [
+        '답변은 어떻게 만들어질까?',
+        '마지막 단어만 보면 무엇을 놓칠까?',
+        '새 메모에서도 좋은 추천일까?',
+        '세 점수를 다음 단어의 확률로 바꾸려면?',
+        '가중치를 손으로 계속 고칠 수 있을까?',
+        '앞 문장에만 정답의 단서가 있다면?',
+        '모델이 미래의 정답을 미리 읽고 있다면?',
+        '모델을 조립했는데 글이 어색한 이유는?',
+        '학습한 모델을 다른 사람에게 제공하려면?',
+        '질문에 답하지 않고 글을 이어 쓴다면?',
+        '어떤 지시가 업무의 실패를 줄일까?',
+        '팀 전체가 같은 지시를 반복해서 보낸다면?',
+        '캐시가 적중해도 대화가 잘리는 이유는?',
+        '모델 교체 뒤 일부 고객에게만 오류가 난다면?',
+        '모델에 주문 원문을 모두 보내야 할까?',
+        '실패한 작업을 언제 중단해야 할까?',
+        '어떤 업무를 어디까지 자동화해도 될까?',
+        '처음의 출근길 질문에 무엇을 더 확인할 수 있을까?',
+      ]
+      const previous = [
+        '비 오는 날의 출근 준비를 묻는 채팅 요청',
+        '단어를 이어 답변을 완성하는 과정',
+        '시간에 따라 추천이 달라지는 메모장',
+        '새 메모로 성능을 비교한 Bigram과 Trigram',
+        '세 후보의 점수를 계산하는 가중치 행렬',
+        '전체 어휘에 다음 토큰 확률을 주는 모델',
+        '가까운 단서로 다음 토큰을 예측하는 신경망',
+        '멀리 있는 단어의 정보를 결합하는 어텐션',
+        '아직 학습하지 않은 작은 GPT',
+        '사전학습을 마친 Base 모델과 토크나이저',
+        '글을 이어 쓰는 API와 스트리밍 화면',
+        '사용자 지시를 따르는 채팅 서비스',
+        '팀이 함께 쓰는 프롬프트와 평가 사례',
+        '반복되는 지시문을 재사용하는 캐시 정책',
+        '긴 상담 기록과 사내 문서를 다루는 검색 기능',
+        '요청량과 버전 변화에 대응하는 운영 환경',
+        '데이터를 선별하고 검산하는 도구와 코드 실행 환경',
+        '테스트와 중단 규칙을 갖춘 업무 자동화',
+      ]
+      const roles = ['첫 시도', '내부 구현', '재도전', '전후 비교', '새 업무']
+      const aliases = [
+        '프롤로그',
+        '토큰화',
+        '평가 모델',
+        '벡터와 행렬 신경망',
+        '활성화 함수',
+        '옵티마이저 손실',
+        '어텐션',
+        'GPT',
+        '사전학습',
+        '서버',
+        '대화형',
+        '프롬프트 엔지니어링',
+        '캐싱 caching cache',
+        '검색 요약 문맥',
+        '버저닝 배포',
+        'code mode',
+        'harness loop',
+        '졸업',
+      ]
+      function illustration(group) {
+        const shapes = [
+          [1, 3, 3],
+          [2, 3, 3],
+          [3, 4, 3],
+          [2, 3, 2],
+          [3, 4, 4],
+          [3, 3, 1],
+        ]
+        const columns = shapes[group].map((size, c) =>
+          Array.from({ length: size }, (_, i) => [41 + c * 89, 104 + (i - (size - 1) / 2) * 47]),
+        )
+        const colors = ['#9cb9ff', '#70ebc8', '#ad9dfb']
+        let paths = '',
+          nodes = ''
+        columns.forEach((col, c) =>
+          col.forEach(([x, y], i) => {
+            if (c < 2)
+              columns[c + 1].forEach(([u, v], j) => {
+                if (group === 1 && c === 1 && i !== j) return
+                const lit = group === 1 ? j === 2 : c === 0 ? j === 1 : i === 1 && j === columns[2].length - 1
+                paths +=
+                  '<path d="M' +
+                  x +
+                  ' ' +
+                  y +
+                  ' C' +
+                  (x + 41) +
+                  ' ' +
+                  y +
+                  ' ' +
+                  (u - 41) +
+                  ' ' +
+                  v +
+                  ' ' +
+                  u +
+                  ' ' +
+                  v +
+                  '" fill="none" stroke="' +
+                  (lit ? '#79f0d2' : '#8aaaba') +
+                  '" stroke-width="' +
+                  (lit ? 1.7 : 1) +
+                  '" opacity="' +
+                  (lit ? 0.92 : 0.42) +
+                  '"/>'
+              })
+            let color = colors[c],
+              active =
+                group === 1 ? c > 0 && i === 2 : (c === 1 && i === 1) || (c === 2 && i === col.length - 1)
+            nodes +=
+              '<g transform="translate(' +
+              x +
+              ' ' +
+              y +
+              ')"><circle r="14" fill="' +
+              color +
+              '" opacity=".09"/><circle r="9" fill="#121e2e" stroke="' +
+              color +
+              '" stroke-width="1.3"/><circle r="' +
+              (active ? 5 : 3) +
+              '" fill="' +
+              color +
+              '"/></g>'
+          }),
+        )
+        return (
+          '<svg class="art" viewBox="0 0 270 214" aria-hidden="true">' +
+          paths +
+          nodes +
+          (group === 1
+            ? '<g fill="#a8bdcb" text-anchor="middle" font-size="12"><text x="41" y="183">입력</text><text x="130" y="183">뉴런</text><text x="219" y="183">점수</text></g>'
+            : '') +
+          '</svg>'
+        )
+      }
+      // Open the existing lab in a new tab without changing the selected chapter.
+      const root = location.protocol === 'file:' ? 'http://127.0.0.1:5183/' : '/'
+      const current = 3
+      let selected = current,
+        expanded = 1
+      function chapterButton(i) {
+        const ch = items[i]
+        return (
+          '<button class="item" data-page="' +
+          i +
+          '" aria-current="' +
+          (selected === i) +
+          '"><span class="num">' +
+          ch.n +
+          '</span><span>' +
+          ch.title +
+          '</span>' +
+          (i === current ? '<i class="dot" aria-hidden="true"></i>' : '') +
+          '</button>'
+        )
+      }
+      function tree() {
+        $('tree').innerHTML = parts
+          .map(
+            ([n, title], k) =>
+              '<div class="group"><button class="part" data-part="' +
+              k +
+              '" aria-expanded="' +
+              (expanded === k) +
+              '"><i>' +
+              icon(k, 21) +
+              '</i><span class="grow"><small>' +
+              n +
+              '부</small><b>' +
+              title +
+              '</b></span>' +
+              icon('next', 16) +
+              '</button><div class="branch" ' +
+              (expanded === k ? '' : 'hidden') +
+              '>' +
+              [0, 1, 2].map((t) => chapterButton(k * 3 + t)).join('') +
+              '</div></div>',
+          )
+          .join('')
+      }
+      function step(i) {
+        document
+          .querySelectorAll('.tabs button')
+          .forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)))
+        $('activity').textContent = items[selected].tasks[i]
+      }
+      function show(i) {
+        selected = i
+        expanded = Math.floor(i / 3)
+        const ch = items[i],
+          part = parts[expanded],
+          list = labs[i]
+        tree()
+        const links = list
+          ? '<div class="lessontitle row"><h3>열어 볼 실습</h3><small>새 탭에서 열림</small></div>' +
+            list
+              .map(
+                ([n, title, hash]) =>
+                  '<a class="lesson ' +
+                  (n === '06' ? 'feature' : '') +
+                  '" href="' +
+                  root +
+                  '#lab/' +
+                  hash +
+                  '" target="_blank" rel="noopener">' +
+                  icon('play', 19) +
+                  '<code>실습 ' +
+                  n +
+                  '</code><b>' +
+                  title +
+                  '</b><span class="go">열기' +
+                  icon('open', 16) +
+                  '</span></a>',
+              )
+              .join('')
+          : '<h3>이 장에서 만들 것</h3><p class="details">' + ch.detail + '</p>'
+        $('view').innerHTML =
+          '<article class="card"><div class="hero"><div class="hero-text"><div class="tagline">' +
+          part[0] +
+          '부 · ' +
+          part[1] +
+          '　/　' +
+          ch.n +
+          '장<span>' +
+          (list ? (i === current ? '현재 위치 예시' : '실습 가능') : '설계 중') +
+          '</span></div><h2 id="chapter" tabindex="-1">' +
+          ch.title +
+          '</h2><p>' +
+          ch.desc +
+          '</p><div class="tags">' +
+          ch.tags.map((t) => '<span>' + t + '</span>').join('') +
+          '</div></div>' +
+          illustration(expanded) +
+          '</div><div class="content">' +
+          links +
+          '<div class="info"><b>' +
+          (i === 0 ? '시작 요청' : '이전 결과') +
+          '</b><span>' +
+          previous[i] +
+          '</span></div><div class="info"><b>' +
+          (i === 17 ? '마지막 질문' : '다음 문제') +
+          '</b><span>' +
+          challenges[i] +
+          '</span></div></div></article>' +
+          '<section class="card case"><div class="case-head"><small>AI 활용 과제</small><h3>' +
+          ch.case +
+          '</h3><span class="preview">설계 미리보기</span></div><div class="tabs" role="group" aria-label="과제 단계">' +
+          roles
+            .map(
+              (label, k) => '<button data-step="' + k + '" aria-controls="activity">' + label + '</button>',
+            )
+            .join('') +
+          '</div><p id="activity" aria-live="polite"></p></section>' +
+          '<nav class="pager" aria-label="앞뒤 장">' +
+          (i > 0
+            ? '<button data-page="' +
+              (i - 1) +
+              '">' +
+              icon('prev') +
+              items[i - 1].n +
+              '장 · ' +
+              items[i - 1].title +
+              '</button>'
+            : '<span></span>') +
+          (i < 17
+            ? '<button data-page="' +
+              (i + 1) +
+              '">' +
+              items[i + 1].n +
+              '장 · ' +
+              items[i + 1].title +
+              icon('next') +
+              '</button>'
+            : '<button data-page="0">첫 장으로 돌아가기' + icon('next') + '</button>') +
+          '</nav>'
+        step(0)
+        document.title = ch.n + '장 ' + ch.title + ' · AI Lab 개발 로드맵'
+      }
+      function navigate(i) {
+        if ($('outline').open) $('outline').close()
+        if (location.hash !== '#' + items[i].n) history.pushState(null, '', '#' + items[i].n)
+        show(i)
+        $('chapter').focus({ preventScroll: true })
+        window.scrollTo(0, 0)
+      }
+      function restore() {
+        const i = items.findIndex((t) => '#' + t.n === location.hash)
+        show(i < 0 ? current : i)
+      }
+      function search() {
+        const clean = (s) => s.toLowerCase().replace(/\s/g, '')
+        const q = clean($('query').value)
+        $('results').innerHTML =
+          parts
+            .map(([n, t], k) => {
+              const pages = [0, 1, 2]
+                .map((offset) => k * 3 + offset)
+                .filter((i) =>
+                  clean(
+                    [
+                      t,
+                      items[i].n,
+                      items[i].title,
+                      items[i].tags.join(' '),
+                      items[i].case,
+                      items[i].detail,
+                      aliases[i],
+                    ].join(' '),
+                  ).includes(q),
+                )
+              return pages.length
+                ? '<h3>' +
+                    n +
+                    '부 · ' +
+                    t +
+                    '</h3><div class="outcome">' +
+                    parts[k][3] +
+                    '</div>' +
+                    pages.map(chapterButton).join('')
+                : ''
+            })
+            .join('') || '<p>일치하는 장이 없습니다. 다른 주제로 검색해 보세요.</p>'
+        $('results').parentElement.scrollTop = 0
+      }
+      function openSearch() {
+        $('query').value = ''
+        $('outline').showModal()
+        search()
+        $('query').focus()
+      }
+      $('search').onclick = openSearch
+      $('query').oninput = search
+      $('close').onclick = () => $('outline').close()
+      $('locate').onclick = () => navigate(current)
+      document.addEventListener('click', (event) => {
+        const b = event.target.closest('button')
+        if (!b) return
+        if (b.dataset.part !== undefined) {
+          const k = +b.dataset.part
+          expanded = expanded === k ? -1 : k
+          tree()
+          $('tree').querySelectorAll('.part')[k].focus({ preventScroll: true })
+        }
+        if (b.dataset.page !== undefined) navigate(+b.dataset.page)
+        if (b.dataset.step !== undefined) step(+b.dataset.step)
+      })
+      document.addEventListener('keydown', (e) => {
+        if (e.key === '/' && !$('outline').open && !e.metaKey && !e.ctrlKey) {
+          e.preventDefault()
+          openSearch()
+        }
+        if (e.target === $('query') && e.key === 'Enter' && !e.isComposing)
+          $('results').querySelector('button')?.click()
+      })
+      window.addEventListener('hashchange', restore)
+      restore()
+    </script>
+  </body>
+</html>
