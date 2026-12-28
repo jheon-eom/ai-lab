@@ -107,7 +107,7 @@ try {
     const popup = context.waitForEvent('page')
     await map.locator('.rm-lesson').first().click()
     const other = await popup
-    await other.locator('.nn-output').waitFor()
+    await other.getByRole('button', { name: '첫 분류 확인하기' }).waitFor()
     assert(other.url().endsWith('#lab/neuron'))
     await other.close()
     await map.locator('.rm-feature').click()

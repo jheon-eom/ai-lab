@@ -8,6 +8,8 @@ import { GuessToken, TokenLab, type Start } from './Prologue'
 import { FirstPractice } from './FirstPractice'
 import './journey.css'
 
+import { initial as neuronDefaults } from './neuronData'
+import type { Triage } from './Triage'
 import type { AssessmentState } from './Assessment'
 import type { Release } from './ReleasePractice'
 import { chapterAt, roadmapUrl, routes, url } from './routes'
@@ -181,12 +183,24 @@ export function Journey({ scene }: { scene: number }) {
   const assessmentStart = scene === evalStart && assessment.cause === undefined
   const assessmentStage = evaluationEnd ? assessment.stage : undefined
   const assessmentScreen = assessmentStart ? (assessment.first ? 'cause' : 'first') : assessmentStage
+  const [triage, setTriage] = useState<Triage>({})
+  const changeTriage = (patch: Triage) => setTriage((old) => ({ ...old, ...patch }))
+  const neuronStartScreen = scene === neuronStart && triage.cause === undefined
+  const neuronEnd = scene === routes.indexOf('neuron-check')
+  const neuronStage = neuronEnd ? triage.stage : undefined
+  const neuronScreen = neuronStartScreen ? (triage.first ? 'cause' : 'first') : neuronStage
+  function resetTriage() {
+    if (!window.confirm('뉴런의 문의 분류 기록과 메모장 설정을 초기화할까요?')) return
+    setTriage({})
+    rememberNeuron(0)
+    window.location.assign(url(neuronStart))
+  }
   const showRecords = evaluationEnd && (!assessmentStage || assessmentStage === 'finish')
   const screen = timingStart
     ? timing.first
       ? 'cause'
       : 'first'
-    : (timingStage ?? supportScreen ?? releaseScreen ?? assessmentScreen)
+    : (timingStage ?? supportScreen ?? releaseScreen ?? assessmentScreen ?? neuronScreen)
   function resetAssessment() {
     if (!window.confirm('모델 평가 기록을 지우고 다시 시작할까요? 샘플링 기록은 유지합니다.')) return
     setAssessment({})
@@ -249,6 +263,8 @@ export function Journey({ scene }: { scene: number }) {
       href={url((scene + 1) % routes.length)}
       onClick={() => {
         if (scene === routes.length - 1) {
+          setTriage({})
+          rememberNeuron(0)
           setAssessment({})
           setRelease({})
           setTiming({})
@@ -306,15 +322,17 @@ export function Journey({ scene }: { scene: number }) {
             onOpen={
               first && !mission.first
                 ? () => update({ consulted: true })
-                : evaluating && !assessment.first
-                  ? () => changeAssessment({ consulted: true })
-                  : sampling && !release.first && !release.pending
-                    ? () => changeRelease({ consulted: true })
-                    : trigram && !timing.first
-                      ? () => changeTiming({ consulted: true })
-                      : bigram && !support.first
-                        ? () => changeSupport({ consulted: true })
-                        : undefined
+                : scene >= neuronStart && scene < matrixStart && !triage.first
+                  ? () => changeTriage({ consulted: true })
+                  : evaluating && !assessment.first
+                    ? () => changeAssessment({ consulted: true })
+                    : sampling && !release.first && !release.pending
+                      ? () => changeRelease({ consulted: true })
+                      : trigram && !timing.first
+                        ? () => changeTiming({ consulted: true })
+                        : bigram && !support.first
+                          ? () => changeSupport({ consulted: true })
+                          : undefined
             }
             key={scene + '-theory'}
             scene={scene}
@@ -334,7 +352,11 @@ export function Journey({ scene }: { scene: number }) {
                 ? missionStep + 1 + ' of 5 · ' + missionSteps[missionStep]
                 : step + 1 + ' of ' + (chapter.end - chapter.start)}
             </div>
-            <h1 ref={heading} tabIndex={-1} aria-describedby={task && step > 0 && !screen ? 'task-step' : undefined}>
+            <h1
+              ref={heading}
+              tabIndex={-1}
+              aria-describedby={task && step > 0 && !screen ? 'task-step' : undefined}
+            >
               {prologue ? '출근길 질문에 답하는 채팅 만들기' : goal}
             </h1>
           </div>
@@ -374,7 +396,9 @@ export function Journey({ scene }: { scene: number }) {
             </a>
           </>
         )}
-        {scene === 1 && !mission.first && <a href={url(0)}>기준 예시를 보고 있습니다 · 첫 시도부터 시작하기 →</a>}
+        {scene === 1 && !mission.first && (
+          <a href={url(0)}>기준 예시를 보고 있습니다 · 첫 시도부터 시작하기 →</a>
+        )}
         {scene === 1 && <ChatCode state={mission} update={update} word={choice} />}
         {scene === 1 && mission.applied && (
           <GuessToken
@@ -407,7 +431,10 @@ export function Journey({ scene }: { scene: number }) {
         {supportStart && <SupportStart key={supportScreen} state={support} update={changeSupport} />}
         {scene === dayOne && !supportStart && (
           <>
-            <p>개발자　/　접속 문의에서 세운 가설을 메모 네 줄로 시험합니다. 추천기가 어떤 단어를 읽는지 확인하세요.</p>
+            <p>
+              개발자　/　접속 문의에서 세운 가설을 메모 네 줄로 시험합니다. 추천기가 어떤 단어를 읽는지
+              확인하세요.
+            </p>
             <DayOne />
           </>
         )}
@@ -436,8 +463,8 @@ export function Journey({ scene }: { scene: number }) {
         )}
         {scene === triStart && !timingStart && (
           <p>
-            개발자　/　배포 전후처럼 시간에 따라 달라지는 단서를 메모장에 적용합니다. 같은 끝말 앞에 있는 단어를 함께
-            읽어 보세요.
+            개발자　/　배포 전후처럼 시간에 따라 달라지는 단서를 메모장에 적용합니다. 같은 끝말 앞에 있는
+            단어를 함께 읽어 보세요.
           </p>
         )}
         {trigram && !timingStart && !timingStage && (
@@ -459,7 +486,14 @@ export function Journey({ scene }: { scene: number }) {
         )}
         {scene >= neuronStart && scene < matrixStart && (
           <Suspense fallback={<p role="status">뉴런 실습을 불러오는 중입니다.</p>}>
-            <Neuron stage={step} steps={{ resume: back ? neuronFrame : null, remember: rememberNeuron }} />
+            <Neuron
+              state={triage}
+              update={changeTriage}
+              reset={resetTriage}
+              screen={neuronScreen}
+              stage={step}
+              steps={{ resume: back ? neuronFrame : null, remember: rememberNeuron }}
+            />
           </Suspense>
         )}
         {evaluating && (
@@ -497,6 +531,7 @@ export function Journey({ scene }: { scene: number }) {
           <TimingRecord state={timing} reset={resetTiming} />
         )}
         {!first &&
+          (!neuronStage || neuronStage === 'finish') &&
           (!assessmentStage || assessmentStage === 'finish') &&
           (!releaseStage || releaseStage === 'finish') &&
           (!timingStage || timingStage === 'finish') &&
@@ -510,9 +545,15 @@ export function Journey({ scene }: { scene: number }) {
               ) : (
                 <a href={url(scene - 1)}>← {task ? '이전 단계' : '이전 화면'}</a>
               )}
-              {supportStart || timingStart || releaseStart || assessmentStart ? null : evaluationEnd &&
-                !assessmentStage &&
-                assessment.first ? (
+              {supportStart ||
+              timingStart ||
+              releaseStart ||
+              assessmentStart ||
+              neuronStartScreen ? null : neuronEnd && !neuronStage && triage.cause !== undefined ? (
+                <button className="mission-next" onClick={() => changeTriage({ stage: 'retry', checked: triage.settings ?? neuronDefaults })}>
+                  같은 문의에 재도전
+                </button>
+              ) : evaluationEnd && !assessmentStage && assessment.first ? (
                 <button className="mission-next" onClick={() => changeAssessment({ stage: 'retry' })}>
                   같은 메모에 재도전
                 </button>

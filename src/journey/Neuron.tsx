@@ -1,3 +1,4 @@
+import { TriagePractice, TriageRecord, type Triage } from './Triage'
 import { useState } from 'react'
 import { SourceFile } from './SourceFile'
 import { useSteps, type StepState } from './Steps'
@@ -218,16 +219,42 @@ function Challenge({ value, change }: Controls) {
             ? '과제 완료 · 네 조건을 모두 만족했습니다. 실제 고객의 선호도는 별도 검증 메모로 확인해야 합니다.'
             : '수정이 필요한 행에서 어떤 입력이 1인지 확인하세요. 편향을 바꾸면 모든 행이 영향을 받습니다.'}
         </div>
-        <small>교육용으로 정한 네 가지 요구사항입니다. 실제 고객 데이터로 측정한 정확도가 아닙니다.</small>
+        <small>
+          교육용 요구사항 네 건입니다. 편향을 올리면 모든 점수가 올라갑니다. 문의 분류 기준을 낮추는 것과 어떤
+          점이 비슷할까요?
+        </small>
       </section>
     </div>
   )
 }
 
-export default function Neuron({ stage, steps }: { stage: number; steps: StepState }) {
-  const [value, setValue] = useState(initial)
+type NeuronProps = {
+  stage: number
+  steps: StepState
+  screen?: 'first' | 'cause' | Triage['stage']
+  state: Triage
+  update: (patch: Triage) => void
+  reset: () => void
+}
+
+export default function Neuron({ stage, steps, screen, state, update, reset }: NeuronProps) {
+  if (screen) return <TriagePractice key={screen} state={state} update={update} reset={reset} />
+  const value = state.settings ?? initial
+  return (
+    <>
+      <Lab
+        stage={stage}
+        steps={steps}
+        value={value}
+        change={(patch) => update({ settings: { ...value, ...patch } })}
+      />
+      <TriageRecord state={state} reset={reset} />
+    </>
+  )
+}
+
+function Lab({ stage, steps, value, change }: Controls & Pick<NeuronProps, 'stage' | 'steps'>) {
   const current = predict(value)
-  const change = (patch: Partial<Settings>) => setValue((old) => ({ ...old, ...patch }))
   if (stage === 1) return <Editor value={value} change={change} steps={steps} />
   if (stage === 3) return <Challenge value={value} change={change} />
   return (
@@ -251,8 +278,8 @@ export default function Neuron({ stage, steps }: { stage: number; steps: StepSta
                 직전 선택이 사과면 1, 바나나면 0입니다.
               </div>
               <p>
-                Trigram은 ‘{current.prompt}’만 보고 <b>{value.day ? '바나나를' : '사과를'}</b>{' '}
-                추천합니다. 직전 선택을 바꿔 두 방식의 차이를 확인하세요.
+                Trigram은 ‘{current.prompt}’만 보고 <b>{value.day ? '바나나를' : '사과를'}</b> 추천합니다.
+                직전 선택을 바꿔 두 방식의 차이를 확인하세요.
               </p>
               <small>
                 Trigram은 기존 메모 8건을 사용합니다. 뉴런의 가중치와 편향은 실습용으로 정한 값입니다.
