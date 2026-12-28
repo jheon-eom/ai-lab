@@ -1,20 +1,28 @@
 # 새 세션 인수인계
 
-기록일 2026-12-28 · **프롤로그·Bigram·Trigram·샘플링·모델 평가·뉴런·벡터와 행렬 리뷰 완료, D27·D28 교육 원칙 확정, 개발 로드맵 리뷰 완료, 공통 실습 시안 리뷰 완료 · 프롤로그 본편 개편 리뷰 완료 · Bigram 개편 리뷰 완료 · Trigram 개편 리뷰 완료 · 샘플링 개편 리뷰 완료 · 모델 평가 개편 리뷰 완료 · 뉴런 개편 리뷰 완료 · 벡터와 행렬 개편 승인**
+기록일 2026-12-29 · **프롤로그·Bigram·Trigram·샘플링·모델 평가·뉴런·벡터와 행렬 리뷰 완료, D27·D28 교육 원칙 확정, 개발 로드맵 리뷰 완료, 공통 실습 시안 리뷰 완료 · 프롤로그 본편 개편 리뷰 완료 · Bigram 개편 리뷰 완료 · Trigram 개편 리뷰 완료 · 샘플링 개편 리뷰 완료 · 모델 평가 개편 리뷰 완료 · 뉴런 개편 리뷰 완료 · 벡터와 행렬 개편 리뷰 완료 · 02.03 승인**
 
 ## 새 세션에서 바로 이어갈 지점
 
-- 최근 사용자 리뷰를 마친 작업은 뉴런 개편이다. 사용자가 벡터와 행렬 개편을 요청했다. 현재 작업은 main에서 계속한다. 시작할 때 `git status -sb`와 `git log -1 --oneline`으로 이후 변경도 확인한다.
+- 벡터와 행렬 개편 리뷰 완료. 다음 작업은 사용자가 승인한 활성화 함수와 MLP다. 현재 작업은 main에서 계속한다. 시작할 때 `git status -sb`와 `git log -1 --oneline`으로 이후 변경도 확인한다.
 - **공통 실습 시안 리뷰 완료 · 프롤로그 본편 적용 승인**　2026-12-28 다음 작업 요청에 따라 [설계안](../04-design/practice.md)과 [클릭 시안](http://127.0.0.1:5183/docs/ai-company/04-design/practice.html)을 작성했다. docs/ai-company/04-design/practice.html은 앱과 별도다. node tests/practice-design.mjs로 375·760·1360px에서 전체 흐름과 760px 접근성 검사를 통과했다. npm run lint 통과.
 - 2026-12-28 사용자가 시안 리뷰 완료와 프롤로그 본편 적용을 요청했다. 이후 기존 여섯 실습 순차 개편 → 신규 실습 재개는 제안 단계다.
-- **확정과 구현 구분**　D27·D28은 확정됐다. 로드맵에서 90개 활동을 미리 볼 수 있지만, 첫 시도와 재도전을 기록·비교하는 흐름은 프롤로그와 Bigram, Trigram, 샘플링, 모델 평가, 뉴런에 구현했다. [진행 기준](../03-curriculum/playbook.md)과 [기술별 실습표](../03-curriculum/implementation-practice.md)를 참고한다. 02.03 활성화 함수와 MLP는 신규 실습을 재개할 때의 후보다.
+- **확정과 구현 구분**　D27·D28은 확정됐다. 로드맵에서 90개 활동을 미리 볼 수 있지만, 첫 시도와 재도전을 기록·비교하는 흐름은 프롤로그와 Bigram, Trigram, 샘플링, 모델 평가, 뉴런, 벡터와 행렬에 구현했다. [진행 기준](../03-curriculum/playbook.md)과 [기술별 실습표](../03-curriculum/implementation-practice.md)를 참고한다. 02.03 활성화 함수와 MLP 착수를 승인받았다.
 - [앱](http://127.0.0.1:5183/)과 [로드맵](http://127.0.0.1:5183/#lab/roadmap/04)은 로컬 주소다. 서버 상태를 확인하고 필요하면 저장소 루트에서 `npm run dev -- --host 127.0.0.1 --port 5183 --strictPort`로 시작한다.
+
+## 벡터와 행렬 개편 · 2026-12-28
+
+[실시간 추천 첫 시도](http://127.0.0.1:5183/#lab/matrix) · 2026-12-29 사용자 리뷰 완료. 02.03 착수 승인.
+
+src/journey/BatchPractice.tsx와 Journey.tsx에서 실시간 추천 32건의 첫 선택·예상·원인, 재도전, 시간과 토큰 비교, 운영 판단 및 야간 문의 64건을 연결했다. Matrix.tsx와 matrixData.ts에서 뉴런 재도전 직전 설정을 가져오고, matrix.py에 입력 순서 오류를 재현하고 네 사례를 대조한다. 이전 기록이 없으면 초기값으로 비교한다. 개발용 설정 변경과 업무의 묶음 크기 효과를 분리했다. 세 학습 메뉴와 roadmapData.ts, 커리큘럼을 갱신했다. 새로고침하면 기록이 사라진다.
+
+검증 완료 · npm run build, npm run lint, 빌드 미리보기에서 npm run test:journey(1360·375·760px, 760px axe 포함), npm run test:roadmap(1360·375·320·760px), node tests/matrix.mjs 통과. 개발 서버에서 tests/neuron.mjs와 tests/matrix.mjs 통과. 뉴런 설정 343종 × 귤 가중치 4종 × 입력 4종에서 두 후보 점수와 입력 순서 반전 결과도 대조했다.
 
 ## 뉴런 개편 · 2026-12-28
 
 [긴급 문의 첫 시도](http://127.0.0.1:5183/#lab/neuron) · 2026-12-28 사용자 리뷰 완료. 사용자가 벡터와 행렬 개편도 승인했다.
 
-src/journey/Triage.tsx, Neuron.tsx, Journey.tsx에서 문의 네 건의 첫 분류와 가설, 메모장 개발 과제, 재도전, 전후 판정, 결제 알림 검증을 연결했다. 기존 neuron.py 해설과 수동 진행을 유지했다. 재도전 직전 메모장 설정은 별도 보관한다. 새로고침하면 기록은 사라진다. Theory.tsx, Principles.tsx, FieldNote.tsx, roadmapData.ts와 커리큘럼을 갱신했다. 벡터와 행렬에는 아직 기록을 표시하지 않는다.
+src/journey/Triage.tsx, Neuron.tsx, Journey.tsx에서 문의 네 건의 첫 분류와 가설, 메모장 개발 과제, 재도전, 전후 판정, 결제 알림 검증을 연결했다. 기존 neuron.py 해설과 수동 진행을 유지했다. 재도전 직전 메모장 설정은 별도 보관한다. 새로고침하면 기록은 사라진다. Theory.tsx, Principles.tsx, FieldNote.tsx, roadmapData.ts와 커리큘럼을 갱신했다. 후속 행렬 실습에서 이 기록을 사용한다.
 
 검증 완료 · npm run build, npm run lint, 빌드 미리보기에서 npm run test:journey(1360·375·760px, 760px axe 포함), npm run test:roadmap(1360·375·320·760px), node tests/neuron.mjs 통과. 320px에서 첫 전략과 재도전 16개 조합의 채점과 가로 넘침도 별도 확인했다.
 

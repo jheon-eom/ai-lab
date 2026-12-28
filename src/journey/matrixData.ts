@@ -1,3 +1,4 @@
+import { initial, type Settings } from './neuronData'
 import type { LessonFile } from './SourceFile'
 
 export const words = ['사과를', '바나나를', '귤을']
@@ -9,22 +10,38 @@ export const examples = [
 ] as const
 export const vector = (values: readonly number[]) => '[' + values.join(', ') + ']'
 
-export function calculate(index: number, citrusWeight: number) {
-  const x = examples[index]
+export const devices = [
+  { name: 'CPU', lanes: 2, setup: 1 },
+  { name: 'GPU', lanes: 16, setup: 8 },
+]
+
+export function duration(size: number, device: (typeof devices)[number]) {
+  return device.setup + Math.ceil((size * words.length) / device.lanes)
+}
+
+export function calculate(
+  index: number,
+  citrusWeight: number,
+  settings: Settings = initial,
+  swapped = false,
+) {
+  const [day, apple] = examples[index]
+  const x = swapped ? [apple, day] : [day, apple]
+  const { timeWeight, historyWeight } = settings
   const weights = [
-    [-2, 1],
-    [2, -1],
+    [-timeWeight, -historyWeight],
+    [timeWeight, historyWeight],
     [1, citrusWeight],
   ]
-  const bias = [1, -1, -1]
+  const bias = [-settings.bias, settings.bias, -1]
   const scores = weights.map(([a, b], i) => a * x[0] + b * x[1] + bias[i])
   const winners = words.filter((_, i) => scores[i] === Math.max(...scores)).join(' · ')
-  const prompt = x[0] ? '오늘 나는' : '어제 나는'
-  const last = x[1] ? '사과' : '바나나'
+  const prompt = day ? '오늘 나는' : '어제 나는'
+  const last = apple ? '사과' : '바나나'
   const formulas = weights.map(
     ([a, b], i) => `${a} × ${x[0]} + (${b} × ${x[1]}) + (${bias[i]}) = ${scores[i]}`,
   )
-  return { x, weights, bias, scores, winners, prompt, last, formulas }
+  return { swapped, x, weights, bias, scores, winners, prompt, last, formulas }
 }
 
 export type Model = ReturnType<typeof calculate>
@@ -44,7 +61,9 @@ export function matrixFile(m: Model): LessonFile {
     ],
     [
       `x = np.array(${vector(x)})`,
-      '메모의 오늘 여부와 직전 사과 여부를 차례로 담습니다.',
+      m.swapped
+        ? '입력 오류입니다. 직전 사과 여부가 오늘 여부보다 먼저 들어와 가중치의 열 순서와 다릅니다.'
+        : '메모의 오늘 여부와 직전 사과 여부를 차례로 담습니다.',
       `${prompt} · 직전 ${last} → ${vector(x)}`,
     ],
     ['W = np.array([', '뉴런 세 개의 가중치를 한 행씩 쌓습니다.', '3행 × 2열 · 후보 3개와 입력 2개'],
@@ -61,7 +80,7 @@ export function matrixFile(m: Model): LessonFile {
     [
       `b = np.array(${vector(bias)})`,
       '후보별 기본 점수인 편향을 같은 순서로 담습니다.',
-      '사과 +1 · 바나나 −1 · 귤 −1',
+      `사과 ${bias[0]} · 바나나 ${bias[1]} · 귤 ${bias[2]}`,
     ],
     [
       'scores = W @ x + b',

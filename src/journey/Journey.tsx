@@ -9,6 +9,7 @@ import { FirstPractice } from './FirstPractice'
 import './journey.css'
 
 import { initial as neuronDefaults } from './neuronData'
+import type { Batch } from './BatchPractice'
 import type { Triage } from './Triage'
 import type { AssessmentState } from './Assessment'
 import type { Release } from './ReleasePractice'
@@ -195,12 +196,24 @@ export function Journey({ scene }: { scene: number }) {
     rememberNeuron(0)
     window.location.assign(url(neuronStart))
   }
+  const [batch, setBatch] = useState<Batch>({})
+  const changeBatch = (patch: Batch) => setBatch((old) => ({ ...old, ...patch }))
+  const matrixIntro = scene === matrixStart && batch.cause === undefined
+  const matrixEnd = scene === routes.indexOf('matrix-parallel')
+  const matrixStage = matrixEnd ? batch.stage : undefined
+  const matrixScreen = matrixIntro ? (batch.first ? 'cause' : 'first') : matrixStage
+  function resetBatch() {
+    if (!window.confirm('행렬 실습의 선택과 설정을 초기화할까요? 뉴런 기록은 유지합니다.')) return
+    setBatch({})
+    rememberMatrix(0)
+    window.location.assign(url(matrixStart))
+  }
   const showRecords = evaluationEnd && (!assessmentStage || assessmentStage === 'finish')
   const screen = timingStart
     ? timing.first
       ? 'cause'
       : 'first'
-    : (timingStage ?? supportScreen ?? releaseScreen ?? assessmentScreen ?? neuronScreen)
+    : (timingStage ?? supportScreen ?? releaseScreen ?? assessmentScreen ?? neuronScreen ?? matrixScreen)
   function resetAssessment() {
     if (!window.confirm('모델 평가 기록을 지우고 다시 시작할까요? 샘플링 기록은 유지합니다.')) return
     setAssessment({})
@@ -263,6 +276,8 @@ export function Journey({ scene }: { scene: number }) {
       href={url((scene + 1) % routes.length)}
       onClick={() => {
         if (scene === routes.length - 1) {
+          setBatch({})
+          rememberMatrix(0)
           setTriage({})
           rememberNeuron(0)
           setAssessment({})
@@ -322,17 +337,19 @@ export function Journey({ scene }: { scene: number }) {
             onOpen={
               first && !mission.first
                 ? () => update({ consulted: true })
-                : scene >= neuronStart && scene < matrixStart && !triage.first
-                  ? () => changeTriage({ consulted: true })
-                  : evaluating && !assessment.first
-                    ? () => changeAssessment({ consulted: true })
-                    : sampling && !release.first && !release.pending
-                      ? () => changeRelease({ consulted: true })
-                      : trigram && !timing.first
-                        ? () => changeTiming({ consulted: true })
-                        : bigram && !support.first
-                          ? () => changeSupport({ consulted: true })
-                          : undefined
+                : scene >= matrixStart && !batch.first
+                  ? () => changeBatch({ consulted: true })
+                  : scene >= neuronStart && scene < matrixStart && !triage.first
+                    ? () => changeTriage({ consulted: true })
+                    : evaluating && !assessment.first
+                      ? () => changeAssessment({ consulted: true })
+                      : sampling && !release.first && !release.pending
+                        ? () => changeRelease({ consulted: true })
+                        : trigram && !timing.first
+                          ? () => changeTiming({ consulted: true })
+                          : bigram && !support.first
+                            ? () => changeSupport({ consulted: true })
+                            : undefined
             }
             key={scene + '-theory'}
             scene={scene}
@@ -481,7 +498,16 @@ export function Journey({ scene }: { scene: number }) {
         )}
         {scene >= matrixStart && (
           <Suspense fallback={<p role="status">행렬 실습을 불러오는 중입니다.</p>}>
-            <Matrix stage={step} steps={{ resume: back ? matrixFrame : null, remember: rememberMatrix }} />
+            <Matrix
+              state={batch}
+              update={changeBatch}
+              reset={resetBatch}
+              screen={matrixScreen}
+              triage={triage}
+              resetTriage={resetTriage}
+              stage={step}
+              steps={{ resume: back ? matrixFrame : null, remember: rememberMatrix }}
+            />
           </Suspense>
         )}
         {scene >= neuronStart && scene < matrixStart && (
@@ -531,6 +557,7 @@ export function Journey({ scene }: { scene: number }) {
           <TimingRecord state={timing} reset={resetTiming} />
         )}
         {!first &&
+          (!matrixStage || matrixStage === 'finish') &&
           (!neuronStage || neuronStage === 'finish') &&
           (!assessmentStage || assessmentStage === 'finish') &&
           (!releaseStage || releaseStage === 'finish') &&
@@ -549,8 +576,16 @@ export function Journey({ scene }: { scene: number }) {
               timingStart ||
               releaseStart ||
               assessmentStart ||
-              neuronStartScreen ? null : neuronEnd && !neuronStage && triage.cause !== undefined ? (
-                <button className="mission-next" onClick={() => changeTriage({ stage: 'retry', checked: triage.settings ?? neuronDefaults })}>
+              neuronStartScreen ||
+              matrixIntro ? null : matrixEnd && !matrixStage && batch.cause !== undefined ? (
+                <button className="mission-next" onClick={() => changeBatch({ stage: 'retry' })}>
+                  실시간 추천에 재도전
+                </button>
+              ) : neuronEnd && !neuronStage && triage.cause !== undefined ? (
+                <button
+                  className="mission-next"
+                  onClick={() => changeTriage({ stage: 'retry', checked: triage.settings ?? neuronDefaults })}
+                >
                   같은 문의에 재도전
                 </button>
               ) : evaluationEnd && !assessmentStage && assessment.first ? (

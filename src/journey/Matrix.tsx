@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { SourceFile } from './SourceFile'
 import { useSteps, type StepState } from './Steps'
-import { calculate, examples, matrixFile, vector, words, type Model } from './matrixData'
+import { BatchPractice, BatchRecord, type BatchProps, type Batch } from './BatchPractice'
+import { initial, predict } from './neuronData'
+import { devices, duration, calculate, examples, matrixFile, vector, words, type Model } from './matrixData'
 import './matrix.css'
 
 function Memo({ m }: { m: Model }) {
@@ -173,10 +175,12 @@ function Code({ m, steps }: { m: Model; steps: StepState }) {
   const file = matrixFile(m)
   const frames = [
     {
-      title: '입력 순서 고정',
+      title: m.swapped ? '입력 순서 오류 재현' : '입력 순서 고정',
       lines: [1, 2, 3],
       text: 'x = ' + vector(m.x),
-      note: '오늘 여부, 직전 사과 여부를 이 순서로 읽습니다.',
+      note: m.swapped
+        ? '직전 사과가 먼저 들어왔습니다. 길이는 같아도 열의 뜻이 달라집니다.'
+        : '오늘 여부, 직전 사과 여부를 이 순서로 읽습니다.',
     },
     {
       title: '세 뉴런을 행으로 쌓기',
@@ -233,23 +237,20 @@ function Code({ m, steps }: { m: Model; steps: StepState }) {
   )
 }
 
-const devices = [
-  { name: 'CPU', lanes: 2, setup: 1 },
-  { name: 'GPU', lanes: 16, setup: 8 },
-]
 function Parallel() {
   const [size, setSize] = useState(1)
   const [choices, choose] = useState<Record<number, string>>({})
   const jobs = size * 3
-  const times = devices.map((d) => d.setup + Math.ceil(jobs / d.lanes))
-  const correct = (n: number) => choices[n] === (n === 1 ? 'CPU' : 'GPU')
+  const times = devices.map((d) => duration(size, d))
+  const correct = (n: number) =>
+    choices[n] === (duration(n, devices[0]) < duration(n, devices[1]) ? 'CPU' : 'GPU')
   return (
     <>
       <p>
-        메모 한 건에 세 후보의 점수가 필요합니다. 두 요청 규모에서 각각 더 빨리 끝나는 장치를 골라 보세요.
+        메모 한 건에 세 후보의 점수가 필요합니다. 1건과 32건에서 더 빠른 장치를 고르세요. 8건 묶음의 준비 시간도 비교해 보세요.
       </p>
       <div className="j-choices">
-        {[1, 32].map((n) => (
+        {[1, 8, 32].map((n) => (
           <button key={n} aria-pressed={size === n} onClick={() => setSize(n)}>
             메모 {n}건{correct(n) ? ' · 확인 완료' : ''}
           </button>
@@ -287,7 +288,7 @@ function Parallel() {
         ))}
       </div>
       <div className="j-output" role="status">
-        {correct(1) && correct(32)
+        {size !== 8 && correct(1) && correct(32)
           ? '과제 완료 · 한 건은 CPU, 32건은 GPU가 빨랐습니다. 실제 배포 전에는 요청이 모이는 대기 시간도 재보세요.'
           : !choices[size]
             ? '두 막대에서 준비와 계산을 합친 길이를 비교하세요.'
@@ -295,7 +296,7 @@ function Parallel() {
               ? '더 짧은 쪽을 골랐습니다. 다른 요청 규모도 확인하세요.'
               : size === 1
                 ? '세 점수만 구할 때는 GPU의 준비 시간이 더 깁니다.'
-                : '계산할 행이 많아지면 동시에 처리할 수 있는 개수도 중요합니다.'}
+                : '준비와 계산을 더한 전체 시간을 비교하세요.'}
       </div>
       <small>
         교육용 가정입니다. 한 칸은 가상의 시간 단위이며 실제 장비 측정값이 아닙니다. 모든 요청은 동시에
@@ -305,33 +306,113 @@ function Parallel() {
   )
 }
 
-export default function Matrix({ stage, steps }: { stage: number; steps: StepState }) {
-  const [index, choose] = useState(0)
-  const [weight, setWeight] = useState(1)
-  const m = calculate(index, weight)
+type MatrixProps = BatchProps & {
+  stage: number
+  steps: StepState
+  screen?: 'first' | 'cause' | Batch['stage']
+}
+
+function Comparison({ state, triage, update }: Pick<BatchProps,'state'|'triage'|'update'>) {
+  const previous = triage.checked
+  const index = state.index ?? 0
+  const [day, apple] = examples[index]
+  const old = predict({ ...(previous ?? initial), day, apple })
+  const base = calculate(index, 1)
+  return (
+    <section className="j-surface">
+      <small>{previous ? '뉴런 재도전 직전 설정' : '뉴런 저장 기록 없음 · 초기값으로 비교'}</small>
+      <h2>두 후보의 순위는 그대로일까요?</h2>
+      <p>
+        뉴런 점수 z = {old.score} → {old.result} 추천. 사과에 −z, 바나나에 z를 주면 두 후보의 순위를
+        유지합니다.
+      </p>
+      <div className="j-output">
+        뉴런에서 옮긴 두 점수 {vector([-old.score, old.score])} · 기본 행렬의 두 점수{' '}
+        {vector(base.scores.slice(0, 2))}
+      </div>
+      {previous && (
+        <div className="j-choices" role="group" aria-label="두 후보의 가중치와 편향">
+          <button aria-pressed={!state.saved} onClick={() => update({ saved: false })}>
+            기본 행렬 사용
+          </button>
+          <button aria-pressed={!!state.saved} onClick={() => update({ saved: true })}>
+            뉴런 설정 가져오기
+          </button>
+        </div>
+      )}
+      <small>귤 행은 그대로 둡니다. 두 후보의 순위가 유지돼도 귤이 최고점이면 추천이 바뀝니다.</small>
+    </section>
+  )
+}
+
+function Lab({ stage, steps, state, update, triage }: MatrixProps) {
+  const { index = 0, weight = 1 } = state
+  const settings = state.saved ? triage.checked : undefined
+  const wrong = stage === 2 && !!state.swapped
+  const m = calculate(index, weight, settings, wrong)
   if (stage === 3) return <Parallel />
   return (
     <>
       {stage === 0 && (
         <p>
-          메모장에 ‘귤을’ 추천 후보로 추가합니다. 같은 입력을 세 뉴런에 보내고 가장 높은 점수를 받은 과일을
+          메모장에 ‘귤을’ 추천 후보로 추가합니다. 입력 한 쌍을 세 뉴런에 보내고, 각 후보의 점수와 1위를
           확인하세요.
         </p>
       )}
-      <Inputs index={index} choose={choose} />
+      <Inputs index={index} choose={(n) => update({ index: n })} />
       {stage === 0 ? (
-        <Vector m={m} />
+        <>
+          <Vector m={m} />
+          <Comparison state={state} update={update} triage={triage} />
+        </>
       ) : stage === 1 ? (
-        <Rows m={m} weight={weight} setWeight={setWeight} />
+        <Rows m={m} weight={weight} setWeight={(n) => update({ weight: n })} />
       ) : (
-        <Code m={m} steps={steps} />
+        <>
+          <div className="j-choices" role="group" aria-label="입력 순서">
+            <button aria-pressed={!wrong} onClick={() => update({swapped:false})}>
+              오늘 → 직전 사과
+            </button>
+            <button aria-pressed={wrong} onClick={() => update({swapped:true})}>
+              입력 순서 뒤집기
+            </button>
+          </div>
+          {wrong && (
+            <section className="j-surface" aria-live="polite">
+              <h2>가중치는 그대로, 입력만 반대로</h2>
+              <p>
+                두 값이 다를 때 점수와 1위가 어떻게 달라지는지 확인하세요. 계산은 실행돼도 입력의 뜻이
+                어긋납니다.
+              </p>
+              {examples.map((_, i) => {
+                const a = calculate(i, weight, settings)
+                const b = calculate(i, weight, settings, true)
+                return (
+                  <div key={i} className="mx-score">
+                    <b>
+                      {a.prompt} · 직전 {a.last}
+                    </b>
+                    <span>
+                      {vector(a.scores)} {a.winners} → {vector(b.scores)} {b.winners}
+                    </span>
+                  </div>
+                )
+              })}
+            </section>
+          )}
+          <Code m={m} steps={steps} />
+        </>
       )}
-      {stage === 0 && (
-        <small>
-          이전 뉴런의 초기 점수를 바나나에, 부호를 뒤집은 점수를 사과에 사용합니다. 귤의 가중치와 편향은
-          교육용으로 정했습니다.
-        </small>
-      )}
+    </>
+  )
+}
+
+export default function Matrix(props: MatrixProps) {
+  if (props.screen) return <BatchPractice key={props.screen} {...props} />
+  return (
+    <>
+      <Lab {...props} />
+      <BatchRecord state={props.state} reset={props.reset} />
     </>
   )
 }
