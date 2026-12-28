@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { SupportStart, SupportEnd, SupportRecord, type Support } from './SupportPractice'
 import { DayOne } from './DayOne'
 import { ChatCode, FirstAttempt, Review, type Mission } from './Mission'
 import { Artwork } from './Artwork'
@@ -108,7 +109,7 @@ const missionSteps = ['첫 시도', '내부 구현', '재도전', '전후 분석
 export function Journey({ scene }: { scene: number }) {
   const heading = useRef<HTMLHeadingElement>(null)
   const [mission, setMission] = useState<Mission>({})
-  const update = (change: Mission) => setMission(previous => ({ ...previous, ...change }))
+  const update = (change: Mission) => setMission((previous) => ({ ...previous, ...change }))
   const phase = scene === 2 ? mission.phase : undefined
   const missionStep = phase ? { retry: 2, analysis: 3, transfer: 4, finish: 4 }[phase] : Math.min(scene, 1)
   function reset() {
@@ -120,6 +121,8 @@ export function Journey({ scene }: { scene: number }) {
     window.location.assign(url(0))
   }
   const [choice, choose] = useState<Start | null>(null)
+  const [support, setSupport] = useState<Support>({})
+  const changeSupport = (patch: Support) => setSupport((prev) => ({ ...prev, ...patch }))
   const [guess, setGuess] = useState('')
   const [extra, setExtra] = useState(false)
   const [visited, setVisited] = useState({ current: scene, previous: -1 })
@@ -141,6 +144,19 @@ export function Journey({ scene }: { scene: number }) {
   const first = scene === 0
   const dayOne = routes.indexOf('day-one')
   const triStart = routes.indexOf('trigram')
+  const contextScene = routes.indexOf('context')
+  const supportStart = scene === dayOne && support.cause === undefined
+  const supportStage = scene === contextScene ? support.stage : undefined
+  const bigram = scene >= dayOne && scene <= contextScene
+  const supportScreen = supportStart ? (support.first ? 'cause' : 'first') : supportStage
+  function resetSupport() {
+    if (!window.confirm('접속 문의의 첫 시도, 재도전과 응용 기록을 지울까요?')) return
+    setSupport({})
+    setExtra(false)
+    setGuess('')
+    rememberCode(0)
+    window.location.assign(url(dayOne))
+  }
   const sampleStart = routes.indexOf('sampling')
   const chapter = chapterAt(scene)
   const prologue = scene < dayOne
@@ -154,28 +170,39 @@ export function Journey({ scene }: { scene: number }) {
           ? tasks.sampling
           : scene < neuronStart
             ? tasks.evaluation
-            : scene < matrixStart ? tasks.neuron : tasks.matrix
+            : scene < matrixStart
+              ? tasks.neuron
+              : tasks.matrix
   const step = scene - chapter.start
   const goal = titles[chapter.start]
   const nextLabel = task
     ? scene === routes.length - 1
       ? '처음부터 다시 보기'
       : '다음 단계'
-    : scene === 1 ? '답변 생성 과정 보기' : '첫 개발 과제 시작하기'
+    : scene === 1
+      ? '답변 생성 과정 보기'
+      : '첫 개발 과제 시작하기'
   useEffect(() => {
-    document.title = [scene < 3 ? missionSteps[missionStep] + ' · 출근길 채팅' : titles[scene], task && step > 0 ? goal : '', 'AI Lab'].filter(Boolean).join(' · ')
+    document.title = [
+      scene < 3 ? missionSteps[missionStep] + ' · 출근길 채팅' : titles[scene],
+      task && step > 0 && !supportStage ? goal : '',
+      'AI Lab',
+    ]
+      .filter(Boolean)
+      .join(' · ')
     window.scrollTo(0, 0)
     heading.current?.focus({ preventScroll: true })
     return () => {
       document.title = 'AI Lab · AI 개발 실습실'
     }
-  }, [scene, goal, task, step, phase, missionStep, mission.first])
+  }, [scene, goal, task, step, phase, missionStep, mission.first, supportScreen, supportStage])
   const next = (
     <a
       className="j-action"
       href={url((scene + 1) % routes.length)}
       onClick={() => {
         if (scene === routes.length - 1) {
+          setSupport({})
           setMission({})
           rememberTrace(0)
           setBranch(null)
@@ -195,15 +222,47 @@ export function Journey({ scene }: { scene: number }) {
           <i />
           AI Lab
         </a>
-        <a className="j-road-link" href={roadmapUrl(chapter.chapter,scene)} aria-label="전체 개발 로드맵" aria-haspopup="dialog">
-          <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-            <path d="M2 4 7 2l6 2 5-2v14l-5 2-6-2-5 2zM7 2v14m6-12v14"/>
+        <a
+          className="j-road-link"
+          href={roadmapUrl(chapter.chapter, scene)}
+          aria-label="전체 개발 로드맵"
+          aria-haspopup="dialog"
+        >
+          <svg
+            width="17"
+            height="17"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            aria-hidden="true"
+          >
+            <path d="M2 4 7 2l6 2 5-2v14l-5 2-6-2-5 2zM7 2v14m6-12v14" />
           </svg>
           <span>개발 </span>로드맵
         </a>
-        <span className="j-location">{Math.ceil(chapter.chapter/3)}부 · {String(chapter.chapter).padStart(2,'0')}장</span>
-        <Suspense fallback={<span className="j-book" aria-hidden="true">이론 학습</span>}>
-          <Theory phase={phase} onOpen={first && !mission.first ? () => update({consulted:true}) : undefined} key={scene + '-theory'} scene={scene} />
+        <span className="j-location">
+          {Math.ceil(chapter.chapter / 3)}부 · {String(chapter.chapter).padStart(2, '0')}장
+        </span>
+        <Suspense
+          fallback={
+            <span className="j-book" aria-hidden="true">
+              이론 학습
+            </span>
+          }
+        >
+          <Theory
+            phase={phase}
+            onOpen={
+              first && !mission.first
+                ? () => update({ consulted: true })
+                : bigram && !support.first
+                  ? () => changeSupport({ consulted: true })
+                  : undefined
+            }
+            key={scene + '-theory'}
+            scene={scene}
+          />
           <Principles phase={phase} key={scene} scene={scene} extra={extra} word={branch ?? choice} />
           <FieldNote phase={phase} key={routes[scene]} scene={scene} />
         </Suspense>
@@ -215,9 +274,15 @@ export function Journey({ scene }: { scene: number }) {
             <div className="j-flag">
               {chapter.label}
               <span> / </span>
-              {prologue ? (missionStep + 1) + ' of 5 · ' + missionSteps[missionStep] : (step + 1) + ' of ' + (chapter.end - chapter.start)}
+              {prologue
+                ? missionStep + 1 + ' of 5 · ' + missionSteps[missionStep]
+                : step + 1 + ' of ' + (chapter.end - chapter.start)}
             </div>
-            <h1 ref={heading} tabIndex={-1} aria-describedby={task && step > 0 ? 'task-step' : undefined}>
+            <h1
+              ref={heading}
+              tabIndex={-1}
+              aria-describedby={task && step > 0 && !supportStage ? 'task-step' : undefined}
+            >
               {prologue ? '출근길 질문에 답하는 채팅 만들기' : goal}
             </h1>
           </div>
@@ -226,13 +291,22 @@ export function Journey({ scene }: { scene: number }) {
               {task.phases.map((phase, i) => (
                 <li key={phase} aria-current={step === i ? 'step' : undefined}>
                   <span aria-hidden="true">{i + 1}</span>
-                  {phase}
+                  {bigram && step === i && supportScreen
+                    ? {
+                        first: '첫 시도',
+                        cause: '원인 예상',
+                        retry: '재도전',
+                        analysis: '전후 분석',
+                        transfer: '새 업무',
+                        finish: '응용 판정',
+                      }[supportScreen]
+                    : phase}
                 </li>
               ))}
             </ol>
           )}
         </div>
-        {task && step > 0 && (
+        {task && step > 0 && !supportStage && (
           <div className="j-task-step" id="task-step">
             <h2>{titles[scene]}</h2>
             <p>{task.purpose[step]}</p>
@@ -241,14 +315,14 @@ export function Journey({ scene }: { scene: number }) {
         {first && (
           <>
             <p>완성된 AI 서비스를 먼저 써 보고, 첫 언어 모델부터 단계별로 구현합니다.</p>
-            <FirstAttempt state={mission} update={update} reset={reset}/>
+            <FirstAttempt state={mission} update={update} reset={reset} />
             <a href={url(3)} className="j-skip">
               첫 개발 과제로 건너뛰기　↗
             </a>
           </>
         )}
         {scene === 1 && !mission.first && <a href={url(0)}>기준 예시를 보고 있습니다 · 첫 시도부터 시작하기 →</a>}
-        {scene === 1 && <ChatCode state={mission} update={update} word={choice}/>}
+        {scene === 1 && <ChatCode state={mission} update={update} word={choice} />}
         {scene === 1 && mission.applied && (
           <GuessToken
             choice={choice}
@@ -259,12 +333,14 @@ export function Journey({ scene }: { scene: number }) {
             }}
           />
         )}
-        {phase && <Review key={phase} state={mission} update={update} reset={reset}/>}
-        {scene === 2 && !phase && <div className="mission">
-          <strong>개발자　/　{titles[2]}</strong>
-          <p>첫 토큰을 바꾸고 마침표까지 이어 보세요. 문장이 달라져도 외부 날씨 조회는 0회입니다.</p>
-          {!mission.first && <a href={url(0)}>기준 예시를 보고 있습니다 · 첫 시도부터 시작하기 →</a>}
-        </div>}
+        {phase && <Review key={phase} state={mission} update={update} reset={reset} />}
+        {scene === 2 && !phase && (
+          <div className="mission">
+            <strong>개발자　/　{titles[2]}</strong>
+            <p>첫 토큰을 바꾸고 마침표까지 이어 보세요. 문장이 달라져도 외부 날씨 조회는 0회입니다.</p>
+            {!mission.first && <a href={url(0)}>기준 예시를 보고 있습니다 · 첫 시도부터 시작하기 →</a>}
+          </div>
+        )}
         {scene === 2 && !phase && (
           <TokenLab
             word={branch ?? choice ?? '우산'}
@@ -275,9 +351,18 @@ export function Journey({ scene }: { scene: number }) {
             }}
           />
         )}
-        {scene === dayOne && <DayOne />}
-        {scene > dayOne && scene < triStart && (
+        {supportStart && <SupportStart key={supportScreen} state={support} update={changeSupport} />}
+        {scene === dayOne && !supportStart && (
+          <>
+            <p>개발자　/　접속 문의에서 세운 가설을 메모 네 줄로 시험합니다. 추천기가 어떤 단어를 읽는지 확인하세요.</p>
+            <DayOne />
+          </>
+        )}
+        {supportStage && <SupportEnd key={supportStage} state={support} update={changeSupport} />}
+        {scene > dayOne && scene < triStart && !supportStage && (
           <FirstPractice
+            context={support.context ?? ''}
+            setContext={(context) => changeSupport({ context })}
             steps={{
               resume: back ? codeFrame : null,
               remember: rememberCode,
@@ -317,7 +402,11 @@ export function Journey({ scene }: { scene: number }) {
         {scene >= sampleStart && scene < evalStart && (
           <Sampling stage={step} steps={{ resume: back ? sampleFrame : null, remember: rememberSample }} />
         )}
-        {!first && (!phase || phase === 'finish') && (
+        {((bigram && !supportStart && (!supportStage || supportStage === 'finish')) ||
+          (support.first && (scene === triStart || scene === routes.indexOf('evaluation-release')))) && (
+          <SupportRecord state={support} reset={resetSupport} />
+        )}
+        {!first && (!supportStage || supportStage === 'finish') && (!phase || phase === 'finish') && (
           <nav aria-label="실습 이동">
             {phase === 'finish' ? (
               <a href={url(0)}>← 첫 시도 확인하기</a>
@@ -326,12 +415,27 @@ export function Journey({ scene }: { scene: number }) {
             ) : (
               <a href={url(scene - 1)}>← {task ? '이전 단계' : '이전 화면'}</a>
             )}
-            {scene === 1 && (!choice || !mission.applied) ? <span className="j-wait">코드를 적용하고 다음 말을 골라 주세요 ↑</span>
-              : scene === 2 && !phase && mission.first
-                ? <button className="mission-next" disabled={traceFrame !== 3} onClick={() => update({ phase:'retry', word: branch ?? choice ?? '우산' })}>
-                    {traceFrame === 3 ? '같은 질문에 재도전' : '마침표까지 토큰을 이어 보세요'}
-                  </button>
-                : next}
+            {supportStart ? null : scene === contextScene && !supportStage && support.first ? (
+              <button
+                className="mission-next"
+                disabled={!support.context}
+                onClick={() => changeSupport({ stage: 'retry' })}
+              >
+                {support.context ? '접속 문의에 재도전' : '두 입력의 확률을 먼저 예상하세요'}
+              </button>
+            ) : scene === 1 && (!choice || !mission.applied) ? (
+              <span className="j-wait">코드를 적용하고 다음 말을 골라 주세요 ↑</span>
+            ) : scene === 2 && !phase && mission.first ? (
+              <button
+                className="mission-next"
+                disabled={traceFrame !== 3}
+                onClick={() => update({ phase: 'retry', word: branch ?? choice ?? '우산' })}
+              >
+                {traceFrame === 3 ? '같은 질문에 재도전' : '마침표까지 토큰을 이어 보세요'}
+              </button>
+            ) : (
+              next
+            )}
           </nav>
         )}
       </main>

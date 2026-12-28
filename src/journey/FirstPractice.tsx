@@ -1,3 +1,4 @@
+import { Vocabulary } from './Vocabulary'
 import { CompletionMemo } from './CompletionMemo'
 import { useState } from 'react'
 import { useSteps, type StepState } from './Steps'
@@ -32,6 +33,8 @@ const frames = [
   },
 ]
 type Props = {
+  context: string
+  setContext: (value: string) => void
   steps: StepState
   scene: number
   guess: string
@@ -40,15 +43,7 @@ type Props = {
   setExtra: (value: boolean) => void
 }
 
-function Choices({
-  items,
-  value,
-  choose,
-}: {
-  items: string[]
-  value: string
-  choose: (s: string) => void
-}) {
+function Choices({ items, value, choose }: { items: string[]; value: string; choose: (s: string) => void }) {
   return (
     <div className="j-choices">
       {items.map((item) => (
@@ -81,8 +76,7 @@ function Probabilities({ extra }: { extra: boolean }) {
   )
 }
 
-function Context({ extra }: { extra: boolean }) {
-  const [answer, set] = useState('')
+function Context({ extra, context: answer, setContext: set }: Props) {
   return (
     <>
       <div className="j-duo">
@@ -107,11 +101,7 @@ function Context({ extra }: { extra: boolean }) {
                   </div>
                 ))}
               </div>
-              <p>
-                {extra
-                  ? '두 경우 모두 공동 1위인 두 단어를 추천합니다.'
-                  : '시간을 바꿔도 같은 단어를 추천합니다.'}
-              </p>
+              <p>{extra ? '두 경우 모두 공동 1위인 두 단어를 추천합니다.' : '시간을 바꿔도 같은 단어를 추천합니다.'}</p>
             </>
           ) : (
             <>
@@ -130,8 +120,10 @@ function Context({ extra }: { extra: boolean }) {
               : '마지막 토큰이 둘 다 ‘나는’이어서 분포가 같습니다.'}
           </h2>
           <Probabilities extra={extra} />
-          <strong>다음 과제 · 두 토큰을 참고하는 모델</strong>
-          <p>시간 표현이 들어간 문장을 추가하고 앞의 두 토큰을 함께 세면 어떻게 될까요?</p>
+          <strong>접속 문의로 돌아가 볼까요?</strong>
+          <p>
+            ‘어제 나는’과 ‘오늘 나는’처럼 두 오류 로그도 마지막 단어가 같습니다. 점검 항목을 구분할 단어를 찾아보세요.
+          </p>
         </section>
       )}
     </>
@@ -142,6 +134,7 @@ function Workspace({ steps, scene, guess, setGuess, extra, setExtra }: Props) {
   const predict = scene === 4
   const coding = scene === 5
   const changed = scene === 6 && extra
+  const [vocabulary, showVocabulary] = useState(false)
   const [python, open] = useState(coding)
   const { frame, seek, controls } = useSteps(steps, frames.length, '코드')
   const step = frames[frame]
@@ -149,6 +142,7 @@ function Workspace({ steps, scene, guess, setGuess, extra, setExtra }: Props) {
   const files = bigramFiles(changed)
   const [selected, select] = useState<number | null>(null)
   function showFile(isPython: boolean) {
+    showVocabulary(false)
     select(null)
     open(isPython)
   }
@@ -159,7 +153,7 @@ function Workspace({ steps, scene, guess, setGuess, extra, setExtra }: Props) {
         {files.slice(0, predict ? 1 : 2).map(({ name, role }, i) => (
           <button
             key={name}
-            aria-pressed={python === !!i}
+            aria-pressed={!vocabulary && python === !!i}
             onClick={() => {
               showFile(!!i)
             }}
@@ -168,45 +162,68 @@ function Workspace({ steps, scene, guess, setGuess, extra, setExtra }: Props) {
             <span className="j-role">{role}</span>
           </button>
         ))}
+        {predict && (
+          <button
+            aria-pressed={vocabulary}
+            onClick={() => {
+              select(null)
+              showVocabulary(true)
+            }}
+          >
+            vocab.py<span className="j-role">어휘와 ID 변환</span>
+          </button>
+        )}
       </aside>
       <section className="j-editor">
-        <SourceFile
-          file={files[python ? 1 : 0]}
-          highlighted={python ? (coding ? step.lines : []) : changed ? [5, 6] : []}
-          selected={selected}
-          inspect={select}
-        />
-        <section className="j-shell">
-          <small>터미널　 /　 실행 예시</small>
-          <code>$ {predict ? 'cat corpus.txt' : 'python bigram.py'}</code>
-          {coding ? (
-            <>
-              <div aria-live="polite">
-                <strong>{step.name}</strong>
-                <div key={frame} className="j-output j-rise">
-                  {step.out}
-                </div>
-              </div>
-              <div onClickCapture={() => showFile(true)}>{controls}</div>
-              {!ready && (
-                <button
-                  className="j-text"
-                  onClick={() => {
-                    showFile(true)
-                    seek(3)
-                  }}
-                >
-                  결과 바로 보기 →
-                </button>
+        {vocabulary ? (
+          <Vocabulary />
+        ) : (
+          <>
+            <SourceFile
+              file={files[python ? 1 : 0]}
+              highlighted={python ? (coding ? step.lines : []) : changed ? [5, 6] : []}
+              selected={selected}
+              inspect={select}
+            />
+            <section className="j-shell">
+              <small>터미널　 /　 실행 예시</small>
+              <code>$ {predict ? 'cat corpus.txt' : 'python bigram.py'}</code>
+              {coding ? (
+                <>
+                  <div aria-live="polite">
+                    <strong>{step.name}</strong>
+                    <div key={frame} className="j-output j-rise">
+                      {step.out}
+                    </div>
+                  </div>
+                  <div onClickCapture={() => showFile(true)}>{controls}</div>
+                  {!ready && (
+                    <button
+                      className="j-text"
+                      onClick={() => {
+                        showFile(true)
+                        seek(3)
+                      }}
+                    >
+                      결과 바로 보기 →
+                    </button>
+                  )}
+                </>
+              ) : predict ? (
+                '학습 데이터 4줄을 불러왔습니다.'
+              ) : (
+                '학습 예시 ' + (changed ? 6 : 4) + '줄 · bigram.py 변경 없음'
               )}
-            </>
-          ) : predict ? (
-            '학습 데이터 4줄을 불러왔습니다.'
-          ) : (
-            '학습 예시 ' + (changed ? 6 : 4) + '줄 · bigram.py 변경 없음'
-          )}
-          {ready && <Probabilities extra={changed} />}
-        </section>
+              {ready && <Probabilities extra={changed} />}
+              {ready && (
+                <p>
+                  ‘사과를’은 전체 {changed ? '18개 중 3개(16.7%)' : '12개 중 3개(25%)'}입니다. ‘나는’ 바로 뒤만 세면{' '}
+                  {changed ? '3/6(50%)' : '3/4(75%)'}입니다. 추천에는 뒤의 비율을 씁니다.
+                </p>
+              )}
+            </section>
+          </>
+        )}
       </section>
       <section className="j-preview">
         {predict ? (
@@ -219,7 +236,10 @@ function Workspace({ steps, scene, guess, setGuess, extra, setExtra }: Props) {
               {guess === '잘 모르겠어요' ? '한 줄씩 같이 확인해요. ' : guess ? '예상을 기록했어요. ' : ''}
               바로 앞 토큰으로 다음 말을 예측하는 Bigram 모델을 추가해 봅시다.
             </p>
-            <small>모델이 준비되면 여기서 고객 화면을 볼 수 있습니다.</small>
+            <p>추천표에 없는 말은 어떻게 될까요? vocab.py에서 사전에 등록된 표기를 확인하세요.</p>
+            <button onClick={() => { select(null); showVocabulary(!vocabulary) }}>
+              {vocabulary ? '예문으로 돌아가기' : '단어와 ID 실험 열기'}
+            </button>
           </>
         ) : !ready ? (
           <>
@@ -267,5 +287,5 @@ function Workspace({ steps, scene, guess, setGuess, extra, setExtra }: Props) {
 }
 
 export function FirstPractice(props: Props) {
-  return props.scene === 7 ? <Context extra={props.extra} /> : <Workspace {...props} />
+  return props.scene === 7 ? <Context {...props} /> : <Workspace {...props} />
 }

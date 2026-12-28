@@ -1,14 +1,22 @@
 # 새 세션 인수인계
 
-기록일 2026-12-28 · **프롤로그·Bigram·Trigram·샘플링·모델 평가·뉴런·벡터와 행렬 리뷰 완료, D27·D28 교육 원칙 확정, 개발 로드맵 리뷰 완료, 공통 실습 시안 리뷰 완료 · 프롤로그 본편 개편 리뷰 완료 · Bigram 적용 승인**
+기록일 2026-12-28 · **프롤로그·Bigram·Trigram·샘플링·모델 평가·뉴런·벡터와 행렬 리뷰 완료, D27·D28 교육 원칙 확정, 개발 로드맵 리뷰 완료, 공통 실습 시안 리뷰 완료 · 프롤로그 본편 개편 리뷰 완료 · Bigram 개편 리뷰 완료 · Trigram 개편 승인 대기**
 
 ## 새 세션에서 바로 이어갈 지점
 
-- 마지막으로 리뷰와 푸시를 마친 작업은 공통 실습 설계 시안이다. 커밋 `0217637`을 원격 main에 푸시했다. 현재 작업은 main에서 계속한다. 시작할 때 `git status -sb`와 `git log -1 --oneline`으로 이후 변경도 확인한다.
+- 최근 사용자 리뷰를 마친 작업은 Bigram 개편이다. 다음 작업 후보는 Trigram 개편이며 사용자 승인 후 착수한다. 현재 작업은 main에서 계속한다. 시작할 때 `git status -sb`와 `git log -1 --oneline`으로 이후 변경도 확인한다.
 - **공통 실습 시안 리뷰 완료 · 프롤로그 본편 적용 승인**　2026-12-28 다음 작업 요청에 따라 [설계안](../04-design/practice.md)과 [클릭 시안](http://127.0.0.1:5183/docs/ai-company/04-design/practice.html)을 작성했다. docs/ai-company/04-design/practice.html은 앱과 별도다. node tests/practice-design.mjs로 375·760·1360px에서 전체 흐름과 760px 접근성 검사를 통과했다. npm run lint 통과.
 - 2026-12-28 사용자가 시안 리뷰 완료와 프롤로그 본편 적용을 요청했다. 이후 기존 여섯 실습 순차 개편 → 신규 실습 재개는 제안 단계다.
-- **확정과 구현 구분**　D27·D28은 확정됐다. 로드맵에서 90개 활동을 미리 볼 수 있지만, 첫 시도와 재도전을 기록·비교하는 흐름은 현재 프롤로그에만 구현했다. [진행 기준](../03-curriculum/playbook.md)과 [기술별 실습표](../03-curriculum/implementation-practice.md)를 참고한다. 02.03 활성화 함수와 MLP는 신규 실습을 재개할 때의 후보다.
+- **확정과 구현 구분**　D27·D28은 확정됐다. 로드맵에서 90개 활동을 미리 볼 수 있지만, 첫 시도와 재도전을 기록·비교하는 흐름은 프롤로그와 Bigram에 구현했다. [진행 기준](../03-curriculum/playbook.md)과 [기술별 실습표](../03-curriculum/implementation-practice.md)를 참고한다. 02.03 활성화 함수와 MLP는 신규 실습을 재개할 때의 후보다.
 - [앱](http://127.0.0.1:5183/)과 [로드맵](http://127.0.0.1:5183/#lab/roadmap/04)은 로컬 주소다. 서버 상태를 확인하고 필요하면 저장소 루트에서 `npm run dev -- --host 127.0.0.1 --port 5183 --strictPort`로 시작한다.
+
+## Bigram 개편 · 2026-12-28
+
+[접속 문의부터 플레이](http://127.0.0.1:5183/#lab/day-one) · [화면과 비교 기준](../04-design/practice.md) · 2026-12-28 사용자 리뷰 완료. 후속 Trigram 개편은 아직 승인받지 않았다.
+
+src/journey/PracticeForm.tsx에서 프롤로그와 Bigram의 선택 양식을 공유한다. Journey.tsx와 SupportPractice.tsx에서 접속 문의 기록을 유지한다. FirstPractice.tsx와 Vocabulary.tsx에 미등록 단어와 왕복 변환 예시, 전체 빈도와 조건부 빈도 비교를 추가했다. 상단 세 학습 메뉴, 커리큘럼과 roadmapData.ts의 과제를 맞췄다. 기록은 새로고침 시 초기화된다.
+
+검증 완료 · npm run build, npm run lint, npm run test:journey(1360·375·760px, 760px axe 포함), npm run test:roadmap(1360·375·320·760px), node tests/prologue.mjs, node tests/bigram.mjs. BASE=http://127.0.0.1:5183 사용. 파일 전환 후 남던 줄 해설을 초기화하고 재검증했다.
 
 ## 프롤로그 본편 개편 · 2026-12-28
 

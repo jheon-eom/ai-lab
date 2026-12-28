@@ -1,8 +1,8 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { question, type Start } from './Prologue'
 import { SourceFile, type LessonFile } from './SourceFile'
 import { url } from './routes'
-import './mission.css'
+import { Form, Options } from './PracticeForm'
 
 const strategies = [
   '질문 그대로 보내기',
@@ -75,60 +75,6 @@ function Result({ attempt, title }: { attempt: Attempt; title: string }) {
         입력 {input} + 출력 {output} = {input + output}토큰
       </p>
     </article>
-  )
-}
-function Options({
-  name,
-  title,
-  items,
-  initial,
-  change,
-}: {
-  name: string
-  title: string
-  items: string[]
-  initial?: number
-  change?: (i: number) => void
-}) {
-  return (
-    <fieldset>
-      <legend>{title}</legend>
-      {items.map((text, i) => (
-        <label key={text}>
-          <input
-            type="radio"
-            required
-            name={name}
-            value={i}
-            defaultChecked={initial === i}
-            onChange={() => change?.(i)}
-          />
-          {text}
-        </label>
-      ))}
-    </fieldset>
-  )
-}
-function Form({
-  children,
-  submit,
-  label,
-}: {
-  children: ReactNode
-  submit: (value: (key: string) => number) => void
-  label: string
-}) {
-  return (
-    <form
-      onSubmit={(event) => {
-        event.preventDefault()
-        const data = new FormData(event.currentTarget)
-        submit((key) => Number(data.get(key)))
-      }}
-    >
-      {children}
-      <button className="mission-next">{label} →</button>
-    </form>
   )
 }
 function AttemptForm({ state, update }: Props) {
