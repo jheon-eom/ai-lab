@@ -1,3 +1,4 @@
+import { count, generate, request } from './releaseData'
 import { Form, Options } from './PracticeForm'
 import { Sampling } from './Sampling'
 import type { StepState } from './Steps'
@@ -26,13 +27,6 @@ const reasons = [
 ]
 const actions = ['첫 방식 채택', '재도전 방식 채택', '초안 수정 후 다시 검토', '자동 생성을 끄고 담당자에게 인계']
 const limits = ['출력 예산이 줄어들면', '검증할 변경 목록이 없으면', '사실과 다른 문장이 한 번이라도 나오면']
-const candidates = [
-  '메모 검색에 날짜 필터를 추가했습니다.',
-  '메모 검색에 날짜 필터를 추가했습니다.',
-  '메모 검색에 음성 입력을 추가했습니다.',
-  '날짜로 메모 검색 결과를 좁혀보세요.',
-]
-const request = '메모 검색 날짜 필터 추가'
 const testNames = ['rejectsEmptyMemo', 'rejectsEmptyMemo', 'acceptsEmptyMemo', 'blocksBlankMemo']
 const testChoices = [
   '첫 이름만 받고 종료',
@@ -57,21 +51,6 @@ export type Release = {
   priority?: number
 }
 type Props = { state: Release; update: (patch: Release) => void }
-const count = (text: string) => text.split(' ').length
-function generate(strategy: number) {
-  const lines: string[] = []
-  const maxCalls = [1, 2, 3, 4, 4, 0][strategy]
-  for (const text of candidates.slice(0, maxCalls)) {
-    const repeated = lines.includes(text)
-    lines.push(text)
-    if (strategy === 4 && repeated) break
-  }
-  const unique = [...new Set(lines)]
-  const valid = unique.filter((text) => !text.includes('음성'))
-  const input = lines.length * count(request)
-  const output = lines.reduce((sum, line) => sum + count(line), 0)
-  return { lines, valid, input, output, duplicates: lines.length - unique.length, errors: unique.length - valid.length }
-}
 function Result({ attempt, title }: { attempt: Attempt; title: string }) {
   const { lines, valid, input, output, duplicates, errors } = generate(attempt.strategy)
   const selected = lines[attempt.pick]

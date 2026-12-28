@@ -255,6 +255,7 @@ export default function Principles({ phase, scene, extra, word }: Props) {
     <GuideDrawer scene={scene} label="원리 참고서" title={guide.title}>
       {(routes[scene] === 'trigram' || routes[scene] === 'unseen') && <p>두 토큰의 관측 횟수가 0이면 이 예시에서는 마지막 한 토큰으로 다시 찾습니다. 같은 자료에서 키만 바꾼 비교와 같은 모델에 다른 요청을 보낸 비교를 구분하세요.</p>}
       {(routes[scene] === 'sampling' || routes[scene] === 'sampling-budget') && <p>유효 초안 수는 생성한 문구에서 중복을 먼저 지우고 변경 내역에 없는 문구를 제외한 개수입니다. 출력 예산에는 버린 문구도 포함합니다. 요청을 반복하면 같은 입력도 다시 셉니다.</p>}
+      {(routes[scene] === 'evaluation' || routes[scene] === 'evaluation-release') && <p>1위 일치율은 실제 단어와 첫 추천이 같은 건수의 비율입니다. PPL은 같은 토큰 단위와 채점 위치에서 비교해야 합니다. 직접 입력에는 모델 예측이 없어 두 점수를 매기지 않습니다.</p>}
       {scene >= 3 && scene <= 7 && <p>{[
   "오류 코드는 문제를 구분하는 표식입니다. 추천 결과는 점검 순서에 대한 제안이며 실제 원인이 확인됐다는 뜻은 아닙니다.",
   "어휘는 등록된 토큰 목록입니다. 이 예시의 ID는 목록의 위치입니다. 미등록 토큰은 모두 0번으로 바뀌므로 역변환해도 원래 표기를 구분할 수 없습니다.",

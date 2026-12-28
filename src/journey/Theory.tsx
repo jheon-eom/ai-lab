@@ -361,6 +361,7 @@ export default function Theory({ scene, phase, onOpen }: { scene: number; phase?
       ][scene]}</p>}
       {(routes[scene] === 'trigram' || routes[scene] === 'unseen') && <p>배포 시점이 다른 두 장애를 구분하는 것이 목표입니다. ‘새벽’이 두 사건에 모두 맞는다면 어떤 시각 정보가 더 필요한지, 추천이 돌아와도 어떤 단서가 사라지는지 확인하세요.</p>}
       {(routes[scene] === 'sampling' || routes[scene] === 'sampling-budget') && <p>릴리스 문구를 여러 번 뽑아도 같은 결과가 나올 수 있습니다. 확인된 기능을 담은 서로 다른 문구가 몇 개 남는지 보세요. 횟수와 중단 조건을 비교할 때는 같은 난수 순서를 사용합니다.</p>}
+      {(routes[scene] === 'evaluation' || routes[scene] === 'evaluation-release') && <p>모델을 고르기 전 예상과 검증 결과를 비교하세요. 메모 네 건에서 순위가 뒤집힐 수 있는 이유를 살피고, 배포 문구나 테스트 이름을 검증할 때 추가로 필요한 자료를 찾아보세요.</p>}
       {scene >= 3 && scene <= 7 && <p>{[
   "접속 문의에서 확인할 대상을 구분하는 것이 목표입니다. 입력 길이와 유용한 정보가 항상 함께 늘어나는지 예상해 보세요.",
   "어휘에 있는 단어만 고유한 번호로 복원됩니다. 사과와 사과를의 변환 결과를 비교하고 어떤 단서가 사라지는지 살펴보세요.",

@@ -1,3 +1,6 @@
+import { Assessment, AssessmentRecord, type AssessmentState } from './Assessment'
+import type { Release } from './ReleasePractice'
+import { routes, url } from './routes'
 import { useState } from 'react'
 import { SourceFile } from './SourceFile'
 import { useSteps, type StepState } from './Steps'
@@ -111,12 +114,7 @@ function Editor({ steps }: { steps: StepState }) {
         ))}
       </aside>
       <section className="j-editor">
-        <SourceFile
-          file={file}
-          selected={line}
-          inspect={select}
-          highlighted={file === files[0] ? current.lines : []}
-        />
+        <SourceFile file={file} selected={line} inspect={select} highlighted={file === files[0] ? current.lines : []} />
         <section className="j-shell">
           <small>터미널　 /　 {frame === 3 ? '출력 예시' : '중간값 해설'}</small>
           <code>$ python evaluate.py</code>
@@ -188,7 +186,7 @@ function Results({ validation }: { validation: boolean }) {
   )
 }
 
-export default function Evaluation({ stage, steps }: { stage: number; steps: StepState }) {
+function DeveloperLab({ stage, steps }: { stage: number; steps: StepState }) {
   const [validation, setValidation] = useState(false)
   const [decision, choose] = useState(-1)
   if (stage === 0) return <Split />
@@ -205,8 +203,7 @@ export default function Evaluation({ stage, steps }: { stage: number; steps: Ste
           </button>
         </div>
         <small>
-          ‘오늘 나는’으로 시작하는 메모만 채점합니다. 두 지표 모두 낮을수록 정답에 높은 확률을 줬다는
-          뜻입니다.
+          ‘오늘 나는’으로 시작하는 메모만 채점합니다. 두 지표 모두 낮을수록 정답에 높은 확률을 줬다는 뜻입니다.
         </small>
         <Results validation={validation} />
         <div className="j-output" role="status">
@@ -230,10 +227,7 @@ export default function Evaluation({ stage, steps }: { stage: number; steps: Ste
       <div className="j-output">
         학습 메모에서는 Trigram이, 검증 메모에서는 Bigram이 앞섭니다. PPL은 낮을수록 좋습니다.
       </div>
-      <p>
-        검증한 입력은 ‘오늘 나는’ 한 종류입니다. ‘어제 나는’이나 ‘내일 나는’에서도 같은 모델을 선택할 수
-        있을까요?
-      </p>
+      <p>검증한 입력은 ‘오늘 나는’ 한 종류입니다. ‘어제 나는’이나 ‘내일 나는’에서도 같은 모델을 선택할 수 있을까요?</p>
       <div className="j-choices">
         {['Bigram 전면 적용', 'Trigram 전면 적용', '다른 문맥도 검증'].map((label, i) => (
           <button key={label} aria-pressed={decision === i} onClick={() => choose(i)}>
@@ -249,5 +243,39 @@ export default function Evaluation({ stage, steps }: { stage: number; steps: Ste
         ][decision] ?? '검증 범위와 점수를 함께 보고 출시 방침을 선택하세요.'}
       </div>
     </section>
+  )
+}
+
+type EvaluationProps = {
+  stage: number
+  steps: StepState
+  state: AssessmentState
+  update: (patch: AssessmentState) => void
+  reset: () => void
+  release: Release
+  screen?: 'first' | 'cause' | AssessmentState['stage']
+}
+export default function Evaluation({ stage, steps, state, update, reset, release, screen }: EvaluationProps) {
+  return (
+    <>
+      {screen ? (
+        <Assessment key={screen} state={state} update={update} release={release} />
+      ) : (
+        <>
+          {stage === 0 && (
+            <p>
+              개발자　/　첫 선택을 검증하기 위해 학습에 쓰지 않은 메모를 따로 두고 같은 위치에서 두 모델을 채점합니다.
+            </p>
+          )}
+          {!state.first && (
+            <p>
+              <a href={url(routes.indexOf('evaluation'))}>첫 기록이 없습니다. 모델 선택부터 시작하기 →</a>
+            </p>
+          )}
+          <DeveloperLab stage={stage} steps={steps} />
+        </>
+      )}
+      {(!screen || screen === 'finish') && <AssessmentRecord state={state} reset={reset} />}
+    </>
   )
 }
