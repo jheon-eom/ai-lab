@@ -8,8 +8,9 @@ import { GuessToken, TokenLab, type Start } from './Prologue'
 import { FirstPractice } from './FirstPractice'
 import './journey.css'
 
-import { Sampling } from './Sampling'
+import type { Release } from './ReleasePractice'
 import { chapterAt, roadmapUrl, routes, url } from './routes'
+const ReleasePractice = lazy(() => import('./ReleasePractice'))
 const Trigram = lazy(() => import('./Trigram'))
 const Principles = lazy(() => import('./Principles'))
 const FieldNote = lazy(() => import('./FieldNote'))
@@ -165,7 +166,20 @@ export function Journey({ scene }: { scene: number }) {
   const unseen = scene === routes.indexOf('unseen')
   const timingStart = scene === triStart && timing.cause === undefined
   const timingStage = unseen ? timing.stage : undefined
-  const screen = timingStart ? (timing.first ? 'cause' : 'first') : (timingStage ?? supportScreen)
+  const [release, setRelease] = useState<Release>({})
+  const changeRelease = (patch: Release) => setRelease((prev) => ({ ...prev, ...patch }))
+  const sampling = scene >= sampleStart && scene < evalStart
+  const budget = scene === routes.indexOf('sampling-budget')
+  const releaseStart = scene === sampleStart && !release.first
+  const releaseStage = budget ? release.stage : undefined
+  const releaseScreen = releaseStart ? (release.pending ? 'cause' : 'first') : releaseStage
+  const screen = timingStart ? (timing.first ? 'cause' : 'first') : (timingStage ?? supportScreen ?? releaseScreen)
+  function resetRelease() {
+    if (!window.confirm('샘플링의 첫 시도와 재도전, 테스트 이름 판정을 지울까요?')) return
+    setRelease({})
+    rememberSample(0)
+    window.location.assign(url(sampleStart))
+  }
   function resetTiming() {
     if (!window.confirm('Trigram의 시도와 분석 기록을 지울까요? Bigram 기록은 유지합니다.')) return
     setTiming({})
@@ -216,6 +230,7 @@ export function Journey({ scene }: { scene: number }) {
       href={url((scene + 1) % routes.length)}
       onClick={() => {
         if (scene === routes.length - 1) {
+          setRelease({})
           setTiming({})
           setSupport({})
           setMission({})
@@ -271,11 +286,13 @@ export function Journey({ scene }: { scene: number }) {
             onOpen={
               first && !mission.first
                 ? () => update({ consulted: true })
-                : trigram && !timing.first
-                  ? () => changeTiming({ consulted: true })
-                  : bigram && !support.first
-                    ? () => changeSupport({ consulted: true })
-                    : undefined
+                : sampling && !release.first && !release.pending
+                  ? () => changeRelease({ consulted: true })
+                  : trigram && !timing.first
+                    ? () => changeTiming({ consulted: true })
+                    : bigram && !support.first
+                      ? () => changeSupport({ consulted: true })
+                      : undefined
             }
             key={scene + '-theory'}
             scene={scene}
@@ -309,6 +326,7 @@ export function Journey({ scene }: { scene: number }) {
                         first: '첫 시도',
                         cause: '원인 예상',
                         retry: '재도전',
+                        pick: '초안 검증',
                         analysis: '전후 분석',
                         transfer: '새 업무',
                         finish: '응용 판정',
@@ -427,8 +445,19 @@ export function Journey({ scene }: { scene: number }) {
             <Evaluation stage={step} steps={{ resume: back ? evalFrame : null, remember: rememberEval }} />
           </Suspense>
         )}
-        {scene >= sampleStart && scene < evalStart && (
-          <Sampling stage={step} steps={{ resume: back ? sampleFrame : null, remember: rememberSample }} />
+        {(sampling || (release.first && (scene === evalStart || scene === routes.indexOf('evaluation-release')))) && (
+          <Suspense fallback={<p role="status">초안 실습을 불러오는 중입니다.</p>}>
+            <ReleasePractice
+              key={releaseScreen ?? scene}
+              state={release}
+              update={changeRelease}
+              reset={resetRelease}
+              recordOnly={!sampling}
+              screen={releaseScreen}
+              step={step}
+              steps={{ resume: back ? sampleFrame : null, remember: rememberSample }}
+            />
+          </Suspense>
         )}
         {((bigram && !supportStart && (!supportStage || supportStage === 'finish')) ||
           (support.first && (scene === triStart || scene === routes.indexOf('evaluation-release')))) && (
@@ -437,6 +466,7 @@ export function Journey({ scene }: { scene: number }) {
         {((trigram && !timingStart && (!timingStage || timingStage === 'finish')) ||
           scene === routes.indexOf('evaluation-release')) && <TimingRecord state={timing} reset={resetTiming} />}
         {!first &&
+          (!releaseStage || releaseStage === 'finish') &&
           (!timingStage || timingStage === 'finish') &&
           (!supportStage || supportStage === 'finish') &&
           (!phase || phase === 'finish') && (
@@ -448,7 +478,11 @@ export function Journey({ scene }: { scene: number }) {
               ) : (
                 <a href={url(scene - 1)}>← {task ? '이전 단계' : '이전 화면'}</a>
               )}
-              {supportStart || timingStart ? null : unseen && !timingStage && timing.first ? (
+              {supportStart || timingStart || releaseStart ? null : budget && !releaseStage && release.first ? (
+                <button className="mission-next" onClick={() => changeRelease({ stage: 'retry' })}>
+                  릴리스 노트에 재도전
+                </button>
+              ) : unseen && !timingStage && timing.first ? (
                 <button
                   className="mission-next"
                   disabled={!timing.triedBackup}
