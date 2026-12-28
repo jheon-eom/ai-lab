@@ -2,7 +2,7 @@ import { CompletionMemo } from './CompletionMemo'
 import { useState } from 'react'
 import { SourceFile } from './SourceFile'
 import { useSteps, type StepState } from './Steps'
-import { historyFile, trigramFile } from './trigramFiles'
+import { backupFile, historyFile, trigramFile } from './trigramFiles'
 import './trigram.css'
 
 type Day = '어제' | '오늘'
@@ -41,12 +41,11 @@ function Mission() {
         <small>TASK 02　 /　 메모장 자동 완성</small>
         <h2>시간 표현에 따라 추천 단어가 달라지도록 구현해야 합니다.</h2>
         <p>
-          기존 모델은 ‘어제 나는’과 ‘오늘 나는’을 같은 입력으로 처리합니다. 마지막 단어가 둘 다 ‘나는’이기
-          때문입니다.
+          기존 모델은 ‘어제 나는’과 ‘오늘 나는’을 같은 입력으로 처리합니다. 마지막 단어가 둘 다 ‘나는’이기 때문입니다.
         </p>
         <p>
-          이번에는 앞의 두 토큰을 한 묶음으로 만들어, 그 뒤에 올 토큰을 예측합니다. 이렇게 세 토큰의 관계를
-          배우는 모델이 <strong>Trigram</strong>입니다.
+          이번에는 앞의 두 토큰을 한 묶음으로 만들어, 그 뒤에 올 토큰을 예측합니다. 이렇게 세 토큰의 관계를 배우는
+          모델이 <strong>Trigram</strong>입니다.
         </p>
         <div className="j-output">
           새 학습 자료 · 시간 표현이 있는 8문장
@@ -178,8 +177,7 @@ function Editor({ steps }: { steps: StepState }) {
             <small>학습 데이터　/　8줄</small>
             <h2>두 모델에 같은 문장을 줍니다.</h2>
             <p>
-              처음 네 줄은 ‘어제’, 뒤 네 줄은 ‘오늘’로 시작합니다. 날짜를 가리고 세면 사과를 5회, 바나나를
-              3회입니다.
+              처음 네 줄은 ‘어제’, 뒤 네 줄은 ‘오늘’로 시작합니다. 날짜를 가리고 세면 사과를 5회, 바나나를 3회입니다.
             </p>
             <p>이전 corpus.txt에는 시간 표현이 없어 이 실험의 집계에서는 제외했습니다.</p>
           </>
@@ -239,13 +237,7 @@ function Compare() {
               <small>
                 {i === 0 ? '기존' : '변경'}　/　{name}
               </small>
-              <CompletionMemo
-                key={day}
-                file={historyFile}
-                prefix={day + ' 나는'}
-                width={i === 0 ? 1 : 2}
-                compare
-              />
+              <CompletionMemo key={day} file={historyFile} prefix={day + ' 나는'} width={i === 0 ? 1 : 2} compare />
             </section>
           )
         })}
@@ -259,71 +251,103 @@ function Compare() {
   )
 }
 
-function Unseen() {
+function Unseen({ onBackup }: { onBackup: () => void }) {
+  const [selected, inspect] = useState<number | null>(null)
   const [answer, set] = useState<boolean | null>(null)
   const [fallback, toggle] = useState(false)
+  function changeVersion() {
+    inspect(null)
+    if (!fallback) onBackup()
+    toggle(!fallback)
+  }
   return (
-    <div className="j-duo">
-      <section className="j-surface">
-        <small>테스트 입력　 /　 학습에 없던 문맥</small>
-        <div className="j-token-row">
-          <span>내일</span>
-          <span>나는</span> → ?
-        </div>
-        <h2>추천이 사라졌습니다. 원인이 뭘까요?</h2>
-        <p>
-          history.txt에서 ‘어제 나는’과 ‘오늘 나는’은 각각 네 번, ‘내일 나는’은 한 번도 등장하지 않았습니다.
-        </p>
-        <div className="j-choices">
-          <button aria-pressed={answer === false} onClick={() => set(false)}>
-            두 후보가 50%로 동률이다
+    <>
+      <div className="j-duo">
+        <section className="j-surface">
+          <small>테스트 입력　 /　 학습에 없던 문맥</small>
+          <div className="j-token-row">
+            <span>내일</span>
+            <span>나는</span> → ?
+          </div>
+          <h2>추천이 사라졌습니다. 원인이 뭘까요?</h2>
+          <p>history.txt에서 ‘어제 나는’과 ‘오늘 나는’은 각각 네 번, ‘내일 나는’은 한 번도 등장하지 않았습니다.</p>
+          <div className="j-choices">
+            <button aria-pressed={answer === false} onClick={() => set(false)}>
+              두 후보가 50%로 동률이다
+            </button>
+            <button aria-pressed={answer === true} onClick={() => set(true)}>
+              확률을 계산할 근거가 없다
+            </button>
+          </div>
+          {answer !== null && (
+            <p role="status">
+              {!answer
+                ? '동률을 확인하려면 관측값이 필요합니다. 다시 골라 보세요.'
+                : '맞아요. 분모가 0이라 비율을 구할 수 없습니다. 문맥이 길수록 이런 빈칸이 늘어날 수 있습니다.'}
+            </p>
+          )}
+        </section>
+        <section className="j-surface">
+          <small>고객 화면　 /　 예외 처리</small>
+          {fallback ? (
+            <CompletionMemo file={historyFile} prefix="내일 나는" width={1} />
+          ) : (
+            <div className="j-paper">
+              <small>내 메모</small>
+              <div>내일 나는 │</div>
+              <small>추천 단어 없음</small>
+            </div>
+          )}
+          <button aria-pressed={fallback} onClick={changeVersion}>
+            {fallback ? 'Trigram만 사용하기' : '처음 보는 문맥에서 Bigram 사용하기'}
           </button>
-          <button aria-pressed={answer === true} onClick={() => set(true)}>
-            확률을 계산할 근거가 없다
-          </button>
-        </div>
-        {answer !== null && (
-          <p role="status">
-            {!answer
-              ? '동률을 확인하려면 관측값이 필요합니다. 다시 골라 보세요.'
-              : '맞아요. 분모가 0이라 비율을 구할 수 없습니다. 문맥이 길수록 이런 빈칸이 늘어날 수 있습니다.'}
+          <p>
+            {fallback
+              ? '‘내일’을 제외하고 ‘나는’ 뒤의 8건을 다시 봅니다. 첫 추천은 사과를 62.5%입니다. 하지만 내일에 관한 정보는 반영되지 않습니다.'
+              : '문맥을 찾지 못할 때 한 토큰만 보는 모델로 돌아가는 방법을 백오프라고 합니다. 버튼으로 적용해 보세요.'}
           </p>
-        )}
-      </section>
-      <section className="j-surface">
-        <small>고객 화면　 /　 예외 처리</small>
-        {fallback ? (
-          <CompletionMemo file={historyFile} prefix="내일 나는" width={1} />
-        ) : (
-          <div className="j-paper">
-            <small>내 메모</small>
-            <div>내일 나는 │</div>
-            <small>추천 단어 없음</small>
-          </div>
-        )}
-        <button aria-pressed={fallback} onClick={() => toggle(!fallback)}>
-          {fallback ? 'Trigram만 사용하기' : '처음 보는 문맥에서 Bigram 사용하기'}
-        </button>
-        <p>
-          {fallback
-            ? '‘내일’을 제외하고 ‘나는’ 뒤의 8건을 다시 봅니다. 첫 추천은 사과를 62.5%입니다. 하지만 내일에 관한 정보는 반영되지 않습니다.'
-            : '문맥을 찾지 못할 때 한 토큰만 보는 모델로 돌아가는 방법을 백오프라고 합니다. 버튼으로 적용해 보세요.'}
-        </p>
-        {answer && fallback && (
-          <div className="j-output j-rise">
-            <strong>과제 완료</strong>
-            <br />
-            익숙한 조합에는 두 토큰을, 처음 보는 조합에는 한 토큰을 사용해 추천을 복구했습니다.
-          </div>
-        )}
-      </section>
-    </div>
+          {answer && fallback && (
+            <div className="j-output j-rise">
+              <strong>과제 완료</strong>
+              <br />
+              익숙한 조합에는 두 토큰을, 처음 보는 조합에는 한 토큰을 사용해 추천을 복구했습니다.
+            </div>
+          )}
+        </section>
+      </div>
+      <div className="j-ide">
+        <aside>
+          <small>▾　MY-AI</small>
+          <button aria-pressed="true" onClick={() => inspect(1)}>
+            backoff.py<span className="j-role">빈 문맥 재조회</span>
+          </button>
+        </aside>
+        <section className="j-editor">
+          <SourceFile
+            file={backupFile(fallback)}
+            selected={selected}
+            inspect={inspect}
+            highlighted={fallback ? [3, 4, 5, 6] : [2]}
+          />
+        </section>
+        <section className="j-preview">
+          <small>입력 고정　/　내일 나는</small>
+          <h2>{fallback ? '한 토큰으로 재조회' : '두 토큰만 조회'}</h2>
+          <p>
+            {fallback
+              ? '후보를 복구했지만 내일에 대한 기록은 여전히 0건입니다.'
+              : '두 토큰의 기록이 없으면 빈 목록에서 멈춥니다.'}
+          </p>
+          <button onClick={changeVersion}>{fallback ? '기존 코드로 복원' : '백오프 코드 적용하기'}</button>
+        </section>
+      </div>
+    </>
   )
 }
 
-export function Trigram({ stage, steps }: { stage: number; steps: StepState }) {
+export default function Trigram({ stage, steps, onBackup }: { stage: number; steps: StepState; onBackup: () => void }) {
   if (stage === 0) return <Mission />
   if (stage === 1) return <Editor steps={steps} />
   if (stage === 2) return <Compare />
-  return <Unseen />
+  return <Unseen onBackup={onBackup} />
 }

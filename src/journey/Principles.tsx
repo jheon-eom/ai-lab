@@ -253,6 +253,7 @@ export default function Principles({ phase, scene, extra, word }: Props) {
       : ['나는', '사과를', '먹는다']
   return (
     <GuideDrawer scene={scene} label="원리 참고서" title={guide.title}>
+      {(routes[scene] === 'trigram' || routes[scene] === 'unseen') && <p>두 토큰의 관측 횟수가 0이면 이 예시에서는 마지막 한 토큰으로 다시 찾습니다. 같은 자료에서 키만 바꾼 비교와 같은 모델에 다른 요청을 보낸 비교를 구분하세요.</p>}
       {scene >= 3 && scene <= 7 && <p>{[
   "오류 코드는 문제를 구분하는 표식입니다. 추천 결과는 점검 순서에 대한 제안이며 실제 원인이 확인됐다는 뜻은 아닙니다.",
   "어휘는 등록된 토큰 목록입니다. 이 예시의 ID는 목록의 위치입니다. 미등록 토큰은 모두 0번으로 바뀌므로 역변환해도 원래 표기를 구분할 수 없습니다.",

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { SupportStart, SupportEnd, SupportRecord, type Support } from './SupportPractice'
+import { TimingPractice, TimingRecord, type Timing } from './TimingPractice'
 import { DayOne } from './DayOne'
 import { ChatCode, FirstAttempt, Review, type Mission } from './Mission'
 import { Artwork } from './Artwork'
@@ -8,8 +9,8 @@ import { FirstPractice } from './FirstPractice'
 import './journey.css'
 
 import { Sampling } from './Sampling'
-import { Trigram } from './Trigram'
 import { chapterAt, roadmapUrl, routes, url } from './routes'
+const Trigram = lazy(() => import('./Trigram'))
 const Principles = lazy(() => import('./Principles'))
 const FieldNote = lazy(() => import('./FieldNote'))
 const Theory = lazy(() => import('./Theory'))
@@ -158,6 +159,19 @@ export function Journey({ scene }: { scene: number }) {
     window.location.assign(url(dayOne))
   }
   const sampleStart = routes.indexOf('sampling')
+  const [timing, setTiming] = useState<Timing>({})
+  const changeTiming = (patch: Timing) => setTiming((prev) => ({ ...prev, ...patch }))
+  const trigram = scene >= triStart && scene < sampleStart
+  const unseen = scene === routes.indexOf('unseen')
+  const timingStart = scene === triStart && timing.cause === undefined
+  const timingStage = unseen ? timing.stage : undefined
+  const screen = timingStart ? (timing.first ? 'cause' : 'first') : (timingStage ?? supportScreen)
+  function resetTiming() {
+    if (!window.confirm('Trigram의 시도와 분석 기록을 지울까요? Bigram 기록은 유지합니다.')) return
+    setTiming({})
+    rememberTri(0)
+    window.location.assign(url(triStart))
+  }
   const chapter = chapterAt(scene)
   const prologue = scene < dayOne
   const task = prologue
@@ -185,7 +199,7 @@ export function Journey({ scene }: { scene: number }) {
   useEffect(() => {
     document.title = [
       scene < 3 ? missionSteps[missionStep] + ' · 출근길 채팅' : titles[scene],
-      task && step > 0 && !supportStage ? goal : '',
+      task && step > 0 && !screen ? goal : '',
       'AI Lab',
     ]
       .filter(Boolean)
@@ -195,13 +209,14 @@ export function Journey({ scene }: { scene: number }) {
     return () => {
       document.title = 'AI Lab · AI 개발 실습실'
     }
-  }, [scene, goal, task, step, phase, missionStep, mission.first, supportScreen, supportStage])
+  }, [scene, goal, task, step, phase, missionStep, mission.first, screen, supportStage, timingStage])
   const next = (
     <a
       className="j-action"
       href={url((scene + 1) % routes.length)}
       onClick={() => {
         if (scene === routes.length - 1) {
+          setTiming({})
           setSupport({})
           setMission({})
           rememberTrace(0)
@@ -256,9 +271,11 @@ export function Journey({ scene }: { scene: number }) {
             onOpen={
               first && !mission.first
                 ? () => update({ consulted: true })
-                : bigram && !support.first
-                  ? () => changeSupport({ consulted: true })
-                  : undefined
+                : trigram && !timing.first
+                  ? () => changeTiming({ consulted: true })
+                  : bigram && !support.first
+                    ? () => changeSupport({ consulted: true })
+                    : undefined
             }
             key={scene + '-theory'}
             scene={scene}
@@ -278,11 +295,7 @@ export function Journey({ scene }: { scene: number }) {
                 ? missionStep + 1 + ' of 5 · ' + missionSteps[missionStep]
                 : step + 1 + ' of ' + (chapter.end - chapter.start)}
             </div>
-            <h1
-              ref={heading}
-              tabIndex={-1}
-              aria-describedby={task && step > 0 && !supportStage ? 'task-step' : undefined}
-            >
+            <h1 ref={heading} tabIndex={-1} aria-describedby={task && step > 0 && !screen ? 'task-step' : undefined}>
               {prologue ? '출근길 질문에 답하는 채팅 만들기' : goal}
             </h1>
           </div>
@@ -291,7 +304,7 @@ export function Journey({ scene }: { scene: number }) {
               {task.phases.map((phase, i) => (
                 <li key={phase} aria-current={step === i ? 'step' : undefined}>
                   <span aria-hidden="true">{i + 1}</span>
-                  {bigram && step === i && supportScreen
+                  {step === i && screen
                     ? {
                         first: '첫 시도',
                         cause: '원인 예상',
@@ -299,14 +312,14 @@ export function Journey({ scene }: { scene: number }) {
                         analysis: '전후 분석',
                         transfer: '새 업무',
                         finish: '응용 판정',
-                      }[supportScreen]
+                      }[screen]
                     : phase}
                 </li>
               ))}
             </ol>
           )}
         </div>
-        {task && step > 0 && !supportStage && (
+        {task && step > 0 && !screen && (
           <div className="j-task-step" id="task-step">
             <h2>{titles[scene]}</h2>
             <p>{task.purpose[step]}</p>
@@ -375,14 +388,29 @@ export function Journey({ scene }: { scene: number }) {
             setExtra={setExtra}
           />
         )}
-        {scene >= triStart && scene < sampleStart && (
-          <Trigram
-            stage={scene - triStart}
-            steps={{
-              resume: back ? triFrame : null,
-              remember: rememberTri,
-            }}
-          />
+        {(timingStart || timingStage) && <TimingPractice key={screen} state={timing} update={changeTiming} />}
+        {trigram && !timingStart && !timingStage && !timing.first && (
+          <p>
+            <a href={url(triStart)}>첫 기록이 없습니다. 배포 시점 문의부터 시작하기 →</a>
+          </p>
+        )}
+        {scene === triStart && !timingStart && (
+          <p>
+            개발자　/　배포 전후처럼 시간에 따라 달라지는 단서를 메모장에 적용합니다. 같은 끝말 앞에 있는 단어를 함께
+            읽어 보세요.
+          </p>
+        )}
+        {trigram && !timingStart && !timingStage && (
+          <Suspense fallback={<p role="status">두 토큰 추천 실습을 불러오는 중입니다.</p>}>
+            <Trigram
+              onBackup={() => changeTiming({ triedBackup: true })}
+              stage={scene - triStart}
+              steps={{
+                resume: back ? triFrame : null,
+                remember: rememberTri,
+              }}
+            />
+          </Suspense>
         )}
         {scene >= matrixStart && (
           <Suspense fallback={<p role="status">행렬 실습을 불러오는 중입니다.</p>}>
@@ -406,38 +434,51 @@ export function Journey({ scene }: { scene: number }) {
           (support.first && (scene === triStart || scene === routes.indexOf('evaluation-release')))) && (
           <SupportRecord state={support} reset={resetSupport} />
         )}
-        {!first && (!supportStage || supportStage === 'finish') && (!phase || phase === 'finish') && (
-          <nav aria-label="실습 이동">
-            {phase === 'finish' ? (
-              <a href={url(0)}>← 첫 시도 확인하기</a>
-            ) : scene === dayOne ? (
-              <a href={url(0)}>← 프롤로그 다시 보기</a>
-            ) : (
-              <a href={url(scene - 1)}>← {task ? '이전 단계' : '이전 화면'}</a>
-            )}
-            {supportStart ? null : scene === contextScene && !supportStage && support.first ? (
-              <button
-                className="mission-next"
-                disabled={!support.context}
-                onClick={() => changeSupport({ stage: 'retry' })}
-              >
-                {support.context ? '접속 문의에 재도전' : '두 입력의 확률을 먼저 예상하세요'}
-              </button>
-            ) : scene === 1 && (!choice || !mission.applied) ? (
-              <span className="j-wait">코드를 적용하고 다음 말을 골라 주세요 ↑</span>
-            ) : scene === 2 && !phase && mission.first ? (
-              <button
-                className="mission-next"
-                disabled={traceFrame !== 3}
-                onClick={() => update({ phase: 'retry', word: branch ?? choice ?? '우산' })}
-              >
-                {traceFrame === 3 ? '같은 질문에 재도전' : '마침표까지 토큰을 이어 보세요'}
-              </button>
-            ) : (
-              next
-            )}
-          </nav>
-        )}
+        {((trigram && !timingStart && (!timingStage || timingStage === 'finish')) ||
+          scene === routes.indexOf('evaluation-release')) && <TimingRecord state={timing} reset={resetTiming} />}
+        {!first &&
+          (!timingStage || timingStage === 'finish') &&
+          (!supportStage || supportStage === 'finish') &&
+          (!phase || phase === 'finish') && (
+            <nav aria-label="실습 이동">
+              {phase === 'finish' ? (
+                <a href={url(0)}>← 첫 시도 확인하기</a>
+              ) : scene === dayOne ? (
+                <a href={url(0)}>← 프롤로그 다시 보기</a>
+              ) : (
+                <a href={url(scene - 1)}>← {task ? '이전 단계' : '이전 화면'}</a>
+              )}
+              {supportStart || timingStart ? null : unseen && !timingStage && timing.first ? (
+                <button
+                  className="mission-next"
+                  disabled={!timing.triedBackup}
+                  onClick={() => changeTiming({ stage: 'retry' })}
+                >
+                  {timing.triedBackup ? '배포 시점 문의에 재도전' : '백오프 코드를 먼저 적용하세요'}
+                </button>
+              ) : scene === contextScene && !supportStage && support.first ? (
+                <button
+                  className="mission-next"
+                  disabled={!support.context}
+                  onClick={() => changeSupport({ stage: 'retry' })}
+                >
+                  {support.context ? '접속 문의에 재도전' : '두 입력의 확률을 먼저 예상하세요'}
+                </button>
+              ) : scene === 1 && (!choice || !mission.applied) ? (
+                <span className="j-wait">코드를 적용하고 다음 말을 골라 주세요 ↑</span>
+              ) : scene === 2 && !phase && mission.first ? (
+                <button
+                  className="mission-next"
+                  disabled={traceFrame !== 3}
+                  onClick={() => update({ phase: 'retry', word: branch ?? choice ?? '우산' })}
+                >
+                  {traceFrame === 3 ? '같은 질문에 재도전' : '마침표까지 토큰을 이어 보세요'}
+                </button>
+              ) : (
+                next
+              )}
+            </nav>
+          )}
       </main>
     </div>
   )

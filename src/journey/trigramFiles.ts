@@ -92,3 +92,53 @@ export const trigramFile: LessonFile = {
     },
   ],
 }
+
+export function backupFile(enabled: boolean): LessonFile {
+  return {
+    name: 'backoff.py',
+    role: '빈 문맥 재조회',
+    description:
+      'trigram.py가 history.txt에서 만든 counts를 읽습니다. 현재 입력에 맞는 후보별 횟수를 메모장에 보냅니다.',
+    lines: [
+      {
+        text: 'key = ("내일", "나는")',
+        meaning: '입력 끝 두 토큰을 순서대로 묶습니다.',
+        example: '내일 나는 → ("내일", "나는")',
+      },
+      {
+        text: 'words = counts.get(key, Counter())',
+        meaning: '이 조합이 없으면 빈 집계표로 시작합니다.',
+        example: '내일 나는 → 관측 0건',
+      },
+      ...(enabled
+        ? [
+            {
+              text: 'if not words:',
+              meaning: '기존 집계가 비어 있을 때만 한 토큰으로 줄입니다.',
+              example: '내일 나는 → 비어 있음 → 재조회',
+            },
+            {
+              text: '    for (_, last), row in counts.items():',
+              meaning: '각 문맥에서 첫 토큰을 무시하고 마지막 토큰과 후보 횟수를 꺼냅니다.',
+              example: '어제 나는 → 나는 · 사과를 4회',
+            },
+            {
+              text: '        if last == key[-1]:',
+              meaning: '현재 입력의 마지막 토큰과 같은 표만 모읍니다.',
+              example: '어제 나는, 오늘 나는 → 둘 다 나는',
+            },
+            {
+              text: '            words.update(row)',
+              meaning: 'Counter에 후보별 횟수를 더합니다. 시간은 구분할 수 없게 됩니다.',
+              example: '사과를 4 + 1 = 5회 · 바나나를 3회',
+            },
+          ]
+        : []),
+      {
+        text: 'print(words.most_common(1))',
+        meaning: '가장 자주 나온 후보 하나와 횟수를 표시합니다. 근거가 없으면 빈 목록을 돌려줍니다.',
+        example: enabled ? '사과를 5회 · 전체 8회 중 62.5%' : '[] · 추천 없음',
+      },
+    ],
+  }
+}

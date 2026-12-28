@@ -295,6 +295,7 @@ export default function FieldNote({ scene, phase }: { scene: number; phase?: Mis
   return (
     <GuideDrawer scene={scene} label="실무 활용" title={note.title}>
       <div className="field-body">
+      {(routes[scene] === 'trigram' || routes[scene] === 'unseen') && <p>재고 문의도 입고 전과 후의 안내가 다릅니다. 입고 상태를 모를 때 인기 상품의 평소 재고만으로 배송을 약속하면 안 됩니다. 창고 기록을 확인하거나 담당자에게 넘기세요.</p>}
       {scene >= 3 && scene <= 7 && <p>{[
   "지원 요청을 분류할 때는 로그에서 계정 정보를 제외하고 담당자가 확인할 항목을 남기세요. 자동 추천만으로 조치를 실행하지 않습니다.",
   "제품명과 약어가 같은 미등록 ID로 바뀌면 구분이 사라집니다. 승인된 명칭으로 변환하고 원문도 대조하세요.",
