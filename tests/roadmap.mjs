@@ -121,6 +121,14 @@ try {
     await map.locator('.rm-feature').click()
     await map.waitFor({state:'detached'})
     await p.getByText('4 / 4 통과').waitFor()
+    await p.goto(base + '/#lab/embedding-table')
+    await p.getByRole('button',{name:'변환기 v2'}).click()
+    await trigger.click()
+    await checkChapter(5)
+    assert.equal(await map.locator('.rm-feature').getAttribute('href'),'#lab/embedding-table')
+    await map.locator('.rm-feature').click()
+    await map.waitFor({state:'detached'})
+    await p.getByText('오늘 → ID 3', {exact:false}).waitFor()
     await p.goto(base + '/#lab/roadmap/01')
     await checkChapter(1)
     assert.equal(await map.locator('.rm-feature').count(), 0)
@@ -139,7 +147,7 @@ try {
     await checkChapter(1)
     assert.deepEqual(
       links,
-      ['start', 'day-one', 'trigram', 'sampling', 'evaluation', 'neuron', 'matrix', 'mlp'].map((r) => '#lab/' + r),
+      ['start', 'day-one', 'trigram', 'sampling', 'evaluation', 'neuron', 'matrix', 'mlp', 'embedding'].map((r) => '#lab/' + r),
     )
     if (width === 1360) {
       await map.locator('.rm-part').last().click()

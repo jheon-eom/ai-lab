@@ -31,6 +31,10 @@ export const routes = [
   'mlp-hidden',
   'mlp-code',
   'mlp-check',
+  'embedding',
+  'embedding-table',
+  'embedding-code',
+  'embedding-check',
 ] as const
 export const url = (i: number) => '#lab/' + routes[i]
 export function getScene(hash: string) {
@@ -47,6 +51,7 @@ export const lessons = [
   { route: 'neuron', chapter: 4, label: '05　뉴런', title: '뉴런 하나로 추천 조정하기' },
   { route: 'matrix', chapter: 4, label: '06　벡터와 행렬', title: '벡터와 행렬로 세 후보 계산하기' },
   { route: 'mlp', chapter: 5, label: '07　활성화 함수와 MLP', title: '활성화 함수와 MLP로 추천하기' },
+  { route: 'embedding', chapter: 5, label: '08　임베딩', title: '토큰 임베딩으로 다음 단어 추천하기' },
 ] as const
 
 export function chapterAt(scene: number) {

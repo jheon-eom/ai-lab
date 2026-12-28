@@ -9,6 +9,7 @@ import { FirstPractice } from './FirstPractice'
 import './journey.css'
 
 import { initial as neuronDefaults } from './neuronData'
+import type { VersionState } from './VersionPractice'
 import type { DispatchState } from './DispatchPractice'
 import type { Batch } from './BatchPractice'
 import type { Triage } from './Triage'
@@ -20,6 +21,7 @@ const Trigram = lazy(() => import('./Trigram'))
 const Principles = lazy(() => import('./Principles'))
 const FieldNote = lazy(() => import('./FieldNote'))
 const Theory = lazy(() => import('./Theory'))
+const Embedding = lazy(() => import('./Embedding'))
 const Mlp = lazy(() => import('./Mlp'))
 const Matrix = lazy(() => import('./Matrix'))
 const Neuron = lazy(() => import('./Neuron'))
@@ -58,8 +60,21 @@ const titles = [
   '은닉층에서 두 방향의 차이 계산하기',
   '활성화 함수 한 줄 비교하기',
   '세 모델로 네 가지 입력 검사하기',
+  '토큰 임베딩으로 다음 단어 추천하기',
+  '토큰 두 개로 입력 벡터 만들기',
+  '벡터를 연결해 두 후보 채점하기',
+  '잘못 읽은 단어와 미등록 단어 구분하기',
 ]
 const tasks = {
+  embedding: {
+    phases: ['단어와 ID', '임베딩 표', '코드 추적', '버전 검사'],
+    purpose: [
+      '',
+      '두 토큰의 번호로 임베딩 표에서 각각 한 행을 찾습니다. 두 벡터를 붙여 추천기의 입력을 만듭니다.',
+      '같은 모델에서 변환기만 바꿔 읽은 행과 후보 점수, 추천 단어가 어떻게 달라지는지 확인합니다.',
+      '버전을 맞추면 고칠 수 있는 오류와 원문 확인이 필요한 오류를 나눠 지원팀의 배정 기준을 정합니다.',
+    ],
+  },
   mlp: {
     phases: ['선형 한계', '은닉층', '코드 비교', '추천 검사'],
     purpose: [
@@ -159,6 +174,20 @@ export function Journey({ scene }: { scene: number }) {
   const [neuronFrame, rememberNeuron] = useState(0)
   const [matrixFrame, rememberMatrix] = useState(0)
   const [mlpFrame, rememberMlp] = useState(0)
+  const [embeddingFrame, rememberEmbedding] = useState(0)
+  const embeddingStart = routes.indexOf('embedding')
+  const [version, setVersion] = useState<VersionState>({})
+  const changeVersion = (patch: VersionState) => setVersion((old) => ({ ...old, ...patch }))
+  const embeddingIntro = scene === embeddingStart && version.cause === undefined
+  const embeddingEnd = scene === routes.indexOf('embedding-check')
+  const embeddingStage = embeddingEnd ? version.stage : undefined
+  const embeddingScreen = embeddingIntro ? (version.first ? 'cause' : 'first') : embeddingStage
+  function resetVersion() {
+    if (!window.confirm('임베딩 실습의 선택과 기록을 초기화할까요? MLP 기록은 유지합니다.')) return
+    setVersion({})
+    rememberEmbedding(0)
+    window.location.assign(url(embeddingStart))
+  }
   const mlpStart = routes.indexOf('mlp')
   const [dispatch, setDispatch] = useState<DispatchState>({})
   const changeDispatch = (patch: DispatchState) => setDispatch((old) => ({ ...old, ...patch }))
@@ -248,7 +277,8 @@ export function Journey({ scene }: { scene: number }) {
       assessmentScreen ??
       neuronScreen ??
       matrixScreen ??
-      mlpScreen)
+      mlpScreen ??
+      embeddingScreen)
   function resetAssessment() {
     if (!window.confirm('모델 평가 기록을 지우고 다시 시작할까요? 샘플링 기록은 유지합니다.')) return
     setAssessment({})
@@ -283,7 +313,9 @@ export function Journey({ scene }: { scene: number }) {
               ? tasks.neuron
               : scene < mlpStart
                 ? tasks.matrix
-                : tasks.mlp
+                : scene < embeddingStart
+                  ? tasks.mlp
+                  : tasks.embedding
   const step = scene - chapter.start
   const goal = titles[chapter.start]
   const nextLabel = task
@@ -313,6 +345,8 @@ export function Journey({ scene }: { scene: number }) {
       href={url((scene + 1) % routes.length)}
       onClick={() => {
         if (scene === routes.length - 1) {
+          setVersion({})
+          rememberEmbedding(0)
           setDispatch({})
           rememberMlp(0)
           setBatch({})
@@ -376,21 +410,23 @@ export function Journey({ scene }: { scene: number }) {
             onOpen={
               first && !mission.first
                 ? () => update({ consulted: true })
-                : scene >= mlpStart && !dispatch.first
-                  ? () => changeDispatch({ consulted: true })
-                  : scene >= matrixStart && scene < mlpStart && !batch.first
-                    ? () => changeBatch({ consulted: true })
-                    : scene >= neuronStart && scene < matrixStart && !triage.first
-                      ? () => changeTriage({ consulted: true })
-                      : evaluating && !assessment.first
-                        ? () => changeAssessment({ consulted: true })
-                        : sampling && !release.first && !release.pending
-                          ? () => changeRelease({ consulted: true })
-                          : trigram && !timing.first
-                            ? () => changeTiming({ consulted: true })
-                            : bigram && !support.first
-                              ? () => changeSupport({ consulted: true })
-                              : undefined
+                : scene >= embeddingStart && !version.first
+                  ? () => changeVersion({ consulted: true })
+                  : scene >= mlpStart && scene < embeddingStart && !dispatch.first
+                    ? () => changeDispatch({ consulted: true })
+                    : scene >= matrixStart && scene < mlpStart && !batch.first
+                      ? () => changeBatch({ consulted: true })
+                      : scene >= neuronStart && scene < matrixStart && !triage.first
+                        ? () => changeTriage({ consulted: true })
+                        : evaluating && !assessment.first
+                          ? () => changeAssessment({ consulted: true })
+                          : sampling && !release.first && !release.pending
+                            ? () => changeRelease({ consulted: true })
+                            : trigram && !timing.first
+                              ? () => changeTiming({ consulted: true })
+                              : bigram && !support.first
+                                ? () => changeSupport({ consulted: true })
+                                : undefined
             }
             key={scene + '-theory'}
             scene={scene}
@@ -537,7 +573,21 @@ export function Journey({ scene }: { scene: number }) {
             />
           </Suspense>
         )}
-        {scene >= mlpStart && (
+        {scene >= embeddingStart && (
+          <Suspense fallback={<p role="status">임베딩 실습을 불러오는 중입니다.</p>}>
+            <Embedding
+              state={version}
+              update={changeVersion}
+              reset={resetVersion}
+              previous={dispatch}
+              resetPrevious={resetDispatch}
+              screen={embeddingScreen}
+              stage={step}
+              steps={{ resume: back ? embeddingFrame : null, remember: rememberEmbedding }}
+            />
+          </Suspense>
+        )}
+        {scene >= mlpStart && scene < embeddingStart && (
           <Suspense fallback={<p role="status">MLP 실습을 불러오는 중입니다.</p>}>
             <Mlp
               night={batch.night}
@@ -611,6 +661,7 @@ export function Journey({ scene }: { scene: number }) {
           <TimingRecord state={timing} reset={resetTiming} />
         )}
         {!first &&
+          (!embeddingStage || embeddingStage === 'finish') &&
           (!mlpStage || mlpStage === 'finish') &&
           (!matrixStage || matrixStage === 'finish') &&
           (!neuronStage || neuronStage === 'finish') &&
@@ -633,7 +684,12 @@ export function Journey({ scene }: { scene: number }) {
               assessmentStart ||
               neuronStartScreen ||
               matrixIntro ||
-              mlpIntro ? null : mlpEnd && !mlpStage && dispatch.cause !== undefined ? (
+              mlpIntro ||
+              embeddingIntro ? null : embeddingEnd && !embeddingStage && version.cause !== undefined ? (
+                <button className="mission-next" onClick={() => changeVersion({ stage: 'retry' })}>
+                  변환기 선택에 재도전
+                </button>
+              ) : mlpEnd && !mlpStage && dispatch.cause !== undefined ? (
                 <button className="mission-next" onClick={() => changeDispatch({ stage: 'retry' })}>
                   문의 배정에 재도전
                 </button>

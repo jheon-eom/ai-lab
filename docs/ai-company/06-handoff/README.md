@@ -1,14 +1,22 @@
 # 새 세션 인수인계
 
-기록일 2026-12-29 · **프롤로그·Bigram·Trigram·샘플링·모델 평가·뉴런·벡터와 행렬 리뷰 완료, D27·D28 교육 원칙 확정, 개발 로드맵 리뷰 완료, 공통 실습 시안 리뷰 완료 · 프롤로그 본편 개편 리뷰 완료 · Bigram 개편 리뷰 완료 · Trigram 개편 리뷰 완료 · 샘플링 개편 리뷰 완료 · 모델 평가 개편 리뷰 완료 · 뉴런 개편 리뷰 완료 · 벡터와 행렬 개편 리뷰 완료 · 02.03 활성화 함수와 MLP 리뷰 완료 · 임베딩 승인**
+기록일 2026-12-29 · **프롤로그·Bigram·Trigram·샘플링·모델 평가·뉴런·벡터와 행렬 리뷰 완료, D27·D28 교육 원칙 확정, 개발 로드맵 리뷰 완료, 공통 실습 시안 리뷰 완료 · 프롤로그 본편 개편 리뷰 완료 · Bigram 개편 리뷰 완료 · Trigram 개편 리뷰 완료 · 샘플링 개편 리뷰 완료 · 모델 평가 개편 리뷰 완료 · 뉴런 개편 리뷰 완료 · 벡터와 행렬 개편 리뷰 완료 · 02.03 활성화 함수와 MLP 리뷰 완료 · 임베딩 리뷰 완료 · Softmax 승인**
 
 ## 새 세션에서 바로 이어갈 지점
 
-- 벡터와 행렬 개편 리뷰 완료 후 b6288ed를 원격 main에서 확인했다. 02.03 활성화 함수와 MLP 리뷰 완료. 사용자가 임베딩 실습을 요청했다. 현재 작업은 main에서 계속한다. 시작할 때 `git status -sb`와 `git log -1 --oneline`으로 이후 변경도 확인한다.
+- 활성화 함수와 MLP 리뷰 완료 후 95fa4c0을 원격 main에서 확인했다. 임베딩 리뷰 완료 후 사용자가 Softmax 실습을 요청했다. 현재 작업은 main에서 계속한다. 시작할 때 `git status -sb`와 `git log -1 --oneline`으로 이후 변경도 확인한다.
 - **공통 실습 시안 리뷰 완료 · 프롤로그 본편 적용 승인**　2026-12-28 다음 작업 요청에 따라 [설계안](../04-design/practice.md)과 [클릭 시안](http://127.0.0.1:5183/docs/ai-company/04-design/practice.html)을 작성했다. docs/ai-company/04-design/practice.html은 앱과 별도다. node tests/practice-design.mjs로 375·760·1360px에서 전체 흐름과 760px 접근성 검사를 통과했다. npm run lint 통과.
 - 2026-12-28 사용자가 시안 리뷰 완료와 프롤로그 본편 적용을 요청했다. 이후 여섯 실습 개편을 마치고 신규 실습을 재개했다.
-- **확정과 구현 구분**　D27·D28은 확정됐다. 로드맵에서 90개 활동을 미리 볼 수 있지만, 첫 시도와 재도전을 기록·비교하는 흐름은 프롤로그와 Bigram, Trigram, 샘플링, 모델 평가, 뉴런, 벡터와 행렬, 활성화 함수와 MLP에 구현했다. [진행 기준](../03-curriculum/playbook.md)과 [기술별 실습표](../03-curriculum/implementation-practice.md)를 참고한다.
+- **확정과 구현 구분**　D27·D28은 확정됐다. 로드맵에서 90개 활동을 미리 볼 수 있지만, 첫 시도와 재도전을 기록·비교하는 흐름은 프롤로그와 Bigram, Trigram, 샘플링, 모델 평가, 뉴런, 벡터와 행렬, 활성화 함수와 MLP, 임베딩에 구현했다. [진행 기준](../03-curriculum/playbook.md)과 [기술별 실습표](../03-curriculum/implementation-practice.md)를 참고한다.
 - [앱](http://127.0.0.1:5183/)과 [로드맵](http://127.0.0.1:5183/#lab/roadmap/04)은 로컬 주소다. 서버 상태를 확인하고 필요하면 저장소 루트에서 `npm run dev -- --host 127.0.0.1 --port 5183 --strictPort`로 시작한다.
+
+## 임베딩 · 2026-12-29
+
+[08 시작](http://127.0.0.1:5183/#lab/embedding) · [5장 로드맵](http://127.0.0.1:5183/#lab/roadmap/05) · 2026-12-29 사용자 리뷰 완료. Softmax 착수 승인.
+
+src/journey/routes.ts, Journey.tsx, roadmapData.ts에 5장의 두 번째 과제를 등록했다. VersionPractice.tsx에서 MLP 기록을 다시 열고 변환기 교체와 사람 검토를 선택한다. Embedding.tsx, embeddingData.ts, embedding.css에서 토큰 두 개와 표의 행을 대조하고 embedding.py 18행을 설명한다. 다섯 문의의 처리 방식과 모델 표 변경을 나눠 보고 상품 기록 이관에 적용한다. 세 학습 메뉴와 커리큘럼을 함께 갱신했다. 새로고침하면 기록이 사라진다.
+
+검증 완료 · npm run build, npm run lint, 빌드 미리보기의 tests/journey.mjs(1360·375·760px별 실행, 760px axe 포함), npm run test:roadmap(1360·375·320·760px), tests/embedding.mjs 통과. 개발 서버에서 tests/mlp.mjs와 tests/embedding.mjs 통과. 메모·변환기 10조합의 Python 문법과 행 조회, 처리 방식·모델 표 8조합의 판정을 확인했다.
 
 ## 활성화 함수와 MLP · 2026-12-29
 

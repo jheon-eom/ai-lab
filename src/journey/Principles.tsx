@@ -8,6 +8,30 @@ type Topic = (typeof routes)[number]
 type Guide = { title: string; intro: string; example: string; takeaway: string }
 
 const guides: Record<Topic, Guide> = {
+  embedding: {
+    title: '어휘와 행 번호의 대응',
+    intro: '어휘는 토큰과 정수 ID의 대응표입니다. 이 실습은 0부터 번호를 매기며 미등록 토큰에는 0을 줍니다.',
+    example: 'v1(오늘) = 2, v2(오늘) = 3\nv2에서 ID 2 → 어제',
+    takeaway: '변환기와 표의 크기가 같아도 번호의 뜻이 다를 수 있습니다. 같은 단어가 같은 행을 가리켜야 합니다.',
+  },
+  'embedding-table': {
+    title: '임베딩 행렬과 벡터 차원',
+    intro: '어휘 항목이 V개, 토큰당 숫자가 D개라면 임베딩 행렬 E의 크기는 V × D입니다. ID i는 E의 i번 행을 선택합니다.',
+    example: 'E.shape = (4, 2)\nE[3] = [1, 0.5]\nE[[3, 1]] → 2행 2열',
+    takeaway: '앞뒤 순서대로 펼치면 길이 4가 됩니다. 두 행을 더하면 길이는 2가 되고 순서를 구분할 수 없습니다.',
+  },
+  'embedding-code': {
+    title: '행 선택과 행렬 곱의 차이',
+    intro: 'E[ids]는 번호에 대응하는 행을 복사합니다. W @ x는 각 가중치 행과 입력의 내적을 계산합니다.',
+    example: 'x = [a, b, c, d]\n바나나 = max(0, a + b − c + d − 1)\n사과 = max(0, −a + b + c + d − 1)',
+    takeaway: '이 예제에서는 미등록 번호가 있거나 최고점이 같으면 보류합니다. 이는 메모장에 정한 출력 규칙입니다.',
+  },
+  'embedding-check': {
+    title: 'ID 이관과 정보 손실',
+    intro: '등록 항목을 이관하려면 원본 어휘로 토큰을 찾고 대상 어휘에서 다시 번호를 구합니다.',
+    example: '새 ID = 새 어휘[원본 단어[이전 ID]]\n내일 → 0, 모레 → 0',
+    takeaway: '0번에서 원래 단어로 돌아가는 역함수는 없습니다. 원문이나 별도 보관 기록이 필요합니다.',
+  },
   mlp: {
     title: '배타적 논리합과 선형 분리',
     intro: 'XOR은 두 값이 다를 때만 참입니다. 점수 s가 양수일 때만 귤을 선택합니다.',
