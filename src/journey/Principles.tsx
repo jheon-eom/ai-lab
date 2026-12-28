@@ -8,6 +8,30 @@ type Topic = (typeof routes)[number]
 type Guide = { title: string; intro: string; example: string; takeaway: string }
 
 const guides: Record<Topic, Guide> = {
+  softmax: {
+    title: '로짓과 지수 정규화',
+    intro: 'exp(z)는 자연상수 e의 z제곱입니다. 지수 함수가 증가하므로 가장 큰 로짓과 가장 큰 확률의 후보는 같습니다.',
+    example: 'pᵢ = exp(zᵢ) / Σⱼ exp(zⱼ)\nΣᵢ pᵢ = 1\npᵢ / pⱼ = exp(zᵢ − zⱼ)',
+    takeaway: '점수가 같으면 확률도 같습니다. 후보를 추가하면 기존 점수가 그대로여도 분모가 커집니다.',
+  },
+  'softmax-code': {
+    title: '최댓값을 뺀 Softmax',
+    intro: '모든 후보에 같은 상수를 더해도 점수 차이는 같습니다. 가장 큰 점수를 빼면 모든 지수 입력이 0 이하가 됩니다.',
+    example: 'm = max(z)\npᵢ = exp(zᵢ − m) / Σⱼ exp(zⱼ − m)\nexp(0) = 1',
+    takeaway: '극단적인 차이에서는 작은 확률이 0으로 반올림될 수 있습니다. 실무에서는 로그 확률을 직접 계산하는 log_softmax를 사용합니다.',
+  },
+  'softmax-sample': {
+    title: '누적 확률과 구간 경계',
+    intro: '각 단어의 확률을 차례로 더한 값이 그 단어의 오른쪽 경계입니다. 구간 전체 길이는 1입니다.',
+    example: 'Cᵢ = p₁ + … + pᵢ\nCᵢ₋₁ ≤ u < Cᵢ 이면 i 선택',
+    takeaway: '균등한 연속 추첨값이라면 구간 길이가 선택 확률입니다. 실습 슬라이더는 0.01 간격이라 아주 좁은 구간을 건너뛸 수 있습니다.',
+  },
+  'softmax-loss': {
+    title: '정답 손실과 퍼플렉서티',
+    intro: '이 실습은 한 메모에서 한 위치만 채점합니다. 밑이 2인 로그로 계산하므로 단위는 비트입니다.',
+    example: '손실 = −log₂ p(정답)\n평균 손실 = 네 손실의 합 ÷ 4\nPPL = 2의 평균 손실 제곱',
+    takeaway: 'PPL은 같은 어휘와 채점 위치에서 비교합니다. 평균 손실이 작아도 개별 고위험 오류가 사라지지는 않습니다.',
+  },
   embedding: {
     title: '어휘와 행 번호의 대응',
     intro: '어휘는 토큰과 정수 ID의 대응표입니다. 이 실습은 0부터 번호를 매기며 미등록 토큰에는 0을 줍니다.',

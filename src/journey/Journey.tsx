@@ -9,6 +9,7 @@ import { FirstPractice } from './FirstPractice'
 import './journey.css'
 
 import { initial as neuronDefaults } from './neuronData'
+import type { Confidence } from './ConfidencePractice'
 import type { VersionState } from './VersionPractice'
 import type { DispatchState } from './DispatchPractice'
 import type { Batch } from './BatchPractice'
@@ -21,6 +22,7 @@ const Trigram = lazy(() => import('./Trigram'))
 const Principles = lazy(() => import('./Principles'))
 const FieldNote = lazy(() => import('./FieldNote'))
 const Theory = lazy(() => import('./Theory'))
+const Softmax = lazy(() => import('./Softmax'))
 const Embedding = lazy(() => import('./Embedding'))
 const Mlp = lazy(() => import('./Mlp'))
 const Matrix = lazy(() => import('./Matrix'))
@@ -64,8 +66,21 @@ const titles = [
   '토큰 두 개로 입력 벡터 만들기',
   '벡터를 연결해 두 후보 채점하기',
   '잘못 읽은 단어와 미등록 단어 구분하기',
+  'Softmax로 다음 단어 확률 계산하기',
+  '점수에서 확률과 손실까지 추적하기',
+  '확률 구간에서 다음 단어 뽑기',
+  '고객이 쓴 단어의 확률로 추천 평가하기',
 ]
 const tasks = {
+  softmax: {
+    phases: ['점수와 확률', '코드 추적', '샘플링', '정답 손실'],
+    purpose: [
+      '',
+      '가장 큰 점수를 빼고 지수의 합으로 나눕니다. 같은 확률로 검증 메모의 정답까지 채점합니다.',
+      '메모장이 1위만 보여 줄 때와 여섯 토큰의 확률을 따라 하나를 뽑을 때를 비교합니다.',
+      '검증 메모 네 건에 같은 분포를 적용합니다. 높은 확률로 틀린 추천이 평균 손실에 미치는 영향을 확인합니다.',
+    ],
+  },
   embedding: {
     phases: ['단어와 ID', '임베딩 표', '코드 추적', '버전 검사'],
     purpose: [
@@ -175,6 +190,20 @@ export function Journey({ scene }: { scene: number }) {
   const [matrixFrame, rememberMatrix] = useState(0)
   const [mlpFrame, rememberMlp] = useState(0)
   const [embeddingFrame, rememberEmbedding] = useState(0)
+  const [softmaxFrame, rememberSoftmax] = useState(0)
+  const softmaxStart = routes.indexOf('softmax')
+  const [confidence, setConfidence] = useState<Confidence>({})
+  const changeConfidence = (patch: Confidence) => setConfidence((old) => ({ ...old, ...patch }))
+  const softmaxIntro = scene === softmaxStart && confidence.cause === undefined
+  const softmaxEnd = scene === routes.indexOf('softmax-loss')
+  const softmaxStage = softmaxEnd ? confidence.stage : undefined
+  const softmaxScreen = softmaxIntro ? (confidence.first ? 'cause' : 'first') : softmaxStage
+  function resetConfidence() {
+    if (!window.confirm('Softmax 실습 기록을 초기화할까요? 앞선 실습 기록은 유지합니다.')) return
+    setConfidence({})
+    rememberSoftmax(0)
+    window.location.assign(url(softmaxStart))
+  }
   const embeddingStart = routes.indexOf('embedding')
   const [version, setVersion] = useState<VersionState>({})
   const changeVersion = (patch: VersionState) => setVersion((old) => ({ ...old, ...patch }))
@@ -278,7 +307,8 @@ export function Journey({ scene }: { scene: number }) {
       neuronScreen ??
       matrixScreen ??
       mlpScreen ??
-      embeddingScreen)
+      embeddingScreen ??
+      softmaxScreen)
   function resetAssessment() {
     if (!window.confirm('모델 평가 기록을 지우고 다시 시작할까요? 샘플링 기록은 유지합니다.')) return
     setAssessment({})
@@ -315,7 +345,9 @@ export function Journey({ scene }: { scene: number }) {
                 ? tasks.matrix
                 : scene < embeddingStart
                   ? tasks.mlp
-                  : tasks.embedding
+                  : scene < softmaxStart
+                    ? tasks.embedding
+                    : tasks.softmax
   const step = scene - chapter.start
   const goal = titles[chapter.start]
   const nextLabel = task
@@ -345,6 +377,8 @@ export function Journey({ scene }: { scene: number }) {
       href={url((scene + 1) % routes.length)}
       onClick={() => {
         if (scene === routes.length - 1) {
+          setConfidence({})
+          rememberSoftmax(0)
           setVersion({})
           rememberEmbedding(0)
           setDispatch({})
@@ -410,23 +444,25 @@ export function Journey({ scene }: { scene: number }) {
             onOpen={
               first && !mission.first
                 ? () => update({ consulted: true })
-                : scene >= embeddingStart && !version.first
-                  ? () => changeVersion({ consulted: true })
-                  : scene >= mlpStart && scene < embeddingStart && !dispatch.first
-                    ? () => changeDispatch({ consulted: true })
-                    : scene >= matrixStart && scene < mlpStart && !batch.first
-                      ? () => changeBatch({ consulted: true })
-                      : scene >= neuronStart && scene < matrixStart && !triage.first
-                        ? () => changeTriage({ consulted: true })
-                        : evaluating && !assessment.first
-                          ? () => changeAssessment({ consulted: true })
-                          : sampling && !release.first && !release.pending
-                            ? () => changeRelease({ consulted: true })
-                            : trigram && !timing.first
-                              ? () => changeTiming({ consulted: true })
-                              : bigram && !support.first
-                                ? () => changeSupport({ consulted: true })
-                                : undefined
+                : scene >= softmaxStart && !confidence.first
+                  ? () => changeConfidence({ consulted: true })
+                  : scene >= embeddingStart && scene < softmaxStart && !version.first
+                    ? () => changeVersion({ consulted: true })
+                    : scene >= mlpStart && scene < embeddingStart && !dispatch.first
+                      ? () => changeDispatch({ consulted: true })
+                      : scene >= matrixStart && scene < mlpStart && !batch.first
+                        ? () => changeBatch({ consulted: true })
+                        : scene >= neuronStart && scene < matrixStart && !triage.first
+                          ? () => changeTriage({ consulted: true })
+                          : evaluating && !assessment.first
+                            ? () => changeAssessment({ consulted: true })
+                            : sampling && !release.first && !release.pending
+                              ? () => changeRelease({ consulted: true })
+                              : trigram && !timing.first
+                                ? () => changeTiming({ consulted: true })
+                                : bigram && !support.first
+                                  ? () => changeSupport({ consulted: true })
+                                  : undefined
             }
             key={scene + '-theory'}
             scene={scene}
@@ -573,7 +609,23 @@ export function Journey({ scene }: { scene: number }) {
             />
           </Suspense>
         )}
-        {scene >= embeddingStart && (
+        {scene >= softmaxStart && (
+          <Suspense fallback={<p role="status">Softmax 실습을 불러오는 중입니다.</p>}>
+            <Softmax
+              state={confidence}
+              update={changeConfidence}
+              reset={resetConfidence}
+              version={version}
+              resetVersion={resetVersion}
+              dispatch={dispatch}
+              resetDispatch={resetDispatch}
+              screen={softmaxScreen}
+              stage={step}
+              steps={{ resume: back ? softmaxFrame : null, remember: rememberSoftmax }}
+            />
+          </Suspense>
+        )}
+        {scene >= embeddingStart && scene < softmaxStart && (
           <Suspense fallback={<p role="status">임베딩 실습을 불러오는 중입니다.</p>}>
             <Embedding
               state={version}
@@ -661,6 +713,7 @@ export function Journey({ scene }: { scene: number }) {
           <TimingRecord state={timing} reset={resetTiming} />
         )}
         {!first &&
+          (!softmaxStage || softmaxStage === 'finish') &&
           (!embeddingStage || embeddingStage === 'finish') &&
           (!mlpStage || mlpStage === 'finish') &&
           (!matrixStage || matrixStage === 'finish') &&
@@ -685,7 +738,12 @@ export function Journey({ scene }: { scene: number }) {
               neuronStartScreen ||
               matrixIntro ||
               mlpIntro ||
-              embeddingIntro ? null : embeddingEnd && !embeddingStage && version.cause !== undefined ? (
+              embeddingIntro ||
+              softmaxIntro ? null : softmaxEnd && !softmaxStage && confidence.cause !== undefined ? (
+                <button className="mission-next" onClick={() => changeConfidence({ stage: 'retry' })}>
+                  자동 전송에 재도전
+                </button>
+              ) : embeddingEnd && !embeddingStage && version.cause !== undefined ? (
                 <button className="mission-next" onClick={() => changeVersion({ stage: 'retry' })}>
                   변환기 선택에 재도전
                 </button>
