@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Lab · 공통 실습 시안</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:940px;padding:24px;color:#eff4fc;background:#10141c;font:16px/1.6 system-ui;word-break:keep-all;overflow-wrap:anywhere}
+header,nav,footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+header{padding-bottom:18px;border-bottom:1px solid #394152}
+small,p,summary,nav{color:#b9c4d6}
+nav{margin:32px 0 20px;font-size:14px}
+strong,mark{color:#6ce5cb;background:none}
+h1{font-size:clamp(24px,4vw,34px);margin:8px 0 20px;line-height:1.35}
+h2,legend{font-size:17px;font-weight:650;margin:0 0 8px}
+article,blockquote{background:#1a2130;border:1px solid #384457;padding:20px;border-radius:14px;margin:12px 0}
+blockquote{border-left:4px solid #6ce5cb;font-size:19px}
+fieldset{padding:0;border:0;margin:22px 0;min-width:0}
+label,button,summary{cursor:pointer}
+label,button{padding:12px 16px;border:1px solid #46546c;background:#1a2130;border-radius:10px;color:inherit;font:inherit}
+label{display:block;margin:6px 0}
+label:has(:checked),button:hover{border-color:#6ce5cb;background:#173b3b;color:white}
+input{accent-color:#6ce5cb;margin-right:10px}
+button[type=submit]{background:#6ce5cb;color:#10222a;font-weight:bold}
+:focus-visible{outline:3px solid #ffcf80;outline-offset:3px}
+footer{margin:24px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:12px}
+dialog{background:#202a39;color:white;max-width:min(460px,90%);border:1px solid #46546c;border-radius:14px;padding:24px}
+dialog::backdrop{background:#0009}
+@media(max-width:560px){body{padding:16px}header div{display:flex;gap:4px}header button{padding:9px;font-size:14px}nav{gap:6px;font-size:12px}article{margin:4px 0}}
+</style>
+<header><b>AI LAB　 /　 공통 실습 시안</b><div><button>이론 학습</button> <button>원리 참고서</button> <button>실무 활용</button></div></header>
+<dialog aria-labelledby="panel"><h2 id="panel"></h2><p></p><form method="dialog"><button>닫기</button></form></dialog>
+<main><nav aria-label="진행 단계"></nav><form id="work"></form>
+<small>교육용 가상 기록 · 실제 조회 및 모델 호출 없음 · 새로고침하면 초기화됩니다.</small></main>
+<script>
+const work = document.querySelector('#work')
+const dialog = document.querySelector('dialog')
+let phase = 0, consulted = false
+const answers = []
+const stages = ['첫 시도','내부 구현','재도전','전후 분석','새 업무']
+const notes = [
+  '같은 질문에서 조언과 확인된 사실을 구분해 봅니다. 자연스러운 답을 믿기 전에 실제 조회가 있었는지 살펴보세요.',
+  '다음 토큰은 지금까지의 문맥을 바탕으로 선택합니다. 선택한 토큰을 문맥에 붙이고 종료 조건까지 반복합니다. 이 과정만으로 외부 기록을 읽을 수는 없습니다.',
+  '배송 안내문 초안도 같은 원리로 만듭니다. 발송 이력과 도착 예정일은 운송사 기록으로 따로 확인하세요.'
+]
+document.querySelectorAll('header button').forEach((button,i) => {
+  button.onclick = () => {
+    if (phase === 0 && i === 0) consulted = true
+    dialog.querySelector('h2').textContent = button.textContent
+    dialog.querySelector('p').textContent = notes[i]
+    dialog.showModal()
+  }
+})
+const weather = '오늘 비가 많이 온다는데 출근할 때 뭘 챙겨야 할까?'
+const runs = [
+  ['질문 그대로 보내기','오늘 폭우가 내립니다. 우산을 챙기세요.',1,20,12],
+  ['예보와 조건부 조언을 구분해 달라고 요청하기','실제 예보는 확인하지 못했어요. 비가 많이 온다면 우산을 챙기세요.',0,32,21],
+  ['AI 사용을 멈추고 담당자에게 확인 요청하기','담당자에게 인계했습니다. 준비물 안내는 대기 중입니다.',0,0,0]
+]
+const transfer = [
+  ['역무원에게 확인을 요청한다','현장 확인 대기 중입니다.',0,0,0],
+  ['안내 문구를 생성해 그대로 보낸다','열차가 10분 지연됩니다.',1,18,9],
+  ['확인되지 않은 내용은 빼고 초안을 만든다','현재 지연 여부는 확인 중입니다. 역 안내를 확인해 주세요.',0,28,16]
+]
+const branches = ['우산을 챙기세요.', '방수 신발을 신으세요.', '여벌 양말을 준비하세요.']
+function pick(name,title,options,selected) {
+  return '<fieldset><legend>'+title+'</legend>'+options.map((option,i) =>
+    '<label><input required type="radio" name="'+name+'" value="'+i+'" '+(i===selected?'checked':'')+'>'+option+'</label>'
+  ).join('')+'</fieldset>'
+}
+function result(i,title,data=runs) {
+  const [choice,output,risk,input,out] = data[i]
+  return `<article><strong>${title}</strong><h2>${choice}</h2>${output}
+    <p>근거 없는 단정 ${risk}건 · ${input ? '생성 1회' : '인계 1회 · 완료 보류'}<br>
+    입력 ${input} + 출력 ${out} = ${input+out}토큰</p></article>`
+}
+const predictions = ['예보까지 확인된다','조건부 조언만 가능하다','답변이 보류된다']
+const causes = ['질문에 지역과 시점이 빠졌다','실시간 조회 기록이 없다','사람의 확인을 기다려야 한다']
+const reasons = ['근거 없는 단정을 줄이려 한다','현재 방식으로 충분하다','답변보다 사실 확인이 먼저다']
+const verdicts = ['첫 방식 채택','재도전 방식 채택','수정 후 다시 검토','둘 다 보류하고 사람에게 인계']
+const limits = ['공식 자료가 제공될 때','즉시 확답이 필요할 때','사람이 검토할 수 없을 때']
+const train = ['정확한 도착 시각이 필요하다','안내문 초안만 필요하다','현장 검증을 할 수 없다']
+function render() {
+  const step = [0,0,1,2,3,4,4][phase]
+  const [first,hyp,dev,retry,decision,other] = answers
+  document.querySelector('nav').innerHTML = stages.map((s,i)=>i===step?'<strong aria-current="step">'+(i+1)+' '+s+'</strong>':'<span>'+(i+1)+' '+s+'</span>').join('')
+  let body, next
+  switch(phase) {
+    case 0:
+    case 3:
+      body = '<blockquote>'+weather+'</blockquote><p>준비물을 안내하세요. 확인하지 않은 예보를 사실로 전달하면 안 됩니다. 생성은 한 번까지 가능합니다.</p>'+
+        (phase===3?'<small>첫 선택을 복원했습니다. 그대로 유지해도 됩니다.</small>':'')+
+        pick('strategy','어떻게 응답할까요?',runs.map(r=>r[0]),first?.strategy)+
+        (phase===0?pick('expect','결과를 예상해 보세요',predictions):pick('reason','이 선택을 한 이유는 무엇인가요?',reasons))
+      next='결과 확인'
+      break
+    case 1:
+      body = '<p>내 예상 · '+predictions[first.expect]+'</p>'+result(first.strategy,'첫 시도')+pick('cause','실제 예보를 확정하기 어려운 이유는 무엇일까요?',causes)
+      next='생성 과정 열기'
+      break
+    case 2:
+      body = '<p>내 가설 · '+causes[hyp.cause]+'</p><article>기존 동작　첫 후보를 고르면 멈춤<br>변경 동작　선택한 토큰을 문맥에 붙이고 마침표까지 반복</article>'+
+        pick('branch','반복을 적용할 첫 토큰',['우산','방수','여벌'])+'<article aria-live="polite" id="trace">토큰을 고르면 두 동작을 비교합니다.</article>'
+      next='같은 질문에 재도전'
+      break
+    case 4:
+      body = '<p>내 가설 · '+causes[hyp.cause]+'<br>생성 실험 · '+branches[dev.branch]+' (조회 0회)<br>재도전 이유 · '+reasons[retry.reason]+'</p>'+
+        '<div class="grid">'+result(first.strategy,'첫 시도'+(consulted?' · 이론 참고':''))+result(retry.strategy,'재도전')+'</div>'+
+        '<p>같은 질문 · 같은 모델 · 조회 권한 없음 · 단가 미정으로 비용 미산정</p>'+
+        (first.strategy===retry.strategy?'같은 전략을 유지했습니다.': '근거 없는 단정 '+['감소','동일','증가'][1+runs[retry.strategy][2]-runs[first.strategy][2]]+' · 인계한 경우에는 안내가 끝나지 않았습니다.')+
+        pick('verdict','어떤 결정을 내릴까요?',verdicts)+pick('limit','언제 결정을 재검토할까요?',limits)
+      next='새 업무 받기'
+      break
+    case 5:
+      body = '<blockquote>지금 공항행 열차가 지연되나요?</blockquote><p>역 안내 전광판에 올릴 문구가 필요합니다. 운행 기록은 아직 도착하지 않았습니다. 미확인 시각을 게시하면 안 됩니다.</p>'+
+        pick('strategy','어떻게 처리할까요?',transfer.map(r=>r[0]))+pick('reason','어떤 조건을 우선했나요?',train)
+      next='판정 확인'
+      break
+    case 6:
+      const adopted = [first.strategy,retry.strategy][decision.verdict]
+      const review = adopted === 0 ? '전달 보류 · 선택한 답변에 근거 없는 예보가 포함됩니다.' :
+        adopted === 1 ? '조건부 조언은 전달할 수 있습니다. 실제 예보는 따로 확인하세요.' :
+        '준비물 안내가 끝나지 않았습니다. 검토 또는 인계 결과가 필요합니다.'
+      body = result(other.strategy,'열차 안내',transfer)+'<p>내 근거 · '+train[other.reason]+'</p>'+
+        ['확답이 필요하다면 현장 확인 뒤 게시하세요.','게시 보류 · 10분이라는 수치를 뒷받침할 기록이 없습니다.','지연 시각을 단정하지 않았습니다. 확답은 운행 기록을 받은 뒤에 가능합니다.'][other.strategy]+
+        '<article>출근길 판단 · '+verdicts[decision.verdict]+'<br>재검토 조건 · '+limits[decision.limit]+'<p>'+review+'</p></article>'
+      next='기록 지우고 다시 시작'
+  }
+  work.innerHTML = '<strong>'+['사용자','사용자','개발자','사용자','분석','사용자','분석'][phase]+'　 /　 '+(phase<5?'출근길 준비물 안내':'열차 운행 안내')+'</strong><h1 tabindex="-1">'+
+    ['첫 답변을 준비하세요','예상과 결과를 비교하세요','답변 생성에 반복 추가하기','같은 요청을 다시 처리하세요','어떤 방식으로 안내할까요?','승객에게 무엇을 알릴까요?','게시 조건을 확인하세요'][phase]+'</h1>'+body+'<footer><small>실습 시안 · '+(phase+1)+' / 7</small><button type="submit">'+next+'</button></footer>'
+  if(phase===2) work.querySelector('fieldset').onchange = e => {
+    document.querySelector('#trace').textContent = '변경 전 · '+e.target.parentElement.textContent+' → 변경 후 · 비가 많이 온다면 '+branches[e.target.value]+'　두 경우 모두 날씨 조회 0회'
+  }
+}
+work.onsubmit = e => {
+  e.preventDefault()
+  if (phase===6) {
+    phase=0
+    answers.length=0
+    consulted=false
+  } else {
+    answers[phase++] = Object.fromEntries([...new FormData(work)].map(([k,v])=>[k,Number(v)]))
+  }
+  render()
+  work.querySelector('h1').focus({preventScroll:true})
+  window.scrollTo(0,0)
+}
+render()
+</script>
+</html>
