@@ -9,6 +9,7 @@ import { FirstPractice } from './FirstPractice'
 import './journey.css'
 
 import { initial as neuronDefaults } from './neuronData'
+import type { DispatchState } from './DispatchPractice'
 import type { Batch } from './BatchPractice'
 import type { Triage } from './Triage'
 import type { AssessmentState } from './Assessment'
@@ -19,6 +20,7 @@ const Trigram = lazy(() => import('./Trigram'))
 const Principles = lazy(() => import('./Principles'))
 const FieldNote = lazy(() => import('./FieldNote'))
 const Theory = lazy(() => import('./Theory'))
+const Mlp = lazy(() => import('./Mlp'))
 const Matrix = lazy(() => import('./Matrix'))
 const Neuron = lazy(() => import('./Neuron'))
 const Evaluation = lazy(() => import('./Evaluation'))
@@ -52,8 +54,21 @@ const titles = [
   '세 뉴런의 가중치를 행렬로 묶기',
   '한 줄로 세 점수 계산하기',
   '요청 수에 맞는 계산 장치 고르기',
+  'MLP로 두 단서가 다를 때만 귤 추천하기',
+  '은닉층에서 두 방향의 차이 계산하기',
+  '활성화 함수 한 줄 비교하기',
+  '세 모델로 네 가지 입력 검사하기',
 ]
 const tasks = {
+  mlp: {
+    phases: ['선형 한계', '은닉층', '코드 비교', '추천 검사'],
+    purpose: [
+      '',
+      '서로 다른 두 단서를 구분하기 위해 두 방향의 차이를 계산하고 음수를 0으로 바꿔 봅니다.',
+      '같은 입력과 가중치를 두고 mlp.py의 5행만 바꿔 추천이 달라지는 이유를 확인합니다.',
+      '네 조합에서 어떤 모델이 목표를 만족하는지 검사하고 같은 조건이 필요한 문의 배정에 적용합니다.',
+    ],
+  },
   matrix: {
     phases: ['입력 벡터', '가중치 행렬', '코드 구현', '병렬 처리'],
     purpose: [
@@ -143,6 +158,20 @@ export function Journey({ scene }: { scene: number }) {
   const [evalFrame, rememberEval] = useState(0)
   const [neuronFrame, rememberNeuron] = useState(0)
   const [matrixFrame, rememberMatrix] = useState(0)
+  const [mlpFrame, rememberMlp] = useState(0)
+  const mlpStart = routes.indexOf('mlp')
+  const [dispatch, setDispatch] = useState<DispatchState>({})
+  const changeDispatch = (patch: DispatchState) => setDispatch((old) => ({ ...old, ...patch }))
+  const mlpIntro = scene === mlpStart && dispatch.cause === undefined
+  const mlpEnd = scene === routes.indexOf('mlp-check')
+  const mlpStage = mlpEnd ? dispatch.stage : undefined
+  const mlpScreen = mlpIntro ? (dispatch.first ? 'cause' : 'first') : mlpStage
+  function resetDispatch() {
+    if (!window.confirm('MLP 실습의 설정과 문의 배정 기록을 초기화할까요?')) return
+    setDispatch({})
+    rememberMlp(0)
+    window.location.assign(url(mlpStart))
+  }
   const matrixStart = routes.indexOf('matrix')
   const neuronStart = routes.indexOf('neuron')
   const evalStart = routes.indexOf('evaluation')
@@ -213,7 +242,13 @@ export function Journey({ scene }: { scene: number }) {
     ? timing.first
       ? 'cause'
       : 'first'
-    : (timingStage ?? supportScreen ?? releaseScreen ?? assessmentScreen ?? neuronScreen ?? matrixScreen)
+    : (timingStage ??
+      supportScreen ??
+      releaseScreen ??
+      assessmentScreen ??
+      neuronScreen ??
+      matrixScreen ??
+      mlpScreen)
   function resetAssessment() {
     if (!window.confirm('모델 평가 기록을 지우고 다시 시작할까요? 샘플링 기록은 유지합니다.')) return
     setAssessment({})
@@ -246,7 +281,9 @@ export function Journey({ scene }: { scene: number }) {
             ? tasks.evaluation
             : scene < matrixStart
               ? tasks.neuron
-              : tasks.matrix
+              : scene < mlpStart
+                ? tasks.matrix
+                : tasks.mlp
   const step = scene - chapter.start
   const goal = titles[chapter.start]
   const nextLabel = task
@@ -276,6 +313,8 @@ export function Journey({ scene }: { scene: number }) {
       href={url((scene + 1) % routes.length)}
       onClick={() => {
         if (scene === routes.length - 1) {
+          setDispatch({})
+          rememberMlp(0)
           setBatch({})
           rememberMatrix(0)
           setTriage({})
@@ -337,19 +376,21 @@ export function Journey({ scene }: { scene: number }) {
             onOpen={
               first && !mission.first
                 ? () => update({ consulted: true })
-                : scene >= matrixStart && !batch.first
-                  ? () => changeBatch({ consulted: true })
-                  : scene >= neuronStart && scene < matrixStart && !triage.first
-                    ? () => changeTriage({ consulted: true })
-                    : evaluating && !assessment.first
-                      ? () => changeAssessment({ consulted: true })
-                      : sampling && !release.first && !release.pending
-                        ? () => changeRelease({ consulted: true })
-                        : trigram && !timing.first
-                          ? () => changeTiming({ consulted: true })
-                          : bigram && !support.first
-                            ? () => changeSupport({ consulted: true })
-                            : undefined
+                : scene >= mlpStart && !dispatch.first
+                  ? () => changeDispatch({ consulted: true })
+                  : scene >= matrixStart && scene < mlpStart && !batch.first
+                    ? () => changeBatch({ consulted: true })
+                    : scene >= neuronStart && scene < matrixStart && !triage.first
+                      ? () => changeTriage({ consulted: true })
+                      : evaluating && !assessment.first
+                        ? () => changeAssessment({ consulted: true })
+                        : sampling && !release.first && !release.pending
+                          ? () => changeRelease({ consulted: true })
+                          : trigram && !timing.first
+                            ? () => changeTiming({ consulted: true })
+                            : bigram && !support.first
+                              ? () => changeSupport({ consulted: true })
+                              : undefined
             }
             key={scene + '-theory'}
             scene={scene}
@@ -496,7 +537,20 @@ export function Journey({ scene }: { scene: number }) {
             />
           </Suspense>
         )}
-        {scene >= matrixStart && (
+        {scene >= mlpStart && (
+          <Suspense fallback={<p role="status">MLP 실습을 불러오는 중입니다.</p>}>
+            <Mlp
+              night={batch.night}
+              state={dispatch}
+              update={changeDispatch}
+              reset={resetDispatch}
+              screen={mlpScreen}
+              stage={step}
+              steps={{ resume: back ? mlpFrame : null, remember: rememberMlp }}
+            />
+          </Suspense>
+        )}
+        {scene >= matrixStart && scene < mlpStart && (
           <Suspense fallback={<p role="status">행렬 실습을 불러오는 중입니다.</p>}>
             <Matrix
               state={batch}
@@ -557,6 +611,7 @@ export function Journey({ scene }: { scene: number }) {
           <TimingRecord state={timing} reset={resetTiming} />
         )}
         {!first &&
+          (!mlpStage || mlpStage === 'finish') &&
           (!matrixStage || matrixStage === 'finish') &&
           (!neuronStage || neuronStage === 'finish') &&
           (!assessmentStage || assessmentStage === 'finish') &&
@@ -577,7 +632,12 @@ export function Journey({ scene }: { scene: number }) {
               releaseStart ||
               assessmentStart ||
               neuronStartScreen ||
-              matrixIntro ? null : matrixEnd && !matrixStage && batch.cause !== undefined ? (
+              matrixIntro ||
+              mlpIntro ? null : mlpEnd && !mlpStage && dispatch.cause !== undefined ? (
+                <button className="mission-next" onClick={() => changeDispatch({ stage: 'retry' })}>
+                  문의 배정에 재도전
+                </button>
+              ) : matrixEnd && !matrixStage && batch.cause !== undefined ? (
                 <button className="mission-next" onClick={() => changeBatch({ stage: 'retry' })}>
                   실시간 추천에 재도전
                 </button>

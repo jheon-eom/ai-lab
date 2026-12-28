@@ -69,6 +69,19 @@ function run(plan: number, count = 32) {
   const outcome = first > 10 ? 2 : total > 45 ? 1 : 0
   return { size, first, total, groups, outcome, tokens: count * (2 + 1) }
 }
+export function NightRecord({ plan }: { plan: number }) {
+  const result = run(plan, 64)
+  return (
+    <div className="j-output">
+      지난 야간 문의 64건 · {result
+        ? `${result.size}건씩 처리해 ${result.total}칸 소요 · ${result.total <= 30 ? '납기 충족' : '납기 초과'}`
+        : '담당자 인계 · 처리 시간 미측정'}
+      <br />
+      이번에는 시간을 재기 전에 네 가지 유형이 올바른 팀에 도착하는지 확인합니다.
+    </div>
+  )
+}
+
 function Result({ attempt, title }: { attempt: Attempt; title: string }) {
   const result = run(attempt.plan)
   return (

@@ -8,6 +8,30 @@ type Topic = (typeof routes)[number]
 type Guide = { title: string; intro: string; example: string; takeaway: string }
 
 const guides: Record<Topic, Guide> = {
+  mlp: {
+    title: '배타적 논리합과 선형 분리',
+    intro: 'XOR은 두 값이 다를 때만 참입니다. 점수 s가 양수일 때만 귤을 선택합니다.',
+    example: 's(a,b) = wa + vb + c\ns(1,0) + s(0,1) = w + v + 2c\ns(0,0) + s(1,1) = w + v + 2c',
+    takeaway: '첫 합은 양수이고 둘째 합은 0 이하여야 하지만 두 합은 같습니다. 가중치 범위를 넓혀도 해결되지 않습니다.',
+  },
+  'mlp-hidden': {
+    title: 'ReLU와 두 방향의 차이',
+    intro: 'ReLU는 각 원소에 따로 적용합니다. 두 방향의 차이 중 음수인 쪽이 0이 됩니다.',
+    example: 'ReLU(t) = max(0, t)\nh = [ReLU(a − b), ReLU(b − a)]\nh₁ + h₂ = |a − b|',
+    takeaway: '이진 입력에서 합은 같으면 0, 다르면 1입니다. 활성화가 없으면 이 두 차이의 합은 항상 0입니다.',
+  },
+  'mlp-code': {
+    title: '선형층을 합성하면 어떻게 될까요?',
+    intro: '가중치와 편향을 적용하는 두 층은 사이에 비선형 연산이 없으면 한 층으로 합칠 수 있습니다.',
+    example: 'W₂(W₁x + b₁) + b₂\n= (W₂W₁)x + (W₂b₁ + b₂)\n활성화 적용 시 h = ReLU(W₁x + b₁)',
+    takeaway: '여기서 W₁은 2행 2열, W₂는 1행 2열입니다. h.sum()은 두 은닉값에 각각 1을 곱해 더한 결과입니다.',
+  },
+  'mlp-check': {
+    title: '점수와 자동 배정의 판정 기준',
+    intro: '두 층에 ReLU를 넣은 모델의 점수는 두 표시의 차이에 따라 정해집니다. 확률로 해석하지 않습니다.',
+    example: 's = |a − b| − 0.5\n양수 → 전담팀, 0 이하 → 종합팀\n목표 = 오배정 0건이면서 검토 1건 이하',
+    takeaway: '사람 검토 건은 자동 배정에서 제외합니다. 모두 검토로 넘기면 오배정 수는 0이지만 검토 한도를 넘습니다.',
+  },
   matrix: {
     title: '벡터의 길이와 각 자리의 의미',
     intro: '벡터는 숫자를 순서대로 묶은 값입니다. 여기서 길이는 원소 개수를 뜻합니다. 입력과 출력은 길이가 달라도 됩니다.',

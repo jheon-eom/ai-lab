@@ -27,6 +27,10 @@ export const routes = [
   'matrix-rows',
   'matrix-code',
   'matrix-parallel',
+  'mlp',
+  'mlp-hidden',
+  'mlp-code',
+  'mlp-check',
 ] as const
 export const url = (i: number) => '#lab/' + routes[i]
 export function getScene(hash: string) {
@@ -42,6 +46,7 @@ export const lessons = [
   { route: 'evaluation', chapter: 3, label: '04　모델 평가', title: '자동 완성 평가하기' },
   { route: 'neuron', chapter: 4, label: '05　뉴런', title: '뉴런 하나로 추천 조정하기' },
   { route: 'matrix', chapter: 4, label: '06　벡터와 행렬', title: '벡터와 행렬로 세 후보 계산하기' },
+  { route: 'mlp', chapter: 5, label: '07　활성화 함수와 MLP', title: '활성화 함수와 MLP로 추천하기' },
 ] as const
 
 export function chapterAt(scene: number) {

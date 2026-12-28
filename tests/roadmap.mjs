@@ -113,6 +113,14 @@ try {
     await map.locator('.rm-feature').click()
     await map.waitFor({ state: 'detached' })
     assert(p.url().endsWith('#lab/matrix-code'))
+    await p.goto(base + '/#lab/mlp-hidden')
+    await p.getByRole('button',{name:'ReLU 적용'}).click()
+    await trigger.click()
+    await checkChapter(5)
+    assert.equal(await map.locator('.rm-feature').getAttribute('href'),'#lab/mlp-hidden')
+    await map.locator('.rm-feature').click()
+    await map.waitFor({state:'detached'})
+    await p.getByText('4 / 4 통과').waitFor()
     await p.goto(base + '/#lab/roadmap/01')
     await checkChapter(1)
     assert.equal(await map.locator('.rm-feature').count(), 0)
@@ -131,7 +139,7 @@ try {
     await checkChapter(1)
     assert.deepEqual(
       links,
-      ['start', 'day-one', 'trigram', 'sampling', 'evaluation', 'neuron', 'matrix'].map((r) => '#lab/' + r),
+      ['start', 'day-one', 'trigram', 'sampling', 'evaluation', 'neuron', 'matrix', 'mlp'].map((r) => '#lab/' + r),
     )
     if (width === 1360) {
       await map.locator('.rm-part').last().click()
