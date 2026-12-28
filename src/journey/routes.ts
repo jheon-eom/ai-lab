@@ -23,6 +23,10 @@ export const routes = [
   'neuron-code',
   'neuron-weights',
   'neuron-check',
+  'matrix',
+  'matrix-rows',
+  'matrix-code',
+  'matrix-parallel',
 ] as const
 export const url = (i: number) => '#lab/' + routes[i]
 export function getScene() {
@@ -40,5 +44,7 @@ export function chapterAt(scene: number) {
   if (scene < fourth) return { label: '03　샘플링', start: third, end: fourth }
   const fifth = routes.indexOf('neuron')
   if (scene < fifth) return { label: '04　모델 평가', start: fourth, end: fifth }
-  return { label: '05　뉴런', start: fifth, end: routes.length }
+  const sixth = routes.indexOf('matrix')
+  if (scene < sixth) return { label: '05　뉴런', start: fifth, end: sixth }
+  return { label: '06　벡터와 행렬', start: sixth, end: routes.length }
 }

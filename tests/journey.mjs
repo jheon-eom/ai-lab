@@ -33,6 +33,7 @@ try {
           {
             '01': '메모장 자동 완성 구현하기',
             '02': '시간에 따라 달라지는 자동 완성',
+            '06': '메모장 추천 후보 세 개를 한 번에 계산하기',
             '05': '뉴런 하나로 메모장 추천 조정하기',
             '04': '메모장 자동 완성 평가하기',
             '03': '메모장에 문장 초안 생성 기능 추가하기',
@@ -81,6 +82,7 @@ try {
         trace: ['1,200', '3,600'],
         context: ['220', '800'],
         unseen: ['9,100', '5,600'],
+        'matrix-parallel': ['960', '960'],
         'neuron-check': ['2,200', '880'],
         'evaluation-release': ['1,100', '1,900'],
         'sampling-budget': ['900', '2,700'],
@@ -450,9 +452,63 @@ try {
     await see('4 / 4 통과')
     await see('과제 완료 · 네 조건')
     await next()
-    assert.equal(theoryTitles.size, 24)
-    assert.equal(guideTitles.size, 24)
-    assert.equal(notes.size, 24)
+    const matrixMemo = page.locator('.mx-memo b')
+    assert.equal(await matrixMemo.innerText(), '귤을')
+    await click('오늘 · 직전 바나나')
+    assert.equal(await matrixMemo.innerText(), '바나나를')
+    await click('어제 · 직전 사과')
+    assert.equal(await matrixMemo.innerText(), '사과를')
+    await click('오늘 · 직전 사과')
+    await next()
+    const weights = page.getByRole('group', { name: '귤의 직전 사과 가중치' })
+    const tune = (n) => weights.getByRole('button', { name: String(n), exact: true }).click()
+    await click('바나나를')
+    await see('2 × 1 + (-1 × 1) + (-1) = 0')
+    await tune(0)
+    assert.equal(await matrixMemo.innerText(), '사과를 · 바나나를 · 귤을')
+    for (const [name, expected] of [
+      ['어제 · 직전 바나나', '[1, -1, -1]'],
+      ['오늘 · 직전 바나나', '[-1, 1, 0]'],
+      ['어제 · 직전 사과', '[2, -2, 1]'],
+      ['오늘 · 직전 사과', '[0, 0, 2]'],
+    ]) {
+      await click(name)
+      await tune(2)
+      assert.deepEqual(await page.locator('.mx-math ~ .j-row strong').allTextContents(), [expected, expected])
+    }
+    await tune(0)
+    await next()
+    for (let i = 1; i <= 14; i++) {
+      await line(i).press('Enter')
+      assert((await note.locator('code').innerText()).length > 0)
+    }
+    await line(10).click()
+    assert.match(await note.innerText(), /→ \[0, 0, 0\]/)
+    await click('오늘 · 직전 바나나')
+    assert.match(await note.innerText(), /→ \[-1, 1, 0\]/)
+    await click('줄 설명 닫기')
+    await click('다음 코드')
+    await click('다음 코드')
+    assert.equal(await terminal.innerText(), 'scores = [-1, 1, 0]')
+    await click('다음 코드')
+    assert.equal(await matrixMemo.innerText(), '바나나를')
+    await click('오늘 · 직전 사과')
+    assert.equal(await matrixMemo.innerText(), '사과를 · 바나나를 · 귤을')
+    await next()
+    await see('총 3칸')
+    await see('총 9칸')
+    await click('GPU 선택')
+    await see('GPU의 준비 시간이 더 깁니다')
+    await click('CPU 선택')
+    await click('메모 32건')
+    await see('총 49칸')
+    await see('총 14칸')
+    await click('GPU 선택')
+    await see('과제 완료 · 한 건은 CPU')
+    await next()
+    assert.equal(theoryTitles.size, 28)
+    assert.equal(guideTitles.size, 28)
+    assert.equal(notes.size, 28)
     await page.goto(base + '/#home')
     await page.locator('.home-hero-title').waitFor()
     await page.goto(base + '/#attention')

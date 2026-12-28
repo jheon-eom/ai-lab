@@ -7,6 +7,30 @@ type Topic = (typeof routes)[number]
 type Guide = { title: string; intro: string; example: string; takeaway: string }
 
 const guides: Record<Topic, Guide> = {
+  matrix: {
+    title: '벡터의 길이와 각 자리의 의미',
+    intro: '벡터는 숫자를 순서대로 묶은 값입니다. 여기서 길이는 원소 개수를 뜻합니다. 입력과 출력은 길이가 달라도 됩니다.',
+    example: '입력 [오늘 여부, 직전 사과 여부]\n출력 [사과 점수, 바나나 점수, 귤 점수]',
+    takeaway: '처음 두 점수를 이전 뉴런의 −z와 z로 두면 두 후보끼리의 순위가 유지됩니다. 새 후보가 더 높은 점수를 얻으면 1위가 바뀝니다.',
+  },
+  'matrix-rows': {
+    title: '가중치 행렬 W와 편향 벡터 b',
+    intro: '행렬은 수를 행과 열로 배치한 표입니다. W의 i번째 행과 x의 같은 위치끼리 곱해 합한 값이 내적입니다.',
+    example: '점수ᵢ = Wᵢ₁ × x₁ + Wᵢ₂ × x₂ + bᵢ\nW는 3행 2열, b는 원소 3개',
+    takeaway: '입력 순서가 바뀌면 W의 열도 같은 순서로 바꿔야 합니다. 각 후보의 편향은 내적이 끝난 뒤 한 번 더합니다.',
+  },
+  'matrix-code': {
+    title: 'NumPy의 @ 연산과 배열 모양',
+    intro: '행렬은 숫자를 행과 열로 묶고 벡터는 순서대로 나열합니다. NumPy에서 2차원 W와 1차원 x의 @ 연산은 행별 내적을 반환합니다.',
+    example: 'W.shape = (3, 2)\nx.shape = (2,)\n(W @ x + b).shape = (3,)',
+    takeaway: '원소별 곱셈인 W * x는 이 예시에서 3행 2열을 유지합니다. 각 행의 합을 구하는 과정이 더 필요합니다.',
+  },
+  'matrix-parallel': {
+    title: 'CPU와 GPU의 처리 시간 비교',
+    intro: 'CPU는 다양한 명령을 처리하는 중앙 처리 장치입니다. GPU는 그래픽 처리 장치로, 많은 데이터에 비슷한 연산을 병렬로 적용하는 데도 쓰입니다.',
+    example: '가상 시간 = 준비 + 올림(점수 개수 ÷ 동시 처리량)\n한 건의 CPU 시간 = 1 + 올림(3 ÷ 2) = 3칸',
+    takeaway: '동시 처리량은 실제 코어 수가 아닙니다. 이 예시에서는 모든 계산의 길이가 같고 준비 비용은 묶음당 한 번이라고 가정합니다.',
+  },
   neuron: {
     title: '뉴런에 넣을 단서를 숫자로 바꾸기',
     intro: '특징은 모델에 전달하는 관찰값입니다. 두 가지 상태를 0과 1로 부호화하면 각각의 입력을 켜거나 끌 수 있습니다.',

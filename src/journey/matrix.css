@@ -1,0 +1,130 @@
+.mx-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: 16px;
+}
+.mx-pair strong {
+  color: var(--mint);
+  font: 600 19px var(--type);
+}
+.mx-pair h2 {
+  margin: 0;
+}
+.mx-input {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 18px 0;
+}
+.mx-input div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: center;
+  background: #10151e;
+  padding: 15px 8px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+.mx-input strong {
+  display: block;
+  font-size: 32px;
+  margin-top: 12px;
+}
+.mx-score {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--edge);
+  padding: 10px 0;
+}
+.mx-score code {
+  font: 14px var(--type);
+}
+.mx-score + .j-row {
+  margin-top: 18px;
+}
+.mx-memo.j-paper {
+  min-height: 0;
+  margin: 16px 0 0;
+}
+.mx-pair .mx-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 0.85fr 1.2fr 1fr;
+  gap: 4px;
+  text-align: center;
+  align-items: center;
+  margin: 7px 0;
+  padding: 10px 4px;
+  font-variant-numeric: tabular-nums;
+}
+.mx-grid span:last-child {
+  border-left: 1px solid #68768c;
+}
+.mx-label {
+  font-size: 13px;
+  color: var(--muted);
+}
+.mx-math {
+  display: flex;
+  gap: 6px;
+  justify-content: space-evenly;
+  align-items: center;
+  margin: 24px 0;
+  text-align: center;
+}
+.mx-math b {
+  margin-top: 30px;
+}
+.mx-bracket {
+  border-inline: 2px solid #9caeca;
+  border-radius: 5px;
+  padding: 3px;
+  margin-top: 8px;
+}
+.mx-bracket code {
+  display: block;
+  padding: 5px;
+  white-space: pre;
+  font: 16px var(--type);
+}
+.mx-on {
+  color: var(--mint);
+  background: #173731;
+}
+.mx-math ~ .j-row {
+  margin: 10px 0;
+}
+.mx-bar {
+  display: flex;
+  background: #0c121c;
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 8px;
+  height: 16px;
+}
+.mx-bar i {
+  background: #b79eff;
+}
+.mx-bar b {
+  background: var(--mint);
+}
+@media (max-width: 850px) {
+  .mx-pair {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 420px) {
+  .mx-bracket code {
+    font-size: 13px;
+    padding: 4px 2px;
+  }
+  .mx-math {
+    gap: 2px;
+  }
+  .mx-score code {
+    font-size: 12px;
+  }
+}

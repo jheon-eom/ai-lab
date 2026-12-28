@@ -12,6 +12,34 @@ type Note = {
 }
 
 const notes: Record<(typeof routes)[number], Note> = {
+  matrix: {
+    title: '특징 순서가 바뀌면 무엇이 깨질까요?',
+    apply: '문의 분류에서 결제 여부와 반복 여부를 벡터로 보낸다면 학습 코드와 서비스 코드가 같은 순서를 쓰도록 버전을 관리합니다.',
+    check: '두 값이 같은 테스트만으로는 순서 오류를 놓칩니다. [1, 0]과 [0, 1]처럼 값이 다른 사례를 넣으세요.',
+  },
+  'matrix-rows': {
+    title: '분류 대상에 새 부서를 추가한다면',
+    apply: '독립적인 선형 점수에 새 부서의 행과 편향을 추가하면 기존 점수를 유지하면서 새 후보와 순위를 비교할 수 있습니다.',
+    check: '기존 점수가 같아도 새 후보가 1위가 될 수 있습니다. 기존 문의의 담당 부서가 바뀌는지 별도로 검사하세요.',
+  },
+  'matrix-code': {
+    title: '반복문을 행렬 연산으로 바꿀 때',
+    apply: '같은 입력을 두 구현에 넣고 후보별 점수와 최종 선택을 비교하세요. 최고점이 같은 사례도 포함합니다.',
+    check: '실수 계산은 연산 순서에 따라 미세하게 달라질 수 있습니다. 허용 오차와 동점 판정 기준을 먼저 정하세요.',
+  },
+  'matrix-parallel': {
+    title: '요청을 묶으면 토큰도 줄어들까요?',
+    apply: '서로 다른 요청을 하나의 묶음으로 실행할 때 처리 시간과 토큰 수를 따로 기록합니다.',
+    check: '사용자의 첫 응답 시간에는 묶음을 채우는 대기도 포함됩니다. 메모리 한도와 지연 목표를 함께 확인하세요.',
+    comparison: {
+      task: '교육용 가정입니다. 요청 8건이 동시에 도착하고 건당 입력 100토큰과 출력 20토큰을 사용합니다. 캐시와 재시도는 없습니다.',
+      options: [
+        {name:'한 건씩 순차 처리',input:800,output:160,result:'건당 10ms로 가정하면 첫 완료 10ms, 전체 완료 80ms입니다.'},
+        {name:'8건 묶음 처리',input:800,output:160,result:'8건이 30ms에 함께 끝난다고 가정합니다. 첫 완료와 전체 완료가 모두 30ms입니다.'},
+      ],
+      decision:'전체 처리 시간은 줄지만 토큰 수는 같습니다. 첫 완료가 20ms 이내여야 한다면 이 묶음은 조건을 충족하지 못합니다.',
+    },
+  },
   neuron: {
     title: '문의 분류기에 어떤 단서를 줄까요?',
     apply: '장애 문의의 우선순위를 정할 때 본문에 결제 오류가 있는지, 같은 현상이 반복됐는지 따로 표시해 봅니다.',
@@ -258,7 +286,7 @@ const notes: Record<(typeof routes)[number], Note> = {
   },
 }
 
-export function FieldNote({ scene }: { scene: number }) {
+export default function FieldNote({ scene }: { scene: number }) {
   const note = notes[routes[scene]]
   const [index, setIndex] = useState(0)
   const example = note.comparison

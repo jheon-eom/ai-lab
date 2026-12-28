@@ -1,5 +1,4 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { FieldNote } from './FieldNote'
 import { DayOne } from './DayOne'
 import { Artwork } from './Artwork'
 import { GuessToken, TokenLab, question, type Start } from './Prologue'
@@ -10,7 +9,9 @@ import { Sampling } from './Sampling'
 import { Trigram } from './Trigram'
 import { chapterAt, routes, url } from './routes'
 const Principles = lazy(() => import('./Principles'))
+const FieldNote = lazy(() => import('./FieldNote'))
 const Theory = lazy(() => import('./Theory'))
+const Matrix = lazy(() => import('./Matrix'))
 const Neuron = lazy(() => import('./Neuron'))
 const Evaluation = lazy(() => import('./Evaluation'))
 
@@ -39,8 +40,21 @@ const titles = [
   '두 입력에서 추천어가 나오기까지',
   '가중치와 편향으로 추천 바꾸기',
   '같은 설정으로 네 입력 검사하기',
+  '메모장 추천 후보 세 개를 한 번에 계산하기',
+  '세 뉴런의 가중치를 행렬로 묶기',
+  '한 줄로 세 점수 계산하기',
+  '요청 수에 맞는 계산 장치 고르기',
 ]
 const tasks = {
+  matrix: {
+    phases: ['입력 벡터', '가중치 행렬', '코드 구현', '병렬 처리'],
+    purpose: [
+      '',
+      '행 하나가 과일 하나를 담당합니다. 귤의 가중치를 바꿔 어느 점수와 추천이 달라지는지 확인합니다.',
+      '같은 입력과 가중치를 행렬 곱으로 계산하고, 직접 구한 점수와 추천이 일치하는지 확인합니다.',
+      '서로 독립적인 점수 계산을 동시에 처리할 때 준비 시간과 계산 시간이 어떻게 달라지는지 비교합니다.',
+    ],
+  },
   neuron: {
     phases: ['입력 선택', '점수 코드', '가중치 조정', '추천 검사'],
     purpose: [
@@ -106,6 +120,8 @@ export function Journey({ scene }: { scene: number }) {
   const [sampleFrame, rememberSample] = useState(0)
   const [evalFrame, rememberEval] = useState(0)
   const [neuronFrame, rememberNeuron] = useState(0)
+  const [matrixFrame, rememberMatrix] = useState(0)
+  const matrixStart = routes.indexOf('matrix')
   const neuronStart = routes.indexOf('neuron')
   const evalStart = routes.indexOf('evaluation')
   const back = visited.previous > scene
@@ -123,7 +139,9 @@ export function Journey({ scene }: { scene: number }) {
         ? tasks.trigram
         : scene < evalStart
           ? tasks.sampling
-          : scene < neuronStart ? tasks.evaluation : tasks.neuron
+          : scene < neuronStart
+            ? tasks.evaluation
+            : scene < matrixStart ? tasks.neuron : tasks.matrix
   const step = scene - chapter.start
   const goal = titles[chapter.start]
   const nextLabel = task
@@ -166,8 +184,8 @@ export function Journey({ scene }: { scene: number }) {
         <Suspense fallback={<span className="j-book" aria-hidden="true">이론 학습</span>}>
           <Theory key={scene + '-theory'} scene={scene} />
           <Principles key={scene} scene={scene} extra={extra} word={branch ?? choice} />
+          <FieldNote key={routes[scene]} scene={scene} />
         </Suspense>
-        <FieldNote key={routes[scene]} scene={scene} />
       </header>
       <main className={first ? 'j-intro' : prologue ? 'j-prologue' : 'j-workspace'}>
         {first && <Artwork />}
@@ -258,7 +276,12 @@ export function Journey({ scene }: { scene: number }) {
             }}
           />
         )}
-        {scene >= neuronStart && (
+        {scene >= matrixStart && (
+          <Suspense fallback={<p role="status">행렬 실습을 불러오는 중입니다.</p>}>
+            <Matrix stage={step} steps={{ resume: back ? matrixFrame : null, remember: rememberMatrix }} />
+          </Suspense>
+        )}
+        {scene >= neuronStart && scene < matrixStart && (
           <Suspense fallback={<p role="status">뉴런 실습을 불러오는 중입니다.</p>}>
             <Neuron stage={step} steps={{ resume: back ? neuronFrame : null, remember: rememberNeuron }} />
           </Suspense>
