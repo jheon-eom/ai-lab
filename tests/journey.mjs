@@ -33,6 +33,7 @@ try {
           {
             '01': '메모장 자동 완성 구현하기',
             '02': '시간에 따라 달라지는 자동 완성',
+            '05': '뉴런 하나로 메모장 추천 조정하기',
             '04': '메모장 자동 완성 평가하기',
             '03': '메모장에 문장 초안 생성 기능 추가하기',
           }[chapter],
@@ -79,6 +80,7 @@ try {
         trace: ['1,200', '3,600'],
         context: ['220', '800'],
         unseen: ['9,100', '5,600'],
+        'neuron-check': ['2,200', '880'],
         'evaluation-release': ['1,100', '1,900'],
         'sampling-budget': ['900', '2,700'],
       }[new URL(page.url()).hash.split('/').pop()]
@@ -401,9 +403,49 @@ try {
     await click('다른 문맥도 검증')
     await see('과제 완료')
     await next()
-    assert.equal(theoryTitles.size, 20)
-    assert.equal(guideTitles.size, 20)
-    assert.equal(notes.size, 20)
+    const output = page.locator('.nn-output .j-paper b')
+    assert.equal(await output.innerText(), '사과를 · 바나나를')
+    await click('직전 바나나')
+    assert.equal(await output.innerText(), '바나나를')
+    await click('어제 나는')
+    assert.equal(await output.innerText(), '사과를')
+    await next()
+    assert.equal(await line(1).getAttribute('aria-label'), '1행 today = 0')
+    for (let i = 1; i <= 12; i++) {
+      await line(i).press('Enter')
+      assert((await note.locator('code').innerText()).length > 0)
+    }
+    await line(6).click()
+    assert.match(await note.innerText(), /= -1/)
+    await click('오늘 나는')
+    assert.match(await note.innerText(), /= 1/)
+    await click('직전 사과')
+    assert.match(await note.innerText(), /= 0/)
+    await page.locator('.j-source-line').nth(5).press('Escape')
+    for (let i = 0; i < 3; i++) await click('다음 코드')
+    const terminal = page.locator('.j-shell .j-output')
+    assert.equal(await terminal.innerText(), '사과를 · 바나나를')
+    await click('직전 바나나')
+    assert.equal(await terminal.innerText(), '바나나를')
+    await next()
+    const last = page.getByRole('slider', { name: '직전 사과 가중치' })
+    await last.press('ArrowLeft')
+    assert.equal(await output.innerText(), '바나나를')
+    await click('직전 사과')
+    assert.equal(await output.innerText(), '사과를')
+    await page.getByRole('slider', { name: '편향' }).press('ArrowRight')
+    assert.equal(await output.innerText(), '사과를 · 바나나를')
+    await next()
+    assert.equal(await last.inputValue(), '-2')
+    await click('가중치와 편향 초기화')
+    await see('3 / 4 통과')
+    await last.press('ArrowLeft')
+    await see('4 / 4 통과')
+    await see('과제 완료 · 네 조건')
+    await next()
+    assert.equal(theoryTitles.size, 24)
+    assert.equal(guideTitles.size, 24)
+    assert.equal(notes.size, 24)
     await page.goto(base + '/#home')
     await page.locator('.home-hero-title').waitFor()
     await page.goto(base + '/#attention')

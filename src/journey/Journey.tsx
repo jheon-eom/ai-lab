@@ -11,6 +11,7 @@ import { Sampling } from './Sampling'
 import { Trigram } from './Trigram'
 import { chapterAt, routes, url } from './routes'
 const Theory = lazy(() => import('./Theory'))
+const Neuron = lazy(() => import('./Neuron'))
 const Evaluation = lazy(() => import('./Evaluation'))
 
 const titles = [
@@ -34,8 +35,21 @@ const titles = [
   '고객이 쓴 단어에 얼마나 높은 확률을 줬을까요?',
   '학습 메모와 새 메모에서 두 모델 비교하기',
   '추천 모델의 출시 범위 결정하기',
+  '뉴런 하나로 메모장 추천 조정하기',
+  '두 입력에서 추천어가 나오기까지',
+  '가중치와 편향으로 추천 바꾸기',
+  '같은 설정으로 네 입력 검사하기',
 ]
 const tasks = {
+  neuron: {
+    phases: ['입력 선택', '점수 코드', '가중치 조정', '추천 검사'],
+    purpose: [
+      '',
+      '메모와 직전 선택을 숫자로 바꾸고, 두 값을 조합한 점수가 어떤 추천으로 이어지는지 따라갑니다.',
+      '한 번에 한 값만 바꾸면서 두 단서가 고객에게 보이는 추천에 미치는 영향을 비교합니다.',
+      '같은 가중치가 여러 입력에 쓰입니다. 한 사례에 맞춘 조정이 다른 추천도 바꾸는지 검사합니다.',
+    ],
+  },
   evaluation: {
     phases: ['데이터 분리', '평가 코드', '점수 비교', '출시 판단'],
     purpose: [
@@ -91,6 +105,8 @@ export function Journey({ scene }: { scene: number }) {
   const [triFrame, rememberTri] = useState(0)
   const [sampleFrame, rememberSample] = useState(0)
   const [evalFrame, rememberEval] = useState(0)
+  const [neuronFrame, rememberNeuron] = useState(0)
+  const neuronStart = routes.indexOf('neuron')
   const evalStart = routes.indexOf('evaluation')
   const back = visited.previous > scene
   const first = scene === 0
@@ -105,7 +121,9 @@ export function Journey({ scene }: { scene: number }) {
       ? tasks['day-one']
       : scene < sampleStart
         ? tasks.trigram
-        : scene < evalStart ? tasks.sampling : tasks.evaluation
+        : scene < evalStart
+          ? tasks.sampling
+          : scene < neuronStart ? tasks.evaluation : tasks.neuron
   const step = scene - chapter.start
   const goal = titles[chapter.start]
   const nextLabel = task
@@ -240,7 +258,12 @@ export function Journey({ scene }: { scene: number }) {
             }}
           />
         )}
-        {scene >= evalStart && (
+        {scene >= neuronStart && (
+          <Suspense fallback={<p role="status">뉴런 실습을 불러오는 중입니다.</p>}>
+            <Neuron stage={step} steps={{ resume: back ? neuronFrame : null, remember: rememberNeuron }} />
+          </Suspense>
+        )}
+        {scene >= evalStart && scene < neuronStart && (
           <Suspense fallback={<p role="status">평가 실습을 불러오는 중입니다.</p>}>
             <Evaluation stage={step} steps={{ resume: back ? evalFrame : null, remember: rememberEval }} />
           </Suspense>

@@ -19,6 +19,10 @@ export const routes = [
   'evaluation-code',
   'evaluation-compare',
   'evaluation-release',
+  'neuron',
+  'neuron-code',
+  'neuron-weights',
+  'neuron-check',
 ] as const
 export const url = (i: number) => '#lab/' + routes[i]
 export function getScene() {
@@ -34,5 +38,7 @@ export function chapterAt(scene: number) {
   if (scene < third) return { label: '02　두 토큰의 문맥', start: second, end: third }
   const fourth = routes.indexOf('evaluation')
   if (scene < fourth) return { label: '03　샘플링', start: third, end: fourth }
-  return { label: '04　모델 평가', start: fourth, end: routes.length }
+  const fifth = routes.indexOf('neuron')
+  if (scene < fifth) return { label: '04　모델 평가', start: fourth, end: fifth }
+  return { label: '05　뉴런', start: fifth, end: routes.length }
 }
