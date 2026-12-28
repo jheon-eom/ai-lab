@@ -1,5 +1,4 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { Principles } from './Principles'
 import { FieldNote } from './FieldNote'
 import { DayOne } from './DayOne'
 import { Artwork } from './Artwork'
@@ -10,6 +9,7 @@ import './journey.css'
 import { Sampling } from './Sampling'
 import { Trigram } from './Trigram'
 import { chapterAt, routes, url } from './routes'
+const Principles = lazy(() => import('./Principles'))
 const Theory = lazy(() => import('./Theory'))
 const Neuron = lazy(() => import('./Neuron'))
 const Evaluation = lazy(() => import('./Evaluation'))
@@ -165,8 +165,8 @@ export function Journey({ scene }: { scene: number }) {
         <span className="j-location">{prologue ? '개발 실습실' : '내 프로젝트　/　my-ai'}</span>
         <Suspense fallback={<span className="j-book" aria-hidden="true">이론 학습</span>}>
           <Theory key={scene + '-theory'} scene={scene} />
+          <Principles key={scene} scene={scene} extra={extra} word={branch ?? choice} />
         </Suspense>
-        <Principles key={scene} scene={scene} extra={extra} word={branch ?? choice} />
         <FieldNote key={routes[scene]} scene={scene} />
       </header>
       <main className={first ? 'j-intro' : prologue ? 'j-prologue' : 'j-workspace'}>

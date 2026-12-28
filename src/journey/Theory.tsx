@@ -1,5 +1,6 @@
 import { routes } from './routes'
 import { useState, type ReactNode } from 'react'
+import { initial, predict } from './neuronData'
 import { GuideDrawer } from './GuideDrawer'
 
 function LossExample() {
@@ -37,6 +38,53 @@ function LossExample() {
   )
 }
 
+function NeuronExample() {
+  const [apple, setApple] = useState(initial.apple)
+  const { time, history, score, result } = predict({ ...initial, apple })
+  return (
+    <section className="theory-lesson">
+      <p>
+        <strong>인공 뉴런</strong>은 여러 숫자를 입력받아 하나의 숫자를 출력하는 신경망의 기본 계산 단위입니다.
+        코드로 보면 여러 인자를 받아 숫자 하나를 반환하는 함수와 비슷합니다.
+      </p>
+      <p>
+        생물의 신경세포가 여러 신호를 받아 다른 세포로 신호를 보내는 모습에서 이름을 따왔습니다.
+        신경망에서는 한 뉴런의 출력이 다른 뉴런의 입력으로 이어질 수 있습니다.
+      </p>
+      <h3>메모장에서 뉴런이 맡은 일</h3>
+      <p>
+        Trigram은 ‘오늘 나는’에 해당하는 기록을 찾았습니다. 이번에는 오늘인지, 직전에 사과를 골랐는지
+        두 단서를 각각 1 또는 0으로 바꿔 뉴런에 전달합니다.
+      </p>
+      <p>
+        각 입력에 곱하는 <strong>가중치</strong>는 그 단서가 점수를 얼마나 올리거나 내리는지 정합니다.
+        두 곱을 더하고 기본 점수인 <strong>편향</strong>을 더하면 이 뉴런의 출력이 됩니다.
+      </p>
+      <small>초기 설정 예시 · ‘오늘 나는’ 고정 · 실습과 별도</small>
+      <div className="j-choices" role="group" aria-label="이론 예시에서 직전 선택 바꾸기">
+        <button aria-pressed={apple === 1} onClick={() => setApple(1)}>직전에 사과 선택</button>
+        <button aria-pressed={apple === 0} onClick={() => setApple(0)}>직전에 바나나 선택</button>
+      </div>
+      <div className="j-output" role="status">
+        오늘　1 × {initial.timeWeight} = {time}<br />
+        직전 사과　{apple} × ({initial.historyWeight}) = {history}<br />
+        편향　{initial.bias}<br />
+        <strong>뉴런의 출력　{time} + ({history}) + ({initial.bias}) = {score}</strong><br />
+        메모장 추천　{result}
+      </div>
+      <p>
+        뉴런의 역할은 점수를 내는 데까지입니다. 메모장은 점수가 양수면 바나나, 음수면 사과,
+        0이면 두 후보를 모두 보여 줍니다. 이 규칙은 개발자가 정했습니다.
+      </p>
+      <h3>뉴런은 무엇을 학습할까요?</h3>
+      <p>
+        신경망을 학습할 때는 예측 오차를 줄이도록 가중치와 편향을 조정합니다.
+        이번에는 직접 값을 바꾸면서 어떤 입력에서 추천이 달라지는지 살펴보세요.
+      </p>
+    </section>
+  )
+}
+
 function explain(title: string, concept: string, why: string, example: string, observe: string) {
   return {
     title,
@@ -53,13 +101,10 @@ function explain(title: string, concept: string, why: string, example: string, o
 }
 
 const lessons = {
-  neuron: explain(
-    '메모가 같은데 추천을 다르게 할 수 있을까요?',
-    '입력 특징과 뉴런',
-    '지난 Trigram은 마지막 두 단어가 같으면 같은 확률표를 조회했습니다. 직전 선택도 반영하려면 모델에 그 정보를 전달해야 합니다. 예측에 사용할 단서를 특징이라고 합니다.',
-    '오늘 나는 · 직전 사과 → (1, 1)\n오늘 나는 · 직전 바나나 → (1, 0)',
-    '메모를 고정하고 직전 선택만 바꿔 보세요. 여기서는 사람이 두 특징을 골라 숫자로 바꿨습니다. 하나의 뉴런은 이 숫자들을 같은 계산식에 넣어 출력 하나를 만듭니다.',
-  ),
+  neuron: {
+    title: '뉴런이란 무엇일까요?',
+    body: <NeuronExample />,
+  },
   'neuron-code': explain(
     '서로 다른 두 단서를 어떻게 합칠까요?',
     '가중합과 출력 규칙',

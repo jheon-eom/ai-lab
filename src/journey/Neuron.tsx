@@ -235,7 +235,7 @@ export default function Neuron({ stage, steps }: { stage: number; steps: StepSta
       {stage === 0 && (
         <p>
           같은 ‘오늘 나는’이라도 직전에 고른 과일에 따라 추천을 달리하려고 합니다. 두 단서를 숫자로 바꾸고
-          뉴런 하나로 추천 점수를 계산해 보세요.
+          뉴런 하나로 추천 점수를 계산해 보세요. 뉴런이 처음이라면 상단 ‘이론 학습’에서 예시를 확인하세요.
         </p>
       )}
       <div className="j-duo nn-pair">

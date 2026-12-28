@@ -8,7 +8,7 @@ type Guide = { title: string; intro: string; example: string; takeaway: string }
 
 const guides: Record<Topic, Guide> = {
   neuron: {
-    title: '이진 특징으로 표현하기',
+    title: '뉴런에 넣을 단서를 숫자로 바꾸기',
     intro: '특징은 모델에 전달하는 관찰값입니다. 두 가지 상태를 0과 1로 부호화하면 각각의 입력을 켜거나 끌 수 있습니다.',
     example: 'x₁ = 오늘이면 1, 어제면 0\nx₂ = 직전 사과면 1, 바나나면 0',
     takeaway: '이 예제는 두 날짜 표현과 두 과일만 받습니다. 처음 방문한 고객의 선택 기록이 없는 경우에는 별도 처리가 필요합니다.',
@@ -219,7 +219,7 @@ function WindowExample({ extra }: { extra: boolean }) {
 }
 
 type Props = { scene: number; extra: boolean; word: Start | null }
-export function Principles({ scene, extra, word }: Props) {
+export default function Principles({ scene, extra, word }: Props) {
   const topic = routes[scene]
   const guide = guides[topic]
   const tokens =
@@ -228,6 +228,15 @@ export function Principles({ scene, extra, word }: Props) {
       : ['나는', '사과를', '먹는다']
   return (
     <GuideDrawer scene={scene} label="원리 참고서" title={guide.title}>
+      {(topic === 'neuron' || topic.startsWith('neuron-')) && (
+        <section>
+          <h3>뉴런이란?</h3>
+          <p>인공 뉴런은 여러 입력을 하나의 출력값으로 합치는 신경망의 기본 계산 단위입니다.
+            이 실습에서는 입력마다 가중치를 곱하고 모두 더한 뒤 편향을 더해 추천 점수 하나를 냅니다.</p>
+          <div className="j-output">두 입력 → 뉴런 → 점수 하나 → 메모장 추천</div>
+          <h3>이 단계의 원리</h3>
+        </section>
+      )}
       <p>{guide.intro}</p>
       {topic === 'context' ? (
         <WindowExample extra={extra} />
