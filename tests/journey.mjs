@@ -33,6 +33,7 @@ try {
           {
             '01': '메모장 자동 완성 구현하기',
             '02': '시간에 따라 달라지는 자동 완성',
+            '14': 'Q·K·V로 메모의 근거 찾기',
             '13': 'RNN으로 메모의 앞 문장 기억하기',
             '12': '메모장에 신경망 언어 모델 연결하기',
             '11': '메모장 추천기의 학습 설정 고르기',
@@ -1202,9 +1203,37 @@ try {
     await click('근거와 답변 판정하기')
     await see('두 근거와 예산을 모두 지켰습니다')
     await next()
-    assert.equal(theoryTitles.size, 56)
-    assert.equal(guideTitles.size, 56)
-    assert.equal(notes.size, 56)
+    await see('RNN 재도전')
+    await click('최종 증상은?')
+    await click('질문이 증상을')
+    await next()
+    await click('저장은?')
+    await click('K 두 열 교환')
+    await see('다른 항목을 참조했습니다')
+    await next()
+    for(let i=1;i<=11;i++){
+      await line(i).press('Enter')
+      assert((await note.locator('code').innerText()).length>0)
+      await line(i).press('Escape')
+    }
+    await line(5).click()
+    await click('V 연결 제거')
+    assert.match(await note.innerText(),/저장 완료 → 0/)
+    assert.equal(await terminal.innerText(),'3 0')
+    await panels()
+    await click('정상 투영')
+    assert.match(await note.innerText(),/저장 완료 → 1/)
+    await click('줄 설명 닫기')
+    await next()
+    await click('최초 원인은?')
+    await see('원인 회수 개선')
+    await click('새 질문 채택')
+    await click('실제 배포 기록 요청')
+    await see('인계가 적절합니다')
+    await next()
+    assert.equal(theoryTitles.size, 60)
+    assert.equal(guideTitles.size, 60)
+    assert.equal(notes.size, 60)
     await page.goto(base + '/#home')
     await page.locator('.home-hero-title').waitFor()
     await page.goto(base + '/#attention')

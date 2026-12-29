@@ -8,6 +8,30 @@ type Topic = (typeof routes)[number]
 type Guide = { title: string; intro: string; example: string; takeaway: string }
 
 const guides: Record<Topic, Guide> = {
+  'qkv': {
+    title: '원인과 증상 구분',
+    intro: '이 예제의 두 좌표는 원인과 증상을 뜻합니다. 관련 없는 행의 키는 [0, 0]으로 둡니다.',
+    example: '원인 Q = [1, 0] · 증상 Q = [0, 1]',
+    takeaway: '원문에서 빠진 근거는 질문으로 복구할 수 없습니다.',
+  },
+  'qkv-project': {
+    title: 'Query, Key, Value의 역할',
+    intro: '투영은 입력을 다른 좌표로 표현하는 변환입니다. 입력 X는 공유하고 역할마다 다른 가중치 행렬 W를 사용합니다.',
+    example: 'Q = XWq · K = XWk · V = XWv',
+    takeaway: '키가 맞아도 값이 틀릴 수 있습니다. 이 예제는 한 행만 고르며 실제 Attention은 여러 값을 섞을 수 있습니다.',
+  },
+  'qkv-code': {
+    title: '투영 행렬의 크기와 연결',
+    intro: '내적은 두 벡터의 같은 위치에 있는 수들을 곱해서 합하는 연산입니다. 행 i의 점수를 구할 때 모든 좌표 j를 사용합니다.',
+    example: '점수ᵢ = Σⱼ Qⱼ Kᵢⱼ · V는 4×1',
+    takeaway: '크기가 맞아도 K의 두 열이 바뀌면 다른 항목을 찾습니다. 실제 가중치는 보통 학습합니다.',
+  },
+  'qkv-check': {
+    title: '근거 회수와 인계',
+    intro: '원인 행 인용은 1건 또는 0건으로 셉니다. 두 시도의 차이가 양수면 개선, 0이면 유지, 음수면 악화입니다.',
+    example: '성공 = 원인 행 인용 ∧ 로그 길이 ≤ 12',
+    takeaway: '12토큰은 교육용 로그 예산입니다. 점수는 인과관계의 증명이 아닙니다.',
+  },
   rnn: {
     title: '입력 창과 순환 상태',
     intro: '길이 2의 창은 끝의 두 토큰만 남깁니다. 순환 신경망은 직전 상태를 새 입력과 함께 사용합니다.',

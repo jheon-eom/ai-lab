@@ -2,6 +2,8 @@
 
 [공통 실습 설계안](04-design/practice.md) · [첫 시도부터 새 업무까지 시안 열기](http://127.0.0.1:5183/docs/ai-company/04-design/practice.html) · 시안 리뷰 완료
 
+[Q·K·V 리뷰 완료](http://127.0.0.1:5183/#lab/qkv) · 질문에 맞는 근거를 고르고 읽은 값 확인하기
+
 [RNN 리뷰 완료](http://127.0.0.1:5183/#lab/rnn) · 앞 문장의 증빙 단서와 장애 로그 근거 추적하기
 
 [신경망 언어 모델 리뷰 완료](http://127.0.0.1:5183/#lab/language) · 두 시기의 메모로 Trigram 교체 판단하기

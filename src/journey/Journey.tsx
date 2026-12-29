@@ -1,3 +1,4 @@
+import type { QState } from './Qkv'
 import type { LogState } from './LogPractice'
 import type { LanguageState } from './LanguagePractice'
 import type { OptimizationState } from './OptimizationPractice'
@@ -26,6 +27,7 @@ const Trigram = lazy(() => import('./Trigram'))
 const Principles = lazy(() => import('./Principles'))
 const FieldNote = lazy(() => import('./FieldNote'))
 const Theory = lazy(() => import('./Theory'))
+const Qkv = lazy(() => import('./Qkv'))
 const Rnn = lazy(() => import('./Rnn'))
 const Language = lazy(() => import('./Language'))
 const Optimizer = lazy(() => import('./Optimizer'))
@@ -94,8 +96,21 @@ const titles = [
   '토큰마다 기억을 한 칸씩 전달하기',
   '이전 상태를 읽는 한 줄 연결하기',
   '같은 단서를 앞뒤로 옮겨 거리의 영향 확인하기',
+  'Q·K·V로 메모의 근거 찾기',
+  '두 근거 중 질문에 맞는 행 고르기',
+  '세 투영 행렬의 연결 확인하기',
+  '같은 로그에 다시 질문하기',
 ]
 const tasks = {
+  qkv: {
+    phases: ['첫 질문', '세 투영', '코드 비교', '근거 검증'],
+    purpose: [
+      '',
+      '질문과 증빙 여부를 바꿔 선택한 행과 읽은 값을 구별합니다.',
+      'qkv.py에서 4행과 5행을 각각 바꿔 잘못된 인용이 생기는 이유를 찾습니다.',
+      '정상 투영으로 돌아가 질문만 바꿔 원인 회수와 입력 예산을 검증합니다.',
+    ],
+  },
   rnn: {
     phases: ['입력 범위', '상태 전달', '코드 비교', '거리 검증'],
     purpose: [
@@ -252,15 +267,25 @@ export function Journey({ scene }: { scene: number }) {
   const [embeddingFrame, rememberEmbedding] = useState(0)
   const [softmaxFrame, rememberSoftmax] = useState(0)
   const [backpropFrame, rememberBackprop] = useState(0)
+  const qkvStart = routes.indexOf('qkv')
+  const [query, setQuery] = useState<QState>({})
+  const changeQuery = (patch: QState) => setQuery((old) => ({ ...old, ...patch }))
+  const qkvPending =
+    (scene === qkvStart && query.guess === undefined) ||
+    (scene === routes.indexOf('qkv-check') && query.transfer === undefined)
   const rnnStart = routes.indexOf('rnn')
   const [logState, setLogState] = useState<LogState>({})
-  const changeLog = (patch: LogState) => setLogState((old) => ({ ...old, ...patch }))
+  const changeLog = (patch: LogState) => {
+    if (patch.first !== undefined || patch.retry) setQuery({})
+    setLogState((old) => ({ ...old, ...patch }))
+  }
   const rnnIntro = scene === rnnStart && logState.cause === undefined
   const rnnEnd = scene === routes.indexOf('rnn-check')
   const rnnStage = rnnEnd ? logState.stage : undefined
   const rnnScreen = rnnIntro ? (logState.first !== undefined ? 'cause' : 'first') : rnnStage
   function resetLog() {
-    if (!window.confirm('RNN 실습만 초기화할까요?')) return
+    if (!window.confirm('RNN 실습과 연결된 Q·K·V 기록을 초기화할까요?')) return
+    setQuery({})
     setLogState({})
     window.location.assign(url(rnnStart))
   }
@@ -469,7 +494,9 @@ export function Journey({ scene }: { scene: number }) {
                           ? tasks.optimizer
                           : scene < rnnStart
                             ? tasks.language
-                            : tasks.rnn
+                            : scene < qkvStart
+                              ? tasks.rnn
+                              : tasks.qkv
   const step = scene - chapter.start
   const goal = titles[chapter.start]
   const nextLabel = task
@@ -499,6 +526,7 @@ export function Journey({ scene }: { scene: number }) {
       href={url((scene + 1) % routes.length)}
       onClick={() => {
         if (scene === routes.length - 1) {
+          setQuery({})
           setLogState({})
           setLanguage({})
           setOptimization({})
@@ -571,33 +599,35 @@ export function Journey({ scene }: { scene: number }) {
             onOpen={
               first && !mission.first
                 ? () => update({ consulted: true })
-                : scene >= rnnStart && logState.first === undefined
-                  ? () => changeLog({ consulted: true })
-                  : scene >= languageStart && scene < rnnStart && !language.first
-                    ? () => changeLanguage({ consulted: true })
-                    : scene >= optimizerStart && scene < languageStart && !optimization.first
-                      ? () => changeOptimization({ consulted: true })
-                      : scene >= backpropStart && scene < optimizerStart && !training.first
-                        ? () => changeTraining({ consulted: true })
-                        : scene >= softmaxStart && scene < backpropStart && !confidence.first
-                          ? () => changeConfidence({ consulted: true })
-                          : scene >= embeddingStart && scene < softmaxStart && !version.first
-                            ? () => changeVersion({ consulted: true })
-                            : scene >= mlpStart && scene < embeddingStart && !dispatch.first
-                              ? () => changeDispatch({ consulted: true })
-                              : scene >= matrixStart && scene < mlpStart && !batch.first
-                                ? () => changeBatch({ consulted: true })
-                                : scene >= neuronStart && scene < matrixStart && !triage.first
-                                  ? () => changeTriage({ consulted: true })
-                                  : evaluating && !assessment.first
-                                    ? () => changeAssessment({ consulted: true })
-                                    : sampling && !release.first && !release.pending
-                                      ? () => changeRelease({ consulted: true })
-                                      : trigram && !timing.first
-                                        ? () => changeTiming({ consulted: true })
-                                        : bigram && !support.first
-                                          ? () => changeSupport({ consulted: true })
-                                          : undefined
+                : scene === qkvStart && query.first === undefined
+                  ? () => changeQuery({ consulted: true })
+                  : scene >= rnnStart && scene < qkvStart && logState.first === undefined
+                    ? () => changeLog({ consulted: true })
+                    : scene >= languageStart && scene < rnnStart && !language.first
+                      ? () => changeLanguage({ consulted: true })
+                      : scene >= optimizerStart && scene < languageStart && !optimization.first
+                        ? () => changeOptimization({ consulted: true })
+                        : scene >= backpropStart && scene < optimizerStart && !training.first
+                          ? () => changeTraining({ consulted: true })
+                          : scene >= softmaxStart && scene < backpropStart && !confidence.first
+                            ? () => changeConfidence({ consulted: true })
+                            : scene >= embeddingStart && scene < softmaxStart && !version.first
+                              ? () => changeVersion({ consulted: true })
+                              : scene >= mlpStart && scene < embeddingStart && !dispatch.first
+                                ? () => changeDispatch({ consulted: true })
+                                : scene >= matrixStart && scene < mlpStart && !batch.first
+                                  ? () => changeBatch({ consulted: true })
+                                  : scene >= neuronStart && scene < matrixStart && !triage.first
+                                    ? () => changeTriage({ consulted: true })
+                                    : evaluating && !assessment.first
+                                      ? () => changeAssessment({ consulted: true })
+                                      : sampling && !release.first && !release.pending
+                                        ? () => changeRelease({ consulted: true })
+                                        : trigram && !timing.first
+                                          ? () => changeTiming({ consulted: true })
+                                          : bigram && !support.first
+                                            ? () => changeSupport({ consulted: true })
+                                            : undefined
             }
             key={scene + '-theory'}
             scene={scene}
@@ -744,7 +774,22 @@ export function Journey({ scene }: { scene: number }) {
             />
           </Suspense>
         )}
-        {scene >= rnnStart && (
+        {scene >= qkvStart && (
+          <Suspense fallback={<p role="status">Q·K·V 실습을 불러오는 중입니다.</p>}>
+            <Qkv
+              stage={step}
+              state={query}
+              update={changeQuery}
+              log={logState}
+              reset={resetLog}
+              restart={() => {
+                setQuery({})
+                window.location.assign(url(qkvStart))
+              }}
+            />
+          </Suspense>
+        )}
+        {scene >= rnnStart && scene < qkvStart && (
           <Suspense fallback={<p role="status">RNN 실습을 불러오는 중입니다.</p>}>
             <Rnn
               state={logState}
@@ -937,6 +982,7 @@ export function Journey({ scene }: { scene: number }) {
               backpropIntro ||
               optimizerIntro ||
               languageIntro ||
+              qkvPending ||
               rnnIntro ? null : rnnEnd && !rnnStage && logState.cause !== undefined ? (
                 <button className="mission-next" onClick={() => changeLog({ stage: 'retry' })}>
                   장애 로그에 재도전
