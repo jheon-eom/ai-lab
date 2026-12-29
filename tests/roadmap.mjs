@@ -161,6 +161,13 @@ try {
     await map.locator('.rm-feature').click()
     await map.waitFor({state:'detached'})
     await p.getByText('버전 불일치', {exact:false}).waitFor()
+    await p.goto(base + '/#lab/bpe-merge')
+    await p.getByRole('button',{name:'14회 · 확장자'}).click()
+    await trigger.click()
+    await checkChapter(9)
+    assert.equal(await map.locator('.rm-feature').getAttribute('href'),'#lab/bpe-merge')
+    await map.locator('.rm-feature').click()
+    await p.getByText('새 토큰 · ID 269',{exact:true}).waitFor()
     await p.goto(base + '/#lab/clean-filter')
     await p.getByRole('button',{name:'원본별 첫 건만'}).click()
     await trigger.click()
@@ -246,7 +253,7 @@ try {
     await checkChapter(1)
     assert.deepEqual(
       links,
-      ['start', 'day-one', 'trigram', 'sampling', 'evaluation', 'neuron', 'matrix', 'mlp', 'embedding', 'softmax', 'backprop', 'optimizer', 'language', 'rnn', 'qkv', 'attention', 'mask', 'heads', 'position', 'block', 'decoder', 'clean'].map((r) => '#lab/' + r),
+      ['start', 'day-one', 'trigram', 'sampling', 'evaluation', 'neuron', 'matrix', 'mlp', 'embedding', 'softmax', 'backprop', 'optimizer', 'language', 'rnn', 'qkv', 'attention', 'mask', 'heads', 'position', 'block', 'decoder', 'clean', 'bpe'].map((r) => '#lab/' + r),
     )
     if (width === 1360) {
       await map.locator('.rm-part').last().click()

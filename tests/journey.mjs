@@ -33,6 +33,7 @@ try {
           {
             '01': '메모장 자동 완성 구현하기',
             '02': '시간에 따라 달라지는 자동 완성',
+            '22': 'BPE로 메모와 코드의 토큰 수 계산하기',
             '21': '데이터 정제로 파일 추천기 평가하기',
             '20': '디코더로 운영 메모 한 토큰씩 생성하기',
             '19': 'Transformer 블록으로 운영 메모 요약하기',
@@ -1474,9 +1475,43 @@ try {
     await click('번역본 J를 빼고')
     await see('K만 독립된 원본')
     await next()
-    assert.equal(theoryTitles.size, 88)
-    assert.equal(guideTitles.size, 88)
-    assert.equal(notes.size, 88)
+    await page.locator('summary').filter({hasText:'이전 문서 평가'}).click()
+    await see('재평가 · G · H')
+    await click('세 건')
+    await click('세 건 한 번에')
+    await see('전달 경로 0/3')
+    await click('입력과 출력 예약')
+    await next()
+    await click('다음 병합')
+    await click('7회 · 파일')
+    await see('새 토큰 · ID 262')
+    await click('20회 · 전체')
+    await click('요청 1')
+    await see('24바이트 → 21토큰')
+    await panels()
+    await next()
+    for(let i=1;i<=20;i++){
+      await line(i).press('Enter')
+      assert((await note.locator('code').innerText()).length>0)
+      await line(i).press('Escape')
+    }
+    await line(18).click()
+    await click('역순 적용')
+    assert.match(await note.innerText(),/역순 · 275/)
+    await panels()
+    await click('배운 순서')
+    assert.match(await note.innerText(),/정순 · 256/)
+    await click('줄 설명 닫기')
+    await next()
+    await click('앞 두 건')
+    await see('경로 전달 개선')
+    await click('새 묶음 채택')
+    await click('한도 확대 요청')
+    await see('두 근거를 보존했습니다')
+    await next()
+    assert.equal(theoryTitles.size, 92)
+    assert.equal(guideTitles.size, 92)
+    assert.equal(notes.size, 92)
     await page.goto(base + '/#home')
     await page.locator('.home-hero-title').waitFor()
     await page.goto(base + '/#attention')

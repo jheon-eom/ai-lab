@@ -87,6 +87,10 @@ export const routes = [
   'clean-filter',
   'clean-code',
   'clean-check',
+  'bpe',
+  'bpe-merge',
+  'bpe-code',
+  'bpe-check',
 ] as const
 export const url = (i: number) => '#lab/' + routes[i]
 export function getScene(hash: string) {
@@ -122,6 +126,7 @@ export const lessons = [
   { route: 'block', chapter: 8, label: '19　Transformer 블록', title: 'Transformer 블록으로 운영 메모 요약하기' },
   { route: 'decoder', chapter: 8, label: '20　디코더', title: '디코더로 운영 메모 한 토큰씩 생성하기' },
   { route: 'clean', chapter: 9, label: '21　데이터 정제', title: '데이터 정제로 파일 추천기 평가하기' },
+  { route: 'bpe', chapter: 9, label: '22　BPE 토큰화', title: 'BPE로 메모와 코드의 토큰 수 계산하기' },
 ] as const
 
 export function chapterAt(scene: number) {

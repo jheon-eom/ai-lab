@@ -1,3 +1,4 @@
+import type { BpeState } from './Bpe'
 import type { CleanState } from './Clean'
 import type { DecoderState } from './Decoder'
 import type { BlockState } from './Block'
@@ -34,6 +35,7 @@ const Trigram = lazy(() => import('./Trigram'))
 const Principles = lazy(() => import('./Principles'))
 const FieldNote = lazy(() => import('./FieldNote'))
 const Theory = lazy(() => import('./Theory'))
+const Bpe = lazy(() => import('./Bpe'))
 const Clean = lazy(() => import('./Clean'))
 const Decoder = lazy(() => import('./Decoder'))
 const Block = lazy(() => import('./Block'))
@@ -142,8 +144,21 @@ const titles = [
   '출처와 원본 번호로 사본 걸러내기',
   '분할 전에 출처와 중복 검사하기',
   '처음 보는 원본으로 평가표 다시 만들기',
+  'BPE로 메모와 코드의 토큰 수 계산하기',
+  '자주 붙는 바이트 쌍에 새 ID 붙이기',
+  '배운 규칙을 새 메모에 적용하기',
+  '답변 공간을 남기고 검토 요청 다시 나누기',
 ]
 const tasks = {
+  bpe: {
+    phases: ['첫 요청', '쌍 병합', '코드 검증', '한도 비교'],
+    purpose: [
+      '',
+      '학습용 메모에서 가장 자주 등장한 쌍을 하나씩 합치고 새 요청의 길이가 줄어드는지 확인합니다.',
+      'bpe.py 18행에서 규칙 적용 순서를 바꿔 토큰 ID와 입력 길이를 비교합니다.',
+      '같은 세 요청을 다시 묶고 두 토크나이저에서 한도 초과와 경로 누락을 확인합니다.',
+    ],
+  },
   clean: {
     phases: ['첫 평가', '자료 정제', '코드 검증', '재평가'],
     purpose: [
@@ -372,6 +387,12 @@ export function Journey({ scene }: { scene: number }) {
   const [embeddingFrame, rememberEmbedding] = useState(0)
   const [softmaxFrame, rememberSoftmax] = useState(0)
   const [backpropFrame, rememberBackprop] = useState(0)
+  const bpeStart = routes.indexOf('bpe')
+  const [bpe, setBpe] = useState<BpeState>({})
+  const changeBpe = (patch: BpeState) => setBpe((old) => ({ ...old, ...patch }))
+  const bpePending =
+    (scene === bpeStart && bpe.cause === undefined) ||
+    (scene === routes.indexOf('bpe-check') && bpe.transfer === undefined)
   const cleanStart = routes.indexOf('clean')
   const [cleanState, setCleanState] = useState<CleanState>({})
   const changeClean = (patch: CleanState) => setCleanState((old) => ({ ...old, ...patch }))
@@ -661,7 +682,9 @@ export function Journey({ scene }: { scene: number }) {
                                           ? tasks.block
                                           : scene < cleanStart
                                             ? tasks.decoder
-                                            : tasks.clean
+                                            : scene < bpeStart
+                                              ? tasks.clean
+                                              : tasks.bpe
   const step = scene - chapter.start
   const goal = titles[chapter.start]
   const nextLabel = task
@@ -691,6 +714,7 @@ export function Journey({ scene }: { scene: number }) {
       href={url((scene + 1) % routes.length)}
       onClick={() => {
         if (scene === routes.length - 1) {
+          setBpe({})
           setCleanState({})
           setDecoder({})
           setBlock({})
@@ -771,49 +795,59 @@ export function Journey({ scene }: { scene: number }) {
             onOpen={
               first && !mission.first
                 ? () => update({ consulted: true })
-                : scene === cleanStart && cleanState.first === undefined
-                  ? () => changeClean({ consulted: true })
-                  : scene === decoderStart && decoder.first === undefined
-                    ? () => changeDecoder({ consulted: true })
-                    : scene === blockStart && block.first === undefined
-                      ? () => changeBlock({ consulted: true })
-                      : scene === positionStart && position.first === undefined
-                        ? () => changePosition({ consulted: true })
-                        : scene === headsStart && heads.first === undefined
-                          ? () => changeHeads({ consulted: true })
-                          : scene === maskStart && mask.first === undefined
-                            ? () => changeMask({ consulted: true })
-                            : scene === attentionStart && !attention.first
-                              ? () => changeAttention({ consulted: true })
-                              : scene === qkvStart && query.first === undefined
-                                ? () => changeQuery({ consulted: true })
-                                : scene >= rnnStart && scene < qkvStart && logState.first === undefined
-                                  ? () => changeLog({ consulted: true })
-                                  : scene >= languageStart && scene < rnnStart && !language.first
-                                    ? () => changeLanguage({ consulted: true })
-                                    : scene >= optimizerStart && scene < languageStart && !optimization.first
-                                      ? () => changeOptimization({ consulted: true })
-                                      : scene >= backpropStart && scene < optimizerStart && !training.first
-                                        ? () => changeTraining({ consulted: true })
-                                        : scene >= softmaxStart && scene < backpropStart && !confidence.first
-                                          ? () => changeConfidence({ consulted: true })
-                                          : scene >= embeddingStart && scene < softmaxStart && !version.first
-                                            ? () => changeVersion({ consulted: true })
-                                            : scene >= mlpStart && scene < embeddingStart && !dispatch.first
-                                              ? () => changeDispatch({ consulted: true })
-                                              : scene >= matrixStart && scene < mlpStart && !batch.first
-                                                ? () => changeBatch({ consulted: true })
-                                                : scene >= neuronStart && scene < matrixStart && !triage.first
-                                                  ? () => changeTriage({ consulted: true })
-                                                  : evaluating && !assessment.first
-                                                    ? () => changeAssessment({ consulted: true })
-                                                    : sampling && !release.first && !release.pending
-                                                      ? () => changeRelease({ consulted: true })
-                                                      : trigram && !timing.first
-                                                        ? () => changeTiming({ consulted: true })
-                                                        : bigram && !support.first
-                                                          ? () => changeSupport({ consulted: true })
-                                                          : undefined
+                : scene === bpeStart && bpe.first === undefined
+                  ? () => changeBpe({ consulted: true })
+                  : scene === cleanStart && cleanState.first === undefined
+                    ? () => changeClean({ consulted: true })
+                    : scene === decoderStart && decoder.first === undefined
+                      ? () => changeDecoder({ consulted: true })
+                      : scene === blockStart && block.first === undefined
+                        ? () => changeBlock({ consulted: true })
+                        : scene === positionStart && position.first === undefined
+                          ? () => changePosition({ consulted: true })
+                          : scene === headsStart && heads.first === undefined
+                            ? () => changeHeads({ consulted: true })
+                            : scene === maskStart && mask.first === undefined
+                              ? () => changeMask({ consulted: true })
+                              : scene === attentionStart && !attention.first
+                                ? () => changeAttention({ consulted: true })
+                                : scene === qkvStart && query.first === undefined
+                                  ? () => changeQuery({ consulted: true })
+                                  : scene >= rnnStart && scene < qkvStart && logState.first === undefined
+                                    ? () => changeLog({ consulted: true })
+                                    : scene >= languageStart && scene < rnnStart && !language.first
+                                      ? () => changeLanguage({ consulted: true })
+                                      : scene >= optimizerStart &&
+                                          scene < languageStart &&
+                                          !optimization.first
+                                        ? () => changeOptimization({ consulted: true })
+                                        : scene >= backpropStart && scene < optimizerStart && !training.first
+                                          ? () => changeTraining({ consulted: true })
+                                          : scene >= softmaxStart &&
+                                              scene < backpropStart &&
+                                              !confidence.first
+                                            ? () => changeConfidence({ consulted: true })
+                                            : scene >= embeddingStart &&
+                                                scene < softmaxStart &&
+                                                !version.first
+                                              ? () => changeVersion({ consulted: true })
+                                              : scene >= mlpStart && scene < embeddingStart && !dispatch.first
+                                                ? () => changeDispatch({ consulted: true })
+                                                : scene >= matrixStart && scene < mlpStart && !batch.first
+                                                  ? () => changeBatch({ consulted: true })
+                                                  : scene >= neuronStart &&
+                                                      scene < matrixStart &&
+                                                      !triage.first
+                                                    ? () => changeTriage({ consulted: true })
+                                                    : evaluating && !assessment.first
+                                                      ? () => changeAssessment({ consulted: true })
+                                                      : sampling && !release.first && !release.pending
+                                                        ? () => changeRelease({ consulted: true })
+                                                        : trigram && !timing.first
+                                                          ? () => changeTiming({ consulted: true })
+                                                          : bigram && !support.first
+                                                            ? () => changeSupport({ consulted: true })
+                                                            : undefined
             }
             key={scene + '-theory'}
             scene={scene}
@@ -960,7 +994,21 @@ export function Journey({ scene }: { scene: number }) {
             />
           </Suspense>
         )}
-        {scene >= cleanStart && (
+        {scene >= bpeStart && (
+          <Suspense fallback={<p role="status">BPE 실습을 불러오는 중입니다.</p>}>
+            <Bpe
+              stage={step}
+              state={bpe}
+              update={changeBpe}
+              clean={cleanState}
+              restart={() => {
+                setBpe({})
+                window.location.assign(url(bpeStart))
+              }}
+            />
+          </Suspense>
+        )}
+        {scene >= cleanStart && scene < bpeStart && (
           <Suspense fallback={<p role="status">데이터 정제 실습을 불러오는 중입니다.</p>}>
             <Clean
               stage={step}
@@ -1272,6 +1320,7 @@ export function Journey({ scene }: { scene: number }) {
               backpropIntro ||
               optimizerIntro ||
               languageIntro ||
+              bpePending ||
               cleanPending ||
               decoderPending ||
               blockPending ||
