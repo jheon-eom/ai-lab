@@ -223,6 +223,36 @@ function Trace({
     </section>
   )
 }
+export function ChapterRecord({
+  position,
+  mask,
+  heads,
+}: {
+  position: PositionState
+  mask: MaskState
+  heads: HeadsState
+}) {
+  return (
+    <>
+      {' '}
+      <details className="mission">
+        <summary>대기열 기록 순서 · 이전 실습</summary>
+        {position.first !== undefined && (
+          <p>
+            첫 메모 · {formats[position.first]} · {assess(position.first).hits}/2
+          </p>
+        )}
+        {position.retry !== undefined && (
+          <p>
+            재도전 · {formats[position.retry]} · {assess(position.retry).hits}/2
+          </p>
+        )}
+        <a href="#lab/position">측정 순서 다시 보기</a>
+      </details>
+      <IncidentRecord mask={mask} heads={heads} />
+    </>
+  )
+}
 export default function Block({
   stage,
   state,
@@ -261,21 +291,7 @@ export default function Block({
           <button onClick={restart}>Transformer 블록만 다시 시작</button>
         </details>
       )}
-      <details className="mission">
-        <summary>대기열 기록 순서 · 이전 실습</summary>
-        {position.first !== undefined && (
-          <p>
-            첫 메모 · {formats[position.first]} · {assess(position.first).hits}/2
-          </p>
-        )}
-        {position.retry !== undefined && (
-          <p>
-            재도전 · {formats[position.retry]} · {assess(position.retry).hits}/2
-          </p>
-        )}
-        <a href="#lab/position">측정 순서 다시 보기</a>
-      </details>
-      <IncidentRecord mask={mask} heads={heads} />
+      <ChapterRecord position={position} mask={mask} heads={heads} />
     </>
   )
   if (stage === 1 || stage === 2)

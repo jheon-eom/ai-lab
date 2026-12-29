@@ -161,6 +161,13 @@ try {
     await map.locator('.rm-feature').click()
     await map.waitFor({state:'detached'})
     await p.getByText('버전 불일치', {exact:false}).waitFor()
+    await p.goto(base + '/#lab/decoder-step')
+    await p.getByRole('button',{name:'한 토큰 붙이기'}).click()
+    await trigger.click()
+    await checkChapter(8)
+    assert.equal(await map.locator('.rm-feature').getAttribute('href'),'#lab/decoder-step')
+    await map.locator('.rm-feature').click()
+    await p.getByText('현재 메모 · 응답 190ms',{exact:true}).waitFor()
     await p.goto(base + '/#lab/block-path')
     await p.getByRole('button',{name:'D · 첫 정규화 생략'}).click()
     await p.getByRole('button',{name:'어텐션과 잔차'}).click()
@@ -232,7 +239,7 @@ try {
     await checkChapter(1)
     assert.deepEqual(
       links,
-      ['start', 'day-one', 'trigram', 'sampling', 'evaluation', 'neuron', 'matrix', 'mlp', 'embedding', 'softmax', 'backprop', 'optimizer', 'language', 'rnn', 'qkv', 'attention', 'mask', 'heads', 'position', 'block'].map((r) => '#lab/' + r),
+      ['start', 'day-one', 'trigram', 'sampling', 'evaluation', 'neuron', 'matrix', 'mlp', 'embedding', 'softmax', 'backprop', 'optimizer', 'language', 'rnn', 'qkv', 'attention', 'mask', 'heads', 'position', 'block', 'decoder'].map((r) => '#lab/' + r),
     )
     if (width === 1360) {
       await map.locator('.rm-part').last().click()

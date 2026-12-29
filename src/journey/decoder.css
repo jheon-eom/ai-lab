@@ -1,0 +1,69 @@
+.dc-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0;
+}
+.dc-strip span {
+  display: grid;
+  gap: 4px;
+  padding: 10px 14px;
+  background: #242e40;
+  border-radius: 9px;
+}
+.dc-strip [data-new='true'] {
+  background: #15372f;
+  color: var(--mint);
+}
+.dc-bars {
+  margin: 18px 0;
+  font-variant-numeric: tabular-nums;
+}
+.dc-line {
+  display: grid;
+  grid-template-columns: 7.8em 4em 1fr 3em;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 0;
+  font-size: 14px;
+}
+.dc-bar {
+  height: 9px;
+  background: var(--edge);
+  border-radius: 5px;
+}
+.dc-bar i {
+  display: block;
+  height: 100%;
+  background: currentColor;
+  border-radius: inherit;
+}
+.dc-line[data-top='true'] {
+  color: var(--mint);
+}
+.dc-line > :nth-child(2),
+.dc-line > :last-child {
+  text-align: right;
+}
+.dc-detail summary {
+  color: var(--mint);
+  cursor: pointer;
+}
+.bp-compare.dc-compare > article.j-surface {
+  margin-top: 0;
+}
+@media (max-width: 520px) {
+  .dc-line {
+    grid-template-columns: 7em 3.2em 1fr 2.6em;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .dc-line small {
+    font-size: 11px;
+    overflow-wrap: anywhere;
+  }
+  .dc-strip span {
+    font-size: 13px;
+    padding: 8px;
+  }
+}

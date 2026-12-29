@@ -8,6 +8,30 @@ type Topic = (typeof routes)[number]
 type Guide = { title: string; intro: string; example: string; takeaway: string }
 
 const guides: Record<Topic, Guide> = {
+  'decoder': {
+    title: '본문과 종료 신호 구분',
+    intro: 'EOS는 생성을 마칠 때 선택하는 특수 토큰입니다. 이 예제에서는 ID 5이고 화면의 메모 본문에는 쓰지 않습니다.',
+    example: '생성량 = 본문 토큰 수 + 선택한 종료 토큰 수',
+    takeaway: '시작 ID 두 개는 생성량에서 제외합니다. API별 과금 규칙과 별개인 교육용 기준입니다.',
+  },
+  'decoder-step': {
+    title: '어휘 투영과 다음 토큰',
+    intro: '길이 T인 ID 목록을 3차원 임베딩으로 바꾸고 마지막 행의 출력만 6개 어휘에 투영합니다.',
+    example: '[T] → [T, 3] → [3] × [3, 6] → [6]\n로짓ⱼ = Σᵢ yᵢ Wᵢⱼ',
+    takeaway: 'Softmax는 순위를 보존합니다. 여기서는 최고 점수 하나를 고릅니다. 이 확률은 사실일 가능성이 아닙니다.',
+  },
+  'decoder-code': {
+    title: '자기회귀 생성과 입력 갱신',
+    intro: '시작 ID는 [0, 1]입니다. 생성된 토큰이 종료 ID가 아닐 때만 다음 입력의 끝에 추가합니다.',
+    example: 'next = argmax(yW)\nnext ≠ 5 → ids.append(next)',
+    takeaway: '19의 C 블록을 재사용해 현재 접두사의 마지막 위치를 계산합니다. 위치 신호와 캐시 등은 생략한 한 헤드 예제입니다.',
+  },
+  'decoder-check': {
+    title: '같은 입력의 종료 사유 비교',
+    intro: '완료 판정은 업무별 규칙입니다. 이 실습에서는 세 문구와 정상 종료, 예산을 모두 요구합니다.',
+    example: '자동 인계 가능 ⇔ 3/3 보존 ∧ EOS 확인 ∧ 생성량 ≤ 4',
+    takeaway: '이 한도는 예시용 어휘에서만 성립합니다. 새 업무는 원문을 다시 검증합니다.',
+  },
   'block': {
     title: '요약에 필요한 정보 구분',
     intro: '필수 항목을 미리 정하고 원문과 대조합니다. 이 예제의 요약기는 세 신호를 기준값과 비교해 문구를 선택합니다.',

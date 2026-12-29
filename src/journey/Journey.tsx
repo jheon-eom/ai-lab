@@ -1,3 +1,4 @@
+import type { DecoderState } from './Decoder'
 import type { BlockState } from './Block'
 import type { PositionState } from './Position'
 import type { HeadsState } from './Heads'
@@ -32,6 +33,7 @@ const Trigram = lazy(() => import('./Trigram'))
 const Principles = lazy(() => import('./Principles'))
 const FieldNote = lazy(() => import('./FieldNote'))
 const Theory = lazy(() => import('./Theory'))
+const Decoder = lazy(() => import('./Decoder'))
 const Block = lazy(() => import('./Block'))
 const Position = lazy(() => import('./Position'))
 const Heads = lazy(() => import('./Heads'))
@@ -130,8 +132,21 @@ const titles = [
   '정규화와 두 잔차 경로 따라가기',
   '블록 안에서 빠진 연결 찾기',
   '누락된 항목으로 요약 버전 판단하기',
+  '디코더로 운영 메모 한 토큰씩 생성하기',
+  '블록 출력으로 다음 토큰 고르기',
+  '어휘 투영과 입력 갱신 연결하기',
+  '생성이 멈춘 위치로 인계 판단하기',
 ]
 const tasks = {
+  decoder: {
+    phases: ['첫 생성', '토큰 선택', '코드 검증', '종료 판정'],
+    purpose: [
+      '',
+      '세 좌표에서 여섯 후보의 점수를 구하고 한 토큰씩 붙여 다음 입력과 출력이 어떻게 달라지는지 봅니다.',
+      'decoder.py의 4행과 23행을 따로 바꿔 같은 단어를 반복하는 두 원인을 구별합니다.',
+      '모델을 고정하고 생성 한도만 바꿔 필수 문구와 종료 신호가 남았는지 확인합니다.',
+    ],
+  },
   block: {
     phases: ['첫 요약', '경로 추적', '코드 검증', '누락 비교'],
     purpose: [
@@ -342,6 +357,12 @@ export function Journey({ scene }: { scene: number }) {
   const [embeddingFrame, rememberEmbedding] = useState(0)
   const [softmaxFrame, rememberSoftmax] = useState(0)
   const [backpropFrame, rememberBackprop] = useState(0)
+  const decoderStart = routes.indexOf('decoder')
+  const [decoder, setDecoder] = useState<DecoderState>({})
+  const changeDecoder = (patch: DecoderState) => setDecoder((old) => ({ ...old, ...patch }))
+  const decoderPending =
+    (scene === decoderStart && decoder.cause === undefined) ||
+    (scene === routes.indexOf('decoder-check') && decoder.transfer === undefined)
   const blockStart = routes.indexOf('block')
   const [block, setBlock] = useState<BlockState>({})
   const changeBlock = (patch: BlockState) => setBlock((old) => ({ ...old, ...patch }))
@@ -615,7 +636,9 @@ export function Journey({ scene }: { scene: number }) {
                                       ? tasks.heads
                                       : scene < blockStart
                                         ? tasks.position
-                                        : tasks.block
+                                        : scene < decoderStart
+                                          ? tasks.block
+                                          : tasks.decoder
   const step = scene - chapter.start
   const goal = titles[chapter.start]
   const nextLabel = task
@@ -645,6 +668,7 @@ export function Journey({ scene }: { scene: number }) {
       href={url((scene + 1) % routes.length)}
       onClick={() => {
         if (scene === routes.length - 1) {
+          setDecoder({})
           setBlock({})
           setPosition({})
           setHeads({})
@@ -723,45 +747,47 @@ export function Journey({ scene }: { scene: number }) {
             onOpen={
               first && !mission.first
                 ? () => update({ consulted: true })
-                : scene === blockStart && block.first === undefined
-                  ? () => changeBlock({ consulted: true })
-                  : scene === positionStart && position.first === undefined
-                    ? () => changePosition({ consulted: true })
-                    : scene === headsStart && heads.first === undefined
-                      ? () => changeHeads({ consulted: true })
-                      : scene === maskStart && mask.first === undefined
-                        ? () => changeMask({ consulted: true })
-                        : scene === attentionStart && !attention.first
-                          ? () => changeAttention({ consulted: true })
-                          : scene === qkvStart && query.first === undefined
-                            ? () => changeQuery({ consulted: true })
-                            : scene >= rnnStart && scene < qkvStart && logState.first === undefined
-                              ? () => changeLog({ consulted: true })
-                              : scene >= languageStart && scene < rnnStart && !language.first
-                                ? () => changeLanguage({ consulted: true })
-                                : scene >= optimizerStart && scene < languageStart && !optimization.first
-                                  ? () => changeOptimization({ consulted: true })
-                                  : scene >= backpropStart && scene < optimizerStart && !training.first
-                                    ? () => changeTraining({ consulted: true })
-                                    : scene >= softmaxStart && scene < backpropStart && !confidence.first
-                                      ? () => changeConfidence({ consulted: true })
-                                      : scene >= embeddingStart && scene < softmaxStart && !version.first
-                                        ? () => changeVersion({ consulted: true })
-                                        : scene >= mlpStart && scene < embeddingStart && !dispatch.first
-                                          ? () => changeDispatch({ consulted: true })
-                                          : scene >= matrixStart && scene < mlpStart && !batch.first
-                                            ? () => changeBatch({ consulted: true })
-                                            : scene >= neuronStart && scene < matrixStart && !triage.first
-                                              ? () => changeTriage({ consulted: true })
-                                              : evaluating && !assessment.first
-                                                ? () => changeAssessment({ consulted: true })
-                                                : sampling && !release.first && !release.pending
-                                                  ? () => changeRelease({ consulted: true })
-                                                  : trigram && !timing.first
-                                                    ? () => changeTiming({ consulted: true })
-                                                    : bigram && !support.first
-                                                      ? () => changeSupport({ consulted: true })
-                                                      : undefined
+                : scene === decoderStart && decoder.first === undefined
+                  ? () => changeDecoder({ consulted: true })
+                  : scene === blockStart && block.first === undefined
+                    ? () => changeBlock({ consulted: true })
+                    : scene === positionStart && position.first === undefined
+                      ? () => changePosition({ consulted: true })
+                      : scene === headsStart && heads.first === undefined
+                        ? () => changeHeads({ consulted: true })
+                        : scene === maskStart && mask.first === undefined
+                          ? () => changeMask({ consulted: true })
+                          : scene === attentionStart && !attention.first
+                            ? () => changeAttention({ consulted: true })
+                            : scene === qkvStart && query.first === undefined
+                              ? () => changeQuery({ consulted: true })
+                              : scene >= rnnStart && scene < qkvStart && logState.first === undefined
+                                ? () => changeLog({ consulted: true })
+                                : scene >= languageStart && scene < rnnStart && !language.first
+                                  ? () => changeLanguage({ consulted: true })
+                                  : scene >= optimizerStart && scene < languageStart && !optimization.first
+                                    ? () => changeOptimization({ consulted: true })
+                                    : scene >= backpropStart && scene < optimizerStart && !training.first
+                                      ? () => changeTraining({ consulted: true })
+                                      : scene >= softmaxStart && scene < backpropStart && !confidence.first
+                                        ? () => changeConfidence({ consulted: true })
+                                        : scene >= embeddingStart && scene < softmaxStart && !version.first
+                                          ? () => changeVersion({ consulted: true })
+                                          : scene >= mlpStart && scene < embeddingStart && !dispatch.first
+                                            ? () => changeDispatch({ consulted: true })
+                                            : scene >= matrixStart && scene < mlpStart && !batch.first
+                                              ? () => changeBatch({ consulted: true })
+                                              : scene >= neuronStart && scene < matrixStart && !triage.first
+                                                ? () => changeTriage({ consulted: true })
+                                                : evaluating && !assessment.first
+                                                  ? () => changeAssessment({ consulted: true })
+                                                  : sampling && !release.first && !release.pending
+                                                    ? () => changeRelease({ consulted: true })
+                                                    : trigram && !timing.first
+                                                      ? () => changeTiming({ consulted: true })
+                                                      : bigram && !support.first
+                                                        ? () => changeSupport({ consulted: true })
+                                                        : undefined
             }
             key={scene + '-theory'}
             scene={scene}
@@ -908,7 +934,24 @@ export function Journey({ scene }: { scene: number }) {
             />
           </Suspense>
         )}
-        {scene >= blockStart && (
+        {scene >= decoderStart && (
+          <Suspense fallback={<p role="status">디코더 실습을 불러오는 중입니다.</p>}>
+            <Decoder
+              stage={step}
+              state={decoder}
+              update={changeDecoder}
+              block={block}
+              position={position}
+              mask={mask}
+              heads={heads}
+              restart={() => {
+                setDecoder({})
+                window.location.assign(url(decoderStart))
+              }}
+            />
+          </Suspense>
+        )}
+        {scene >= blockStart && scene < decoderStart && (
           <Suspense fallback={<p role="status">Transformer 블록을 불러오는 중입니다.</p>}>
             <Block
               stage={step}
@@ -1190,6 +1233,7 @@ export function Journey({ scene }: { scene: number }) {
               backpropIntro ||
               optimizerIntro ||
               languageIntro ||
+              decoderPending ||
               blockPending ||
               positionPending ||
               headsPending ||

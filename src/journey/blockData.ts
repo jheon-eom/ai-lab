@@ -16,17 +16,24 @@ function norm(x: number[]) {
   return centered.map((n) => n / Math.sqrt(variance + 1e-5))
 }
 export function blockRun(mode: number) {
-  // Only the final query of a two-token pre-LN block is needed for this readout.
-  const x = [
-    [0, 1, 0],
-    [1, 0, 0],
-  ]
+  return lastBlock(
+    [
+      [0, 1, 0],
+      [1, 0, 0],
+    ],
+    mode,
+  )
+}
+
+export function lastBlock(x: number[][], mode = 2) {
+  const last = x.length - 1
   const z = mode === 3 ? x : x.map(norm)
-  const scores = z.map((row) => z[1][0] * row[1])
+  const scores = z.map((row) => z[last][0] * row[1])
   const e = scores.map((n) => Math.exp(n - Math.max(...scores)))
-  const a = e.map((n) => n / (e[0] + e[1]))
+  const sum = e.reduce((s, n) => s + n, 0)
+  const a = e.map((n) => n / sum)
   const ctx = [0, 0.75 * a.reduce((s, w, i) => s + w * z[i][1], 0), 0]
-  const h = ctx.map((n, i) => n + (mode === 0 ? 0 : x[1][i]))
+  const h = ctx.map((n, i) => n + (mode === 0 ? 0 : x[last][i]))
   const u = norm(h)
   const hidden = Math.max(0, u[0] + u[1] - 1)
   const m = [0, 0, mode === 1 ? 0 : hidden]

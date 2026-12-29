@@ -2,6 +2,8 @@
 
 [공통 실습 설계안](04-design/practice.md) · [첫 시도부터 새 업무까지 시안 열기](http://127.0.0.1:5183/docs/ai-company/04-design/practice.html) · 시안 리뷰 완료
 
+[디코더 리뷰 완료](http://127.0.0.1:5183/#lab/decoder) · 운영 메모에 한 토큰씩 붙이고 종료 신호 검증하기
+
 [Transformer 블록 리뷰 완료](http://127.0.0.1:5183/#lab/block) · 잔차 연결을 따라가며 요약에서 빠진 항목 찾기
 
 [위치 정보와 RoPE 리뷰 완료](http://127.0.0.1:5183/#lab/position) · 측정 순서와 도착 순서로 읽은 대기열 변화 비교하기

@@ -1,14 +1,22 @@
 # 새 세션 인수인계
 
-기록일 2026-12-29 · **프롤로그·Bigram·Trigram·샘플링·모델 평가·뉴런·벡터와 행렬 리뷰 완료, D27·D28 교육 원칙 확정, 개발 로드맵 리뷰 완료, 공통 실습 시안 리뷰 완료 · 프롤로그 본편 개편 리뷰 완료 · Bigram 개편 리뷰 완료 · Trigram 개편 리뷰 완료 · 샘플링 개편 리뷰 완료 · 모델 평가 개편 리뷰 완료 · 뉴런 개편 리뷰 완료 · 벡터와 행렬 개편 리뷰 완료 · 02.03 활성화 함수와 MLP 리뷰 완료 · 임베딩 리뷰 완료 · Softmax 리뷰 완료 · 순전파와 역전파 리뷰 완료 · 최적화 리뷰 완료 · 신경망 언어 모델 리뷰 완료 · RNN 리뷰 완료 · Q·K·V 리뷰 완료 · Self-Attention 리뷰 완료 · 인과 마스크 리뷰 완료 · 멀티 헤드 어텐션 리뷰 완료 · 위치 정보와 RoPE 리뷰 완료 · Transformer 블록 리뷰 완료**
+기록일 2026-12-29 · **프롤로그·Bigram·Trigram·샘플링·모델 평가·뉴런·벡터와 행렬 리뷰 완료, D27·D28 교육 원칙 확정, 개발 로드맵 리뷰 완료, 공통 실습 시안 리뷰 완료 · 프롤로그 본편 개편 리뷰 완료 · Bigram 개편 리뷰 완료 · Trigram 개편 리뷰 완료 · 샘플링 개편 리뷰 완료 · 모델 평가 개편 리뷰 완료 · 뉴런 개편 리뷰 완료 · 벡터와 행렬 개편 리뷰 완료 · 02.03 활성화 함수와 MLP 리뷰 완료 · 임베딩 리뷰 완료 · Softmax 리뷰 완료 · 순전파와 역전파 리뷰 완료 · 최적화 리뷰 완료 · 신경망 언어 모델 리뷰 완료 · RNN 리뷰 완료 · Q·K·V 리뷰 완료 · Self-Attention 리뷰 완료 · 인과 마스크 리뷰 완료 · 멀티 헤드 어텐션 리뷰 완료 · 위치 정보와 RoPE 리뷰 완료 · Transformer 블록 리뷰 완료 · 디코더 리뷰 완료**
 
 ## 새 세션에서 바로 이어갈 지점
 
-- 03.07 위치 정보와 RoPE 리뷰 완료 후 4220f50을 원격 main에서 확인했다. 03.08 Transformer 블록 사용자 리뷰를 마쳤다. 현재 작업은 main에서 계속한다. 시작할 때 `git status -sb`와 `git log -1 --oneline`으로 이후 변경도 확인한다.
+- 03.08 Transformer 블록 리뷰 완료 후 fd4c314를 원격 main에서 확인했다. 03.09 디코더 사용자 리뷰를 마쳤다. 현재 작업은 main에서 계속한다. 시작할 때 `git status -sb`와 `git log -1 --oneline`으로 이후 변경도 확인한다.
 - **공통 실습 시안 리뷰 완료 · 프롤로그 본편 적용 승인**　2026-12-28 다음 작업 요청에 따라 [설계안](../04-design/practice.md)과 [클릭 시안](http://127.0.0.1:5183/docs/ai-company/04-design/practice.html)을 작성했다. docs/ai-company/04-design/practice.html은 앱과 별도다. node tests/practice-design.mjs로 375·760·1360px에서 전체 흐름과 760px 접근성 검사를 통과했다. npm run lint 통과.
 - 2026-12-28 사용자가 시안 리뷰 완료와 프롤로그 본편 적용을 요청했다. 이후 여섯 실습 개편을 마치고 신규 실습을 재개했다.
-- **확정과 구현 구분**　D27·D28은 확정됐다. 로드맵에서 90개 활동을 미리 볼 수 있지만, 첫 시도와 재도전을 기록·비교하는 흐름은 프롤로그와 Bigram, Trigram, 샘플링, 모델 평가, 뉴런, 벡터와 행렬, 활성화 함수와 MLP, 임베딩, Softmax, 순전파와 역전파, 최적화, 신경망 언어 모델, RNN, Q·K·V, Self-Attention, 인과 마스크, 멀티 헤드 어텐션, 위치 정보와 RoPE, Transformer 블록에 구현했다. [진행 기준](../03-curriculum/playbook.md)과 [기술별 실습표](../03-curriculum/implementation-practice.md)를 참고한다.
+- **확정과 구현 구분**　D27·D28은 확정됐다. 로드맵에서 90개 활동을 미리 볼 수 있지만, 첫 시도와 재도전을 기록·비교하는 흐름은 프롤로그와 Bigram, Trigram, 샘플링, 모델 평가, 뉴런, 벡터와 행렬, 활성화 함수와 MLP, 임베딩, Softmax, 순전파와 역전파, 최적화, 신경망 언어 모델, RNN, Q·K·V, Self-Attention, 인과 마스크, 멀티 헤드 어텐션, 위치 정보와 RoPE, Transformer 블록, 디코더에 구현했다. [진행 기준](../03-curriculum/playbook.md)과 [기술별 실습표](../03-curriculum/implementation-practice.md)를 참고한다.
 - [앱](http://127.0.0.1:5183/)과 [로드맵](http://127.0.0.1:5183/#lab/roadmap/04)은 로컬 주소다. 서버 상태를 확인하고 필요하면 저장소 루트에서 `npm run dev -- --host 127.0.0.1 --port 5183 --strictPort`로 시작한다.
+
+## 디코더 · 2026-12-29
+
+[20 시작](http://127.0.0.1:5183/#lab/decoder) · [8장 로드맵](http://127.0.0.1:5183/#lab/roadmap/08) · 2026-12-29 사용자 리뷰 완료. 사용자가 푸시 후 9장 04.01 데이터 정제 진행을 요청했다.
+
+src/journey/Decoder.tsx, decoderData.ts, decoder.css에 사건 E의 길이 제한 비교와 수동 생성을 구현했다. blockData.ts의 lastBlock으로 19와 20의 마지막 위치 계산을 공유한다. Block.tsx의 ChapterRecord로 8장 이전 기록을 열고 Journey.tsx의 DecoderState로 생성 차례와 첫 선택·재도전을 보관한다. 새로고침하면 기록은 사라진다. routes.ts, roadmapData.ts, Theory.tsx, Principles.tsx, FieldNote.tsx와 8장 커리큘럼, 실습표, 학습 목표와 진행 기준을 갱신했다.
+
+tests/decoder.mjs(320·375·760·1360px), npm run test:roadmap(1360·375·320·760px)을 통과했다. 별도 NumPy 환경에서 decoder.py 세 버전 16단계의 입력 ID, 블록 출력과 로짓, 출력 문구를 대조했다. 빌드·린트와 tests/block.mjs도 통과했다. tests/journey.mjs로 빌드 미리보기의 84개 화면을 1360·375·760px에서 확인했다. 760px는 axe 검사를 포함한다. 입력 길이 표시를 보완한 뒤 8장 다섯 실습을 세 너비에서 다시 확인했다.
 
 ## Transformer 블록 · 2026-12-29
 

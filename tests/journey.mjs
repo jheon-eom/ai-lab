@@ -33,6 +33,7 @@ try {
           {
             '01': '메모장 자동 완성 구현하기',
             '02': '시간에 따라 달라지는 자동 완성',
+            '20': '디코더로 운영 메모 한 토큰씩 생성하기',
             '19': 'Transformer 블록으로 운영 메모 요약하기',
             '18': '위치 정보와 RoPE로 기록 순서 읽기',
             '17': '멀티 헤드 어텐션으로 두 근거 결합하기',
@@ -1400,9 +1401,44 @@ try {
     await click('오류율 2% 이상 복구')
     await see('복구 조건을 보존했습니다')
     await next()
-    assert.equal(theoryTitles.size, 80)
-    assert.equal(guideTitles.size, 80)
-    assert.equal(notes.size, 80)
+    await page.locator('summary').filter({hasText:'앞선 요약 기록'}).click()
+    await see('재도전 · C · 전체 연결')
+    await page.locator('summary').filter({hasText:'앞선 평가와 근거 기록'}).click()
+    await see('재평가 · 09:00 지표만')
+    await click('2토큰 제한')
+    await see('필수 항목 2/3')
+    await click('두 수치 뒤에서')
+    await next()
+    await see('[1.0000, 0.9852, 0.4141]')
+    await click('한 토큰 붙이기')
+    await see('다음 토큰 · 대기열 92%')
+    await panels()
+    await next()
+    for(let i=1;i<=23;i++){
+      await line(i).press('Enter')
+      assert((await note.locator('code').innerText()).length>0)
+      await line(i).press('Escape')
+    }
+    await line(23).click()
+    await click('입력 갱신 제거')
+    assert.match(await note.innerText(),/\[0,1\] → \[0,1\]/)
+    await panels()
+    await click('예시 투영')
+    assert.match(await note.innerText(),/\[0,1,2\]/)
+    await click('줄 설명 닫기')
+    for(let i=0;i<3;i++)await click('한 토큰 붙이기')
+    await click('종료 신호 처리')
+    await see('종료 토큰을 만나 멈췄습니다')
+    await next()
+    await click('자유 생성')
+    await see('본문 보존 개선')
+    await click('재도전 설정 채택')
+    await click('한도를 늘려')
+    await see('두 조건이 원문과 일치합니다')
+    await next()
+    assert.equal(theoryTitles.size, 84)
+    assert.equal(guideTitles.size, 84)
+    assert.equal(notes.size, 84)
     await page.goto(base + '/#home')
     await page.locator('.home-hero-title').waitFor()
     await page.goto(base + '/#attention')
