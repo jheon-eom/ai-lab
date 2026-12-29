@@ -1,3 +1,4 @@
+import { compareRuns, evidence, variations } from './workshopReview'
 import type { RecordState } from './workshopState'
 import { useState } from 'react'
 import { Choices } from './Choices'
@@ -6,12 +7,81 @@ import { corpus, encode, plans, assessBatch } from './bpeData'
 import { strategies } from './cleanData'
 import type { CleanState } from './Clean'
 import type { BpeState } from './Bpe'
-import type { Mission } from './Mission'
-import type { Workshop as Lab } from './workshops'
+import { CommuteRecap, type Mission } from './Mission'
+import { workshops, type Workshop as Lab } from './workshops'
 import './backprop.css'
 import './workshop.css'
 
-const decisions = ['첫 방식 유지', '새 방식 채택', '제한 도입', 'AI 사용 보류 · 사람에게 인계']
+const decisions = [
+  '첫 방식 유지',
+  '재도전과 변경 시스템 채택',
+  '제한 도입',
+  'AI 사용 보류 · 사람에게 인계',
+  '사용법만 변경',
+  '시스템만 변경',
+]
+function chosenRun({ first, retry, decision }: RecordState) {
+  if (first === undefined || retry === undefined || decision === undefined) return undefined
+  if (decision === 0) return first
+  if (decision === 4) return retry
+  if (decision === 5) return first + 2
+  return retry + 2
+}
+
+function PreviousWork({ mission, orders }: { mission: Mission; orders?: RecordState }) {
+  const tools = workshops.find((l) => l.id === 'tools')
+  const slot = orders && chosenRun(orders)
+  return (
+    <details>
+      <summary>출근길과 주문 분석 · 이전 실습 기록</summary>
+      <CommuteRecap mission={mission} />
+      {tools && orders?.decision !== undefined && slot !== undefined ? (
+        <Run lab={tools} slot={slot} label={'주문 분석 · ' + decisions[orders.decision]} />
+      ) : (
+        <p>주문 분석 기록이 없습니다. 아래 예시로 시작할 수 있습니다.</p>
+      )}
+      <p>
+        이번 실습에서는 두 업무를 고정된 입력으로 다시 비교합니다. 출근길에는 예보 출처를, 주문에는 환불 20만
+        원을 뺀 합계를 확인하세요.
+      </p>
+    </details>
+  )
+}
+
+function difference(n: number) {
+  return n > 0 ? '+' + n : String(n).replace('-', '−')
+}
+function Comparison({ lab, first, retry }: { lab: Lab; first: number; retry: number }) {
+  const same = first === retry
+  const rows = compareRuns(lab, first, retry)
+  return (
+    <>
+      <h3>같은 조건에서 한 가지씩 바꾼 결과</h3>
+      {same && <p>첫 사용법을 유지했습니다. 시스템의 효과만 비교합니다.</p>}
+      <div className="wr-grid wr-compare">
+        <Run lab={lab} slot={first} label="첫 시도" />
+        {!same && <Run lab={lab} slot={retry} label="사용법만 변경" />}
+        <Run lab={lab} slot={first + 2} label="시스템만 변경" />
+        {!same && <Run lab={lab} slot={retry + 2} label="둘 다 변경" />}
+      </div>
+      <div className="wr-deltas">
+        {(same ? [rows[1]] : rows).map(({ label, quality, cost, tokens, delay }) => (
+          <div key={label}>
+            <span>{label}</span>
+            <b>
+              {quality === 0 ? '품질 유지' : quality > 0 ? '품질 개선' : '품질 악화'}{' '}
+              {quality !== 0 && difference(quality)}
+            </b>
+            <span>
+              {difference(tokens)}토큰 · 비용 {difference(cost)}점
+              {delay !== undefined && ' · ' + difference(delay) + 'ms'}
+            </span>
+          </div>
+        ))}
+      </div>
+    </>
+  )
+}
 function Timing({ lab, slot }: { lab: Lab; slot: number }) {
   const limit = lab.latency
   return limit ? (
@@ -21,7 +91,7 @@ function Timing({ lab, slot }: { lab: Lab; slot: number }) {
   ) : null
 }
 function Run({ lab, slot, label }: { lab: Lab; slot: number; label: string }) {
-  const [passed, tokens, cost, evidence] = lab.runs[slot]
+  const [passed, tokens, cost, outcome] = lab.runs[slot]
   return (
     <article className="wr-run">
       <small>
@@ -30,11 +100,11 @@ function Run({ lab, slot, label }: { lab: Lab; slot: number; label: string }) {
       <h3>{lab.choices[slot % 2]}</h3>
       <div>
         <strong>
-          {passed} / {lab.target} 충족
+          {evidence[lab.id].metric} {passed} / {lab.target}
         </strong>
         　{tokens}토큰 · {cost}점
       </div>
-      <p>{evidence}</p>
+      <p>{outcome}</p>
       <Timing lab={lab} slot={slot} />
     </article>
   )
@@ -98,14 +168,15 @@ export default function Workshop({
   }))
   const choose = (n: number) => update({ feature: n })
   const [, a, b, ra, rb] = lab.transfer
+  const variation = variations[lab.id]
   const prior =
     first === undefined ? null : (
       <Run lab={lab} slot={first} label={s.consulted ? '첫 시도 · 이론 참고' : '첫 시도'} />
     )
   const canCompare = first !== undefined && retry !== undefined
-  const chosenSlot = canCompare && decision !== undefined ? (decision === 0 ? first : retry + 2) : undefined
+  const chosenSlot = chosenRun(s)
   const chosen = chosenSlot === undefined ? undefined : lab.runs[chosenSlot]
-  const delta = canCompare ? lab.runs[retry][0] - lab.runs[first][0] : 0
+
   return (
     <section className="j-surface bp-review wr">
       <small>
@@ -129,24 +200,7 @@ export default function Workshop({
           ))}
         </details>
       )}
-      {lab.id === 'deploy' && (
-        <details open>
-          <summary>처음 만든 서비스 돌아보기</summary>
-          <p>
-            출근길 ·{' '}
-            {mission.first
-              ? ['그대로 질문', '예보와 조언 구분', '인계'][mission.first.strategy] +
-                ' · ' +
-                ['자료 없음', '어제 예보', '출처 불명', '오늘 예보'][mission.first.source]
-              : '기록 없음'}{' '}
-            → 지금은 조회 날짜와 출처 검사
-          </p>
-          <p>
-            주문 분석 · {orders?.decision === undefined ? '기록 없음' : decisions[orders.decision]} → 환불
-            20만 원 차감 여부 재검산
-          </p>
-        </details>
-      )}
+      {lab.id === 'deploy' && <PreviousWork mission={mission} orders={orders} />}
       {step === 0 && (
         <>
           <h3>어떤 방식으로 시작할까요?</h3>
@@ -231,7 +285,7 @@ export default function Workshop({
       {step === 2 && first !== undefined && (
         <>
           {cause !== undefined && <p>원인 예상 · {lab.causes[cause]}</p>}
-          {prior}
+          {!canCompare && prior}
           <h3>같은 업무에 다시 적용할 방식</h3>
           <Choices
             label="재도전"
@@ -241,19 +295,13 @@ export default function Workshop({
           />
           {canCompare && (
             <>
-              <div className="wr-grid">
-                <Run lab={lab} slot={retry} label={retry === first ? '사용법 유지' : '사용법만 변경'} />
-                <Run lab={lab} slot={retry + 2} label="같은 요청에 시스템 변경" />
-              </div>
-              <p>
-                기준 시스템 충족 수 · {delta === 0 ? '유지' : delta > 0 ? '개선' : '악화'} (
-                {delta > 0 ? '+' : ''}
-                {delta})　시스템 변경 후 {lab.runs[retry][0]} → {lab.runs[retry + 2][0]}
-              </p>
-              <p>
-                사용법을 바꾼 뒤 비용 {lab.runs[first][2]} → {lab.runs[retry][2]}점 · 시스템을 바꾼 뒤{' '}
-                {lab.runs[retry][2]} → {lab.runs[retry + 2][2]}점
-              </p>
+              <Comparison lab={lab} first={first} retry={retry} />
+              {cause !== undefined && (
+                <div className="j-output">
+                  <strong>예상과 대조하기 · {lab.causes[cause]}</strong>
+                  <p>{evidence[lab.id].checks[cause]}</p>
+                </div>
+              )}
               <h3>기능별 운영 방식 시험하기</h3>
               <p>아래에서는 한 기능만 바꿔 봅니다. 위의 업무 비교 기록은 그대로 유지됩니다.</p>
               <Choices
@@ -280,7 +328,7 @@ export default function Workshop({
               <h3>처리 결과와 비용을 보고 선택하세요</h3>
               <Choices
                 label="도입 판단"
-                items={decisions}
+                items={first === retry ? decisions.slice(0, 4) : decisions}
                 value={decision}
                 change={(v) => update({ decision: v, transfer: undefined })}
               />
@@ -306,7 +354,7 @@ export default function Workshop({
                     {lab.versions[Math.floor(chosenSlot / 2)]}
                   </p>
                   <strong>
-                    {chosen[0]}/{lab.target} 충족 · {chosen[1]}토큰 · 비용 {chosen[2]}점
+                    {evidence[lab.id].metric} {chosen[0]}/{lab.target} · {chosen[1]}토큰 · 비용 {chosen[2]}점
                   </strong>
                   <p>{chosen[3]}</p>
                   <Timing lab={lab} slot={chosenSlot} />
@@ -326,11 +374,33 @@ export default function Workshop({
                 </article>
               )}
               <h3>새 업무에서 선택할 방식</h3>
-              <Choices label="응용" items={[a, b]} value={transfer} change={(v) => update({ transfer: v })} />
+              <Choices
+                label="응용"
+                items={[a, b]}
+                value={transfer}
+                change={(v) => update({ transfer: v, variation: undefined })}
+              />
               {transfer !== undefined && (
-                <div role="status" className="j-output">
-                  {transfer ? rb : ra}
-                </div>
+                <>
+                  <div role="status" className="j-output">
+                    {transfer ? rb : ra}
+                  </div>
+                  <article className="wr-run">
+                    <small>조건 하나 바꿔 보기 · 별도 가정</small>
+                    <h3>{variation.question}</h3>
+                    <Choices
+                      label="추가 조건"
+                      items={variation.options}
+                      value={s.variation}
+                      change={(v) => update({ variation: v })}
+                    />
+                    {s.variation !== undefined && (
+                      <p role="status" className="wr-variation">
+                        {variation.explain(s.variation)}
+                      </p>
+                    )}
+                  </article>
+                </>
               )}
             </>
           )}

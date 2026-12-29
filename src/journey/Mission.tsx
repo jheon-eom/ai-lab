@@ -57,6 +57,26 @@ function run({ strategy, source }: Attempt) {
     output: confirmed ? 26 : risk ? 12 : 21,
   }
 }
+export function CommuteRecap({ mission }: { mission: Mission }) {
+  if (!mission.first) return <p>출근길 기록이 없습니다. 아래 예시로 시작할 수 있습니다.</p>
+  return (
+    <>
+      {[mission.first, mission.retry].map((attempt, index) => {
+        if (!attempt) return null
+        const { input, output, risk, text } = run(attempt)
+        return (
+          <div key={index}>
+            <h3>출근길 {index === 0 ? '첫 시도' : '재도전'} · {strategies[attempt.strategy]}</h3>
+            <p>{evidence[attempt.source]} · 외부 조회 0회</p>
+            <p>{text}</p>
+            <small>근거 없는 단정 {risk}건 · {input + output}토큰</small>
+          </div>
+        )
+      })}
+    </>
+  )
+}
+
 function Result({ attempt, title }: { attempt: Attempt; title: string }) {
   const { text, risk, input, output } = run(attempt)
   return (

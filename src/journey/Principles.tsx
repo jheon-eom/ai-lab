@@ -1,4 +1,4 @@
-import { panels, workshopSteps } from './workshops'
+import { panels, type WorkshopStep } from './workshops'
 import type { Mission } from './Mission'
 import { GuideDrawer } from './GuideDrawer'
 import { useState } from 'react'
@@ -8,13 +8,17 @@ import type { Start } from './Prologue'
 type Topic = (typeof routes)[number]
 type Guide = { title: string; intro: string; example: string; takeaway: string }
 
-const guides: Record<Topic, Guide> = {
-  ...panels(({lab, phase, trial, purpose}) => ({
+function workshopGuide({ lab, phase, trial, purpose }: WorkshopStep): Guide {
+  return {
     title: lab.label + ' · ' + phase + '의 원리',
-    intro: trial[3],
+    intro: trial[0] + ' · ' + trial[3],
     example: trial[1] + '\n→ ' + trial[2],
     takeaway: trial[4] + ' → ' + trial[5] + ' · ' + purpose,
-  })),
+  }
+}
+
+const guides: Record<Topic, Guide> = {
+  ...panels(workshopGuide),
   'bpe': {
     title: '입력과 답변 공간 나누기',
     intro: '같은 문자열도 토크나이저의 어휘와 병합 규칙에 따라 길이가 달라집니다. 이 실습은 유니코드 코드 포인트를 글자 수로 셉니다.',
@@ -634,11 +638,10 @@ function WindowExample({ extra }: { extra: boolean }) {
   )
 }
 
-type Props = { phase?: Mission['phase']; scene: number; extra: boolean; word: Start | null }
-export default function Principles({ phase, scene, extra, word }: Props) {
+type Props = { workshop?: WorkshopStep; phase?: Mission['phase']; scene: number; extra: boolean; word: Start | null }
+export default function Principles({ phase, scene, extra, word, workshop }: Props) {
   const topic = routes[scene]
-  const guide = guides[topic]
-  const workshop = workshopSteps.find((s) => s.route === topic)
+  const guide = workshop ? workshopGuide(workshop) : guides[topic]
   const tokens =
     topic === 'start' || topic === 'report' || topic === 'trace'
       ? ['우산', '을']

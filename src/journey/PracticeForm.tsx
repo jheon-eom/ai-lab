@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import './mission.css'
 
 export function Options({
@@ -16,7 +16,10 @@ export function Options({
 }) {
   return (
     <fieldset>
-      <legend>{title}</legend>
+      <legend>
+        {title}
+        <span className="mission-required">선택 필요</span>
+      </legend>
       {items.map((text, i) => (
         <label key={text}>
           <input
@@ -42,8 +45,20 @@ export function Form({
   submit: (value: (key: string) => number) => void
   label: string
 }) {
+  const [attempted, setAttempted] = useState(false)
   return (
     <form
+      className={attempted ? 'mission-attempted' : undefined}
+      onInvalid={(event) => {
+        // A radio group fires one invalid event per input. Move only once.
+        const first = event.currentTarget.querySelector('input[type=radio]:invalid')
+        if (!first || !(event.target instanceof HTMLInputElement) || event.target.type !== 'radio') return
+        event.preventDefault()
+        if (event.target !== first) return
+        setAttempted(true)
+        event.target.focus({ preventScroll: true })
+        event.target.closest('fieldset')?.scrollIntoView({ block: 'center' })
+      }}
       onSubmit={(event) => {
         event.preventDefault()
         const data = new FormData(event.currentTarget)
@@ -51,6 +66,7 @@ export function Form({
       }}
     >
       {children}
+      <p className="mission-missing" role="alert">선택하지 않은 질문이 남아 있습니다.</p>
       <button className="mission-next">{label} →</button>
     </form>
   )

@@ -62,3 +62,38 @@
 .mission .mission-pair article.j-surface {
   margin: 0;
 }
+
+.mission-required,
+.mission-missing {
+  display: none;
+}
+.mission-attempted fieldset:has(input:invalid) .mission-required,
+.mission-attempted:has(input:invalid) .mission-missing {
+  display: inline-block;
+  color: #ffda91;
+  font-weight: 600;
+  font-size: 14px;
+}
+.mission-attempted:has(input:invalid) .mission-missing {
+  display: block;
+}
+.mission-required {
+  margin-left: 8px;
+}
+.mission input[type='radio'] {
+  flex-shrink: 0;
+}
+@media (max-width: 600px) {
+  .mission fieldset {
+    margin: 16px 0;
+  }
+  .mission label {
+    min-height: 44px;
+    padding: 8px 10px;
+    gap: 9px;
+  }
+  .mission blockquote {
+    padding: 10px 12px;
+    font-size: 16px;
+  }
+}

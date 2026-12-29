@@ -32,14 +32,29 @@ export function SourceFile({ file, highlighted, selected, inspect }: Props) {
       </div>
       <div className="j-file-note">
         <strong>{file.role}</strong>　{file.description}
-        <small>줄을 선택하면 설명과 예시가 열립니다.</small>
+        <small>줄을 선택하면 설명과 예시가 열립니다. ↑ ↓로 이동하고 Esc로 닫습니다.</small>
       </div>
       <div
         className="j-source-lines"
         role="group"
         aria-label={file.name + ' 줄별 해설'}
         onKeyDown={(e) => {
-          if (e.key === 'Escape' && selected !== null) close()
+          if (e.key === 'Escape' && selected !== null) return close()
+          if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+          if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) return
+          const rows = e.currentTarget.querySelectorAll<HTMLButtonElement>('.j-source-line')
+          const index = Array.from(rows).findIndex((row) => row === e.target)
+          if (index < 0) return
+          e.preventDefault()
+          const last = rows.length - 1
+          const next =
+            e.key === 'Home'
+              ? 0
+              : e.key === 'End'
+                ? last
+                : Math.min(last, Math.max(0, index + (e.key === 'ArrowUp' ? -1 : 1)))
+          rows[next].focus()
+          if (selected !== null && next !== index) inspect(next + 1)
         }}
       >
         {file.lines.map(({ text, meaning, example }, i) => {

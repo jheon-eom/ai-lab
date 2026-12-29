@@ -1,4 +1,4 @@
-import { panels } from './workshops'
+import { panels, type WorkshopStep } from './workshops'
 import type { Mission } from './Mission'
 import { routes } from './routes'
 import { useState, type ReactNode } from 'react'
@@ -104,14 +104,18 @@ function explain(title: string, concept: string, why: string, example: string, o
   }
 }
 
-const lessons = {
-  ...panels(({lab, phase, trial, purpose}) => explain(
+function workshopTheory({ lab, phase, trial, purpose, i }: WorkshopStep) {
+  return explain(
     lab.label + ' · ' + phase + '의 목표',
     trial[0],
     trial[3],
-    lab.brief + ' ' + trial[4],
-    purpose + ' ' + trial[5],
-  )),
+    (i === 3 ? lab.transfer[0] : lab.brief) + ' ' + trial[4],
+    (i === 3 ? '이전 사례에서 적용한 조건을 새 업무에서도 확인하세요.' : purpose) + ' ' + trial[5],
+  )
+}
+
+const lessons = {
+  ...panels(workshopTheory),
   'bpe': explain(
     '한 글자에 한 토큰이면 충분할까요?',
     '입력과 답변 공간 나누기',
@@ -802,8 +806,8 @@ const lessons = {
   },
 } satisfies Record<(typeof routes)[number], { title: string; body: ReactNode }>
 
-export default function Theory({ scene, phase, onOpen }: { scene: number; phase?: Mission['phase']; onOpen?: () => void }) {
-  const lesson = lessons[routes[scene]]
+export default function Theory({ scene, phase, onOpen, workshop }: { workshop?: WorkshopStep; scene: number; phase?: Mission['phase']; onOpen?: () => void }) {
+  const lesson = workshop ? workshopTheory(workshop) : lessons[routes[scene]]
   return (
     <GuideDrawer onOpen={onOpen} scene={scene} label="이론 학습" title={lesson.title}>
       {phase && <p>{{

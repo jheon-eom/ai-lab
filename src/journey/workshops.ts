@@ -855,7 +855,9 @@ export const workshopSteps = workshops.flatMap((lab, index) =>
     index,
   })),
 )
-export function panels<T>(build: (step: (typeof workshopSteps)[number]) => T): Record<WorkshopRoute, T> {
+export type WorkshopStep = (typeof workshopSteps)[number]
+
+export function panels<T>(build: (step: WorkshopStep) => T): Record<WorkshopRoute, T> {
   return Object.fromEntries(workshopSteps.map((s) => [s.route, build(s)])) as Record<WorkshopRoute, T>
 }
 

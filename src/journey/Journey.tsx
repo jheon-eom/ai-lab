@@ -356,6 +356,36 @@ const tasks = {
 }
 const missionSteps = ['첫 시도', '내부 구현', '재도전', '전후 분석', '새 업무']
 
+type GuidedAttempt = {
+  first?: number | number[]
+  forecast?: number
+  cause?: number
+  initialDecision?: number
+  retry?: number | number[] | string[]
+  decision?: number
+  transfer?: number
+}
+
+function guideChoice(route: string, step: number, attempt: GuidedAttempt) {
+  const { first, forecast, cause, initialDecision, retry, decision, transfer } = attempt
+  const ready = cause !== undefined && (route !== 'mask' || initialDecision !== undefined)
+  if (step === 0) {
+    if (route === 'bpe' && forecast === undefined) return '한 번에 보낼 수 있는 요청 수를 예상하세요.'
+    if (route === 'clean' && forecast === undefined) return '새 문서의 적중률을 예상하세요.'
+    if (first === undefined) return '첫 시도에서 사용할 입력이나 설정을 고르세요.'
+    if (route === 'mask' && initialDecision === undefined) return '첫 평가 점수로 배포할지 결정하세요.'
+    return ready ? '' : '첫 결과를 보고 원인을 예상하세요.'
+  }
+  if (!ready) return '첫 시도 기록이 필요합니다. 위의 시작 링크에서 선택을 남겨 주세요.'
+  if (retry === undefined) {
+    if (route === 'attention') return '로그를 한 행 이상 선택하고 발췌 전후를 비교하세요.'
+    if (route === 'clean') return '평가 문서를 한 건 이상 선택하고 같은 추천기로 비교하세요.'
+    return '같은 업무에 다시 적용할 방식을 고르세요.'
+  }
+  if (decision === undefined) return '전후 결과를 보고 채택 또는 보류를 결정하세요.'
+  return transfer === undefined ? '새 업무에서 어떻게 처리할지 선택하세요.' : ''
+}
+
 export function Journey({ scene }: { scene: number }) {
   const heading = useRef<HTMLHeadingElement>(null)
   const [mission, setMission] = useState<Mission>({})
@@ -400,57 +430,30 @@ export function Journey({ scene }: { scene: number }) {
   const bpeStart = routes.indexOf('bpe')
   const [bpe, setBpe] = useState<BpeState>({})
   const changeBpe = (patch: BpeState) => setBpe((old) => ({ ...old, ...patch }))
-  const bpePending =
-    (scene === bpeStart && bpe.cause === undefined) ||
-    (scene === routes.indexOf('bpe-check') && bpe.transfer === undefined)
   const cleanStart = routes.indexOf('clean')
   const [cleanState, setCleanState] = useState<CleanState>({})
   const changeClean = (patch: CleanState) => setCleanState((old) => ({ ...old, ...patch }))
-  const cleanPending =
-    (scene === cleanStart && cleanState.cause === undefined) ||
-    (scene === routes.indexOf('clean-check') && cleanState.transfer === undefined)
   const decoderStart = routes.indexOf('decoder')
   const [decoder, setDecoder] = useState<DecoderState>({})
   const changeDecoder = (patch: DecoderState) => setDecoder((old) => ({ ...old, ...patch }))
-  const decoderPending =
-    (scene === decoderStart && decoder.cause === undefined) ||
-    (scene === routes.indexOf('decoder-check') && decoder.transfer === undefined)
   const blockStart = routes.indexOf('block')
   const [block, setBlock] = useState<BlockState>({})
   const changeBlock = (patch: BlockState) => setBlock((old) => ({ ...old, ...patch }))
-  const blockPending =
-    (scene === blockStart && block.cause === undefined) ||
-    (scene === routes.indexOf('block-check') && block.transfer === undefined)
   const positionStart = routes.indexOf('position')
   const [position, setPosition] = useState<PositionState>({})
   const changePosition = (patch: PositionState) => setPosition((old) => ({ ...old, ...patch }))
-  const positionPending =
-    (scene === positionStart && position.cause === undefined) ||
-    (scene === routes.indexOf('position-check') && position.transfer === undefined)
   const headsStart = routes.indexOf('heads')
   const [heads, setHeads] = useState<HeadsState>({})
   const changeHeads = (patch: HeadsState) => setHeads((old) => ({ ...old, ...patch }))
-  const headsPending =
-    (scene === headsStart && heads.cause === undefined) ||
-    (scene === routes.indexOf('heads-check') && heads.transfer === undefined)
   const maskStart = routes.indexOf('mask')
   const [mask, setMask] = useState<MaskState>({})
   const changeMask = (patch: MaskState) => setMask((old) => ({ ...old, ...patch }))
-  const maskPending =
-    (scene === maskStart && (mask.cause === undefined || mask.initialDecision === undefined)) ||
-    (scene === routes.indexOf('mask-check') && mask.transfer === undefined)
   const attentionStart = routes.indexOf('attention')
   const [attention, setAttention] = useState<AttentionState>({})
   const changeAttention = (patch: AttentionState) => setAttention((old) => ({ ...old, ...patch }))
-  const attentionPending =
-    (scene === attentionStart && attention.cause === undefined) ||
-    (scene === routes.indexOf('attention-check') && attention.transfer === undefined)
   const qkvStart = routes.indexOf('qkv')
   const [query, setQuery] = useState<QState>({})
   const changeQuery = (patch: QState) => setQuery((old) => ({ ...old, ...patch }))
-  const qkvPending =
-    (scene === qkvStart && query.guess === undefined) ||
-    (scene === routes.indexOf('qkv-check') && query.transfer === undefined)
   const rnnStart = routes.indexOf('rnn')
   const [logState, setLogState] = useState<LogState>({})
   const changeLog = (patch: LogState) => {
@@ -720,6 +723,21 @@ export function Journey({ scene }: { scene: number }) {
       document.title = 'AI Lab · AI 개발 실습실'
     }
   }, [scene, goal, task, step, phase, missionStep, mission.first, screen, supportStage, timingStage])
+  const activeWorkshop = current && (step === 1 || step === 2)
+    ? { ...current, trial: current.lab.trials[record.feature ?? 0] }
+    : current
+  const guidedTasks: Partial<Record<(typeof routes)[number], GuidedAttempt>> = {
+    qkv: { ...query, cause: query.guess },
+    attention, mask, heads, position, block, decoder, clean: cleanState, bpe,
+  }
+  const guided = guidedTasks[chapter.route]
+  const waitMessage = current
+    ? pending(step, record)
+    : guided && (step === 0 || step === 3)
+      ? guideChoice(chapter.route, step, guided)
+      : ''
+  const nextLesson = task && scene + 1 === chapter.end && chapter.end < routes.length
+    ? chapterAt(chapter.end) : null
   const next = (
     <a
       className="j-action"
@@ -764,7 +782,7 @@ export function Journey({ scene }: { scene: number }) {
         }
       }}
     >
-      {nextLabel} <span aria-hidden="true">→</span>
+      {nextLesson ? '다음 실습 · ' + nextLesson.label : nextLabel} <span aria-hidden="true">→</span>
     </a>
   )
   return (
@@ -804,6 +822,7 @@ export function Journey({ scene }: { scene: number }) {
           }
         >
           <Theory
+            workshop={activeWorkshop}
             phase={phase}
             onOpen={
               first && !mission.first
@@ -867,8 +886,8 @@ export function Journey({ scene }: { scene: number }) {
             key={scene + '-theory'}
             scene={scene}
           />
-          <Principles phase={phase} key={scene} scene={scene} extra={extra} word={branch ?? choice} />
-          <FieldNote phase={phase} key={routes[scene]} scene={scene} />
+          <Principles workshop={activeWorkshop} phase={phase} key={scene} scene={scene} extra={extra} word={branch ?? choice} />
+          <FieldNote workshop={activeWorkshop} phase={phase} key={routes[scene]} scene={scene} />
         </Suspense>
       </header>
       <main className={first ? 'j-intro' : prologue ? 'j-prologue' : 'j-workspace'}>
@@ -1348,17 +1367,9 @@ export function Journey({ scene }: { scene: number }) {
               backpropIntro ||
               optimizerIntro ||
               languageIntro ||
-              (current && pending(step, record)) ||
-              bpePending ||
-              cleanPending ||
-              decoderPending ||
-              blockPending ||
-              positionPending ||
-              headsPending ||
-              maskPending ||
-              attentionPending ||
-              qkvPending ||
-              rnnIntro ? null : rnnEnd && !rnnStage && logState.cause !== undefined ? (
+              rnnIntro ? null : waitMessage ? (
+                <span className="j-wait" role="status">{waitMessage}</span>
+              ) : rnnEnd && !rnnStage && logState.cause !== undefined ? (
                 <button className="mission-next" onClick={() => changeLog({ stage: 'retry' })}>
                   장애 로그에 재도전
                 </button>

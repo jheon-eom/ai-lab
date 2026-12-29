@@ -1,4 +1,4 @@
-import { panels } from './workshops'
+import { panels, type WorkshopStep } from './workshops'
 import type { Mission } from './Mission'
 import { GuideDrawer } from './GuideDrawer'
 import { useState } from 'react'
@@ -13,12 +13,16 @@ type Note = {
   comparison?: { task: string; options: [Approach, Approach]; decision: string }
 }
 
-const notes: Record<(typeof routes)[number], Note> = {
-  ...panels(({lab, phase, trial, purpose}) => ({
+function workshopNote({ lab, phase, trial }: WorkshopStep): Note {
+  return {
     title: lab.label + ' · ' + phase + '의 업무 판단',
-    apply: lab.field + ' ' + purpose,
-    check: lab.limit + ' ' + trial[4],
-  })),
+    apply: lab.field,
+    check: trial[0] + ' · ' + trial[4] + ' → ' + trial[5] + '. ' + lab.limit,
+  }
+}
+
+const notes: Record<(typeof routes)[number], Note> = {
+  ...panels(workshopNote),
   'bpe': {
     title: '파일 검토 요청 묶기',
     apply: '실제 요청에 들어가는 경로와 코드, 지시문, 줄바꿈을 함께 세고 결과가 들어갈 공간을 예약합니다.',
@@ -613,8 +617,8 @@ const notes: Record<(typeof routes)[number], Note> = {
   },
 }
 
-export default function FieldNote({ scene, phase }: { scene: number; phase?: Mission['phase'] }) {
-  const note = notes[routes[scene]]
+export default function FieldNote({ scene, phase, workshop }: { workshop?: WorkshopStep; scene: number; phase?: Mission['phase'] }) {
+  const note = workshop ? workshopNote(workshop) : notes[routes[scene]]
   const [index, setIndex] = useState(0)
   const example = note.comparison
   const option = example?.options[index]

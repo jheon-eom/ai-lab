@@ -25,6 +25,12 @@ try {
         await opener.press('Enter')
         const drawer = p.getByRole('dialog')
         await drawer.waitFor()
+        const feature = main.locator(
+          '.j-choices:is([aria-label="기능"],[aria-label="운영 기능"]) [aria-pressed="true"]',
+        )
+        if (await feature.count()) {
+          assert((await drawer.innerText()).includes(await feature.innerText()), name + ' ' + p.url())
+        }
         if (name === '원리 참고서') {
           await drawer.locator('details summary').last().press('Enter')
           assert(await drawer.evaluate((el) => el.scrollWidth <= el.clientWidth))
@@ -50,6 +56,13 @@ try {
       await p.getByRole('button', { name: '이론 학습', exact: true }).press('Enter')
       await p.getByRole('dialog').waitFor()
       await p.keyboard.press('Escape')
+      if (idx === 9) {
+        const history = p.locator('.wr details')
+        await history.locator('summary').press('Enter')
+        assert.match(await history.innerText(), /주문 분석 · /)
+        assert.match(await history.innerText(), /출근길 기록이 없습니다/)
+        await history.locator('summary').press('Enter')
+      }
       await pick('첫 방식', 1)
       await p.getByText('첫 시도 · 이론 참고', { exact: false }).waitFor()
       await pick('원인 예상', 0)
@@ -82,7 +95,18 @@ try {
       }
       await audit()
       await next()
+      await pick('재도전', 1)
+      assert.equal(await p.locator('.wr-compare article').count(), 2)
+      assert.equal(await p.locator('.wr-deltas > div').count(), 1)
       await pick('재도전', 0)
+      assert.equal(await p.locator('.wr-compare article').count(), 4)
+      assert.equal(await p.locator('.wr-deltas > div').count(), 4)
+      if (idx === 4) {
+        const rows = await p.locator('.wr-deltas > div').allInnerTexts()
+        assert.match(rows[1], /−100점/)
+        assert.match(rows[2], /\+160점/)
+        assert.match(rows[3], /\+60점/)
+      }
       for (let i = 0; i < count; i++) {
         await pick('운영 기능', i)
         for (let j = 0; j < 2; j++) {
@@ -90,11 +114,32 @@ try {
           assert((await p.locator('.wr [role=status]').innerText()).includes(examples[i][j]))
         }
       }
-      await pick('도입 판단', 3)
+      const slot = width === 320 ? 4 : width === 760 ? 3 : 5
+      const expected = await p
+        .locator('.wr-compare article')
+        .nth(slot === 4 ? 1 : slot === 5 ? 2 : 3)
+        .locator('h3')
+        .innerText()
+      await pick('도입 판단', slot)
       await audit()
       await next()
       if (idx === 9) await p.getByText('배포 판단 보고서', { exact: false }).waitFor()
+      assert((await p.locator('.wr > .wr-run').innerText()).includes(expected))
       await pick('응용', 0)
+      const variations = []
+      for (let j = 0; j < 3; j++) {
+        await pick('추가 조건', j)
+        variations.push(await p.locator('.wr-variation').innerText())
+      }
+      assert.equal(new Set(variations).size, 3)
+      if (idx === 4)
+        assert.deepEqual(
+          variations.map((s) => s.match(/= (\d+)점/)[1]),
+          ['360', '280', '200'],
+        )
+      await pick('응용', 1)
+      assert.equal(await p.locator('.wr-variation').count(), 0)
+      await pick('추가 조건', 1)
       await audit()
       await next()
     }
