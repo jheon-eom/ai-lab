@@ -43,6 +43,10 @@ export const routes = [
   'backprop-gradient',
   'backprop-code',
   'backprop-check',
+  'optimizer',
+  'optimizer-adam',
+  'optimizer-code',
+  'optimizer-check',
 ] as const
 export const url = (i: number) => '#lab/' + routes[i]
 export function getScene(hash: string) {
@@ -67,6 +71,7 @@ export const lessons = [
     label: '10　순전파와 역전파',
     title: '순전파와 역전파로 추천 가중치 조정하기',
   },
+  { route: 'optimizer', chapter: 6, label: '11　최적화', title: '메모장 추천기의 학습 설정 고르기' },
 ] as const
 
 export function chapterAt(scene: number) {

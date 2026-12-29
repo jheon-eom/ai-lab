@@ -1,3 +1,4 @@
+import type { OptimizationState } from './OptimizationPractice'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { SupportStart, SupportEnd, SupportRecord, type Support } from './SupportPractice'
 import { TimingPractice, TimingRecord, type Timing } from './TimingPractice'
@@ -23,6 +24,7 @@ const Trigram = lazy(() => import('./Trigram'))
 const Principles = lazy(() => import('./Principles'))
 const FieldNote = lazy(() => import('./FieldNote'))
 const Theory = lazy(() => import('./Theory'))
+const Optimizer = lazy(() => import('./Optimizer'))
 const Backprop = lazy(() => import('./Backprop'))
 const Softmax = lazy(() => import('./Softmax'))
 const Embedding = lazy(() => import('./Embedding'))
@@ -76,8 +78,21 @@ const titles = [
   '손실에서 가중치까지 기울기 따라가기',
   '역전파 결과로 가중치 한 번 갱신하기',
   '같은 메모와 새 메모의 손실 비교하기',
+  '메모장 추천기의 학습 설정 고르기',
+  'Adam으로 지난 기울기 반영하기',
+  '갱신 규칙 한 줄 바꿔 보기',
+  '같은 네 번의 갱신으로 두 설정 검증하기',
 ]
 const tasks = {
+  optimizer: {
+    phases: ['경사하강법', 'Adam', '코드 비교', '안정성 검증'],
+    purpose: [
+      '',
+      '기울기의 평균과 제곱 평균이 추천 가중치의 이동을 어떻게 바꾸는지 확인합니다.',
+      'optimizer.py의 8행에서 두 규칙을 전환합니다. 1회는 입력이 같고 2회부터는 앞선 갱신 결과도 달라집니다.',
+      '학습률을 고정하고 두 규칙의 검증 손실이 얼마나 크게 오르는지 비교합니다.',
+    ],
+  },
   backprop: {
     phases: ['순전파', '역전파', '코드 추적', '갱신 검증'],
     purpose: [
@@ -207,6 +222,18 @@ export function Journey({ scene }: { scene: number }) {
   const [embeddingFrame, rememberEmbedding] = useState(0)
   const [softmaxFrame, rememberSoftmax] = useState(0)
   const [backpropFrame, rememberBackprop] = useState(0)
+  const optimizerStart = routes.indexOf('optimizer')
+  const [optimization, setOptimization] = useState<OptimizationState>({})
+  const changeOptimization = (patch: OptimizationState) => setOptimization((old) => ({ ...old, ...patch }))
+  const optimizerIntro = scene === optimizerStart && optimization.cause === undefined
+  const optimizerEnd = scene === routes.indexOf('optimizer-check')
+  const optimizerStage = optimizerEnd ? optimization.stage : undefined
+  const optimizerScreen = optimizerIntro ? (optimization.first ? 'cause' : 'first') : optimizerStage
+  function resetOptimization() {
+    if (!window.confirm('최적화 실습만 초기화할까요?')) return
+    setOptimization({})
+    window.location.assign(url(optimizerStart))
+  }
   const backpropStart = routes.indexOf('backprop')
   const [training, setTraining] = useState<TrainingState>({})
   const changeTraining = (patch: TrainingState) => setTraining((old) => ({ ...old, ...patch }))
@@ -338,7 +365,8 @@ export function Journey({ scene }: { scene: number }) {
       mlpScreen ??
       embeddingScreen ??
       softmaxScreen ??
-      backpropScreen)
+      backpropScreen ??
+      optimizerScreen)
   function resetAssessment() {
     if (!window.confirm('모델 평가 기록을 지우고 다시 시작할까요? 샘플링 기록은 유지합니다.')) return
     setAssessment({})
@@ -379,7 +407,9 @@ export function Journey({ scene }: { scene: number }) {
                     ? tasks.embedding
                     : scene < backpropStart
                       ? tasks.softmax
-                      : tasks.backprop
+                      : scene < optimizerStart
+                        ? tasks.backprop
+                        : tasks.optimizer
   const step = scene - chapter.start
   const goal = titles[chapter.start]
   const nextLabel = task
@@ -409,6 +439,7 @@ export function Journey({ scene }: { scene: number }) {
       href={url((scene + 1) % routes.length)}
       onClick={() => {
         if (scene === routes.length - 1) {
+          setOptimization({})
           setTraining({})
           rememberBackprop(0)
           setConfidence({})
@@ -478,27 +509,29 @@ export function Journey({ scene }: { scene: number }) {
             onOpen={
               first && !mission.first
                 ? () => update({ consulted: true })
-                : scene >= backpropStart && !training.first
-                  ? () => changeTraining({ consulted: true })
-                  : scene >= softmaxStart && scene < backpropStart && !confidence.first
-                    ? () => changeConfidence({ consulted: true })
-                    : scene >= embeddingStart && scene < softmaxStart && !version.first
-                      ? () => changeVersion({ consulted: true })
-                      : scene >= mlpStart && scene < embeddingStart && !dispatch.first
-                        ? () => changeDispatch({ consulted: true })
-                        : scene >= matrixStart && scene < mlpStart && !batch.first
-                          ? () => changeBatch({ consulted: true })
-                          : scene >= neuronStart && scene < matrixStart && !triage.first
-                            ? () => changeTriage({ consulted: true })
-                            : evaluating && !assessment.first
-                              ? () => changeAssessment({ consulted: true })
-                              : sampling && !release.first && !release.pending
-                                ? () => changeRelease({ consulted: true })
-                                : trigram && !timing.first
-                                  ? () => changeTiming({ consulted: true })
-                                  : bigram && !support.first
-                                    ? () => changeSupport({ consulted: true })
-                                    : undefined
+                : scene >= optimizerStart && !optimization.first
+                  ? () => changeOptimization({ consulted: true })
+                  : scene >= backpropStart && scene < optimizerStart && !training.first
+                    ? () => changeTraining({ consulted: true })
+                    : scene >= softmaxStart && scene < backpropStart && !confidence.first
+                      ? () => changeConfidence({ consulted: true })
+                      : scene >= embeddingStart && scene < softmaxStart && !version.first
+                        ? () => changeVersion({ consulted: true })
+                        : scene >= mlpStart && scene < embeddingStart && !dispatch.first
+                          ? () => changeDispatch({ consulted: true })
+                          : scene >= matrixStart && scene < mlpStart && !batch.first
+                            ? () => changeBatch({ consulted: true })
+                            : scene >= neuronStart && scene < matrixStart && !triage.first
+                              ? () => changeTriage({ consulted: true })
+                              : evaluating && !assessment.first
+                                ? () => changeAssessment({ consulted: true })
+                                : sampling && !release.first && !release.pending
+                                  ? () => changeRelease({ consulted: true })
+                                  : trigram && !timing.first
+                                    ? () => changeTiming({ consulted: true })
+                                    : bigram && !support.first
+                                      ? () => changeSupport({ consulted: true })
+                                      : undefined
             }
             key={scene + '-theory'}
             scene={scene}
@@ -645,7 +678,20 @@ export function Journey({ scene }: { scene: number }) {
             />
           </Suspense>
         )}
-        {scene >= backpropStart && (
+        {scene >= optimizerStart && (
+          <Suspense fallback={<p role="status">최적화 실습을 불러오는 중입니다.</p>}>
+            <Optimizer
+              previous={training}
+              resetPrevious={resetTraining}
+              state={optimization}
+              update={changeOptimization}
+              reset={resetOptimization}
+              screen={optimizerScreen}
+              stage={step}
+            />
+          </Suspense>
+        )}
+        {scene >= backpropStart && scene < optimizerStart && (
           <Suspense fallback={<p role="status">순전파와 역전파 실습을 불러오는 중입니다.</p>}>
             <Backprop
               state={training}
@@ -763,6 +809,7 @@ export function Journey({ scene }: { scene: number }) {
           <TimingRecord state={timing} reset={resetTiming} />
         )}
         {!first &&
+          (!optimizerStage || optimizerStage === 'finish') &&
           (!backpropStage || backpropStage === 'finish') &&
           (!softmaxStage || softmaxStage === 'finish') &&
           (!embeddingStage || embeddingStage === 'finish') &&
@@ -791,7 +838,12 @@ export function Journey({ scene }: { scene: number }) {
               mlpIntro ||
               embeddingIntro ||
               softmaxIntro ||
-              backpropIntro ? null : backpropEnd && !backpropStage && training.cause !== undefined ? (
+              backpropIntro ||
+              optimizerIntro ? null : optimizerEnd && !optimizerStage && optimization.cause !== undefined ? (
+                <button className="mission-next" onClick={() => changeOptimization({ stage: 'retry' })}>
+                  학습 설정에 재도전
+                </button>
+              ) : backpropEnd && !backpropStage && training.cause !== undefined ? (
                 <button className="mission-next" onClick={() => changeTraining({ stage: 'retry' })}>
                   버전 선택에 재도전
                 </button>

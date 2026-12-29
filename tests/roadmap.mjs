@@ -145,6 +145,14 @@ try {
     await map.locator('.rm-feature').click()
     await map.waitFor({state:'detached'})
     await p.getByText('불일치 · 은닉값', {exact:false}).waitFor()
+    await p.goto(base + '/#lab/optimizer-adam')
+    await p.getByRole('button',{name:'4회', exact:true}).click()
+    await trigger.click()
+    await checkChapter(6)
+    assert.equal(await map.locator('.rm-feature').getAttribute('href'),'#lab/optimizer-adam')
+    await map.locator('.rm-feature').click()
+    await map.waitFor({state:'detached'})
+    await p.getByText('이전 방향의 영향', {exact:false}).waitFor()
     await p.goto(base + '/#lab/roadmap/01')
     await checkChapter(1)
     assert.equal(await map.locator('.rm-feature').count(), 0)
@@ -163,7 +171,7 @@ try {
     await checkChapter(1)
     assert.deepEqual(
       links,
-      ['start', 'day-one', 'trigram', 'sampling', 'evaluation', 'neuron', 'matrix', 'mlp', 'embedding', 'softmax', 'backprop'].map((r) => '#lab/' + r),
+      ['start', 'day-one', 'trigram', 'sampling', 'evaluation', 'neuron', 'matrix', 'mlp', 'embedding', 'softmax', 'backprop', 'optimizer'].map((r) => '#lab/' + r),
     )
     if (width === 1360) {
       await map.locator('.rm-part').last().click()

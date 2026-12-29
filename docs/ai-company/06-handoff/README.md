@@ -1,14 +1,22 @@
 # 새 세션 인수인계
 
-기록일 2026-12-29 · **프롤로그·Bigram·Trigram·샘플링·모델 평가·뉴런·벡터와 행렬 리뷰 완료, D27·D28 교육 원칙 확정, 개발 로드맵 리뷰 완료, 공통 실습 시안 리뷰 완료 · 프롤로그 본편 개편 리뷰 완료 · Bigram 개편 리뷰 완료 · Trigram 개편 리뷰 완료 · 샘플링 개편 리뷰 완료 · 모델 평가 개편 리뷰 완료 · 뉴런 개편 리뷰 완료 · 벡터와 행렬 개편 리뷰 완료 · 02.03 활성화 함수와 MLP 리뷰 완료 · 임베딩 리뷰 완료 · Softmax 리뷰 완료 · 순전파와 역전파 리뷰 완료**
+기록일 2026-12-29 · **프롤로그·Bigram·Trigram·샘플링·모델 평가·뉴런·벡터와 행렬 리뷰 완료, D27·D28 교육 원칙 확정, 개발 로드맵 리뷰 완료, 공통 실습 시안 리뷰 완료 · 프롤로그 본편 개편 리뷰 완료 · Bigram 개편 리뷰 완료 · Trigram 개편 리뷰 완료 · 샘플링 개편 리뷰 완료 · 모델 평가 개편 리뷰 완료 · 뉴런 개편 리뷰 완료 · 벡터와 행렬 개편 리뷰 완료 · 02.03 활성화 함수와 MLP 리뷰 완료 · 임베딩 리뷰 완료 · Softmax 리뷰 완료 · 순전파와 역전파 리뷰 완료 · 최적화 리뷰 완료**
 
 ## 새 세션에서 바로 이어갈 지점
 
-- Softmax 리뷰 완료 후 b224ca8을 원격 main에서 확인했다. 02.05 순전파와 역전파 리뷰가 완료됐고 푸시 후 02.06 진행 요청을 받았다. 현재 작업은 main에서 계속한다. 시작할 때 `git status -sb`와 `git log -1 --oneline`으로 이후 변경도 확인한다.
+- 02.05 순전파와 역전파 리뷰 완료 후 e7a1183을 원격 main에서 확인했다. 02.06 최적화 리뷰가 완료됐고 푸시 후 02.07 진행 요청을 받았다. 현재 작업은 main에서 계속한다. 시작할 때 `git status -sb`와 `git log -1 --oneline`으로 이후 변경도 확인한다.
 - **공통 실습 시안 리뷰 완료 · 프롤로그 본편 적용 승인**　2026-12-28 다음 작업 요청에 따라 [설계안](../04-design/practice.md)과 [클릭 시안](http://127.0.0.1:5183/docs/ai-company/04-design/practice.html)을 작성했다. docs/ai-company/04-design/practice.html은 앱과 별도다. node tests/practice-design.mjs로 375·760·1360px에서 전체 흐름과 760px 접근성 검사를 통과했다. npm run lint 통과.
 - 2026-12-28 사용자가 시안 리뷰 완료와 프롤로그 본편 적용을 요청했다. 이후 여섯 실습 개편을 마치고 신규 실습을 재개했다.
-- **확정과 구현 구분**　D27·D28은 확정됐다. 로드맵에서 90개 활동을 미리 볼 수 있지만, 첫 시도와 재도전을 기록·비교하는 흐름은 프롤로그와 Bigram, Trigram, 샘플링, 모델 평가, 뉴런, 벡터와 행렬, 활성화 함수와 MLP, 임베딩, Softmax, 순전파와 역전파에 구현했다. [진행 기준](../03-curriculum/playbook.md)과 [기술별 실습표](../03-curriculum/implementation-practice.md)를 참고한다.
+- **확정과 구현 구분**　D27·D28은 확정됐다. 로드맵에서 90개 활동을 미리 볼 수 있지만, 첫 시도와 재도전을 기록·비교하는 흐름은 프롤로그와 Bigram, Trigram, 샘플링, 모델 평가, 뉴런, 벡터와 행렬, 활성화 함수와 MLP, 임베딩, Softmax, 순전파와 역전파, 최적화에 구현했다. [진행 기준](../03-curriculum/playbook.md)과 [기술별 실습표](../03-curriculum/implementation-practice.md)를 참고한다.
 - [앱](http://127.0.0.1:5183/)과 [로드맵](http://127.0.0.1:5183/#lab/roadmap/04)은 로컬 주소다. 서버 상태를 확인하고 필요하면 저장소 루트에서 `npm run dev -- --host 127.0.0.1 --port 5183 --strictPort`로 시작한다.
+
+## 최적화 · 2026-12-29
+
+[11 시작](http://127.0.0.1:5183/#lab/optimizer) · [6장 로드맵](http://127.0.0.1:5183/#lab/roadmap/06) · 2026-12-29 사용자 리뷰 완료. 사용자가 커밋·푸시와 02.07 신경망 언어 모델 진행을 요청했다.
+
+src/journey/routes.ts, Journey.tsx, roadmapData.ts와 학습 패널 세 개를 갱신했다. Optimizer.tsx, optimizerData.ts, optimizer.css에서 앞 실습의 두 메모와 검증 네 건을 재사용한다. 가중치 0.5에서 네 번씩 갱신하며 optimizer.py의 8행에서 갱신 규칙을 바꾼다. OptimizationPractice.tsx에서 앞 장의 판단 기록과 야간 학습 설정 선택, 재도전, 검색어 추천 예산 판정을 연결했다. 새로고침하면 기록이 사라진다. 손실 기준과 검색 예시는 교육용 가정이다.
+
+npm run build, npm run lint, 빌드 미리보기에서 tests/journey.mjs(1360·375·760px별 실행, 48개 화면과 760px axe 포함), tests/backprop.mjs를 통과했다. 개발 서버에서 tests/optimizer.mjs로 16개 갱신의 수치 미분과 Adam 가중 평균, 개선·유지·악화, 보류, 초기화를 확인했다. 별도 Python 환경에서 16개 optimizer.py 예시를 실행해 가중치가 절대 오차 1e-12 안에서 일치했다. npm run test:roadmap은 1360·375·320·760px에서 통과했다.
 
 ## 순전파와 역전파 · 2026-12-29
 

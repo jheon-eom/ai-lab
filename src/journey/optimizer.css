@@ -1,0 +1,15 @@
+.opt-line {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 1.6fr;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--edge);
+  font-variant-numeric: tabular-nums;
+}
+.opt-line i {
+  display: block;
+  background: var(--mint);
+  border-radius: 4px;
+  height: 5px;
+  margin-top: 4px;
+}

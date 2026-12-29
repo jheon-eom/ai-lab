@@ -8,6 +8,30 @@ type Topic = (typeof routes)[number]
 type Guide = { title: string; intro: string; example: string; takeaway: string }
 
 const guides: Record<Topic, Guide> = {
+  optimizer: {
+    title: '기울기와 반복 갱신',
+    intro: 'g는 현재 가중치에서 구한 학습 손실의 변화율입니다. η는 양수인 학습률입니다.',
+    example: 'gₜ = ∂L(wₜ₋₁)/∂w\nwₜ = wₜ₋₁ − ηgₜ',
+    takeaway: '두 메모에서 첫 g는 약 −1.4204입니다. 학습률 0.2로 갱신하면 0.5에서 약 0.7841로 이동합니다.',
+  },
+  'optimizer-adam': {
+    title: 'Adam의 두 이동 평균과 편향 보정',
+    intro: 'm과 v는 0으로 시작합니다. v는 제곱의 평균이며 분산과 다릅니다.',
+    example: 'mₜ = 0.9mₜ₋₁ + 0.1gₜ\nvₜ = 0.999vₜ₋₁ + 0.001gₜ²\nm̂ = mₜ / (1 − 0.9ᵗ)\nv̂ = vₜ / (1 − 0.999ᵗ)',
+    takeaway: '첫 회에 m은 0.1g입니다. 1 − 0.9로 나누면 g가 됩니다. v도 같은 방식으로 g²가 됩니다.',
+  },
+  'optimizer-code': {
+    title: '갱신 방향과 수치 안정성',
+    intro: '경사하강법은 d에 현재 기울기를 넣고 Adam은 크기를 조절한 평균을 넣습니다.',
+    example: 'd = g 또는 m̂ / (√v̂ + ε)\nΔw = −ηd\nε = 10⁻⁸',
+    takeaway: 'ε은 분모가 0이 되는 것을 막습니다. v가 아주 작으면 ε의 영향도 커집니다.',
+  },
+  'optimizer-check': {
+    title: '최대 상승 폭과 최종 검증 손실',
+    intro: 'V₀은 갱신 전 검증 손실입니다. 검증 네 건에 대한 평균을 회차별로 구합니다.',
+    example: '상승 폭 = max(0, V₁−V₀, …, V₄−V₃)\n통과 조건 = V₄ ≤ 1.1 그리고 상승 폭 ≤ 0.3',
+    takeaway: '손실이 매번 줄어들면 최대 상승 폭은 0입니다. 이 지표는 독립 실행 간 변동을 측정하지 않습니다.',
+  },
   backprop: {
     title: '순전파와 미니배치 평균 손실',
     intro: '같은 문맥을 공유하는 예시를 묶으면 하나의 분포로 여러 정답의 손실을 구할 수 있습니다. 여기서는 사과 로짓만 가중치에 연결합니다.',
