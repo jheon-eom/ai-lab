@@ -75,6 +75,10 @@ export const routes = [
   'position-vectors',
   'position-code',
   'position-check',
+  'block',
+  'block-path',
+  'block-code',
+  'block-check',
 ] as const
 export const url = (i: number) => '#lab/' + routes[i]
 export function getScene(hash: string) {
@@ -107,6 +111,7 @@ export const lessons = [
   { route: 'mask', chapter: 8, label: '16　인과 마스크', title: '인과 마스크로 미래 단어 가리기' },
   { route: 'heads', chapter: 8, label: '17　멀티 헤드 어텐션', title: '멀티 헤드 어텐션으로 두 근거 결합하기' },
   { route: 'position', chapter: 8, label: '18　위치 정보와 RoPE', title: '위치 정보와 RoPE로 기록 순서 읽기' },
+  { route: 'block', chapter: 8, label: '19　Transformer 블록', title: 'Transformer 블록으로 운영 메모 요약하기' },
 ] as const
 
 export function chapterAt(scene: number) {

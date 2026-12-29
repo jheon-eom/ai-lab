@@ -33,6 +33,7 @@ try {
           {
             '01': '메모장 자동 완성 구현하기',
             '02': '시간에 따라 달라지는 자동 완성',
+            '19': 'Transformer 블록으로 운영 메모 요약하기',
             '18': '위치 정보와 RoPE로 기록 순서 읽기',
             '17': '멀티 헤드 어텐션으로 두 근거 결합하기',
             '16': '인과 마스크로 미래 단어 가리기',
@@ -1364,9 +1365,44 @@ try {
     await click('실행 시각 기준')
     await see('실행 순서를 정확히 복원했습니다')
     await next()
-    assert.equal(theoryTitles.size, 76)
-    assert.equal(guideTitles.size, 76)
-    assert.equal(notes.size, 76)
+    await page.locator('summary').filter({hasText:'대기열 기록 순서'}).click()
+    await see('재도전 · 측정 순서 A')
+    await page.locator('summary').filter({hasText:'앞선 평가와 근거 기록'}).click()
+    await see('재평가 · 09:00 지표만')
+    await click('버전 A')
+    await see('요약에 남은 항목 1/3')
+    await click('응답 근거가 전달되지')
+    await next()
+    await click('어텐션과 잔차')
+    await see('경로 제거')
+    await click('C · 전체 연결')
+    await see('[1.0000, 0.9852, 0.0000]')
+    await click('MLP 변환')
+    await panels()
+    await next()
+    for(let i=1;i<=16;i++){
+      await line(i).press('Enter')
+      assert((await note.locator('code').innerText()).length>0)
+      await line(i).press('Escape')
+    }
+    await line(11).click()
+    await click('A · 첫 잔차 제거')
+    assert.match(await note.innerText(),/원본 경로 제거/)
+    await panels()
+    assert.equal(await terminal.innerText(),'0.0000, 0.9852, 0.0000')
+    await click('C · 전체 연결')
+    assert.match(await note.innerText(),/응답 원본 더함/)
+    await click('줄 설명 닫기')
+    await next()
+    await click('C · 전체 연결')
+    await see('항목 보존 개선')
+    await click('재도전 버전 채택')
+    await click('오류율 2% 이상 복구')
+    await see('복구 조건을 보존했습니다')
+    await next()
+    assert.equal(theoryTitles.size, 80)
+    assert.equal(guideTitles.size, 80)
+    assert.equal(notes.size, 80)
     await page.goto(base + '/#home')
     await page.locator('.home-hero-title').waitFor()
     await page.goto(base + '/#attention')

@@ -8,6 +8,30 @@ type Topic = (typeof routes)[number]
 type Guide = { title: string; intro: string; example: string; takeaway: string }
 
 const guides: Record<Topic, Guide> = {
+  'block': {
+    title: '요약에 필요한 정보 구분',
+    intro: '필수 항목을 미리 정하고 원문과 대조합니다. 이 예제의 요약기는 세 신호를 기준값과 비교해 문구를 선택합니다.',
+    example: '보존 수 = 응답 포함 + 대기열 포함 + 관계 포함',
+    takeaway: '실제 언어 모델은 여러 블록을 지난 표현을 어휘 점수로 바꿉니다. 여기서는 누락을 관찰하기 위해 고정 문구를 씁니다.',
+  },
+  'block-path': {
+    title: '정규화와 잔차 연결',
+    intro: 'Pre-LN 블록에서는 어텐션과 MLP의 입력을 각각 LayerNorm으로 정규화합니다. 두 덧셈의 입력은 같은 차원이어야 합니다.',
+    example: 'h = x + Attention(LN(X))[-1]\ny = h + MLP(LN(h))',
+    takeaway: '첫 식의 x는 X의 마지막 행입니다. 모든 토큰이 이미 공개된 시점의 마지막 질문만 계산합니다.',
+  },
+  'block-code': {
+    title: 'LayerNorm과 토큰별 MLP',
+    intro: '평균 μ와 분산 σ²은 각 행에서 계산합니다. 이 예제는 학습 배율과 편향을 고정하고 은닉 뉴런 하나에 ReLU를 적용합니다.',
+    example: 'LN(t) = (t − μ) / √(σ² + 0.00001)\nr = max(0, u₁ + u₂ − 1)\nMLP(u) = [0, 0, r]',
+    takeaway: 'u는 LN(h)입니다. 한 경로만 제거하는 실험은 그 예제 안에서의 기여를 보여 줍니다.',
+  },
+  'block-check': {
+    title: '버전별 누락 비교와 보류',
+    intro: '실습에서는 출력의 각 좌표가 독립된 기준을 넘는지 검사합니다. 요약할 때는 반올림 전 값을 씁니다.',
+    example: '포함 기준 = [0.6, 0.6, 0.3]\n보존 변화 = 재도전 항목 수 − 첫 항목 수',
+    takeaway: '12토큰은 같은 입력을 비교하기 위한 가정입니다. 출력 길이와 실행 비용은 측정하지 않습니다.',
+  },
   'position': {
     title: '측정 시각과 입력 위치',
     intro: '사건 시각은 값이 측정된 시점이고 위치 번호는 입력 안에서 해당 항목이 놓인 자리입니다.',

@@ -161,6 +161,14 @@ try {
     await map.locator('.rm-feature').click()
     await map.waitFor({state:'detached'})
     await p.getByText('버전 불일치', {exact:false}).waitFor()
+    await p.goto(base + '/#lab/block-path')
+    await p.getByRole('button',{name:'D · 첫 정규화 생략'}).click()
+    await p.getByRole('button',{name:'어텐션과 잔차'}).click()
+    await trigger.click()
+    await checkChapter(8)
+    assert.equal(await map.locator('.rm-feature').getAttribute('href'),'#lab/block-path')
+    await map.locator('.rm-feature').click()
+    await p.getByText('[1.0000, 0.5483, 0.0000]',{exact:true}).first().waitFor()
     await p.goto(base + '/#lab/position-vectors')
     await p.getByRole('button',{name:'RoPE 회전',exact:true}).click()
     await p.getByRole('button',{name:'두 칸 이동'}).click()
@@ -224,7 +232,7 @@ try {
     await checkChapter(1)
     assert.deepEqual(
       links,
-      ['start', 'day-one', 'trigram', 'sampling', 'evaluation', 'neuron', 'matrix', 'mlp', 'embedding', 'softmax', 'backprop', 'optimizer', 'language', 'rnn', 'qkv', 'attention', 'mask', 'heads', 'position'].map((r) => '#lab/' + r),
+      ['start', 'day-one', 'trigram', 'sampling', 'evaluation', 'neuron', 'matrix', 'mlp', 'embedding', 'softmax', 'backprop', 'optimizer', 'language', 'rnn', 'qkv', 'attention', 'mask', 'heads', 'position', 'block'].map((r) => '#lab/' + r),
     )
     if (width === 1360) {
       await map.locator('.rm-part').last().click()

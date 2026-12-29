@@ -150,6 +150,37 @@ function Diagram({
     </section>
   )
 }
+export function IncidentRecord({ mask, heads }: { mask: MaskState; heads: HeadsState }) {
+  return (
+    <details className="mission">
+      <summary>사건 E · 앞선 평가와 근거 기록</summary>
+      {mask.first !== undefined && (
+        <p>
+          첫 평가 · {bundles[mask.first]} · {evaluate(mask.first).hits}/4건{' '}
+          {mask.initialDecision !== undefined && decisions[mask.initialDecision]}
+        </p>
+      )}
+      {mask.retry !== undefined && (
+        <p>
+          재평가 · {bundles[mask.retry]} · {evaluate(mask.retry).hits}/4건{' '}
+          {mask.decision !== undefined && decisions[mask.decision]}
+        </p>
+      )}
+      <a href="#lab/mask">인과 마스크 실습 보기</a>
+      {heads.first !== undefined && (
+        <p>
+          첫 요청 · {prompts[heads.first]} · {evidence[heads.first].answer}
+        </p>
+      )}
+      {heads.retry !== undefined && (
+        <p>
+          재도전 · {prompts[heads.retry]} · {evidence[heads.retry].answer}
+        </p>
+      )}
+      <a href="#lab/heads">멀티 헤드 실습 보기</a>
+    </details>
+  )
+}
 export default function Position({
   state,
   update,
@@ -186,33 +217,7 @@ export default function Position({
           <button onClick={restart}>위치 정보만 다시 시작</button>
         </details>
       )}
-      <details className="mission">
-        <summary>사건 E · 앞선 평가와 근거 기록</summary>
-        {mask.first !== undefined && (
-          <p>
-            첫 평가 · {bundles[mask.first]} · {evaluate(mask.first).hits}/4건{' '}
-            {mask.initialDecision !== undefined && decisions[mask.initialDecision]}
-          </p>
-        )}
-        {mask.retry !== undefined && (
-          <p>
-            재평가 · {bundles[mask.retry]} · {evaluate(mask.retry).hits}/4건{' '}
-            {mask.decision !== undefined && decisions[mask.decision]}
-          </p>
-        )}
-        <a href="#lab/mask">인과 마스크 실습 보기</a>
-        {heads.first !== undefined && (
-          <p>
-            첫 요청 · {prompts[heads.first]} · {evidence[heads.first].answer}
-          </p>
-        )}
-        {heads.retry !== undefined && (
-          <p>
-            재도전 · {prompts[heads.retry]} · {evidence[heads.retry].answer}
-          </p>
-        )}
-        <a href="#lab/heads">멀티 헤드 실습 보기</a>
-      </details>
+      <IncidentRecord mask={mask} heads={heads} />
     </>
   )
   if (stage === 1 || stage === 2)
