@@ -68,7 +68,7 @@ try {
     await query.fill('캐싱')
     await query.press('Enter')
     await checkChapter(13)
-    assert.equal(await map.locator('.rm-lesson').count(), 0)
+    assert.equal(await map.locator('.rm-lesson').count(), 1)
     await p.goBack()
     await checkChapter(4)
     await p.goForward()
@@ -253,7 +253,7 @@ try {
     await checkChapter(1)
     assert.deepEqual(
       links,
-      ['start', 'day-one', 'trigram', 'sampling', 'evaluation', 'neuron', 'matrix', 'mlp', 'embedding', 'softmax', 'backprop', 'optimizer', 'language', 'rnn', 'qkv', 'attention', 'mask', 'heads', 'position', 'block', 'decoder', 'clean', 'bpe'].map((r) => '#lab/' + r),
+      ['start', 'day-one', 'trigram', 'sampling', 'evaluation', 'neuron', 'matrix', 'mlp', 'embedding', 'softmax', 'backprop', 'optimizer', 'language', 'rnn', 'qkv', 'attention', 'mask', 'heads', 'position', 'block', 'decoder', 'clean', 'bpe', 'sequence', 'generate', 'chat', 'spec', 'cache', 'rag', 'serve', 'tools', 'harness', 'deploy'].map((r) => '#lab/' + r),
     )
     if (width === 1360) {
       await map.locator('.rm-part').last().click()

@@ -1,3 +1,6 @@
+import { workshops, workshopSteps, workshopTasks } from './workshops'
+import Workshop from './Workshop'
+import { pending, type RecordState } from './workshopState'
 import type { BpeState } from './Bpe'
 import type { CleanState } from './Clean'
 import type { DecoderState } from './Decoder'
@@ -148,6 +151,7 @@ const titles = [
   '자주 붙는 바이트 쌍에 새 ID 붙이기',
   '배운 규칙을 새 메모에 적용하기',
   '답변 공간을 남기고 검토 요청 다시 나누기',
+  ...workshopSteps.map((s) => s.title),
 ]
 const tasks = {
   bpe: {
@@ -387,6 +391,12 @@ export function Journey({ scene }: { scene: number }) {
   const [embeddingFrame, rememberEmbedding] = useState(0)
   const [softmaxFrame, rememberSoftmax] = useState(0)
   const [backpropFrame, rememberBackprop] = useState(0)
+  const workshopStart = routes.indexOf(workshops[0].id)
+  const current = workshopSteps[scene - workshopStart]
+  const [records, setRecords] = useState<Record<string, RecordState>>({})
+  const record = current ? records[current.lab.id] ?? {} : {}
+  const changeWorkshop = (patch: RecordState) =>
+    setRecords((old) => ({ ...old, [current.lab.id]: { ...old[current.lab.id], ...patch } }))
   const bpeStart = routes.indexOf('bpe')
   const [bpe, setBpe] = useState<BpeState>({})
   const changeBpe = (patch: BpeState) => setBpe((old) => ({ ...old, ...patch }))
@@ -684,7 +694,9 @@ export function Journey({ scene }: { scene: number }) {
                                             ? tasks.decoder
                                             : scene < bpeStart
                                               ? tasks.clean
-                                              : tasks.bpe
+                                              : current
+                                                ? workshopTasks[current.index]
+                                                : tasks.bpe
   const step = scene - chapter.start
   const goal = titles[chapter.start]
   const nextLabel = task
@@ -714,6 +726,7 @@ export function Journey({ scene }: { scene: number }) {
       href={url((scene + 1) % routes.length)}
       onClick={() => {
         if (scene === routes.length - 1) {
+          setRecords({})
           setBpe({})
           setCleanState({})
           setDecoder({})
@@ -795,6 +808,8 @@ export function Journey({ scene }: { scene: number }) {
             onOpen={
               first && !mission.first
                 ? () => update({ consulted: true })
+                : current && record.first === undefined
+                  ? () => changeWorkshop({ consulted: true })
                 : scene === bpeStart && bpe.first === undefined
                   ? () => changeBpe({ consulted: true })
                   : scene === cleanStart && cleanState.first === undefined
@@ -994,7 +1009,20 @@ export function Journey({ scene }: { scene: number }) {
             />
           </Suspense>
         )}
-        {scene >= bpeStart && (
+        {current && (
+          <Workshop
+            key={current.route}
+            lab={current.lab}
+            step={step}
+            s={record}
+            update={changeWorkshop}
+            clean={cleanState}
+            bpe={bpe}
+            mission={mission}
+            orders={records.tools}
+          />
+        )}
+        {scene >= bpeStart && !current && (
           <Suspense fallback={<p role="status">BPE 실습을 불러오는 중입니다.</p>}>
             <Bpe
               stage={step}
@@ -1320,6 +1348,7 @@ export function Journey({ scene }: { scene: number }) {
               backpropIntro ||
               optimizerIntro ||
               languageIntro ||
+              (current && pending(step, record)) ||
               bpePending ||
               cleanPending ||
               decoderPending ||

@@ -1,3 +1,4 @@
+import { panels } from './workshops'
 import type { Mission } from './Mission'
 import { GuideDrawer } from './GuideDrawer'
 import { useState } from 'react'
@@ -13,6 +14,11 @@ type Note = {
 }
 
 const notes: Record<(typeof routes)[number], Note> = {
+  ...panels(({lab, phase, trial, purpose}) => ({
+    title: lab.label + ' · ' + phase + '의 업무 판단',
+    apply: lab.field + ' ' + purpose,
+    check: lab.limit + ' ' + trial[4],
+  })),
   'bpe': {
     title: '파일 검토 요청 묶기',
     apply: '실제 요청에 들어가는 경로와 코드, 지시문, 줄바꿈을 함께 세고 결과가 들어갈 공간을 예약합니다.',

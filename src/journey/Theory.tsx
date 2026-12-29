@@ -1,3 +1,4 @@
+import { panels } from './workshops'
 import type { Mission } from './Mission'
 import { routes } from './routes'
 import { useState, type ReactNode } from 'react'
@@ -104,6 +105,13 @@ function explain(title: string, concept: string, why: string, example: string, o
 }
 
 const lessons = {
+  ...panels(({lab, phase, trial, purpose}) => explain(
+    lab.label + ' · ' + phase + '의 목표',
+    trial[0],
+    trial[3],
+    lab.brief + ' ' + trial[4],
+    purpose + ' ' + trial[5],
+  )),
   'bpe': explain(
     '한 글자에 한 토큰이면 충분할까요?',
     '입력과 답변 공간 나누기',

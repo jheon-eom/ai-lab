@@ -1,0 +1,341 @@
+import type { RecordState } from './workshopState'
+import { useState } from 'react'
+import { Choices } from './Choices'
+import { SourceFile } from './SourceFile'
+import { corpus, encode, plans, assessBatch } from './bpeData'
+import { strategies } from './cleanData'
+import type { CleanState } from './Clean'
+import type { BpeState } from './Bpe'
+import type { Mission } from './Mission'
+import type { Workshop as Lab } from './workshops'
+import './backprop.css'
+import './workshop.css'
+
+const decisions = ['첫 방식 유지', '새 방식 채택', '제한 도입', 'AI 사용 보류 · 사람에게 인계']
+function Timing({ lab, slot }: { lab: Lab; slot: number }) {
+  const limit = lab.latency
+  return limit ? (
+    <p>
+      {limit.label} {limit.ms[slot]}ms · {limit.ms[slot] > limit.max ? '지연 목표 초과' : '지연 목표 충족'}
+    </p>
+  ) : null
+}
+function Run({ lab, slot, label }: { lab: Lab; slot: number; label: string }) {
+  const [passed, tokens, cost, evidence] = lab.runs[slot]
+  return (
+    <article className="wr-run">
+      <small>
+        {label} · {lab.versions[Math.floor(slot / 2)]}
+      </small>
+      <h3>{lab.choices[slot % 2]}</h3>
+      <div>
+        <strong>
+          {passed} / {lab.target} 충족
+        </strong>
+        　{tokens}토큰 · {cost}점
+      </div>
+      <p>{evidence}</p>
+      <Timing lab={lab} slot={slot} />
+    </article>
+  )
+}
+function Batch({ s, update }: { s: RecordState; update: (p: RecordState) => void }) {
+  const ids = encode(corpus[s.doc ?? 0])
+  const shifted = s.edits?.[0]
+  const docs = s.edits?.[1] ? 3 : 2
+  const epochs = s.edits?.[2] ? 1 : 2
+  return (
+    <div className="wr-run">
+      <h3>학습 문서 · 첫 다섯 위치</h3>
+      <Choices label="문서" items={['A', 'B', 'C']} value={s.doc ?? 0} change={(doc) => update({ doc })} />
+      <p>{corpus[s.doc ?? 0]}</p>
+      <div className="wr-grid">
+        {ids.slice(0, 5).map((id, i) => (
+          <div key={i}>
+            <small>위치 {i + 1}</small>
+            <br />
+            {id} → {ids[i + Number(!!shifted)]}
+          </div>
+        ))}
+      </div>
+      <p>
+        입력 {ids.length - 1}개 · 정답 {ids.length - 1}개 ·{' '}
+        {[...Array(epochs)].map(() => (docs === 2 ? '[A B]' : '[A B] [C]')).join(' → ')}
+      </p>
+      <b>
+        {docs * epochs}건 처리 · {epochs * Math.ceil(docs / 2)}회 갱신 · {shifted ? docs : 0}/3건 정렬 ·{' '}
+        {docs === 3 ? epochs + '에포크' : 'C 누락 · 전체 순회 미완료'}
+      </b>
+    </div>
+  )
+}
+export default function Workshop({
+  lab,
+  step,
+  s,
+  update,
+  clean,
+  bpe,
+  mission,
+  orders,
+}: {
+  lab: Lab
+  step: number
+  s: RecordState
+  update: (p: RecordState) => void
+  clean: CleanState
+  bpe: BpeState
+  mission: Mission
+  orders?: RecordState
+}) {
+  const [selected, inspect] = useState<number | null>(null)
+  const { first, cause, retry, decision, transfer, feature = 0, edits = {}, usage = {} } = s
+  const [name, , , meaning, failure, success] = lab.trials[feature]
+  const lines = lab.trials.map(([topic, before, after, why, bad, good], i) => ({
+    text: edits[i] ? after : before,
+    meaning: topic + ' · ' + why,
+    example: edits[i] ? good : bad,
+  }))
+  const choose = (n: number) => update({ feature: n })
+  const [, a, b, ra, rb] = lab.transfer
+  const prior =
+    first === undefined ? null : (
+      <Run lab={lab} slot={first} label={s.consulted ? '첫 시도 · 이론 참고' : '첫 시도'} />
+    )
+  const canCompare = first !== undefined && retry !== undefined
+  const chosenSlot = canCompare && decision !== undefined ? (decision === 0 ? first : retry + 2) : undefined
+  const chosen = chosenSlot === undefined ? undefined : lab.runs[chosenSlot]
+  const delta = canCompare ? lab.runs[retry][0] - lab.runs[first][0] : 0
+  return (
+    <section className="j-surface bp-review wr">
+      <small>
+        교육용 실행 기록 · {lab.label} ·{' '}
+        {lab.id === 'sequence' ? '모델 호출 없이 학습 자료만 계산' : '토큰은 입력과 출력의 합계'}
+      </small>
+      <h2>{lab.brief}</h2>
+      <p>{lab.limit}</p>
+      {lab.id === 'sequence' && (
+        <details>
+          <summary>9장 · 정제와 토큰화 기록</summary>
+          <p>
+            평가 자료 · {clean.first === undefined ? '기록 없음' : strategies[clean.first]} →{' '}
+            {clean.retry?.join(' · ') ?? '미선택'}
+          </p>
+          {[bpe.first, bpe.retry].map((v, i) => (
+            <p key={i}>
+              {i ? '재도전' : '첫 묶음'} ·{' '}
+              {v === undefined ? '기록 없음' : plans[v] + ' · 전달 ' + assessBatch(v).delivered + '/3'}
+            </p>
+          ))}
+        </details>
+      )}
+      {lab.id === 'deploy' && (
+        <details open>
+          <summary>처음 만든 서비스 돌아보기</summary>
+          <p>
+            출근길 ·{' '}
+            {mission.first
+              ? ['그대로 질문', '예보와 조언 구분', '인계'][mission.first.strategy] +
+                ' · ' +
+                ['자료 없음', '어제 예보', '출처 불명', '오늘 예보'][mission.first.source]
+              : '기록 없음'}{' '}
+            → 지금은 조회 날짜와 출처 검사
+          </p>
+          <p>
+            주문 분석 · {orders?.decision === undefined ? '기록 없음' : decisions[orders.decision]} → 환불
+            20만 원 차감 여부 재검산
+          </p>
+        </details>
+      )}
+      {step === 0 && (
+        <>
+          <h3>어떤 방식으로 시작할까요?</h3>
+          <Choices
+            label="첫 방식"
+            items={lab.choices}
+            value={first}
+            change={(v) =>
+              update({
+                first: v,
+                cause: undefined,
+                retry: undefined,
+                decision: undefined,
+                transfer: undefined,
+              })
+            }
+          />
+          {prior && (
+            <>
+              {prior}
+              <h3>먼저 확인할 원인을 고르세요</h3>
+              <Choices
+                label="원인 예상"
+                items={lab.causes}
+                value={cause}
+                change={(v) => update({ cause: v })}
+              />
+            </>
+          )}
+        </>
+      )}
+      {step === 1 && (
+        <>
+          <h3>
+            탐색기 · {lab.id}.py · {lab.label} 처리 규칙
+          </h3>
+          <Choices
+            label="기능"
+            items={lab.trials.map(([t]) => t)}
+            value={feature}
+            change={(n) => {
+              choose(n)
+              inspect(null)
+            }}
+          />
+          <div className="wr-run">
+            <h3>{name}</h3>
+            <p>{meaning}</p>
+            <code>{lines[feature].text}</code>
+            <Choices
+              label="코드 버전"
+              items={['기준 코드', '변경 적용']}
+              value={edits[feature] ?? 0}
+              change={(v) => update({ edits: { ...edits, [feature]: v } })}
+            />
+            <div className="j-output" role="status">
+              {edits[feature] ? success : failure}
+            </div>
+          </div>
+          {lab.id === 'sequence' && <Batch s={s} update={update} />}
+          <SourceFile
+            file={{
+              name: lab.id + '.py',
+              role: lab.title,
+              description:
+                '업무 요청을 받아 단계별 판정 기록을 비교 화면에 전달합니다. 각 행은 독립된 예시이며 공통 함수와 입력은 준비돼 있습니다.',
+              lines,
+            }}
+            selected={selected}
+            highlighted={[feature + 1]}
+            inspect={(n) => {
+              inspect(n)
+              if (n) choose(n - 1)
+            }}
+          />
+          <p>
+            각 행을 선택해 설정을 바꿀 수 있습니다. 다음 단계에서는 같은 조건으로 준비한 두 버전을 사용합니다.
+          </p>
+        </>
+      )}
+      {step === 2 && first === undefined && <a href={'#lab/' + lab.id}>첫 시도 기록 만들기</a>}
+      {step === 2 && first !== undefined && (
+        <>
+          {cause !== undefined && <p>원인 예상 · {lab.causes[cause]}</p>}
+          {prior}
+          <h3>같은 업무에 다시 적용할 방식</h3>
+          <Choices
+            label="재도전"
+            items={lab.choices}
+            value={retry}
+            change={(v) => update({ retry: v, decision: undefined, transfer: undefined })}
+          />
+          {canCompare && (
+            <>
+              <div className="wr-grid">
+                <Run lab={lab} slot={retry} label={retry === first ? '사용법 유지' : '사용법만 변경'} />
+                <Run lab={lab} slot={retry + 2} label="같은 요청에 시스템 변경" />
+              </div>
+              <p>
+                기준 시스템 충족 수 · {delta === 0 ? '유지' : delta > 0 ? '개선' : '악화'} (
+                {delta > 0 ? '+' : ''}
+                {delta})　시스템 변경 후 {lab.runs[retry][0]} → {lab.runs[retry + 2][0]}
+              </p>
+              <p>
+                사용법을 바꾼 뒤 비용 {lab.runs[first][2]} → {lab.runs[retry][2]}점 · 시스템을 바꾼 뒤{' '}
+                {lab.runs[retry][2]} → {lab.runs[retry + 2][2]}점
+              </p>
+              <h3>기능별 운영 방식 시험하기</h3>
+              <p>아래에서는 한 기능만 바꿔 봅니다. 위의 업무 비교 기록은 그대로 유지됩니다.</p>
+              <Choices
+                label="운영 기능"
+                items={lab.trials.map((t) => t[0])}
+                value={feature}
+                change={choose}
+              />
+              <p>개발 단계에서 고른 코드 · {edits[feature] ? '변경 적용' : '기준 코드'}</p>
+              <Choices
+                label="운영 버전"
+                items={['기존 방식 사용', '변경 방식 사용']}
+                value={usage[feature]}
+                change={(v) => update({ usage: { ...usage, [feature]: v } })}
+              />
+              <p role="status">
+                {name} ·{' '}
+                {usage[feature] === undefined
+                  ? '두 방식의 개별 기록을 확인하세요.'
+                  : usage[feature]
+                    ? success
+                    : failure}
+              </p>
+              <h3>처리 결과와 비용을 보고 선택하세요</h3>
+              <Choices
+                label="도입 판단"
+                items={decisions}
+                value={decision}
+                change={(v) => update({ decision: v, transfer: undefined })}
+              />
+            </>
+          )}
+        </>
+      )}
+      {step === 3 && (
+        <>
+          {first === undefined ? (
+            <a href={'#lab/' + lab.id}>첫 시도 기록 만들기</a>
+          ) : decision === undefined ? (
+            <a href={'#lab/' + lab.id + '-compare'}>비교 기록 만들기</a>
+          ) : (
+            <>
+              {chosen && chosenSlot !== undefined && (
+                <article className="wr-run">
+                  <h3>
+                    {lab.id === 'deploy' ? '배포 판단 보고서' : '선택 근거'} · {decisions[decision]}
+                  </h3>
+                  <p>
+                    {decision === 3 ? '보류한 후보' : '검토 대상'} · {lab.choices[chosenSlot % 2]} ·{' '}
+                    {lab.versions[Math.floor(chosenSlot / 2)]}
+                  </p>
+                  <strong>
+                    {chosen[0]}/{lab.target} 충족 · {chosen[1]}토큰 · 비용 {chosen[2]}점
+                  </strong>
+                  <p>{chosen[3]}</p>
+                  <Timing lab={lab} slot={chosenSlot} />
+                  <p>
+                    {chosen[0] < lab.target ||
+                    (lab.latency && lab.latency.ms[chosenSlot] > lab.latency.max) ||
+                    (lab.id === 'deploy' && chosen[2] > 30)
+                      ? '목표 미달입니다. 실패한 항목은 자동화에서 제외하고 담당자에게 넘기세요.'
+                      : '표시된 항목은 충족했습니다. 실제 도입 전에는 예외 사례와 운영 한도를 별도로 확인하세요.'}
+                  </p>
+                  {lab.id === 'deploy' && (
+                    <p>
+                      복구 기준 · 예보 출처가 없거나 순매출 검산이 실패하면 게시를 멈추고 직전 검증 버전으로
+                      돌아갑니다.
+                    </p>
+                  )}
+                </article>
+              )}
+              <h3>새 업무에서 선택할 방식</h3>
+              <Choices label="응용" items={[a, b]} value={transfer} change={(v) => update({ transfer: v })} />
+              {transfer !== undefined && (
+                <div role="status" className="j-output">
+                  {transfer ? rb : ra}
+                </div>
+              )}
+            </>
+          )}
+        </>
+      )}
+    </section>
+  )
+}

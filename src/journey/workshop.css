@@ -1,0 +1,43 @@
+.wr {
+  overflow-wrap: anywhere;
+}
+.wr .wr-run,
+.wr details {
+  padding: 16px;
+  margin: 14px 0;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: #10151e;
+  min-width: 0;
+}
+.wr .wr-run strong,
+.wr a {
+  color: var(--mint);
+}
+.wr .wr-run p:last-child {
+  margin-bottom: 0;
+}
+.wr summary {
+  cursor: pointer;
+}
+.wr .wr-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
+  gap: 12px;
+}
+.wr .wr-grid > div {
+  border-left: 2px solid var(--mint);
+  padding-left: 12px;
+}
+.wr .j-choices {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.wr .j-choices button {
+  min-width: 0;
+  white-space: normal;
+}
+.wr .j-source-lines {
+  margin-bottom: 18px;
+}

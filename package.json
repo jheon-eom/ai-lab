@@ -17,6 +17,7 @@
     "test:practice": "node tests/verify-practice-engine.mjs && node tests/verify-practice.mjs",
     "test:harness": "node tests/verify-harness-engine.mjs && node tests/verify-harness.mjs",
     "test:journey": "node tests/journey.mjs",
+    "test:workshops": "node tests/workshops.mjs",
     "test:roadmap": "node tests/roadmap.mjs"
   },
   "dependencies": {

@@ -1,3 +1,4 @@
+import { panels, workshopSteps } from './workshops'
 import type { Mission } from './Mission'
 import { GuideDrawer } from './GuideDrawer'
 import { useState } from 'react'
@@ -8,6 +9,12 @@ type Topic = (typeof routes)[number]
 type Guide = { title: string; intro: string; example: string; takeaway: string }
 
 const guides: Record<Topic, Guide> = {
+  ...panels(({lab, phase, trial, purpose}) => ({
+    title: lab.label + ' · ' + phase + '의 원리',
+    intro: trial[3],
+    example: trial[1] + '\n→ ' + trial[2],
+    takeaway: trial[4] + ' → ' + trial[5] + ' · ' + purpose,
+  })),
   'bpe': {
     title: '입력과 답변 공간 나누기',
     intro: '같은 문자열도 토크나이저의 어휘와 병합 규칙에 따라 길이가 달라집니다. 이 실습은 유니코드 코드 포인트를 글자 수로 셉니다.',
@@ -631,6 +638,7 @@ type Props = { phase?: Mission['phase']; scene: number; extra: boolean; word: St
 export default function Principles({ phase, scene, extra, word }: Props) {
   const topic = routes[scene]
   const guide = guides[topic]
+  const workshop = workshopSteps.find((s) => s.route === topic)
   const tokens =
     topic === 'start' || topic === 'report' || topic === 'trace'
       ? ['우산', '을']
@@ -686,6 +694,18 @@ export default function Principles({ phase, scene, extra, word }: Props) {
       </section>
       <h3>{topic === 'context' ? '더 긴 문맥을 보려면?' : '이 단계에서 기억할 점'}</h3>
       <p>{guide.takeaway}</p>
+      {workshop && (
+        <section>
+          <h3>{workshop.lab.label} 기능별 기준</h3>
+          {workshop.lab.trials.map(([name, , , principle, failure, success]) => (
+            <details key={name}>
+              <summary>{name}</summary>
+              <p>{principle}</p>
+              <p>{failure} → {success}</p>
+            </details>
+          ))}
+        </section>
+      )}
       {topic === 'context' && (
         <p>
           Transformer 기반 언어 모델은 문맥 길이 안에서 어텐션을 통해 더 앞에 나온 토큰도 참고할 수

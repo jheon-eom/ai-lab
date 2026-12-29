@@ -33,6 +33,16 @@ try {
           {
             '01': '메모장 자동 완성 구현하기',
             '02': '시간에 따라 달라지는 자동 완성',
+            '23': '파일 추천기의 학습 배치 만들기',
+            '24': '메모장에 스트리밍 API 연결하기',
+            '25': '고객 문의에 역할별 채팅 적용하기',
+            '26': '근거가 있는 장애 보고서 만들기',
+            '27': '팀의 반복 요청 비용 줄이기',
+            '28': '환불 상담에 허용된 근거 남기기',
+            '29': '요청 폭주와 버전 오류 구분하기',
+            '30': '주문 1만 건에서 순매출 상위 5개 구하기',
+            '31': '실패한 버그 수정의 재시도 제한하기',
+            '32': '출근길 채팅과 주문 분석의 배포 범위 정하기',
             '22': 'BPE로 메모와 코드의 토큰 수 계산하기',
             '21': '데이터 정제로 파일 추천기 평가하기',
             '20': '디코더로 운영 메모 한 토큰씩 생성하기',
@@ -1509,9 +1519,28 @@ try {
     await click('한도 확대 요청')
     await see('두 근거를 보존했습니다')
     await next()
-    assert.equal(theoryTitles.size, 92)
-    assert.equal(guideTitles.size, 92)
-    assert.equal(notes.size, 92)
+    const pickWorkshop = (name, n) => page.getByRole('group',{name,exact:true}).getByRole('button').nth(n).click()
+    for (let id = 23; id <= 32; id++) {
+      await pickWorkshop('첫 방식',0)
+      await pickWorkshop('원인 예상',1)
+      await next()
+      await line(1).press('Enter')
+      const before = await note.innerText()
+      await pickWorkshop('코드 버전',1)
+      assert.notEqual(await note.innerText(),before)
+      await panels()
+      await see('변경 적용')
+      await next()
+      await pickWorkshop('재도전',1)
+      await pickWorkshop('운영 버전',1)
+      await pickWorkshop('도입 판단',2)
+      await next()
+      await pickWorkshop('응용',1)
+      await next()
+    }
+    assert.equal(theoryTitles.size, 132)
+    assert.equal(guideTitles.size, 132)
+    assert.equal(notes.size, 132)
     await page.goto(base + '/#home')
     await page.locator('.home-hero-title').waitFor()
     await page.goto(base + '/#attention')
