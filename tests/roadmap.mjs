@@ -161,6 +161,13 @@ try {
     await map.locator('.rm-feature').click()
     await map.waitFor({state:'detached'})
     await p.getByText('버전 불일치', {exact:false}).waitFor()
+    await p.goto(base + '/#lab/heads-split')
+    await p.getByRole('button',{name:'두 번째 출력 차단'}).click()
+    await trigger.click()
+    await checkChapter(8)
+    assert.equal(await map.locator('.rm-feature').getAttribute('href'),'#lab/heads-split')
+    await map.locator('.rm-feature').click()
+    await p.getByText('대기열 보류',{exact:false}).first().waitFor()
     await p.goto(base + '/#lab/mask-grid')
     await p.getByRole('button',{name:'인과 마스크 적용'}).click()
     await trigger.click()
@@ -209,7 +216,7 @@ try {
     await checkChapter(1)
     assert.deepEqual(
       links,
-      ['start', 'day-one', 'trigram', 'sampling', 'evaluation', 'neuron', 'matrix', 'mlp', 'embedding', 'softmax', 'backprop', 'optimizer', 'language', 'rnn', 'qkv', 'attention', 'mask'].map((r) => '#lab/' + r),
+      ['start', 'day-one', 'trigram', 'sampling', 'evaluation', 'neuron', 'matrix', 'mlp', 'embedding', 'softmax', 'backprop', 'optimizer', 'language', 'rnn', 'qkv', 'attention', 'mask', 'heads'].map((r) => '#lab/' + r),
     )
     if (width === 1360) {
       await map.locator('.rm-part').last().click()

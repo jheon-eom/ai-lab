@@ -1,0 +1,40 @@
+.mh-weight {
+  display: grid;
+  grid-template-columns: 5em 1fr 6em;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.mh-weight span:last-child {
+  text-align: right;
+}
+.mh-track {
+  height: 9px;
+  background: var(--edge);
+  border-radius: 5px;
+}
+.mh-track i {
+  display: block;
+  height: 100%;
+  background: var(--mint);
+  border-radius: inherit;
+}
+@media (max-width: 420px) {
+  .mh-weight {
+    font-size: 12px;
+    gap: 4px;
+  }
+}
+.bp-compare.mh-compare > article.j-surface {
+  margin-top: 0;
+}
+.mh-formula {
+  margin: 16px 0;
+  font-variant-numeric: tabular-nums;
+}
+.mh-formula summary {
+  cursor: pointer;
+  color: var(--mint);
+}

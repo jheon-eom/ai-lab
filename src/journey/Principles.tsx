@@ -8,6 +8,30 @@ type Topic = (typeof routes)[number]
 type Guide = { title: string; intro: string; example: string; takeaway: string }
 
 const guides: Record<Topic, Guide> = {
+  'heads': {
+    title: '복수 근거의 검증',
+    intro: '평가 단위는 주장 한 개와 그 근거입니다. 중복 인용은 한 번만 셉니다.',
+    example: '유효 인용 수 = A 일치 + B 일치',
+    takeaway: '수치, 단위, 행 번호와 공개 시점을 모두 확인합니다. 입력 예산은 8토큰으로 가정합니다.',
+  },
+  'heads-split': {
+    title: '헤드별 투영과 독립적인 가중치',
+    intro: '헤드별로 점수 조정과 Softmax를 수행합니다. 각 헤드의 가중치 합은 1이고 미래 위치는 가립니다.',
+    example: 'headᵢ = softmax(QᵢKᵢᵀ / √dₖ + M)Vᵢ',
+    takeaway: '이 예제의 dₖ는 1입니다. 마스크 M은 미래에 −∞, 나머지에 0을 더합니다.',
+  },
+  'heads-code': {
+    title: '이어 붙이기와 출력 투영',
+    intro: '두 스칼라를 이어 붙이면 길이 2인 행벡터 H가 됩니다. 2×2 행렬을 곱하면 두 출력이 나옵니다.',
+    example: 'H = concat(h₁, h₂)\nY = H Wₒ = [h₁ + 0.25h₂, 0.25h₁ + h₂]',
+    takeaway: '표준 연결을 설명하기 위한 고정 행렬입니다. 실제 모델은 출력 행렬도 학습합니다.',
+  },
+  'heads-check': {
+    title: '근거 보존과 판단 보류',
+    intro: '같은 도우미의 답변을 입력 예산과 인용 조건으로 검증합니다.',
+    example: '채택 가능 ⇔ 유효 인용 2건 ∧ 입력 ≤ 8토큰',
+    takeaway: '가중치는 출처 정확도나 사실성 점수가 아닙니다. 가상 토큰 수는 실요금에 쓰지 않습니다.',
+  },
   'mask': {
     title: '예측 시점과 정보 유출',
     intro: '정보 유출은 예측 당시 쓸 수 없던 단서가 모델 입력에 들어가는 현상입니다.',

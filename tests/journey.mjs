@@ -33,6 +33,7 @@ try {
           {
             '01': '메모장 자동 완성 구현하기',
             '02': '시간에 따라 달라지는 자동 완성',
+            '17': '멀티 헤드 어텐션으로 두 근거 결합하기',
             '16': '인과 마스크로 미래 단어 가리기',
             '15': 'Self-Attention으로 메모의 단서 모으기',
             '14': 'Q·K·V로 메모의 근거 찾기',
@@ -1294,9 +1295,41 @@ try {
     await click('접수 본문만 입력')
     await see('유효한 점수는 2/3')
     await next()
-    assert.equal(theoryTitles.size, 68)
-    assert.equal(guideTitles.size, 68)
-    assert.equal(notes.size, 68)
+    await see('앞 실습의 선택 · 배포 보류')
+    await click('응답 시간만 요약')
+    await click('질문에서 한 지표')
+    await next()
+    await see('대기열 기준 이상')
+    await click('비교용 42%')
+    await see('대기열 기준 미만')
+    await click('원문 92%')
+    await click('첫 헤드 복제')
+    await see('대기열 기준 미만')
+    await next()
+    for(let i=1;i<=15;i++){
+      await line(i).press('Enter')
+      assert((await note.locator('code').innerText()).length>0)
+      await line(i).press('Escape')
+    }
+    await line(6).click()
+    await click('헤드 2 해설')
+    assert.match(await note.innerText(),/헤드 2 · c = 0/)
+    await click('두 헤드 연결')
+    assert.match(await note.innerText(),/헤드 2 · c = 1/)
+    await click('두 번째 출력 차단')
+    await panels()
+    assert.match(await terminal.innerText(),/0.0000\]$/)
+    await click('줄 설명 닫기')
+    await next()
+    await click('응답과 대기열을 각각 인용')
+    await see('근거 인용 개선')
+    await click('재도전 답변 채택')
+    await click('D와 E를 인용')
+    await see('두 기록을 대조하고 판단을 보류했습니다')
+    await next()
+    assert.equal(theoryTitles.size, 72)
+    assert.equal(guideTitles.size, 72)
+    assert.equal(notes.size, 72)
     await page.goto(base + '/#home')
     await page.locator('.home-hero-title').waitFor()
     await page.goto(base + '/#attention')
