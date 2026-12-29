@@ -51,6 +51,10 @@ export const routes = [
   'language-code',
   'language-compare',
   'language-check',
+  'rnn',
+  'rnn-state',
+  'rnn-code',
+  'rnn-check',
 ] as const
 export const url = (i: number) => '#lab/' + routes[i]
 export function getScene(hash: string) {
@@ -77,6 +81,7 @@ export const lessons = [
   },
   { route: 'optimizer', chapter: 6, label: '11　최적화', title: '메모장 추천기의 학습 설정 고르기' },
   { route: 'language', chapter: 6, label: '12　신경망 언어 모델', title: '메모장에 신경망 언어 모델 연결하기' },
+  { route: 'rnn', chapter: 7, label: '13　RNN', title: 'RNN으로 메모의 앞 문장 기억하기' },
 ] as const
 
 export function chapterAt(scene: number) {

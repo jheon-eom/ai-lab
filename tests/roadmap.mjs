@@ -161,6 +161,15 @@ try {
     await map.locator('.rm-feature').click()
     await map.waitFor({state:'detached'})
     await p.getByText('버전 불일치', {exact:false}).waitFor()
+    await p.goto(base + '/#lab/rnn-state')
+    await p.getByRole('button',{name:'증빙 없음',exact:true}).click()
+    await p.getByRole('button',{name:'다음 토큰',exact:true}).click()
+    await trigger.click()
+    await checkChapter(7)
+    assert.equal(await map.locator('.rm-feature').getAttribute('href'),'#lab/rnn-state')
+    await map.locator('.rm-feature').click()
+    await map.waitFor({state:'detached'})
+    await p.getByText('-0.4878', {exact:false}).first().waitFor()
     await p.goto(base + '/#lab/roadmap/01')
     await checkChapter(1)
     assert.equal(await map.locator('.rm-feature').count(), 0)
@@ -179,7 +188,7 @@ try {
     await checkChapter(1)
     assert.deepEqual(
       links,
-      ['start', 'day-one', 'trigram', 'sampling', 'evaluation', 'neuron', 'matrix', 'mlp', 'embedding', 'softmax', 'backprop', 'optimizer', 'language'].map((r) => '#lab/' + r),
+      ['start', 'day-one', 'trigram', 'sampling', 'evaluation', 'neuron', 'matrix', 'mlp', 'embedding', 'softmax', 'backprop', 'optimizer', 'language', 'rnn'].map((r) => '#lab/' + r),
     )
     if (width === 1360) {
       await map.locator('.rm-part').last().click()
