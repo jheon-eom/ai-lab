@@ -33,6 +33,7 @@ try {
           {
             '01': '메모장 자동 완성 구현하기',
             '02': '시간에 따라 달라지는 자동 완성',
+            '21': '데이터 정제로 파일 추천기 평가하기',
             '20': '디코더로 운영 메모 한 토큰씩 생성하기',
             '19': 'Transformer 블록으로 운영 메모 요약하기',
             '18': '위치 정보와 RoPE로 기록 순서 읽기',
@@ -1436,9 +1437,46 @@ try {
     await click('한도를 늘려')
     await see('두 조건이 원문과 일치합니다')
     await next()
-    assert.equal(theoryTitles.size, 84)
-    assert.equal(guideTitles.size, 84)
-    assert.equal(notes.size, 84)
+    await click('새 문서에서도 80% 이상')
+    await click('뒤 다섯 건 전부')
+    await see('적중 4/5건')
+    await click('사본과 출처 미확인')
+    await next()
+    await click('허용 출처만 통과')
+    await see('제외 대상 2건')
+    await click('원본별 첫 건만')
+    await see('→ B의 사본 제외')
+    await panels()
+    await next()
+    for(const [name,size] of [['notes.jsonl',8],['clean.py',15]]){
+      await click(name)
+      for(let i=1;i<=size;i++){
+        await line(i).press('Enter')
+        assert((await note.locator('code').innerText()).length>0)
+        await line(i).press('Escape')
+      }
+      if(name==='notes.jsonl')await line(5).click()
+    }
+    await line(10).click()
+    assert.match(await note.innerText(),/True · B/)
+    await click('사본 유지')
+    assert.match(await note.innerText(),/원본 검사 생략/)
+    await click('원본별 첫 건만')
+    await panels()
+    assert.equal(await terminal.innerText(),"['G', 'H']")
+    await click('줄 설명 닫기')
+    await next()
+    for(const i of [0,1,2])await page.getByRole('checkbox').nth(i).uncheck()
+    await click('같은 추천기로 비교')
+    await see('적중 1/2건')
+    await see('평가 구성 개선')
+    await click('재구성한 평가표 채택')
+    await click('번역본 J를 빼고')
+    await see('K만 독립된 원본')
+    await next()
+    assert.equal(theoryTitles.size, 88)
+    assert.equal(guideTitles.size, 88)
+    assert.equal(notes.size, 88)
     await page.goto(base + '/#home')
     await page.locator('.home-hero-title').waitFor()
     await page.goto(base + '/#attention')

@@ -8,6 +8,30 @@ type Topic = (typeof routes)[number]
 type Guide = { title: string; intro: string; example: string; takeaway: string }
 
 const guides: Record<Topic, Guide> = {
+  'clean': {
+    title: '평가 대상과 원본의 독립성',
+    intro: '행 ID는 수집 항목 하나를, 원본 번호는 같은 문서에서 파생된 자료 묶음을 가리킵니다.',
+    example: '평가 가능 = 사용 범위 확인 ∧ 학습에 없는 원본',
+    takeaway: '새 행이라도 같은 원본에서 왔다면 독립된 평가 사례가 아닙니다.',
+  },
+  'clean-filter': {
+    title: '출처 필터와 원본별 중복 제거',
+    intro: '출처 검사는 자료 사용 범위를, 중복 검사는 같은 원본이 반복됐는지 확인합니다. 두 조건은 별개입니다.',
+    example: '통과 = 허용 출처 ∧ 원본 번호 ∉ seen',
+    takeaway: '원본 번호는 미리 확인된 대장입니다. 번호가 없다면 이 방식만으로 유사 문서를 판별할 수 없습니다.',
+  },
+  'clean-code': {
+    title: '분할 전 한 번만 검사하기',
+    intro: 'JSONL은 한 줄마다 JSON 객체 하나를 담습니다. set은 같은 원본 번호를 한 번만 기억합니다.',
+    example: 'train = kept[:3]\ntest = kept[3:]\n원본(train) ∩ 원본(test) = ∅',
+    takeaway: '앞 세 건을 학습에 쓰는 것은 추적을 위한 예시입니다. 실제 분할은 시점과 문서 묶음도 고려합니다.',
+  },
+  'clean-check': {
+    title: '구성 오류와 모델 적중률 구분',
+    intro: '이 예제는 허용된 모든 새 원본을 평가해야 합니다. 평가표에 잘못 들어간 행과 빠진 필수 원본을 각각 오류로 셉니다.',
+    example: '적중률 = 정답 수 / 평가 건수\n구성 오류 = 제외 대상 수 + 필수 원본 누락 수',
+    takeaway: '문서당 6토큰은 입력량을 비교하기 위한 가정입니다. 실제 토큰화나 요금 계산에 적용하지 않습니다.',
+  },
   'decoder': {
     title: '본문과 종료 신호 구분',
     intro: 'EOS는 생성을 마칠 때 선택하는 특수 토큰입니다. 이 예제에서는 ID 5이고 화면의 메모 본문에는 쓰지 않습니다.',
