@@ -8,6 +8,30 @@ type Topic = (typeof routes)[number]
 type Guide = { title: string; intro: string; example: string; takeaway: string }
 
 const guides: Record<Topic, Guide> = {
+  'mask': {
+    title: '예측 시점과 정보 유출',
+    intro: '정보 유출은 예측 당시 쓸 수 없던 단서가 모델 입력에 들어가는 현상입니다.',
+    example: '입력 허용 ⇔ 이용 가능 시각 ≤ 예측 시각',
+    takeaway: '사건 발생 시각과 데이터가 시스템에 도착한 시각은 다를 수 있습니다.',
+  },
+  'mask-grid': {
+    title: '인과 마스크와 다음 단어',
+    intro: '점수표에서 행 i는 질문 위치, 열 j는 읽는 위치입니다. 허용 영역은 주대각선을 포함한 아래 삼각형입니다.',
+    example: 'j ≤ i 이면 허용\nj > i 이면 차단',
+    takeaway: '행 i의 출력으로 i+1번째를 예측하므로 자기 위치는 남깁니다.',
+  },
+  'mask-code': {
+    title: '정규화 전 미래 점수 처리',
+    intro: 'S는 스케일링을 끝낸 점수입니다. 마스크를 적용한 Z에서 행별 Softmax를 구합니다.',
+    example: 'Zᵢⱼ = Sᵢⱼ (j ≤ i), −∞ (j > i)\nA = softmax(Z) · Y = AV',
+    takeaway: '모든 칸을 가리면 정규화할 수 없습니다. 이 예제는 대각선을 유지합니다.',
+  },
+  'mask-check': {
+    title: '같은 사건으로 출시 판단 검증',
+    intro: '유효한 평가에는 예측 시점까지 알 수 있는 입력만 씁니다. 정답은 입력과 분리해 채점에 사용합니다.',
+    example: '실습 배포 조건 = 시점 준수 ∧ 4/4 적중 ∧ 건당 10토큰 이하',
+    takeaway: '사건 수와 기준은 교육용 가정입니다. 네 건으로 실제 배포 안전성을 입증할 수 없습니다.',
+  },
   'attention': {
     title: '가중치와 인용 조건',
     intro: '질문마다 일치하는 로그 한 행의 내적은 1이고 나머지는 0입니다. 후보는 선택한 로그뿐입니다.',

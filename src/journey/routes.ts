@@ -63,6 +63,10 @@ export const routes = [
   'attention-weights',
   'attention-code',
   'attention-check',
+  'mask',
+  'mask-grid',
+  'mask-code',
+  'mask-check',
 ] as const
 export const url = (i: number) => '#lab/' + routes[i]
 export function getScene(hash: string) {
@@ -92,6 +96,7 @@ export const lessons = [
   { route: 'rnn', chapter: 7, label: '13　RNN', title: 'RNN으로 메모의 앞 문장 기억하기' },
   { route: 'qkv', chapter: 7, label: '14　Q·K·V', title: 'Q·K·V로 메모의 근거 찾기' },
   { route: 'attention', chapter: 7, label: '15　Self-Attention', title: 'Self-Attention으로 메모의 단서 모으기' },
+  { route: 'mask', chapter: 8, label: '16　인과 마스크', title: '인과 마스크로 미래 단어 가리기' },
 ] as const
 
 export function chapterAt(scene: number) {

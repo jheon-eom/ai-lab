@@ -33,6 +33,7 @@ try {
           {
             '01': '메모장 자동 완성 구현하기',
             '02': '시간에 따라 달라지는 자동 완성',
+            '16': '인과 마스크로 미래 단어 가리기',
             '15': 'Self-Attention으로 메모의 단서 모으기',
             '14': 'Q·K·V로 메모의 근거 찾기',
             '13': 'RNN으로 메모의 앞 문장 기억하기',
@@ -1261,9 +1262,41 @@ try {
     await click('A와 C를 인용')
     await see('기본 기간과 예외를 보존했습니다')
     await next()
-    assert.equal(theoryTitles.size, 64)
-    assert.equal(guideTitles.size, 64)
-    assert.equal(notes.size, 64)
+    await click('09:00 지표와 09:10')
+    await see('4/4건 적중')
+    await click('자동 경보 배포')
+    await click('예측 시각 뒤의 자료')
+    await next()
+    await see('예측 지연 / 정답 지연')
+    await click('인과 마스크 적용')
+    await see('예측 정상 / 정답 지연')
+    await click('정답 정상')
+    await see('미래 가중치 합 0.0000')
+    await next()
+    for(let i=1;i<=11;i++){
+      await line(i).press('Enter')
+      assert((await note.locator('code').innerText()).length>0)
+      await line(i).press('Escape')
+    }
+    await line(7).click()
+    await click('마스크 해제')
+    assert.match(await note.innerText(),/4.0000/)
+    await click('인과 마스크 적용')
+    assert.match(await note.innerText(),/−∞/)
+    await panels()
+    assert.equal(await terminal.innerText(),'-1.0000')
+    await click('줄 설명 닫기')
+    await next()
+    await click('09:00 지표만')
+    await see('표면 점수 하락')
+    await click('배포 보류')
+    await see('처음 보는 사건 E')
+    await click('접수 본문만 입력')
+    await see('유효한 점수는 2/3')
+    await next()
+    assert.equal(theoryTitles.size, 68)
+    assert.equal(guideTitles.size, 68)
+    assert.equal(notes.size, 68)
     await page.goto(base + '/#home')
     await page.locator('.home-hero-title').waitFor()
     await page.goto(base + '/#attention')

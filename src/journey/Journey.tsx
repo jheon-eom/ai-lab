@@ -1,3 +1,4 @@
+import type { MaskState } from './Mask'
 import type { AttentionState } from './Attention'
 import type { QState } from './Qkv'
 import type { LogState } from './LogPractice'
@@ -28,6 +29,7 @@ const Trigram = lazy(() => import('./Trigram'))
 const Principles = lazy(() => import('./Principles'))
 const FieldNote = lazy(() => import('./FieldNote'))
 const Theory = lazy(() => import('./Theory'))
+const Mask = lazy(() => import('./Mask'))
 const Attention = lazy(() => import('./Attention'))
 const Qkv = lazy(() => import('./Qkv'))
 const Rnn = lazy(() => import('./Rnn'))
@@ -106,8 +108,21 @@ const titles = [
   '점수를 가중치로 바꿔 증빙 확인하기',
   '가중합을 만드는 코드 검증하기',
   '같은 장애 로그에서 잡음만 덜어내기',
+  '인과 마스크로 미래 단어 가리기',
+  '다음 단어를 가리고 가중치 비교하기',
+  'Softmax 앞에 마스크 연결하기',
+  '예측 시각을 지킨 점수로 배포 판단하기',
 ]
 const tasks = {
+  mask: {
+    phases: ['첫 평가', '미래 차단', '코드 검증', '배포 판단'],
+    purpose: [
+      '',
+      '마지막 단어만 바꿔 앞쪽 출력에 정답이 새어 들어오는지 확인합니다.',
+      'mask.py의 7행을 바꿔 미래 위치의 가중치를 0으로 만들고 남은 가중치의 합을 확인합니다.',
+      '예측 시각 뒤에 작성된 자료를 찾아 배포 평가에서 제외하고 새 사건에 적용합니다.',
+    ],
+  },
   attention: {
     phases: ['첫 발췌', '가중합', '코드 검증', '인용 비교'],
     purpose: [
@@ -282,6 +297,12 @@ export function Journey({ scene }: { scene: number }) {
   const [embeddingFrame, rememberEmbedding] = useState(0)
   const [softmaxFrame, rememberSoftmax] = useState(0)
   const [backpropFrame, rememberBackprop] = useState(0)
+  const maskStart = routes.indexOf('mask')
+  const [mask, setMask] = useState<MaskState>({})
+  const changeMask = (patch: MaskState) => setMask((old) => ({ ...old, ...patch }))
+  const maskPending =
+    (scene === maskStart && (mask.cause === undefined || mask.initialDecision === undefined)) ||
+    (scene === routes.indexOf('mask-check') && mask.transfer === undefined)
   const attentionStart = routes.indexOf('attention')
   const [attention, setAttention] = useState<AttentionState>({})
   const changeAttention = (patch: AttentionState) => setAttention((old) => ({ ...old, ...patch }))
@@ -523,7 +544,9 @@ export function Journey({ scene }: { scene: number }) {
                               ? tasks.rnn
                               : scene < attentionStart
                                 ? tasks.qkv
-                                : tasks.attention
+                                : scene < maskStart
+                                  ? tasks.attention
+                                  : tasks.mask
   const step = scene - chapter.start
   const goal = titles[chapter.start]
   const nextLabel = task
@@ -553,6 +576,7 @@ export function Journey({ scene }: { scene: number }) {
       href={url((scene + 1) % routes.length)}
       onClick={() => {
         if (scene === routes.length - 1) {
+          setMask({})
           setAttention({})
           setQuery({})
           setLogState({})
@@ -627,37 +651,39 @@ export function Journey({ scene }: { scene: number }) {
             onOpen={
               first && !mission.first
                 ? () => update({ consulted: true })
-                : scene === attentionStart && !attention.first
-                  ? () => changeAttention({ consulted: true })
-                  : scene === qkvStart && query.first === undefined
-                    ? () => changeQuery({ consulted: true })
-                    : scene >= rnnStart && scene < qkvStart && logState.first === undefined
-                      ? () => changeLog({ consulted: true })
-                      : scene >= languageStart && scene < rnnStart && !language.first
-                        ? () => changeLanguage({ consulted: true })
-                        : scene >= optimizerStart && scene < languageStart && !optimization.first
-                          ? () => changeOptimization({ consulted: true })
-                          : scene >= backpropStart && scene < optimizerStart && !training.first
-                            ? () => changeTraining({ consulted: true })
-                            : scene >= softmaxStart && scene < backpropStart && !confidence.first
-                              ? () => changeConfidence({ consulted: true })
-                              : scene >= embeddingStart && scene < softmaxStart && !version.first
-                                ? () => changeVersion({ consulted: true })
-                                : scene >= mlpStart && scene < embeddingStart && !dispatch.first
-                                  ? () => changeDispatch({ consulted: true })
-                                  : scene >= matrixStart && scene < mlpStart && !batch.first
-                                    ? () => changeBatch({ consulted: true })
-                                    : scene >= neuronStart && scene < matrixStart && !triage.first
-                                      ? () => changeTriage({ consulted: true })
-                                      : evaluating && !assessment.first
-                                        ? () => changeAssessment({ consulted: true })
-                                        : sampling && !release.first && !release.pending
-                                          ? () => changeRelease({ consulted: true })
-                                          : trigram && !timing.first
-                                            ? () => changeTiming({ consulted: true })
-                                            : bigram && !support.first
-                                              ? () => changeSupport({ consulted: true })
-                                              : undefined
+                : scene === maskStart && mask.first === undefined
+                  ? () => changeMask({ consulted: true })
+                  : scene === attentionStart && !attention.first
+                    ? () => changeAttention({ consulted: true })
+                    : scene === qkvStart && query.first === undefined
+                      ? () => changeQuery({ consulted: true })
+                      : scene >= rnnStart && scene < qkvStart && logState.first === undefined
+                        ? () => changeLog({ consulted: true })
+                        : scene >= languageStart && scene < rnnStart && !language.first
+                          ? () => changeLanguage({ consulted: true })
+                          : scene >= optimizerStart && scene < languageStart && !optimization.first
+                            ? () => changeOptimization({ consulted: true })
+                            : scene >= backpropStart && scene < optimizerStart && !training.first
+                              ? () => changeTraining({ consulted: true })
+                              : scene >= softmaxStart && scene < backpropStart && !confidence.first
+                                ? () => changeConfidence({ consulted: true })
+                                : scene >= embeddingStart && scene < softmaxStart && !version.first
+                                  ? () => changeVersion({ consulted: true })
+                                  : scene >= mlpStart && scene < embeddingStart && !dispatch.first
+                                    ? () => changeDispatch({ consulted: true })
+                                    : scene >= matrixStart && scene < mlpStart && !batch.first
+                                      ? () => changeBatch({ consulted: true })
+                                      : scene >= neuronStart && scene < matrixStart && !triage.first
+                                        ? () => changeTriage({ consulted: true })
+                                        : evaluating && !assessment.first
+                                          ? () => changeAssessment({ consulted: true })
+                                          : sampling && !release.first && !release.pending
+                                            ? () => changeRelease({ consulted: true })
+                                            : trigram && !timing.first
+                                              ? () => changeTiming({ consulted: true })
+                                              : bigram && !support.first
+                                                ? () => changeSupport({ consulted: true })
+                                                : undefined
             }
             key={scene + '-theory'}
             scene={scene}
@@ -804,7 +830,20 @@ export function Journey({ scene }: { scene: number }) {
             />
           </Suspense>
         )}
-        {scene >= attentionStart && (
+        {scene >= maskStart && (
+          <Suspense fallback={<p role="status">인과 마스크 실습을 불러오는 중입니다.</p>}>
+            <Mask
+              stage={step}
+              state={mask}
+              update={changeMask}
+              restart={() => {
+                setMask({})
+                window.location.assign(url(maskStart))
+              }}
+            />
+          </Suspense>
+        )}
+        {scene >= attentionStart && scene < maskStart && (
           <Suspense fallback={<p role="status">Self-Attention 실습을 불러오는 중입니다.</p>}>
             <Attention
               stage={step}
@@ -1028,6 +1067,7 @@ export function Journey({ scene }: { scene: number }) {
               backpropIntro ||
               optimizerIntro ||
               languageIntro ||
+              maskPending ||
               attentionPending ||
               qkvPending ||
               rnnIntro ? null : rnnEnd && !rnnStage && logState.cause !== undefined ? (
