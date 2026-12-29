@@ -8,6 +8,30 @@ type Topic = (typeof routes)[number]
 type Guide = { title: string; intro: string; example: string; takeaway: string }
 
 const guides: Record<Topic, Guide> = {
+  language: {
+    title: '문맥 조건부 확률과 1위 생성',
+    intro: '두 토큰이 주어졌을 때 다음 단어의 점수를 계산합니다. 이번 예시의 가중치 w는 사과 점수에만 연결됩니다.',
+    example: 'h = max(0, 1.5w)\n사과 점수 = 2h − 1.5\np = Softmax(점수)\n추천 ID = argmax p',
+    takeaway: 'argmax는 최댓값의 위치입니다. 이 예시에서는 항상 1위가 하나입니다. 다른 점수가 고정돼도 분모가 바뀌면 확률이 달라집니다.',
+  },
+  'language-code': {
+    title: '추론 경로 일치 검사',
+    intro: '같은 어휘와 입력을 쓰는 두 경로에서 같은 모델 버전을 불러옵니다. 가중치 하나가 이 예시의 버전을 결정합니다.',
+    example: '생성 분포 = predict(w)\n평가 분포 = predict(w)\n검사값 = maxᵢ |생성 확률ᵢ − 평가 확률ᵢ|',
+    takeaway: '여기서는 같은 버전이면 검사값이 0입니다. 1위만 같아도 나머지 확률은 다를 수 있습니다.',
+  },
+  'language-compare': {
+    title: '빈도 추정과 공통 채점식',
+    intro: '두 토큰 문맥 c에서 단어 y의 등장 횟수를 문맥 뒤의 전체 등장 횟수로 나눕니다.',
+    example: 'Trigram 확률 = count(c, y) / count(c)\n평균 손실 = Σ(−log₂ p(정답)) / 4',
+    takeaway: '사과의 Trigram 확률은 1/4이고 손실은 2비트입니다. 관측되지 않은 정답의 확률이 0이면 손실이 무한대가 되지만 이번 정답 두 종류는 모두 관측됐습니다.',
+  },
+  'language-check': {
+    title: '추천 범위와 정답 건수',
+    intro: '직접 입력한 건은 추천 정답으로 세지 않습니다. 매 시기 전체 요청 네 건을 기준으로 비교합니다.',
+    example: '추천 수 = 정답 수 + 오추천 수\n직접 입력 수 = 4 − 추천 수\n조건 = 정답 ≥ 3 그리고 오추천 ≤ 1',
+    takeaway: '입력과 버전이 고정돼 70% 기준을 적용하면 한 묶음 전체가 표시되거나 숨겨집니다. 70%는 교육용 설정입니다.',
+  },
   optimizer: {
     title: '기울기와 반복 갱신',
     intro: 'g는 현재 가중치에서 구한 학습 손실의 변화율입니다. η는 양수인 학습률입니다.',

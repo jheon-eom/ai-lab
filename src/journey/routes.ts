@@ -47,6 +47,10 @@ export const routes = [
   'optimizer-adam',
   'optimizer-code',
   'optimizer-check',
+  'language',
+  'language-code',
+  'language-compare',
+  'language-check',
 ] as const
 export const url = (i: number) => '#lab/' + routes[i]
 export function getScene(hash: string) {
@@ -72,6 +76,7 @@ export const lessons = [
     title: '순전파와 역전파로 추천 가중치 조정하기',
   },
   { route: 'optimizer', chapter: 6, label: '11　최적화', title: '메모장 추천기의 학습 설정 고르기' },
+  { route: 'language', chapter: 6, label: '12　신경망 언어 모델', title: '메모장에 신경망 언어 모델 연결하기' },
 ] as const
 
 export function chapterAt(scene: number) {

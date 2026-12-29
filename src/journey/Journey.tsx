@@ -1,3 +1,4 @@
+import type { LanguageState } from './LanguagePractice'
 import type { OptimizationState } from './OptimizationPractice'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { SupportStart, SupportEnd, SupportRecord, type Support } from './SupportPractice'
@@ -24,6 +25,7 @@ const Trigram = lazy(() => import('./Trigram'))
 const Principles = lazy(() => import('./Principles'))
 const FieldNote = lazy(() => import('./FieldNote'))
 const Theory = lazy(() => import('./Theory'))
+const Language = lazy(() => import('./Language'))
 const Optimizer = lazy(() => import('./Optimizer'))
 const Backprop = lazy(() => import('./Backprop'))
 const Softmax = lazy(() => import('./Softmax'))
@@ -82,8 +84,21 @@ const titles = [
   'Adam으로 지난 기울기 반영하기',
   '갱신 규칙 한 줄 바꿔 보기',
   '같은 네 번의 갱신으로 두 설정 검증하기',
+  '메모장에 신경망 언어 모델 연결하기',
+  '생성기와 평가기에 같은 버전 연결하기',
+  'Trigram과 신경망을 같은 메모로 채점하기',
+  '다음 주 메모에도 교체 기준 적용하기',
 ]
 const tasks = {
+  language: {
+    phases: ['단어 생성', '코드 연결', '모델 비교', '교체 검증'],
+    purpose: [
+      '',
+      'generate.py의 10행을 바꿔 고객이 보는 추천과 검증 손실이 같은 모델에서 나오는지 확인합니다.',
+      '같은 네 문장에서 추천이 맞은 횟수와 정답에 준 확률을 따로 비교합니다.',
+      '검증 메모로 고른 추천기가 다른 시기에도 네 건 중 세 건 이상을 맞히는지 검사합니다.',
+    ],
+  },
   optimizer: {
     phases: ['경사하강법', 'Adam', '코드 비교', '안정성 검증'],
     purpose: [
@@ -222,6 +237,18 @@ export function Journey({ scene }: { scene: number }) {
   const [embeddingFrame, rememberEmbedding] = useState(0)
   const [softmaxFrame, rememberSoftmax] = useState(0)
   const [backpropFrame, rememberBackprop] = useState(0)
+  const languageStart = routes.indexOf('language')
+  const [language, setLanguage] = useState<LanguageState>({})
+  const changeLanguage = (patch: LanguageState) => setLanguage((old) => ({ ...old, ...patch }))
+  const languageIntro = scene === languageStart && language.cause === undefined
+  const languageEnd = scene === routes.indexOf('language-check')
+  const languageStage = languageEnd ? language.stage : undefined
+  const languageScreen = languageIntro ? (language.first ? 'cause' : 'first') : languageStage
+  function resetLanguage() {
+    if (!window.confirm('신경망 언어 모델 실습만 초기화할까요?')) return
+    setLanguage({})
+    window.location.assign(url(languageStart))
+  }
   const optimizerStart = routes.indexOf('optimizer')
   const [optimization, setOptimization] = useState<OptimizationState>({})
   const changeOptimization = (patch: OptimizationState) => setOptimization((old) => ({ ...old, ...patch }))
@@ -366,7 +393,8 @@ export function Journey({ scene }: { scene: number }) {
       embeddingScreen ??
       softmaxScreen ??
       backpropScreen ??
-      optimizerScreen)
+      optimizerScreen ??
+      languageScreen)
   function resetAssessment() {
     if (!window.confirm('모델 평가 기록을 지우고 다시 시작할까요? 샘플링 기록은 유지합니다.')) return
     setAssessment({})
@@ -409,7 +437,9 @@ export function Journey({ scene }: { scene: number }) {
                       ? tasks.softmax
                       : scene < optimizerStart
                         ? tasks.backprop
-                        : tasks.optimizer
+                        : scene < languageStart
+                          ? tasks.optimizer
+                          : tasks.language
   const step = scene - chapter.start
   const goal = titles[chapter.start]
   const nextLabel = task
@@ -439,6 +469,7 @@ export function Journey({ scene }: { scene: number }) {
       href={url((scene + 1) % routes.length)}
       onClick={() => {
         if (scene === routes.length - 1) {
+          setLanguage({})
           setOptimization({})
           setTraining({})
           rememberBackprop(0)
@@ -509,29 +540,31 @@ export function Journey({ scene }: { scene: number }) {
             onOpen={
               first && !mission.first
                 ? () => update({ consulted: true })
-                : scene >= optimizerStart && !optimization.first
-                  ? () => changeOptimization({ consulted: true })
-                  : scene >= backpropStart && scene < optimizerStart && !training.first
-                    ? () => changeTraining({ consulted: true })
-                    : scene >= softmaxStart && scene < backpropStart && !confidence.first
-                      ? () => changeConfidence({ consulted: true })
-                      : scene >= embeddingStart && scene < softmaxStart && !version.first
-                        ? () => changeVersion({ consulted: true })
-                        : scene >= mlpStart && scene < embeddingStart && !dispatch.first
-                          ? () => changeDispatch({ consulted: true })
-                          : scene >= matrixStart && scene < mlpStart && !batch.first
-                            ? () => changeBatch({ consulted: true })
-                            : scene >= neuronStart && scene < matrixStart && !triage.first
-                              ? () => changeTriage({ consulted: true })
-                              : evaluating && !assessment.first
-                                ? () => changeAssessment({ consulted: true })
-                                : sampling && !release.first && !release.pending
-                                  ? () => changeRelease({ consulted: true })
-                                  : trigram && !timing.first
-                                    ? () => changeTiming({ consulted: true })
-                                    : bigram && !support.first
-                                      ? () => changeSupport({ consulted: true })
-                                      : undefined
+                : scene >= languageStart && !language.first
+                  ? () => changeLanguage({ consulted: true })
+                  : scene >= optimizerStart && scene < languageStart && !optimization.first
+                    ? () => changeOptimization({ consulted: true })
+                    : scene >= backpropStart && scene < optimizerStart && !training.first
+                      ? () => changeTraining({ consulted: true })
+                      : scene >= softmaxStart && scene < backpropStart && !confidence.first
+                        ? () => changeConfidence({ consulted: true })
+                        : scene >= embeddingStart && scene < softmaxStart && !version.first
+                          ? () => changeVersion({ consulted: true })
+                          : scene >= mlpStart && scene < embeddingStart && !dispatch.first
+                            ? () => changeDispatch({ consulted: true })
+                            : scene >= matrixStart && scene < mlpStart && !batch.first
+                              ? () => changeBatch({ consulted: true })
+                              : scene >= neuronStart && scene < matrixStart && !triage.first
+                                ? () => changeTriage({ consulted: true })
+                                : evaluating && !assessment.first
+                                  ? () => changeAssessment({ consulted: true })
+                                  : sampling && !release.first && !release.pending
+                                    ? () => changeRelease({ consulted: true })
+                                    : trigram && !timing.first
+                                      ? () => changeTiming({ consulted: true })
+                                      : bigram && !support.first
+                                        ? () => changeSupport({ consulted: true })
+                                        : undefined
             }
             key={scene + '-theory'}
             scene={scene}
@@ -678,7 +711,22 @@ export function Journey({ scene }: { scene: number }) {
             />
           </Suspense>
         )}
-        {scene >= optimizerStart && (
+        {scene >= languageStart && (
+          <Suspense fallback={<p role="status">신경망 언어 모델 실습을 불러오는 중입니다.</p>}>
+            <Language
+              state={language}
+              update={changeLanguage}
+              reset={resetLanguage}
+              training={training}
+              resetTraining={resetTraining}
+              optimization={optimization}
+              resetOptimization={resetOptimization}
+              screen={languageScreen}
+              stage={step}
+            />
+          </Suspense>
+        )}
+        {scene >= optimizerStart && scene < languageStart && (
           <Suspense fallback={<p role="status">최적화 실습을 불러오는 중입니다.</p>}>
             <Optimizer
               previous={training}
@@ -809,6 +857,7 @@ export function Journey({ scene }: { scene: number }) {
           <TimingRecord state={timing} reset={resetTiming} />
         )}
         {!first &&
+          (!languageStage || languageStage === 'finish') &&
           (!optimizerStage || optimizerStage === 'finish') &&
           (!backpropStage || backpropStage === 'finish') &&
           (!softmaxStage || softmaxStage === 'finish') &&
@@ -839,7 +888,12 @@ export function Journey({ scene }: { scene: number }) {
               embeddingIntro ||
               softmaxIntro ||
               backpropIntro ||
-              optimizerIntro ? null : optimizerEnd && !optimizerStage && optimization.cause !== undefined ? (
+              optimizerIntro ||
+              languageIntro ? null : languageEnd && !languageStage && language.cause !== undefined ? (
+                <button className="mission-next" onClick={() => changeLanguage({ stage: 'retry' })}>
+                  추천기 선택에 재도전
+                </button>
+              ) : optimizerEnd && !optimizerStage && optimization.cause !== undefined ? (
                 <button className="mission-next" onClick={() => changeOptimization({ stage: 'retry' })}>
                   학습 설정에 재도전
                 </button>

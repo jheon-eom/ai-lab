@@ -2,6 +2,8 @@
 
 [공통 실습 설계안](04-design/practice.md) · [첫 시도부터 새 업무까지 시안 열기](http://127.0.0.1:5183/docs/ai-company/04-design/practice.html) · 시안 리뷰 완료
 
+[신경망 언어 모델 리뷰 완료](http://127.0.0.1:5183/#lab/language) · 두 시기의 메모로 Trigram 교체 판단하기
+
 [최적화 리뷰 완료](http://127.0.0.1:5183/#lab/optimizer) · 네 번의 갱신으로 경사하강법과 Adam 비교하기
 
 [순전파와 역전파 리뷰 완료](http://127.0.0.1:5183/#lab/backprop) · 가중치 하나를 갱신하고 학습 손실과 검증 손실 비교하기
