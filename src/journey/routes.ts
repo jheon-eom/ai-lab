@@ -39,6 +39,10 @@ export const routes = [
   'softmax-code',
   'softmax-sample',
   'softmax-loss',
+  'backprop',
+  'backprop-gradient',
+  'backprop-code',
+  'backprop-check',
 ] as const
 export const url = (i: number) => '#lab/' + routes[i]
 export function getScene(hash: string) {
@@ -57,6 +61,12 @@ export const lessons = [
   { route: 'mlp', chapter: 5, label: '07　활성화 함수와 MLP', title: '활성화 함수와 MLP로 추천하기' },
   { route: 'embedding', chapter: 5, label: '08　임베딩', title: '토큰 임베딩으로 다음 단어 추천하기' },
   { route: 'softmax', chapter: 5, label: '09　Softmax', title: 'Softmax로 다음 단어 확률 계산하기' },
+  {
+    route: 'backprop',
+    chapter: 6,
+    label: '10　순전파와 역전파',
+    title: '순전파와 역전파로 추천 가중치 조정하기',
+  },
 ] as const
 
 export function chapterAt(scene: number) {

@@ -8,6 +8,30 @@ type Topic = (typeof routes)[number]
 type Guide = { title: string; intro: string; example: string; takeaway: string }
 
 const guides: Record<Topic, Guide> = {
+  backprop: {
+    title: '순전파와 미니배치 평균 손실',
+    intro: '같은 문맥을 공유하는 예시를 묶으면 하나의 분포로 여러 정답의 손실을 구할 수 있습니다. 여기서는 사과 로짓만 가중치에 연결합니다.',
+    example: 'u = xw, h = max(0, u)\n사과 로짓 z = 2h − 1.5\nL = 평균(−log₂ p(정답))',
+    takeaway: 'x는 앞 실습의 바나나 점수 1.5를 고정해 만든 입력입니다. 첫 w는 0.5라서 h는 0.75, 사과 로짓은 0입니다.',
+  },
+  'backprop-gradient': {
+    title: '연쇄 법칙으로 구한 가중치 기울기',
+    intro: '∂L/∂w는 다른 값을 고정하고 w를 조금 바꿀 때의 손실 변화율입니다. y는 정답이 사과면 1, 아니면 0입니다.',
+    example: '∂L/∂z = 평균(p(사과) − y) / ln 2\n∂L/∂w = (∂L/∂z) × 2 × ReLU′(u) × x',
+    takeaway: '로그 밑이 2라서 ln 2로 나눕니다. ReLU의 미분값은 양수 입력에서 1, 음수에서 0이고 이 예제는 0에서 0으로 둡니다.',
+  },
+  'backprop-code': {
+    title: '수치 미분과 갱신식',
+    intro: '역전파 구현은 가중치 양옆에서 얻은 손실의 차이로 확인할 수 있습니다. 수치 미분은 근삿값입니다.',
+    example: 'g ≈ (L(w + ε) − L(w − ε)) / (2ε)\nε = 0.0001\n새 w = w − 학습률 × g',
+    takeaway: '실제 갱신에는 역전파로 구한 dw를 사용합니다. 표시값은 반올림하며 계산은 반올림 전 값으로 합니다.',
+  },
+  'backprop-check': {
+    title: '학습 손실과 검증 손실의 변화',
+    intro: '같은 분할 안에서 갱신 전후 평균 손실을 뺍니다. 음수면 감소, 양수면 증가입니다.',
+    example: 'ΔL = 갱신 후 평균 손실 − 갱신 전 평균 손실\n검증 1위 일치 = 예측과 정답이 같은 건수 / 4',
+    takeaway: '1위가 같아도 정답 확률은 달라집니다. 네 건의 일치율만으로는 확률이 과도하게 한쪽으로 몰리는 문제를 놓칠 수 있습니다.',
+  },
   softmax: {
     title: '로짓과 지수 정규화',
     intro: 'exp(z)는 자연상수 e의 z제곱입니다. 지수 함수가 증가하므로 가장 큰 로짓과 가장 큰 확률의 후보는 같습니다.',

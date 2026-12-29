@@ -1,14 +1,22 @@
 # 새 세션 인수인계
 
-기록일 2026-12-29 · **프롤로그·Bigram·Trigram·샘플링·모델 평가·뉴런·벡터와 행렬 리뷰 완료, D27·D28 교육 원칙 확정, 개발 로드맵 리뷰 완료, 공통 실습 시안 리뷰 완료 · 프롤로그 본편 개편 리뷰 완료 · Bigram 개편 리뷰 완료 · Trigram 개편 리뷰 완료 · 샘플링 개편 리뷰 완료 · 모델 평가 개편 리뷰 완료 · 뉴런 개편 리뷰 완료 · 벡터와 행렬 개편 리뷰 완료 · 02.03 활성화 함수와 MLP 리뷰 완료 · 임베딩 리뷰 완료 · Softmax 리뷰 완료 · 순전파와 역전파 승인**
+기록일 2026-12-29 · **프롤로그·Bigram·Trigram·샘플링·모델 평가·뉴런·벡터와 행렬 리뷰 완료, D27·D28 교육 원칙 확정, 개발 로드맵 리뷰 완료, 공통 실습 시안 리뷰 완료 · 프롤로그 본편 개편 리뷰 완료 · Bigram 개편 리뷰 완료 · Trigram 개편 리뷰 완료 · 샘플링 개편 리뷰 완료 · 모델 평가 개편 리뷰 완료 · 뉴런 개편 리뷰 완료 · 벡터와 행렬 개편 리뷰 완료 · 02.03 활성화 함수와 MLP 리뷰 완료 · 임베딩 리뷰 완료 · Softmax 리뷰 완료 · 순전파와 역전파 리뷰 완료**
 
 ## 새 세션에서 바로 이어갈 지점
 
-- 임베딩 리뷰 완료 후 1d78a08을 원격 main에서 확인했다. Softmax 리뷰 완료 후 사용자가 순전파와 역전파 실습을 요청했다. 현재 작업은 main에서 계속한다. 시작할 때 `git status -sb`와 `git log -1 --oneline`으로 이후 변경도 확인한다.
+- Softmax 리뷰 완료 후 b224ca8을 원격 main에서 확인했다. 02.05 순전파와 역전파 리뷰가 완료됐고 푸시 후 02.06 진행 요청을 받았다. 현재 작업은 main에서 계속한다. 시작할 때 `git status -sb`와 `git log -1 --oneline`으로 이후 변경도 확인한다.
 - **공통 실습 시안 리뷰 완료 · 프롤로그 본편 적용 승인**　2026-12-28 다음 작업 요청에 따라 [설계안](../04-design/practice.md)과 [클릭 시안](http://127.0.0.1:5183/docs/ai-company/04-design/practice.html)을 작성했다. docs/ai-company/04-design/practice.html은 앱과 별도다. node tests/practice-design.mjs로 375·760·1360px에서 전체 흐름과 760px 접근성 검사를 통과했다. npm run lint 통과.
 - 2026-12-28 사용자가 시안 리뷰 완료와 프롤로그 본편 적용을 요청했다. 이후 여섯 실습 개편을 마치고 신규 실습을 재개했다.
-- **확정과 구현 구분**　D27·D28은 확정됐다. 로드맵에서 90개 활동을 미리 볼 수 있지만, 첫 시도와 재도전을 기록·비교하는 흐름은 프롤로그와 Bigram, Trigram, 샘플링, 모델 평가, 뉴런, 벡터와 행렬, 활성화 함수와 MLP, 임베딩, Softmax에 구현했다. [진행 기준](../03-curriculum/playbook.md)과 [기술별 실습표](../03-curriculum/implementation-practice.md)를 참고한다.
+- **확정과 구현 구분**　D27·D28은 확정됐다. 로드맵에서 90개 활동을 미리 볼 수 있지만, 첫 시도와 재도전을 기록·비교하는 흐름은 프롤로그와 Bigram, Trigram, 샘플링, 모델 평가, 뉴런, 벡터와 행렬, 활성화 함수와 MLP, 임베딩, Softmax, 순전파와 역전파에 구현했다. [진행 기준](../03-curriculum/playbook.md)과 [기술별 실습표](../03-curriculum/implementation-practice.md)를 참고한다.
 - [앱](http://127.0.0.1:5183/)과 [로드맵](http://127.0.0.1:5183/#lab/roadmap/04)은 로컬 주소다. 서버 상태를 확인하고 필요하면 저장소 루트에서 `npm run dev -- --host 127.0.0.1 --port 5183 --strictPort`로 시작한다.
+
+## 순전파와 역전파 · 2026-12-29
+
+[10 시작](http://127.0.0.1:5183/#lab/backprop) · [6장 로드맵](http://127.0.0.1:5183/#lab/roadmap/06) · 2026-12-29 사용자 리뷰 완료. 사용자가 커밋·푸시와 02.06 최적화 진행을 요청했다.
+
+src/journey/routes.ts, Journey.tsx, roadmapData.ts에 6장의 첫 과제를 등록했다. Backprop.tsx, backpropData.ts, backprop.css에서 Softmax 기본 점수와 04 평가의 검증 메모를 사용한다. train.py 18행과 여섯 코드 단계를 수동 탐색한다. TrainingPractice.tsx에서 Softmax 기록, 환불 예시가 추가된 체크포인트 비교, 학습 요청과 신규 약어 판정을 연결한다. 학습 메뉴와 커리큘럼을 갱신했다. 실제 학습 서버는 사용하지 않는다. 새로고침하면 기록이 사라진다.
+
+검증 완료 · npm run build, npm run lint, 최종 빌드 미리보기의 tests/journey.mjs(1360·375·760px별 실행, 760px axe 포함), npm run test:roadmap(1360·375·320·760px), tests/backprop.mjs 통과. 개발 서버에서 tests/backprop.mjs와 tests/softmax.mjs 통과. 학습 메모 3종 × 학습률 3종 × 정상·전달 누락 2종을 검사하고 정상 기울기를 수치 미분과 대조했다. 2026-12-29 개발 서버에서 tests/backprop.mjs를 다시 통과했다. 별도 검증 환경에서 train.py 18개 예시를 NumPy 2.6.0으로 실행해 확률·학습 손실·기울기(dz, dh, du, dw)·갱신 후 가중치가 화면 계산값과 절대 오차 1e-12 이내로 일치함을 확인했다.
 
 ## Softmax · 2026-12-29
 
