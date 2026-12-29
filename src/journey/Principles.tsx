@@ -8,6 +8,30 @@ type Topic = (typeof routes)[number]
 type Guide = { title: string; intro: string; example: string; takeaway: string }
 
 const guides: Record<Topic, Guide> = {
+  'attention': {
+    title: '가중치와 인용 조건',
+    intro: '질문마다 일치하는 로그 한 행의 내적은 1이고 나머지는 0입니다. 후보는 선택한 로그뿐입니다.',
+    example: '일치 행의 몫 = exp(1/√2) / (exp(1/√2) + 행 수 − 1)',
+    takeaway: '인용 기준 0.5는 실습용 규칙입니다. 근거가 없으면 해당 몫을 0으로 기록합니다.',
+  },
+  'attention-weights': {
+    title: '자기 주의와 기여량',
+    intro: 'Q의 한 행과 모든 K의 내적을 키 차원의 제곱근으로 나눕니다. Softmax는 각 질문 안에서 적용합니다.',
+    example: 'A = softmax(QKᵀ / √dₖ)\nYᵢ = Σⱼ Aᵢⱼ Vⱼ',
+    takeaway: '이 예제에서는 dₖ = 2입니다. 값이 0이면 큰 가중치도 기여량은 0입니다.',
+  },
+  'attention-code': {
+    title: '점수 조정과 행별 정규화',
+    intro: '길이 n의 입력에서 Q와 K가 n×2라면 점수표는 n×n입니다. 각 행의 최댓값을 빼도 확률은 같습니다.',
+    example: 'mᵢ = maxⱼ Sᵢⱼ\nAᵢⱼ = exp(Sᵢⱼ − mᵢ) / Σₗ exp(Sᵢₗ − mᵢ)',
+    takeaway: '합이 1이어도 스케일링 누락은 감지할 수 없습니다. 예상 점수도 대조해야 합니다.',
+  },
+  'attention-check': {
+    title: '근거 보존과 입력 예산',
+    intro: '두 질문에서 각각 인용 기준을 넘은 실제 근거만 셉니다. 누락된 행은 다른 행의 점수로 대신할 수 없습니다.',
+    example: '인용 수 = 원인 인용 + 증상 인용\n채택 조건 = 2건 ∧ 입력 ≤ 12토큰',
+    takeaway: '번호를 제외한 공백 단위의 교육용 토큰입니다. 실제 요금 추정에는 쓰지 않습니다.',
+  },
   'qkv': {
     title: '원인과 증상 구분',
     intro: '이 예제의 두 좌표는 원인과 증상을 뜻합니다. 관련 없는 행의 키는 [0, 0]으로 둡니다.',

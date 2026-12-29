@@ -2,6 +2,8 @@
 
 [공통 실습 설계안](04-design/practice.md) · [첫 시도부터 새 업무까지 시안 열기](http://127.0.0.1:5183/docs/ai-company/04-design/practice.html) · 시안 리뷰 완료
 
+[Self-Attention 리뷰 완료](http://127.0.0.1:5183/#lab/attention) · 무관한 문장이 가중합과 근거 인용에 미치는 영향 확인하기
+
 [Q·K·V 리뷰 완료](http://127.0.0.1:5183/#lab/qkv) · 질문에 맞는 근거를 고르고 읽은 값 확인하기
 
 [RNN 리뷰 완료](http://127.0.0.1:5183/#lab/rnn) · 앞 문장의 증빙 단서와 장애 로그 근거 추적하기

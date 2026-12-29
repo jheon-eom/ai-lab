@@ -1,3 +1,4 @@
+import type { AttentionState } from './Attention'
 import type { QState } from './Qkv'
 import type { LogState } from './LogPractice'
 import type { LanguageState } from './LanguagePractice'
@@ -27,6 +28,7 @@ const Trigram = lazy(() => import('./Trigram'))
 const Principles = lazy(() => import('./Principles'))
 const FieldNote = lazy(() => import('./FieldNote'))
 const Theory = lazy(() => import('./Theory'))
+const Attention = lazy(() => import('./Attention'))
 const Qkv = lazy(() => import('./Qkv'))
 const Rnn = lazy(() => import('./Rnn'))
 const Language = lazy(() => import('./Language'))
@@ -100,8 +102,21 @@ const titles = [
   '두 근거 중 질문에 맞는 행 고르기',
   '세 투영 행렬의 연결 확인하기',
   '같은 로그에 다시 질문하기',
+  'Self-Attention으로 메모의 단서 모으기',
+  '점수를 가중치로 바꿔 증빙 확인하기',
+  '가중합을 만드는 코드 검증하기',
+  '같은 장애 로그에서 잡음만 덜어내기',
 ]
 const tasks = {
+  attention: {
+    phases: ['첫 발췌', '가중합', '코드 검증', '인용 비교'],
+    purpose: [
+      '',
+      '무관한 문장이 추가될 때 증빙 행의 가중치와 최종 제안이 어떻게 바뀌는지 봅니다.',
+      'attention.py의 7행과 9행을 따로 바꿔 점수 조정과 정규화의 역할을 확인합니다.',
+      '같은 질문과 표준 계산으로 원인·증상 인용 수와 입력량을 비교합니다.',
+    ],
+  },
   qkv: {
     phases: ['첫 질문', '세 투영', '코드 비교', '근거 검증'],
     purpose: [
@@ -267,6 +282,12 @@ export function Journey({ scene }: { scene: number }) {
   const [embeddingFrame, rememberEmbedding] = useState(0)
   const [softmaxFrame, rememberSoftmax] = useState(0)
   const [backpropFrame, rememberBackprop] = useState(0)
+  const attentionStart = routes.indexOf('attention')
+  const [attention, setAttention] = useState<AttentionState>({})
+  const changeAttention = (patch: AttentionState) => setAttention((old) => ({ ...old, ...patch }))
+  const attentionPending =
+    (scene === attentionStart && attention.cause === undefined) ||
+    (scene === routes.indexOf('attention-check') && attention.transfer === undefined)
   const qkvStart = routes.indexOf('qkv')
   const [query, setQuery] = useState<QState>({})
   const changeQuery = (patch: QState) => setQuery((old) => ({ ...old, ...patch }))
@@ -276,7 +297,10 @@ export function Journey({ scene }: { scene: number }) {
   const rnnStart = routes.indexOf('rnn')
   const [logState, setLogState] = useState<LogState>({})
   const changeLog = (patch: LogState) => {
-    if (patch.first !== undefined || patch.retry) setQuery({})
+    if (patch.first !== undefined || patch.retry) {
+      setAttention({})
+      setQuery({})
+    }
     setLogState((old) => ({ ...old, ...patch }))
   }
   const rnnIntro = scene === rnnStart && logState.cause === undefined
@@ -284,7 +308,8 @@ export function Journey({ scene }: { scene: number }) {
   const rnnStage = rnnEnd ? logState.stage : undefined
   const rnnScreen = rnnIntro ? (logState.first !== undefined ? 'cause' : 'first') : rnnStage
   function resetLog() {
-    if (!window.confirm('RNN 실습과 연결된 Q·K·V 기록을 초기화할까요?')) return
+    if (!window.confirm('RNN 실습과 연결된 Q·K·V 및 Self-Attention 기록을 초기화할까요?')) return
+    setAttention({})
     setQuery({})
     setLogState({})
     window.location.assign(url(rnnStart))
@@ -496,7 +521,9 @@ export function Journey({ scene }: { scene: number }) {
                             ? tasks.language
                             : scene < qkvStart
                               ? tasks.rnn
-                              : tasks.qkv
+                              : scene < attentionStart
+                                ? tasks.qkv
+                                : tasks.attention
   const step = scene - chapter.start
   const goal = titles[chapter.start]
   const nextLabel = task
@@ -526,6 +553,7 @@ export function Journey({ scene }: { scene: number }) {
       href={url((scene + 1) % routes.length)}
       onClick={() => {
         if (scene === routes.length - 1) {
+          setAttention({})
           setQuery({})
           setLogState({})
           setLanguage({})
@@ -599,35 +627,37 @@ export function Journey({ scene }: { scene: number }) {
             onOpen={
               first && !mission.first
                 ? () => update({ consulted: true })
-                : scene === qkvStart && query.first === undefined
-                  ? () => changeQuery({ consulted: true })
-                  : scene >= rnnStart && scene < qkvStart && logState.first === undefined
-                    ? () => changeLog({ consulted: true })
-                    : scene >= languageStart && scene < rnnStart && !language.first
-                      ? () => changeLanguage({ consulted: true })
-                      : scene >= optimizerStart && scene < languageStart && !optimization.first
-                        ? () => changeOptimization({ consulted: true })
-                        : scene >= backpropStart && scene < optimizerStart && !training.first
-                          ? () => changeTraining({ consulted: true })
-                          : scene >= softmaxStart && scene < backpropStart && !confidence.first
-                            ? () => changeConfidence({ consulted: true })
-                            : scene >= embeddingStart && scene < softmaxStart && !version.first
-                              ? () => changeVersion({ consulted: true })
-                              : scene >= mlpStart && scene < embeddingStart && !dispatch.first
-                                ? () => changeDispatch({ consulted: true })
-                                : scene >= matrixStart && scene < mlpStart && !batch.first
-                                  ? () => changeBatch({ consulted: true })
-                                  : scene >= neuronStart && scene < matrixStart && !triage.first
-                                    ? () => changeTriage({ consulted: true })
-                                    : evaluating && !assessment.first
-                                      ? () => changeAssessment({ consulted: true })
-                                      : sampling && !release.first && !release.pending
-                                        ? () => changeRelease({ consulted: true })
-                                        : trigram && !timing.first
-                                          ? () => changeTiming({ consulted: true })
-                                          : bigram && !support.first
-                                            ? () => changeSupport({ consulted: true })
-                                            : undefined
+                : scene === attentionStart && !attention.first
+                  ? () => changeAttention({ consulted: true })
+                  : scene === qkvStart && query.first === undefined
+                    ? () => changeQuery({ consulted: true })
+                    : scene >= rnnStart && scene < qkvStart && logState.first === undefined
+                      ? () => changeLog({ consulted: true })
+                      : scene >= languageStart && scene < rnnStart && !language.first
+                        ? () => changeLanguage({ consulted: true })
+                        : scene >= optimizerStart && scene < languageStart && !optimization.first
+                          ? () => changeOptimization({ consulted: true })
+                          : scene >= backpropStart && scene < optimizerStart && !training.first
+                            ? () => changeTraining({ consulted: true })
+                            : scene >= softmaxStart && scene < backpropStart && !confidence.first
+                              ? () => changeConfidence({ consulted: true })
+                              : scene >= embeddingStart && scene < softmaxStart && !version.first
+                                ? () => changeVersion({ consulted: true })
+                                : scene >= mlpStart && scene < embeddingStart && !dispatch.first
+                                  ? () => changeDispatch({ consulted: true })
+                                  : scene >= matrixStart && scene < mlpStart && !batch.first
+                                    ? () => changeBatch({ consulted: true })
+                                    : scene >= neuronStart && scene < matrixStart && !triage.first
+                                      ? () => changeTriage({ consulted: true })
+                                      : evaluating && !assessment.first
+                                        ? () => changeAssessment({ consulted: true })
+                                        : sampling && !release.first && !release.pending
+                                          ? () => changeRelease({ consulted: true })
+                                          : trigram && !timing.first
+                                            ? () => changeTiming({ consulted: true })
+                                            : bigram && !support.first
+                                              ? () => changeSupport({ consulted: true })
+                                              : undefined
             }
             key={scene + '-theory'}
             scene={scene}
@@ -774,7 +804,23 @@ export function Journey({ scene }: { scene: number }) {
             />
           </Suspense>
         )}
-        {scene >= qkvStart && (
+        {scene >= attentionStart && (
+          <Suspense fallback={<p role="status">Self-Attention 실습을 불러오는 중입니다.</p>}>
+            <Attention
+              stage={step}
+              state={attention}
+              update={changeAttention}
+              log={logState}
+              query={query}
+              reset={resetLog}
+              restart={() => {
+                setAttention({})
+                window.location.assign(url(attentionStart))
+              }}
+            />
+          </Suspense>
+        )}
+        {scene >= qkvStart && scene < attentionStart && (
           <Suspense fallback={<p role="status">Q·K·V 실습을 불러오는 중입니다.</p>}>
             <Qkv
               stage={step}
@@ -982,6 +1028,7 @@ export function Journey({ scene }: { scene: number }) {
               backpropIntro ||
               optimizerIntro ||
               languageIntro ||
+              attentionPending ||
               qkvPending ||
               rnnIntro ? null : rnnEnd && !rnnStage && logState.cause !== undefined ? (
                 <button className="mission-next" onClick={() => changeLog({ stage: 'retry' })}>

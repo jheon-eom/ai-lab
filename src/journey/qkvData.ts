@@ -1,5 +1,7 @@
 import type { LessonFile } from './SourceFile'
 
+export const questions = ['최초 원인은?', '최종 증상은?']
+
 // Two query features, two evidence features and a signed payload.
 export function project(topic: number, negative: boolean, fault: number) {
   const x = [

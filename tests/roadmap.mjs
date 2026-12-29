@@ -161,6 +161,13 @@ try {
     await map.locator('.rm-feature').click()
     await map.waitFor({state:'detached'})
     await p.getByText('버전 불일치', {exact:false}).waitFor()
+    await p.goto(base + '/#lab/attention-weights')
+    await p.getByRole('button',{name:'알림과 백업 추가'}).click()
+    await trigger.click()
+    await checkChapter(7)
+    assert.equal(await map.locator('.rm-feature').getAttribute('href'),'#lab/attention-weights')
+    await map.locator('.rm-feature').click()
+    await p.getByText('원문 불일치',{exact:false}).first().waitFor()
     await p.goto(base + '/#lab/qkv-project')
     await p.getByRole('button',{name:'K 두 열 교환'}).click()
     await trigger.click()
@@ -195,7 +202,7 @@ try {
     await checkChapter(1)
     assert.deepEqual(
       links,
-      ['start', 'day-one', 'trigram', 'sampling', 'evaluation', 'neuron', 'matrix', 'mlp', 'embedding', 'softmax', 'backprop', 'optimizer', 'language', 'rnn', 'qkv'].map((r) => '#lab/' + r),
+      ['start', 'day-one', 'trigram', 'sampling', 'evaluation', 'neuron', 'matrix', 'mlp', 'embedding', 'softmax', 'backprop', 'optimizer', 'language', 'rnn', 'qkv', 'attention'].map((r) => '#lab/' + r),
     )
     if (width === 1360) {
       await map.locator('.rm-part').last().click()

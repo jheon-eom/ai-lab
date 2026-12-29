@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { LogRecord, type LogState } from './LogPractice'
 import { initialRows, logs, inspectLog } from './rnnData'
-import { project, qkvFile } from './qkvData'
+import { Choices } from './Choices'
+import { project, qkvFile, questions } from './qkvData'
 import { SourceFile } from './SourceFile'
 import './backprop.css'
 
@@ -16,30 +17,8 @@ export type QState = {
   decision?: number
   transfer?: number
 }
-const questions = ['최초 원인은?', '최종 증상은?']
 const guesses = ['질문이 증상을 가리킨다', '원인 행이 빠졌다', '원인 행과 질문이 맞는다']
 const decisions = ['첫 질문 유지', '새 질문 채택', '자동 보고 보류 · 원문 인계']
-function Choices({
-  label,
-  items,
-  value,
-  change,
-}: {
-  label: string
-  items: string[]
-  value?: number
-  change: (i: number) => void
-}) {
-  return (
-    <div className="j-choices" role="group" aria-label={label}>
-      {items.map((item, i) => (
-        <button key={item} aria-pressed={i === value} onClick={() => change(i)}>
-          {item}
-        </button>
-      ))}
-    </div>
-  )
-}
 export default function Qkv({
   stage,
   state,

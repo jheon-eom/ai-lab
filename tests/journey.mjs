@@ -33,6 +33,7 @@ try {
           {
             '01': '메모장 자동 완성 구현하기',
             '02': '시간에 따라 달라지는 자동 완성',
+            '15': 'Self-Attention으로 메모의 단서 모으기',
             '14': 'Q·K·V로 메모의 근거 찾기',
             '13': 'RNN으로 메모의 앞 문장 기억하기',
             '12': '메모장에 신경망 언어 모델 연결하기',
@@ -1231,9 +1232,38 @@ try {
     await click('실제 배포 기록 요청')
     await see('인계가 적절합니다')
     await next()
-    assert.equal(theoryTitles.size, 60)
-    assert.equal(guideTitles.size, 60)
-    assert.equal(notes.size, 60)
+    await see('직전 질문 · 최초 원인은?')
+    await click('여섯 행 전부')
+    await click('다른 행에 가중치가')
+    await next()
+    await see('원문 일치')
+    await click('알림과 백업 추가')
+    await see('원문 불일치')
+    await next()
+    for(let i=1;i<=11;i++){
+      await line(i).press('Enter')
+      assert((await note.locator('code').innerText()).length>0)
+      await line(i).press('Escape')
+    }
+    await line(9).click()
+    await click('Softmax 생략')
+    assert.match(await note.innerText(),/합 0.7071/)
+    await panels()
+    assert.equal(await terminal.innerText(),'-0.7071')
+    await click('표준 계산')
+    assert.match(await note.innerText(),/합 1.0000/)
+    await click('줄 설명 닫기')
+    await next()
+    for(const i of [1,2,3,4])await rows.nth(i).uncheck()
+    await click('발췌 전후 비교하기')
+    await see('근거 인용 개선')
+    await click('새 발췌 채택')
+    await click('A와 C를 인용')
+    await see('기본 기간과 예외를 보존했습니다')
+    await next()
+    assert.equal(theoryTitles.size, 64)
+    assert.equal(guideTitles.size, 64)
+    assert.equal(notes.size, 64)
     await page.goto(base + '/#home')
     await page.locator('.home-hero-title').waitFor()
     await page.goto(base + '/#attention')

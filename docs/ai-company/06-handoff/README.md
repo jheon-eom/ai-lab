@@ -1,14 +1,22 @@
 # 새 세션 인수인계
 
-기록일 2026-12-29 · **프롤로그·Bigram·Trigram·샘플링·모델 평가·뉴런·벡터와 행렬 리뷰 완료, D27·D28 교육 원칙 확정, 개발 로드맵 리뷰 완료, 공통 실습 시안 리뷰 완료 · 프롤로그 본편 개편 리뷰 완료 · Bigram 개편 리뷰 완료 · Trigram 개편 리뷰 완료 · 샘플링 개편 리뷰 완료 · 모델 평가 개편 리뷰 완료 · 뉴런 개편 리뷰 완료 · 벡터와 행렬 개편 리뷰 완료 · 02.03 활성화 함수와 MLP 리뷰 완료 · 임베딩 리뷰 완료 · Softmax 리뷰 완료 · 순전파와 역전파 리뷰 완료 · 최적화 리뷰 완료 · 신경망 언어 모델 리뷰 완료 · RNN 리뷰 완료 · Q·K·V 리뷰 완료**
+기록일 2026-12-29 · **프롤로그·Bigram·Trigram·샘플링·모델 평가·뉴런·벡터와 행렬 리뷰 완료, D27·D28 교육 원칙 확정, 개발 로드맵 리뷰 완료, 공통 실습 시안 리뷰 완료 · 프롤로그 본편 개편 리뷰 완료 · Bigram 개편 리뷰 완료 · Trigram 개편 리뷰 완료 · 샘플링 개편 리뷰 완료 · 모델 평가 개편 리뷰 완료 · 뉴런 개편 리뷰 완료 · 벡터와 행렬 개편 리뷰 완료 · 02.03 활성화 함수와 MLP 리뷰 완료 · 임베딩 리뷰 완료 · Softmax 리뷰 완료 · 순전파와 역전파 리뷰 완료 · 최적화 리뷰 완료 · 신경망 언어 모델 리뷰 완료 · RNN 리뷰 완료 · Q·K·V 리뷰 완료 · Self-Attention 리뷰 완료**
 
 ## 새 세션에서 바로 이어갈 지점
 
-- 03.01 RNN 리뷰 완료 후 639a217을 원격 main에서 확인했다. 다음 과제 03.03 Q·K·V 사용자 리뷰를 마쳤다. 현재 작업은 main에서 계속한다. 시작할 때 `git status -sb`와 `git log -1 --oneline`으로 이후 변경도 확인한다.
+- 03.03 Q·K·V 리뷰 완료 후 588b6db를 원격 main에서 확인했다. 03.04 Self-Attention 사용자 리뷰를 마쳤다. 현재 작업은 main에서 계속한다. 시작할 때 `git status -sb`와 `git log -1 --oneline`으로 이후 변경도 확인한다.
 - **공통 실습 시안 리뷰 완료 · 프롤로그 본편 적용 승인**　2026-12-28 다음 작업 요청에 따라 [설계안](../04-design/practice.md)과 [클릭 시안](http://127.0.0.1:5183/docs/ai-company/04-design/practice.html)을 작성했다. docs/ai-company/04-design/practice.html은 앱과 별도다. node tests/practice-design.mjs로 375·760·1360px에서 전체 흐름과 760px 접근성 검사를 통과했다. npm run lint 통과.
 - 2026-12-28 사용자가 시안 리뷰 완료와 프롤로그 본편 적용을 요청했다. 이후 여섯 실습 개편을 마치고 신규 실습을 재개했다.
-- **확정과 구현 구분**　D27·D28은 확정됐다. 로드맵에서 90개 활동을 미리 볼 수 있지만, 첫 시도와 재도전을 기록·비교하는 흐름은 프롤로그와 Bigram, Trigram, 샘플링, 모델 평가, 뉴런, 벡터와 행렬, 활성화 함수와 MLP, 임베딩, Softmax, 순전파와 역전파, 최적화, 신경망 언어 모델, RNN, Q·K·V에 구현했다. [진행 기준](../03-curriculum/playbook.md)과 [기술별 실습표](../03-curriculum/implementation-practice.md)를 참고한다.
+- **확정과 구현 구분**　D27·D28은 확정됐다. 로드맵에서 90개 활동을 미리 볼 수 있지만, 첫 시도와 재도전을 기록·비교하는 흐름은 프롤로그와 Bigram, Trigram, 샘플링, 모델 평가, 뉴런, 벡터와 행렬, 활성화 함수와 MLP, 임베딩, Softmax, 순전파와 역전파, 최적화, 신경망 언어 모델, RNN, Q·K·V, Self-Attention에 구현했다. [진행 기준](../03-curriculum/playbook.md)과 [기술별 실습표](../03-curriculum/implementation-practice.md)를 참고한다.
 - [앱](http://127.0.0.1:5183/)과 [로드맵](http://127.0.0.1:5183/#lab/roadmap/04)은 로컬 주소다. 서버 상태를 확인하고 필요하면 저장소 루트에서 `npm run dev -- --host 127.0.0.1 --port 5183 --strictPort`로 시작한다.
+
+## Self-Attention · 2026-12-29
+
+[15 시작](http://127.0.0.1:5183/#lab/attention) · [7장 로드맵](http://127.0.0.1:5183/#lab/roadmap/07) · 2026-12-29 사용자 리뷰 완료. 사용자가 푸시 후 8장 03.05 인과 마스크 진행을 요청했다.
+
+src/journey/Attention.tsx, attentionData.ts, attention.css에서 결재 메모와 장애 로그를 비교한다. RNN의 발췌와 Q·K·V 질문을 이어받으며 새로고침하면 기록이 사라진다. 직접 시작할 때는 1·6행이 기준이다. Qkv.tsx와 선택 버튼(Choices.tsx), 질문 목록(qkvData.ts)을 공유한다. Journey.tsx, routes.ts, roadmapData.ts, 공통 패널 세 개와 7장 커리큘럼을 갱신했다. src/Root.tsx에서 기존 App을 해당 경로 진입 시 로드해 초기 JS가 500.76kB에서 317.24kB로 줄었다.
+
+빌드·린트와 tests/attention.mjs, tests/qkv.mjs를 통과했다. 375·760·1360px에서 조작과 초기화를, 760px에서 axe를 확인했다. 63가지 로그 발췌를 검사했고 별도 NumPy 환경에서 12개 조합의 첫 행 가중치와 기여량, 출력이 모두 일치했다. npm run test:roadmap은 1360·375·320·760px에서 통과했다. 빌드 미리보기에서 tests/journey.mjs의 64개 화면을 1360·375·760px에서 확인했다. 기존 31개 챕터와 앱 지연 로드, 새 실습 복귀도 확인했다.
 
 ## Q·K·V · 2026-12-29
 

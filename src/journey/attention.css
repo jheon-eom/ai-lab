@@ -1,0 +1,50 @@
+.at-pick,
+.at-line {
+  display: grid;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--edge);
+}
+.at-pick {
+  grid-template-columns: auto 1fr;
+  cursor: pointer;
+}
+.at-pick input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--mint);
+}
+.at-line {
+  grid-template-columns: minmax(110px, 1fr) 3fr;
+  font-variant-numeric: tabular-nums;
+}
+.at-line small {
+  display: block;
+}
+.at-line code {
+  font-size: 14px;
+}
+.at-bar {
+  display: block;
+  height: 9px;
+  background: var(--edge);
+  border-radius: 6px;
+  margin-bottom: 6px;
+}
+.at-bar i {
+  display: block;
+  background: var(--mint);
+  height: 100%;
+  border-radius: inherit;
+}
+@media (max-width: 540px) {
+  .at-line {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+  .at-line > div:first-child {
+    display: flex;
+    justify-content: space-between;
+  }
+}
