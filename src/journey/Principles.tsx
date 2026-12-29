@@ -8,6 +8,30 @@ type Topic = (typeof routes)[number]
 type Guide = { title: string; intro: string; example: string; takeaway: string }
 
 const guides: Record<Topic, Guide> = {
+  'position': {
+    title: '측정 시각과 입력 위치',
+    intro: '사건 시각은 값이 측정된 시점이고 위치 번호는 입력 안에서 해당 항목이 놓인 자리입니다.',
+    example: '변화량 = 최신 값 − 이전 값\n92% − 42% = 50%p',
+    takeaway: '입력 위치만으로 실제 시간 간격을 알 수 없습니다.',
+  },
+  'position-vectors': {
+    title: '절대 위치와 회전 위치 임베딩',
+    intro: '좌표를 θ만큼 돌리는 행렬 R을 사용합니다. p는 질문 위치, j는 키 위치입니다.',
+    example: 'R(θ) = [[cos θ, −sin θ], [sin θ, cos θ]]\n(R(pθ)q)ᵀR(jθ)k = qᵀR((j−p)θ)k',
+    takeaway: '절대 위치 예제의 신호 [p/4, 0]은 비교용입니다. 모든 절대 위치 표현의 동작을 대표하지 않습니다.',
+  },
+  'position-code': {
+    title: '위치 규칙의 일관성',
+    intro: '위치 신호를 더할 때는 입력과 Q·K 사이의 투영을 항등행렬로 단순화합니다. 회전할 때는 Q와 K에만 회전 행렬을 곱합니다.',
+    example: 'sⱼ = qᵀkⱼ / √2\na = softmax(s)\ny = Σⱼ aⱼvⱼ',
+    takeaway: '점수가 같으면 두 가중치는 0.5가 됩니다. +1과 −1의 가중합은 0입니다.',
+  },
+  'position-check': {
+    title: '동일 기록 재평가',
+    intro: '측정 시각이 붙은 원문을 기준으로 최신 값과 변화 방향을 각각 검증합니다.',
+    example: '채택 조건 = 검증 2건 ∧ 입력 ≤ 8토큰',
+    takeaway: '토큰 수와 채택 기준은 교육용 가정입니다. 동일 시각의 충돌은 다른 근거가 필요합니다.',
+  },
   'heads': {
     title: '복수 근거의 검증',
     intro: '평가 단위는 주장 한 개와 그 근거입니다. 중복 인용은 한 번만 셉니다.',

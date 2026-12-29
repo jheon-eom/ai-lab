@@ -1,0 +1,73 @@
+.pos-map {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0;
+}
+.pos-map article {
+  padding: 16px;
+  text-align: center;
+  background: #10151e;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  color: var(--mint);
+}
+.pos-map article:last-child {
+  color: #c7afff;
+}
+.pos-map h3,
+.pos-map p {
+  font-size: 15px;
+  margin: 8px 0;
+}
+.pos-map code {
+  font-size: 13px;
+}
+.pos-map svg {
+  display: block;
+  width: 100%;
+  max-width: 170px;
+  margin: auto;
+  stroke: #394357;
+  fill: none;
+}
+.pos-map svg g path {
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bp-compare.pos-compare > article.j-surface {
+  margin-top: 0;
+}
+@media (max-width: 740px) {
+  .pos-map {
+    grid-template-columns: 1fr;
+  }
+  .pos-map article {
+    display: grid;
+    grid-template-columns: 32% 1fr;
+    align-items: center;
+    padding: 10px 4px;
+  }
+  .pos-map svg {
+    grid-row: 1/5;
+    grid-column: 1;
+  }
+  .pos-map h3,
+  .pos-map p {
+    margin: 3px 0;
+    font-size: 14px;
+  }
+  .pos-map code {
+    font-size: 12px;
+  }
+}
+.pos-math {
+  margin: 16px 0;
+  font-variant-numeric: tabular-nums;
+}
+.pos-math summary {
+  cursor: pointer;
+  color: var(--mint);
+}

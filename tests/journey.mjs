@@ -33,6 +33,7 @@ try {
           {
             '01': '메모장 자동 완성 구현하기',
             '02': '시간에 따라 달라지는 자동 완성',
+            '18': '위치 정보와 RoPE로 기록 순서 읽기',
             '17': '멀티 헤드 어텐션으로 두 근거 결합하기',
             '16': '인과 마스크로 미래 단어 가리기',
             '15': 'Self-Attention으로 메모의 단서 모으기',
@@ -1327,9 +1328,45 @@ try {
     await click('D와 E를 인용')
     await see('두 기록을 대조하고 판단을 보류했습니다')
     await next()
-    assert.equal(theoryTitles.size, 72)
-    assert.equal(guideTitles.size, 72)
-    assert.equal(notes.size, 72)
+    await page.locator('summary').filter({hasText:'앞선 평가와 근거 기록'}).click()
+    await see('재평가 · 09:00 지표만')
+    await see('재도전 · 응답과 대기열을 각각 인용')
+    await click('도착 순서 B')
+    await see('최신 42% · 하락')
+    await click('도착 순서를 측정 순서로')
+    await next()
+    await see('가중합 0.0000')
+    await click('절대 위치 더하기')
+    await see('[1.5000, 1.8750]')
+    await click('RoPE 회전')
+    await click('두 칸 이동')
+    await see('회전 240°')
+    await click('순서 뒤집기')
+    await see('기준 미만')
+    await next()
+    for(let i=1;i<=16;i++){
+      await line(i).press('Enter')
+      assert((await note.locator('code').innerText()).length>0)
+      await line(i).press('Escape')
+    }
+    await line(11).click()
+    await click('Q만 회전')
+    assert.match(await note.innerText(),/B \[1.0000, 0.0000\]/)
+    await panels()
+    assert.equal(await terminal.innerText(),'0.0000')
+    await click('RoPE 회전')
+    assert.match(await note.innerText(),/B \[-0.5000, 0.8660\]/)
+    await click('줄 설명 닫기')
+    await next()
+    await click('측정 순서 A')
+    await see('검증 결과 개선')
+    await click('새 메모 채택')
+    await click('실행 시각 기준')
+    await see('실행 순서를 정확히 복원했습니다')
+    await next()
+    assert.equal(theoryTitles.size, 76)
+    assert.equal(guideTitles.size, 76)
+    assert.equal(notes.size, 76)
     await page.goto(base + '/#home')
     await page.locator('.home-hero-title').waitFor()
     await page.goto(base + '/#attention')
