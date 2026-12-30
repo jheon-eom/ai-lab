@@ -12,7 +12,7 @@
 
 전자 스위칭에서 시작해서, LLM이 프롬프트에 답하기까지의 여정을 층별로 쌓아 올려 이해하는 학습 사이트.
 
-**사이트 주소: https://ai-layers.pages.dev**
+**[build-llm.pages.dev에서 실습 시작하기](https://build-llm.pages.dev/)**
 
 챕터는 세 단계로 구성되어 있습니다:
 
