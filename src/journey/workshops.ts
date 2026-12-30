@@ -12,7 +12,7 @@ type Run = [passed: number, tokens: number, cost: number, evidence: string]
 type WorkshopId =
   'sequence' | 'generate' | 'chat' | 'spec' | 'cache' | 'rag' | 'serve' | 'tools' | 'harness' | 'deploy'
 const suffixes = ['', '-code', '-trace', '-compare', '-apply'] as const
-type WorkshopRoute = `${WorkshopId}${(typeof suffixes)[number]}`
+export type WorkshopRoute = `${WorkshopId}${(typeof suffixes)[number]}`
 export type Workshop = {
   id: WorkshopId
   label: string

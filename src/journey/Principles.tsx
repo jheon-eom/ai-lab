@@ -1,25 +1,23 @@
+import type { RecordState } from './workshopState'
+import { workshopNotes } from './study/workshopNotes'
+import { ReferenceTerms } from './study/Study'
+import { rules } from './study/features'
 import { panels, type WorkshopStep } from './workshops'
 import type { Mission } from './Mission'
 import { GuideDrawer } from './GuideDrawer'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { routes } from './routes'
 import type { Start } from './Prologue'
+
+const Calculator = lazy(() => import('./study/Calculator'))
 
 type Topic = (typeof routes)[number]
 type Guide = { title: string; intro: string; example: string; takeaway: string }
 
-function workshopGuide({ lab, phase, trial, purpose, i, experiment }: WorkshopStep): Guide {
-  if (i === 2) return {
-    title: lab.label + ' · ' + experiment.unit,
-    intro: experiment.formula,
-    example: experiment.columns.join(' → ') + '\n' + experiment.patch.join(' / '),
-    takeaway: experiment.goal,
-  }
+function workshopGuide(step: WorkshopStep, record?: RecordState): Guide {
   return {
-    title: lab.label + ' · ' + phase + '의 원리',
-    intro: trial[0] + ' · ' + trial[3],
-    example: trial[1] + '\n→ ' + trial[2],
-    takeaway: trial[4] + ' → ' + trial[5] + ' · ' + purpose,
+    title: step.lab.label + ' · ' + step.phase + '의 원리',
+    ...workshopNotes(step, record).reference,
   }
 }
 
@@ -27,7 +25,7 @@ const guides: Record<Topic, Guide> = {
   ...panels(workshopGuide),
   'bpe': {
     title: '입력과 답변 공간 나누기',
-    intro: '같은 문자열도 토크나이저의 어휘와 병합 규칙에 따라 길이가 달라집니다. 이 실습은 유니코드 코드 포인트를 글자 수로 셉니다.',
+    intro: '같은 문자열도 토크나이저의 어휘와 병합 규칙에 따라 길이가 달라집니다. 이 실습은 유니코드 코드 포인트를 글자 수로 셉니다. 화면에 한 글자로 보이는 이모지도 여러 코드 포인트를 쓸 수 있습니다.',
     example: '입력 한도 = 60 − 8 = 52토큰',
     takeaway: '교육용 한도입니다. 요청에 별도의 시스템 문구나 메시지 포장은 추가하지 않습니다.',
   },
@@ -89,7 +87,7 @@ const guides: Record<Topic, Guide> = {
     title: '자기회귀 생성과 입력 갱신',
     intro: '시작 ID는 [0, 1]입니다. 생성된 토큰이 종료 ID가 아닐 때만 다음 입력의 끝에 추가합니다.',
     example: 'next = argmax(yW)\nnext ≠ 5 → ids.append(next)',
-    takeaway: '19의 C 블록을 재사용해 현재 접두사의 마지막 위치를 계산합니다. 위치 신호와 캐시 등은 생략한 한 헤드 예제입니다.',
+    takeaway: '19번 실습의 C 블록을 재사용해 현재 접두사의 마지막 위치를 계산합니다. 위치 신호와 캐시 등은 생략한 한 헤드 예제입니다.',
   },
   'decoder-check': {
     title: '같은 입력의 종료 사유 비교',
@@ -123,13 +121,13 @@ const guides: Record<Topic, Guide> = {
   },
   'position': {
     title: '측정 시각과 입력 위치',
-    intro: '사건 시각은 값이 측정된 시점이고 위치 번호는 입력 안에서 해당 항목이 놓인 자리입니다.',
+    intro: '사건 시각은 값이 측정된 시점이고 위치 번호는 입력 안에서 해당 항목이 놓인 자리입니다. %p는 두 백분율을 뺀 차이의 단위입니다.',
     example: '변화량 = 최신 값 − 이전 값\n92% − 42% = 50%p',
     takeaway: '입력 위치만으로 실제 시간 간격을 알 수 없습니다.',
   },
   'position-vectors': {
     title: '절대 위치와 회전 위치 임베딩',
-    intro: '좌표를 θ만큼 돌리는 행렬 R을 사용합니다. p는 질문 위치, j는 키 위치입니다.',
+    intro: 'θ는 한 칸당 회전각이고 R은 두 좌표를 돌리는 행렬입니다. 질문 위치 p가 2, 키 위치 j가 1이고 θ가 60도라면 상대각은 (1−2) × 60도 = −60도입니다.',
     example: 'R(θ) = [[cos θ, −sin θ], [sin θ, cos θ]]\n(R(pθ)q)ᵀR(jθ)k = qᵀR((j−p)θ)k',
     takeaway: '절대 위치 예제의 신호 [p/4, 0]은 비교용입니다. 모든 절대 위치 표현의 동작을 대표하지 않습니다.',
   },
@@ -148,14 +146,14 @@ const guides: Record<Topic, Guide> = {
   'heads': {
     title: '복수 근거의 검증',
     intro: '평가 단위는 주장 한 개와 그 근거입니다. 중복 인용은 한 번만 셉니다.',
-    example: '유효 인용 수 = A 일치 + B 일치',
+    example: '유효 인용 수 = A 일치 여부 + B 일치 여부\n일치하면 1, 아니면 0',
     takeaway: '수치, 단위, 행 번호와 공개 시점을 모두 확인합니다. 입력 예산은 8토큰으로 가정합니다.',
   },
   'heads-split': {
     title: '헤드별 투영과 독립적인 가중치',
     intro: '헤드별로 점수 조정과 Softmax를 수행합니다. 각 헤드의 가중치 합은 1이고 미래 위치는 가립니다.',
     example: 'headᵢ = softmax(QᵢKᵢᵀ / √dₖ + M)Vᵢ',
-    takeaway: '이 예제의 dₖ는 1입니다. 마스크 M은 미래에 −∞, 나머지에 0을 더합니다.',
+    takeaway: '이 예제의 dₖ는 1입니다. 마스크 M은 미래에 −∞, 나머지에 0을 더합니다. 점수가 [3, 0, 0, −∞]이면 첫 위치의 몫은 exp(3) / (exp(3) + 2) ≈ 0.909입니다.',
   },
   'heads-code': {
     title: '이어 붙이기와 출력 투영',
@@ -184,7 +182,7 @@ const guides: Record<Topic, Guide> = {
   'mask-code': {
     title: '정규화 전 미래 점수 처리',
     intro: 'S는 스케일링을 끝낸 점수입니다. 마스크를 적용한 Z에서 행별 Softmax를 구합니다.',
-    example: 'Zᵢⱼ = Sᵢⱼ (j ≤ i), −∞ (j > i)\nA = softmax(Z) · Y = AV',
+    example: 'Zᵢⱼ = Sᵢⱼ (j ≤ i), −∞ (j > i)\nA = softmax(Z)\nY = AV',
     takeaway: '모든 칸을 가리면 정규화할 수 없습니다. 이 예제는 대각선을 유지합니다.',
   },
   'mask-check': {
@@ -195,7 +193,7 @@ const guides: Record<Topic, Guide> = {
   },
   'attention': {
     title: '가중치와 인용 조건',
-    intro: '질문마다 일치하는 로그 한 행의 내적은 1이고 나머지는 0입니다. 후보는 선택한 로그뿐입니다.',
+    intro: '일치하는 행이 한 개 있을 때 그 행의 내적은 1이고 나머지는 0입니다. 후보는 선택한 로그뿐입니다.',
     example: '일치 행의 몫 = exp(1/√2) / (exp(1/√2) + 행 수 − 1)',
     takeaway: '인용 기준 0.5는 실습용 규칙입니다. 근거가 없으면 해당 몫을 0으로 기록합니다.',
   },
@@ -203,7 +201,7 @@ const guides: Record<Topic, Guide> = {
     title: '자기 주의와 기여량',
     intro: 'Q의 한 행과 모든 K의 내적을 키 차원의 제곱근으로 나눕니다. Softmax는 각 질문 안에서 적용합니다.',
     example: 'A = softmax(QKᵀ / √dₖ)\nYᵢ = Σⱼ Aᵢⱼ Vⱼ',
-    takeaway: '이 예제에서는 dₖ = 2입니다. 값이 0이면 큰 가중치도 기여량은 0입니다.',
+    takeaway: '이 예제에서는 dₖ = 2입니다. 점수 1을 √2로 나누면 약 0.707입니다. 지수값은 약 2.028이므로 나머지 세 점수가 0이면 가중치는 2.028 / 5.028 ≈ 0.403입니다.',
   },
   'attention-code': {
     title: '점수 조정과 행별 정규화',
@@ -226,13 +224,13 @@ const guides: Record<Topic, Guide> = {
   'qkv-project': {
     title: 'Query, Key, Value의 역할',
     intro: '투영은 입력을 다른 좌표로 표현하는 변환입니다. 입력 X는 공유하고 역할마다 다른 가중치 행렬 W를 사용합니다.',
-    example: 'Q = XWq · K = XWk · V = XWv',
+    example: 'Q = XWq\nK = XWk\nV = XWv',
     takeaway: '키가 맞아도 값이 틀릴 수 있습니다. 이 예제는 한 행만 고르며 실제 Attention은 여러 값을 섞을 수 있습니다.',
   },
   'qkv-code': {
     title: '투영 행렬의 크기와 연결',
-    intro: '내적은 두 벡터의 같은 위치에 있는 수들을 곱해서 합하는 연산입니다. 행 i의 점수를 구할 때 모든 좌표 j를 사용합니다.',
-    example: '점수ᵢ = Σⱼ Qⱼ Kᵢⱼ · V는 4×1',
+    intro: '내적은 두 벡터의 같은 위치에 있는 수들을 곱해서 합하는 연산입니다. q는 Q에서 선택한 질문 한 행입니다. 키 i와 비교할 때 모든 좌표 j를 사용합니다.',
+    example: '점수ᵢ = Σⱼ qⱼ Kᵢⱼ\n예시 q = [1, 0], Kᵢ = [0, 1] → 1×0 + 0×1 = 0\nV의 모양은 4×1',
     takeaway: '크기가 맞아도 K의 두 열이 바뀌면 다른 항목을 찾습니다. 실제 가중치는 보통 학습합니다.',
   },
   'qkv-check': {
@@ -358,7 +356,7 @@ const guides: Record<Topic, Guide> = {
   'softmax-loss': {
     title: '정답 손실과 퍼플렉서티',
     intro: '이 실습은 한 메모에서 한 위치만 채점합니다. 밑이 2인 로그로 계산하므로 단위는 비트입니다.',
-    example: '손실 = −log₂ p(정답)\n평균 손실 = 네 손실의 합 ÷ 4\nPPL = 2의 평균 손실 제곱',
+    example: '손실 = −log₂ p(정답)\n평균 손실 = 네 손실의 합 ÷ 4\nH = 평균 손실(비트)\nPPL = 2ᴴ · 예를 들어 H = 2이면 PPL = 4',
     takeaway: 'PPL은 같은 어휘와 채점 위치에서 비교합니다. 평균 손실이 작아도 개별 고위험 오류가 사라지지는 않습니다.',
   },
   embedding: {
@@ -467,7 +465,7 @@ const guides: Record<Topic, Guide> = {
     title: '정답 확률을 손실로 바꾸기',
     intro: '실제 단어에 부여한 확률 p가 낮을수록 그 단어는 모델에 더 뜻밖입니다. 이 놀라움의 크기를 −log₂(p)로 잽니다. 로그를 쓰면 여러 예측의 확률을 곱한 값을 로그의 합으로 계산할 수 있습니다.',
     example: '½ × ½ = ¼\n두 번의 손실을 더하면 1 + 1 = 2비트\n예측 한 번당 평균은 1비트',
-    takeaway: '확률이 0이면 손실은 무한대로 발산하고 이 코드는 오류가 납니다. 실제 평가에서는 미관측 단어에 확률을 배분하는 규칙이 필요합니다.',
+    takeaway: '정답 확률이 0에 가까워질수록 손실이 커지고 0에서는 유한한 값을 얻지 못합니다. 실제 평가에서는 미관측 단어에 확률을 배분하는 규칙이 필요합니다.',
   },
   'evaluation-compare': {
     title: '교차 엔트로피와 Perplexity 읽기',
@@ -596,7 +594,7 @@ const guides: Record<Topic, Guide> = {
   'trigram-compare': {
     title: '같은 자료에서 왜 다른 추천이 나올까요?',
     intro:
-      '확률의 분모는 조건을 만족한 횟수입니다. ‘나는’이 조건이면 여덟 건이지만 ‘오늘 나는’이 조건이면 네 건입니다.',
+      '이 빈도표에서 확률의 분모는 조건 뒤에 토큰이 관측된 횟수입니다. ‘나는’이 조건이면 여덟 건이지만 ‘오늘 나는’이 조건이면 네 건입니다.',
     example: '바나나를 선택할 확률\n나는 → 3/8 = 37.5%\n오늘 나는 → 3/4 = 75%',
     takeaway:
       '모델 간 비교에서는 같은 학습 자료와 같은 최고 확률 추천 규칙을 유지했습니다. 단어를 추가하면 Trigram도 최근 두 토큰만 봅니다. ‘오늘 나는 바나나를’에서는 ‘나는 바나나를’이 새 문맥입니다. 이 여덟 문장에 잘 맞는다는 사실만으로 새 문장에서도 더 정확하다고 결론 내릴 수 없습니다.',
@@ -644,14 +642,11 @@ function WindowExample({ extra }: { extra: boolean }) {
   )
 }
 
-type Props = { workshop?: WorkshopStep; phase?: Mission['phase']; scene: number; extra: boolean; word: Start | null }
-export default function Principles({ phase, scene, extra, word, workshop }: Props) {
+type Props = { record?: RecordState; workshop?: WorkshopStep; phase?: Mission['phase']; scene: number; extra: boolean; word: Start | null }
+export default function Principles({ phase, scene, extra, word, workshop, record }: Props) {
+  const [exploring, setExploring] = useState(false)
   const topic = routes[scene]
-  const guide = workshop ? workshopGuide(workshop) : guides[topic]
-  const tokens =
-    topic === 'start' || topic === 'report' || topic === 'trace'
-      ? ['우산', '을']
-      : ['나는', '사과를', '먹는다']
+  const guide = workshop ? workshopGuide(workshop, record) : guides[topic]
   return (
     <GuideDrawer scene={scene} label="원리 참고서" title={guide.title}>
       {(routes[scene] === 'trigram' || routes[scene] === 'unseen') && <p>두 토큰의 관측 횟수가 0이면 이 예시에서는 마지막 한 토큰으로 다시 찾습니다. 같은 자료에서 키만 바꾼 비교와 같은 모델에 다른 요청을 보낸 비교를 구분하세요.</p>}
@@ -683,34 +678,36 @@ export default function Principles({ phase, scene, extra, word, workshop }: Prop
       )}
       {topic === 'trace' && word && <strong>선택한 경로 · {word}</strong>}
       {topic === 'compare' && <strong>현재 데이터 · {extra ? '6줄' : '4줄'}</strong>}
-      <section>
-        <h3>토큰이란?</h3>
-        <p>
-          모델이 글을 읽고 생성할 때 쓰는 기본 단위입니다. 토크나이저가 글을 조각으로 나누고 각 조각을 숫자
-          ID로 바꿉니다.
-        </p>
-        <div className="j-token-row">
-          {tokens.map((token) => (
-            <span key={token}>{token}</span>
-          ))}
-          <small>{tokens.length}개 토큰</small>
-        </div>
-        <p>
-          {tokens.length === 3
-            ? '이 실습에서 ‘나는 사과를 먹는다’는 공백을 기준으로 나눈 세 토큰입니다. 실제 모델에서는 ‘사과를’이 ‘사과’와 ‘를’로 나뉠 수도 있습니다.'
-            : '‘우산을’을 ‘우산’과 ‘을’로 나눈 예시입니다. 토큰 하나가 단어 전체일 수도, 단어의 일부나 문장 부호일 수도 있습니다.'}
-        </p>
-      </section>
       <h3>{topic === 'context' ? '더 긴 문맥을 보려면?' : '이 단계에서 기억할 점'}</h3>
-      <p>{guide.takeaway}</p>
+      <p className="study-takeaway">{guide.takeaway}</p>
+      <details className="study-fold study-calculator" onToggle={(event) => setExploring(event.currentTarget.open)}>
+        <summary>조건을 바꿔 계산해 보기</summary>
+        {exploring && <Suspense fallback={<p>계산 예시를 불러오는 중입니다.</p>}>
+          <Calculator scene={scene} workshop={workshop} />
+        </Suspense>}
+      </details>
+      <ReferenceTerms scene={scene} formula={guide.intro + '\n' + guide.example} />
+      <details className="study-fold">
+        <summary>토큰이란?</summary>
+        <p>모델이 입력과 출력을 다루는 기본 조각입니다. 토크나이저가 글을 나누고 각 조각에 어휘의 번호를 붙입니다.</p>
+        {topic.startsWith('bpe') || topic.startsWith('sequence') ? (
+          <p>여기서 ‘파일’은 UTF-8 바이트 6개로 시작해 일곱 번째 병합에서 ID 262 하나가 됩니다. 뒤에 붙는 문자열에 따라 더 긴 조각에 포함될 수도 있습니다.</p>
+        ) : scene < 3 ? (
+          <p>‘우산을’은 이 예시에서 ‘우산’과 ‘을’ 두 조각입니다. 사용하는 어휘에 따라 다른 경계로 나눌 수 있습니다.</p>
+        ) : (
+          <p>공백으로 나누면 ‘나는 사과를 먹는다’는 세 토큰입니다. 실제 모델의 어휘로는 단어보다 짧거나 긴 조각이 생길 수 있습니다. 비용은 해당 모델의 토큰 단위로 계산하세요.</p>
+        )}
+      </details>
       {workshop && (
-        <section>
+        <section className="study-index">
           <h3>{workshop.lab.label} 기능별 기준</h3>
           {workshop.lab.trials.map(([name, , , principle, failure, success]) => (
             <details key={name}>
               <summary>{name}</summary>
               <p>{principle}</p>
+              <div className="j-output">{rules[name][0]}</div>
               <p>{failure} → {success}</p>
+              <p>{rules[name][1]}</p>
             </details>
           ))}
         </section>

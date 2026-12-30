@@ -823,6 +823,7 @@ export function Journey({ scene }: { scene: number }) {
         >
           <Theory
             workshop={activeWorkshop}
+            record={record}
             phase={phase}
             onOpen={
               first && !mission.first
@@ -886,7 +887,7 @@ export function Journey({ scene }: { scene: number }) {
             key={scene + '-theory'}
             scene={scene}
           />
-          <Principles workshop={activeWorkshop} phase={phase} key={scene} scene={scene} extra={extra} word={branch ?? choice} />
+          <Principles record={record} workshop={activeWorkshop} phase={phase} key={scene} scene={scene} extra={extra} word={branch ?? choice} />
           <FieldNote workshop={activeWorkshop} phase={phase} key={routes[scene]} scene={scene} />
         </Suspense>
       </header>

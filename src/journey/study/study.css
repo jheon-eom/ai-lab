@@ -1,0 +1,99 @@
+.j-guide .j-guide-body {
+  overflow-wrap: anywhere;
+}
+.j-guide .study-bridge {
+  border-left: 2px solid var(--mint);
+  padding-left: 14px;
+  color: #e7f2ff;
+}
+.j-guide .study-check {
+  margin-top: 22px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: #101621;
+  border: 1px solid #33445a;
+}
+.j-guide .study-check h3 {
+  margin: 0 0 8px;
+  color: var(--mint);
+  font-size: 15px;
+}
+.j-guide .study-check p {
+  white-space: pre-line;
+  margin: 6px 0;
+  color: #e1e9f3;
+}
+.j-guide .study-fold,
+.j-guide .study-index details {
+  margin: 10px 0;
+  border: 1px solid #354659;
+  border-radius: 9px;
+  padding: 0 13px;
+}
+.j-guide .study-fold summary,
+.j-guide .study-index summary {
+  cursor: pointer;
+  color: #a6e8db;
+  padding: 11px 0;
+  line-height: 1.55;
+  scroll-margin-top: 80px;
+}
+.j-guide .study-fold summary:focus-visible,
+.j-guide .study-index summary:focus-visible {
+  outline: 2px solid #c5acff;
+  outline-offset: 2px;
+}
+.j-guide .study-check .study-fold {
+  border: 0;
+  border-top: 1px solid #354659;
+  padding: 0;
+  margin: 12px 0 0;
+  border-radius: 0;
+}
+.j-guide .study-check summary {
+  padding-bottom: 4px;
+}
+.j-guide .study-terms dl {
+  margin: 10px 0;
+}
+.j-guide .study-terms dt {
+  color: var(--mint);
+  font-weight: 650;
+  margin-top: 12px;
+}
+.j-guide .study-terms dd {
+  margin: 4px 0 0;
+  color: #c3cfdf;
+  line-height: 1.7;
+}
+.j-guide .study-takeaway {
+  white-space: pre-line;
+}
+.j-guide .study-index .j-output {
+  font-size: 14px;
+}
+
+.j-guide .study-calculator {
+  background: #122631;
+  border-color: #366877;
+}
+.j-guide .study-calculator summary {
+  font-weight: 650;
+}
+.j-guide .study-demo .j-choices {
+  gap: 6px;
+  margin: 10px 0;
+}
+.j-guide .study-demo button {
+  max-width: 100%;
+  min-width: 0;
+  white-space: normal;
+  padding: 8px 12px;
+}
+.j-guide .study-demo .j-output {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.j-guide .study-demo small {
+  color: #b8cfdf;
+}

@@ -19,6 +19,7 @@
     "test:journey": "node tests/journey.mjs",
     "test:inspect-journey": "node tests/inspect-journey.mjs",
     "test:trace-values": "node tests/trace-values.mjs",
+    "test:study": "node tests/study.mjs",
     "test:workshops": "node tests/workshops.mjs",
     "test:roadmap": "node tests/roadmap.mjs"
   },

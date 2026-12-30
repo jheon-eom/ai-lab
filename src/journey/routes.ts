@@ -131,8 +131,8 @@ export const lessons = [
   { route: 'bpe', chapter: 9, label: '22　BPE 토큰화', title: 'BPE로 메모와 코드의 토큰 수 계산하기' },
   ...workshopSteps
     .filter((s) => s.i === 0)
-    .map(({ route, chapter, lab, title, index }) => ({
-      route, chapter, title, label: (index + 23) + '　' + lab.label,
+    .map(({ chapter, lab, title, index }) => ({
+      route: lab.id, chapter, title, label: (index + 23) + '　' + lab.label,
     })),
 ] as const
 

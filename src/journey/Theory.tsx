@@ -1,3 +1,7 @@
+import type { RecordState } from './workshopState'
+import { workshopNotes } from './study/workshopNotes'
+import { Connection, ReviewQuestion } from './study/Study'
+import { checks, type Check } from './study/checks'
 import { panels, type WorkshopStep } from './workshops'
 import type { Mission } from './Mission'
 import { routes } from './routes'
@@ -104,16 +108,9 @@ function explain(title: string, concept: string, why: string, example: string, o
   }
 }
 
-function workshopTheory({ lab, phase, trial, purpose, i, experiment }: WorkshopStep) {
-  if (i === 2) return explain(experiment.title, experiment.unit, experiment.formula,
-    experiment.goal, experiment.patch.join(' → ') + ' · 입력을 고정하고 바뀐 값과 남은 위험을 대조하세요.')
-  return explain(
-    lab.label + ' · ' + phase + '의 목표',
-    trial[0],
-    trial[3],
-    (i === 4 ? lab.transfer[0] : lab.brief) + ' ' + trial[4],
-    (i === 4 ? '이전 사례에서 적용한 조건을 새 업무에서도 확인하세요.' : purpose) + ' ' + trial[5],
-  )
+function workshopTheory(step: WorkshopStep, record?: RecordState) {
+  const { theory, check } = workshopNotes(step, record)
+  return { ...explain(step.lab.label + ' · ' + step.phase + '의 목표', ...theory), check }
 }
 
 const lessons = {
@@ -129,7 +126,7 @@ const lessons = {
     '붙어 있는 두 ID를 왜 하나로 만들까요?',
     '바이트 쌍 인코딩의 학습',
     'BPE는 자주 이웃한 토큰 쌍을 새 토큰으로 바꾸고 다시 빈도를 셉니다. 여기서는 UTF-8 바이트부터 시작합니다. 반복되는 부분을 더 적은 토큰으로 표현할 수 있습니다.',
-    '첫 쌍은 ID 236과 157입니다. 7회에는 파일, 14회에는 .ts를 한 토큰으로 읽을 수 있습니다.',
+    '첫 병합은 바이트 236과 157을 ID 256으로 합칩니다. 아직 온전한 한글 한 글자는 아닙니다. 7회에는 파일, 14회에는 .ts를 한 토큰으로 읽을 수 있습니다.',
     '어휘는 늘지만 모든 요청이 매번 짧아지지는 않습니다. 한 바이트 조각만으로는 한글이 완성되지 않을 수 있습니다.',
   ),
   'bpe-code': explain(
@@ -808,8 +805,10 @@ const lessons = {
   },
 } satisfies Record<(typeof routes)[number], { title: string; body: ReactNode }>
 
-export default function Theory({ scene, phase, onOpen, workshop }: { workshop?: WorkshopStep; scene: number; phase?: Mission['phase']; onOpen?: () => void }) {
-  const lesson = workshop ? workshopTheory(workshop) : lessons[routes[scene]]
+export default function Theory({ scene, phase, onOpen, workshop, record }: { record?: RecordState; workshop?: WorkshopStep; scene: number; phase?: Mission['phase']; onOpen?: () => void }) {
+  const topic = routes[scene]
+  const lesson: { title: string; body: ReactNode; check?: Check } = workshop ? workshopTheory(workshop, record) : lessons[topic]
+  const check = lesson.check ?? checks[topic as keyof typeof checks]
   return (
     <GuideDrawer onOpen={onOpen} scene={scene} label="이론 학습" title={lesson.title}>
       {phase && <p>{{
@@ -833,7 +832,9 @@ export default function Theory({ scene, phase, onOpen, workshop }: { workshop?: 
   "같은 문장의 중복은 추천을 바꿀 수 있습니다. 바나나 문장을 추가할 때 사과의 횟수와 비율을 따로 보세요.",
   "같은 추천표에서 두 입력의 끝말을 비교합니다. 구분에 필요한 단서가 실제로 읽혔는지 확인하고 새 업무에서는 보내면 안 되는 자료도 찾으세요."
 ][scene - 3]}</p>}
+      {!workshop && <Connection scene={scene} />}
       {lesson.body}
+      <ReviewQuestion key={check[0]} check={check} />
     </GuideDrawer>
   )
 }
