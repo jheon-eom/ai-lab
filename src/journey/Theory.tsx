@@ -104,13 +104,15 @@ function explain(title: string, concept: string, why: string, example: string, o
   }
 }
 
-function workshopTheory({ lab, phase, trial, purpose, i }: WorkshopStep) {
+function workshopTheory({ lab, phase, trial, purpose, i, experiment }: WorkshopStep) {
+  if (i === 2) return explain(experiment.title, experiment.unit, experiment.formula,
+    experiment.goal, experiment.patch.join(' → ') + ' · 입력을 고정하고 바뀐 값과 남은 위험을 대조하세요.')
   return explain(
     lab.label + ' · ' + phase + '의 목표',
     trial[0],
     trial[3],
-    (i === 3 ? lab.transfer[0] : lab.brief) + ' ' + trial[4],
-    (i === 3 ? '이전 사례에서 적용한 조건을 새 업무에서도 확인하세요.' : purpose) + ' ' + trial[5],
+    (i === 4 ? lab.transfer[0] : lab.brief) + ' ' + trial[4],
+    (i === 4 ? '이전 사례에서 적용한 조건을 새 업무에서도 확인하세요.' : purpose) + ' ' + trial[5],
   )
 }
 

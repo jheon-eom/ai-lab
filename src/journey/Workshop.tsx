@@ -1,3 +1,6 @@
+import { experiments, configuration } from './traces'
+import { briefs } from './traces/briefs'
+import { TraceLab, Replay } from './traces/TraceLab'
 import { compareRuns, evidence, variations } from './workshopReview'
 import type { RecordState } from './workshopState'
 import { useState } from 'react'
@@ -159,7 +162,8 @@ export default function Workshop({
   orders?: RecordState
 }) {
   const [selected, inspect] = useState<number | null>(null)
-  const { first, cause, retry, decision, transfer, feature = 0, edits = {}, usage = {} } = s
+  const exp = experiments[lab.id]
+  const { first, cause, retry, decision, transfer, feature = exp.feature, edits = {}, usage = {} } = s
   const [name, , , meaning, failure, success] = lab.trials[feature]
   const lines = lab.trials.map(([topic, before, after, why, bad, good], i) => ({
     text: edits[i] ? after : before,
@@ -169,6 +173,7 @@ export default function Workshop({
   const choose = (n: number) => update({ feature: n })
   const [, a, b, ra, rb] = lab.transfer
   const variation = variations[lab.id]
+  const brief = briefs[lab.id]
   const prior =
     first === undefined ? null : (
       <Run lab={lab} slot={first} label={s.consulted ? '첫 시도 · 이론 참고' : '첫 시도'} />
@@ -177,6 +182,7 @@ export default function Workshop({
   const chosenSlot = chosenRun(s)
   const chosen = chosenSlot === undefined ? undefined : lab.runs[chosenSlot]
 
+  if (step === 2) return <TraceLab lab={lab} s={s} update={update} />
   return (
     <section className="j-surface bp-review wr">
       <small>
@@ -203,24 +209,62 @@ export default function Workshop({
       {lab.id === 'deploy' && <PreviousWork mission={mission} orders={orders} />}
       {step === 0 && (
         <>
-          <h3>어떤 방식으로 시작할까요?</h3>
+          <article className="wr-run">
+            <h3>{brief.source}</h3>
+            {brief.records.map(([source, text]) => (
+              <div className="tr-record" key={source}>
+                <b>{source}</b>
+                <span>{text}</span>
+              </div>
+            ))}
+          </article>
+          <h3>{brief.question}</h3>
           <Choices
-            label="첫 방식"
-            items={lab.choices}
-            value={first}
-            change={(v) =>
+            label="결과 예상"
+            items={brief.predictions}
+            value={s.prediction}
+            change={(prediction) =>
               update({
-                first: v,
+                prediction,
+                first: undefined,
                 cause: undefined,
+                diagnosis: undefined,
                 retry: undefined,
                 decision: undefined,
                 transfer: undefined,
               })
             }
           />
+          {s.prediction !== undefined && (
+            <>
+              <h3>어떤 방식으로 시작할까요?</h3>
+              <Choices
+                label="첫 방식"
+                items={lab.choices}
+                value={first}
+                change={(v) =>
+                  update({
+                    first: v,
+                    usage: undefined,
+                    traceMethod: undefined,
+                    pinned: undefined,
+                    diagnosis: undefined,
+                    cursor: 0,
+                    cause: undefined,
+                    retry: undefined,
+                    decision: undefined,
+                    transfer: undefined,
+                  })
+                }
+              />
+            </>
+          )}
           {prior && (
             <>
               {prior}
+              <div className="j-output">
+                <b>{s.prediction === brief.answer ? '예상 일치' : '예상과 다른 점'}</b>　{brief.explanation}
+              </div>
               <h3>먼저 확인할 원인을 고르세요</h3>
               <Choices
                 label="원인 예상"
@@ -237,6 +281,10 @@ export default function Workshop({
           <h3>
             탐색기 · {lab.id}.py · {lab.label} 처리 규칙
           </h3>
+          <p>
+            다음 실행에서 추적할 기능은 <strong>{lab.trials[exp.feature][0]}</strong>입니다. 다른 행에서는
+            관련 기능의 정상 동작과 실패를 따로 시험할 수 있습니다.
+          </p>
           <Choices
             label="기능"
             items={lab.trials.map(([t]) => t)}
@@ -254,12 +302,25 @@ export default function Workshop({
               label="코드 버전"
               items={['기준 코드', '변경 적용']}
               value={edits[feature] ?? 0}
-              change={(v) => update({ edits: { ...edits, [feature]: v } })}
+              change={(v) =>
+                update({
+                  edits: { ...edits, [feature]: v },
+                  usage: undefined,
+                  diagnosis: undefined,
+                  retry: undefined,
+                  decision: undefined,
+                  transfer: undefined,
+                  cursor: 0,
+                })
+              }
             />
             <div className="j-output" role="status">
               {edits[feature] ? success : failure}
             </div>
           </div>
+          {feature === exp.feature && (
+            <p className="tr-preview">지금 설정으로 실행하면 · {exp.run(configuration(lab.id, s)).summary}</p>
+          )}
           {lab.id === 'sequence' && <Batch s={s} update={update} />}
           <SourceFile
             file={{
@@ -277,14 +338,20 @@ export default function Workshop({
             }}
           />
           <p>
-            각 행을 선택해 설정을 바꿀 수 있습니다. 다음 단계에서는 같은 조건으로 준비한 두 버전을 사용합니다.
+            각 행을 선택해 설정을 바꿀 수 있습니다. 다음 단계에서는 선택한 코드로 핵심 기능의 입력과 중간값을
+            추적합니다.
           </p>
         </>
       )}
-      {step === 2 && first === undefined && <a href={'#lab/' + lab.id}>첫 시도 기록 만들기</a>}
-      {step === 2 && first !== undefined && (
+      {step === 3 && first === undefined && <a href={'#lab/' + lab.id}>첫 시도 기록 만들기</a>}
+      {step === 3 && first !== undefined && (
         <>
           {cause !== undefined && <p>원인 예상 · {lab.causes[cause]}</p>}
+          {s.prediction !== undefined && (
+            <p>
+              처음 예상한 답 · {brief.predictions[s.prediction]}　/　{brief.explanation}
+            </p>
+          )}
           {!canCompare && prior}
           <h3>같은 업무에 다시 적용할 방식</h3>
           <Choices
@@ -295,6 +362,11 @@ export default function Workshop({
           />
           {canCompare && (
             <>
+              <Replay lab={lab} s={s} />
+              <p>
+                아래 기준 실험은 처음 주어진 업무 조건을 사용합니다. 위에서 바꾼 추가 조건은 별도로
+                비교합니다.
+              </p>
               <Comparison lab={lab} first={first} retry={retry} />
               {cause !== undefined && (
                 <div className="j-output">
@@ -303,7 +375,10 @@ export default function Workshop({
                 </div>
               )}
               <h3>기능별 운영 방식 시험하기</h3>
-              <p>아래에서는 한 기능만 바꿔 봅니다. 위의 업무 비교 기록은 그대로 유지됩니다.</p>
+              <p>
+                <strong>{lab.trials[exp.feature][0]}</strong>의 운영 버전을 바꾸면 추적 조건으로 다시
+                계산합니다. 다른 기능의 개별 예시는 위 기준 실험과 분리됩니다.
+              </p>
               <Choices
                 label="운영 기능"
                 items={lab.trials.map((t) => t[0])}
@@ -315,7 +390,14 @@ export default function Workshop({
                 label="운영 버전"
                 items={['기존 방식 사용', '변경 방식 사용']}
                 value={usage[feature]}
-                change={(v) => update({ usage: { ...usage, [feature]: v } })}
+                change={(v) =>
+                  update({
+                    usage: { ...usage, [feature]: v },
+                    ...(feature === exp.feature
+                      ? { decision: undefined, transfer: undefined, variation: undefined }
+                      : {}),
+                  })
+                }
               />
               <p role="status">
                 {name} ·{' '}
@@ -325,6 +407,12 @@ export default function Workshop({
                     ? success
                     : failure}
               </p>
+              {feature === exp.feature && usage[feature] !== undefined && (
+                <p className="tr-preview">
+                  추적 입력에 적용한 결과 ·{' '}
+                  {exp.run({ ...configuration(lab.id, s), method: retry, fixed: !!usage[feature] }).summary}
+                </p>
+              )}
               <h3>처리 결과와 비용을 보고 선택하세요</h3>
               <Choices
                 label="도입 판단"
@@ -336,7 +424,7 @@ export default function Workshop({
           )}
         </>
       )}
-      {step === 3 && (
+      {step === 4 && (
         <>
           {first === undefined ? (
             <a href={'#lab/' + lab.id}>첫 시도 기록 만들기</a>
@@ -373,6 +461,7 @@ export default function Workshop({
                   )}
                 </article>
               )}
+              {chosenSlot !== undefined && <Replay lab={lab} s={s} slot={chosenSlot} />}
               <h3>새 업무에서 선택할 방식</h3>
               <Choices
                 label="응용"

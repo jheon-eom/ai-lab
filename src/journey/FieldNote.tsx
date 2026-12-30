@@ -13,7 +13,12 @@ type Note = {
   comparison?: { task: string; options: [Approach, Approach]; decision: string }
 }
 
-function workshopNote({ lab, phase, trial }: WorkshopStep): Note {
+function workshopNote({ lab, phase, trial, experiment, i }: WorkshopStep): Note {
+  if (i === 2) return {
+    title: lab.label + ' · 실행 기록 검토',
+    apply: experiment.field,
+    check: experiment.formula + ' 교육용 수치이므로 실제 업무에서는 같은 단위로 다시 측정하세요.',
+  }
   return {
     title: lab.label + ' · ' + phase + '의 업무 판단',
     apply: lab.field,

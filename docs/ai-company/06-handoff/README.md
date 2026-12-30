@@ -4,6 +4,8 @@
 
 ## 새 세션에서 바로 이어갈 지점
 
+- 2026-12-30 사용자 피드백에 따라 23~32번을 다섯 단계로 확장했다. 총 142개 화면이다. [23번 시작](http://127.0.0.1:5183/#lab/sequence) · [실습별 추적](../03-curriculum/implementation-practice.md). 아래의 132개 화면은 확장 전 검증 이력이다.
+
 - 2026-12-30 전체 품질 점검을 마쳤다. 신규 점검 방법과 결과는 아래 전체 실습 점검 절을 참고한다.
 
 - D30에 따라 사용자 리뷰와 다음 작업 승인 대기 없이 진행한다. 원격 main에서 BPE 65b7b5c를 확인하고 23~32 실습을 연결했다. [시퀀스와 배치](http://127.0.0.1:5183/#lab/sequence)에서 [최종 프로젝트](http://127.0.0.1:5183/#lab/deploy)까지 진행할 수 있다. 현재 작업은 main에서 계속한다. 시작할 때 `git status -sb`와 `git log -1 --oneline`으로 이후 변경도 확인한다.
@@ -11,6 +13,16 @@
 - 2026-12-28 사용자가 시안 리뷰 완료와 프롤로그 본편 적용을 요청했다. 이후 여섯 실습 개편을 마치고 신규 실습을 재개했다.
 - **확정과 구현 구분**　D27·D28은 확정됐다. 로드맵에서 90개 활동을 미리 볼 수 있다. 첫 시도와 재도전을 기록·비교하는 흐름은 프롤로그와 Bigram, Trigram, 샘플링, 모델 평가, 뉴런, 벡터와 행렬, 활성화 함수와 MLP, 임베딩, Softmax, 순전파와 역전파, 최적화, 신경망 언어 모델, RNN, Q·K·V, Self-Attention, 인과 마스크, 멀티 헤드 어텐션, 위치 정보와 RoPE, Transformer 블록, 디코더, 데이터 정제, BPE 토큰화 및 나머지 23~32 실습에 구현했다. [진행 기준](../03-curriculum/playbook.md)과 [기술별 실습표](../03-curriculum/implementation-practice.md)를 참고한다.
 - [앱](http://127.0.0.1:5183/)과 [로드맵](http://127.0.0.1:5183/#lab/roadmap/04)은 로컬 주소다. 서버 상태를 확인하고 필요하면 저장소 루트에서 `npm run dev -- --host 127.0.0.1 --port 5183 --strictPort`로 시작한다.
+
+## 후반부 실행 추적 · 2026-12-30
+
+src/journey/traces의 briefs.ts에서 첫 예상과 원자료를 관리한다. training.ts, service.ts, operations.ts에 10개 과제의 입력 변환·기록·Python 예시·판정 로직을 담았다. TraceLab.tsx와 trace.css는 그래프와 실행 행, 줄 해설, 기준 저장·복원과 재도전 결과를 표시한다. Workshop.tsx, workshopState.ts, workshops.ts, Journey.tsx와 세 학습 패널, roadmapData.ts, 커리큘럼을 함께 갱신했다. 기존 링크는 유지하고 각 과제의 -code와 -compare 사이에 -trace를 넣었다.
+
+코드 변경 단계의 개별 예시 65개 중 열 개는 조건별 추적으로 이어진다. 23번은 정제한 문서와 BPE ID를 사용한다. 나머지 과제도 준비된 입력값을 브라우저에서 계산하며 실제 모델 호출과 계정 변경은 없다. 한 탭 내 상태만 유지한다.
+
+tests/journey.mjs의 전체 흐름을 1360·375·760px에서 통과했다. 그래프와 운영 설정 연결을 보강한 뒤 후반부와 경로 검사를 재실행했다. 375px에서 추적 파일의 85개 코드 행 해설과 360가지 설정의 표시값도 확인했다.
+
+검증은 `npm run test:trace-values`로 360개 조합의 result와 대표 정답을 검사한다. 이 개발자용 검사에만 python3가 필요하다. `npm run test:workshops`는 후반 50개 화면을 확인한다. `npm run test:inspect-journey`는 142개 경로와 기본 파일 46곳, 양식 14곳을 세 너비에서 확인한다. 로드맵 탐색은 네 너비에서 검사했다.
 
 ## 전체 실습 점검 · 2026-12-30
 

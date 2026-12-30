@@ -18,6 +18,7 @@
     "test:harness": "node tests/verify-harness-engine.mjs && node tests/verify-harness.mjs",
     "test:journey": "node tests/journey.mjs",
     "test:inspect-journey": "node tests/inspect-journey.mjs",
+    "test:trace-values": "node tests/trace-values.mjs",
     "test:workshops": "node tests/workshops.mjs",
     "test:roadmap": "node tests/roadmap.mjs"
   },

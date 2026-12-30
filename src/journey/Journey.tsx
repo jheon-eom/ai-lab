@@ -723,8 +723,8 @@ export function Journey({ scene }: { scene: number }) {
       document.title = 'AI Lab · AI 개발 실습실'
     }
   }, [scene, goal, task, step, phase, missionStep, mission.first, screen, supportStage, timingStage])
-  const activeWorkshop = current && (step === 1 || step === 2)
-    ? { ...current, trial: current.lab.trials[record.feature ?? 0] }
+  const activeWorkshop = current && (step === 1 || step === 3)
+    ? { ...current, trial: current.lab.trials[record.feature ?? current.experiment.feature] }
     : current
   const guidedTasks: Partial<Record<(typeof routes)[number], GuidedAttempt>> = {
     qkv: { ...query, cause: query.guess },

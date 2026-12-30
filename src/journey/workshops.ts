@@ -1,3 +1,4 @@
+import { experiments } from './traces'
 // Prepared, independent traces. The snippets use the lesson simulator's Python helpers.
 export type Trial = [
   feature: string,
@@ -10,7 +11,7 @@ export type Trial = [
 type Run = [passed: number, tokens: number, cost: number, evidence: string]
 type WorkshopId =
   'sequence' | 'generate' | 'chat' | 'spec' | 'cache' | 'rag' | 'serve' | 'tools' | 'harness' | 'deploy'
-const suffixes = ['', '-code', '-compare', '-apply'] as const
+const suffixes = ['', '-code', '-trace', '-compare', '-apply'] as const
 type WorkshopRoute = `${WorkshopId}${(typeof suffixes)[number]}`
 export type Workshop = {
   id: WorkshopId
@@ -831,23 +832,27 @@ export const workshops: Workshop[] = [
   },
 ]
 
-export const phases = ['첫 시도', '코드 변경', '재도전', '새 업무']
+export const phases = ['첫 시도', '코드 변경', '실행 추적', '재도전', '새 업무']
 export const workshopSteps = workshops.flatMap((lab, index) =>
   phases.map((phase, i) => ({
     lab,
     phase,
     i,
     route: `${lab.id}${suffixes[i]}` as WorkshopRoute,
-    trial: lab.trials[i === 3 ? lab.trials.length - 1 : i],
+    experiment: experiments[lab.id],
+    trial:
+      lab.trials[i === 4 ? lab.trials.length - 1 : i === 2 ? experiments[lab.id].feature : i === 3 ? 0 : i],
     title: [
       lab.title,
       lab.label + ' 코드에서 실패 원인 찾기',
+      experiments[lab.id].title,
       lab.label + ' 적용 전후 비교하기',
       lab.label + ' 판단을 새 업무에 적용하기',
     ][i],
     purpose: [
       lab.brief,
       '각 기능에서 기준 코드와 변경 코드를 번갈아 선택하고 처리 결과를 확인하세요.',
+      experiments[lab.id].goal,
       '사용법을 바꾼 효과와 ' + lab.versions[1] + ' 적용 효과를 따로 확인하세요.',
       lab.transfer[0],
     ][i],

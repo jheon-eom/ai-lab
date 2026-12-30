@@ -8,7 +8,13 @@ import type { Start } from './Prologue'
 type Topic = (typeof routes)[number]
 type Guide = { title: string; intro: string; example: string; takeaway: string }
 
-function workshopGuide({ lab, phase, trial, purpose }: WorkshopStep): Guide {
+function workshopGuide({ lab, phase, trial, purpose, i, experiment }: WorkshopStep): Guide {
+  if (i === 2) return {
+    title: lab.label + ' · ' + experiment.unit,
+    intro: experiment.formula,
+    example: experiment.columns.join(' → ') + '\n' + experiment.patch.join(' / '),
+    takeaway: experiment.goal,
+  }
   return {
     title: lab.label + ' · ' + phase + '의 원리',
     intro: trial[0] + ' · ' + trial[3],

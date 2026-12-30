@@ -4,6 +4,8 @@
 
 **6부 18장 · 프롤로그와 실습 32개**　D30에 따라 자체 검증 후 연속 진행한다.
 
+**23~32번 실행 추적 추가**　[열 과제의 원리와 추적 화면](03-curriculum/implementation-practice.md) · [캐시 비용 계산](http://127.0.0.1:5183/#lab/cache-trace) · [추론 대기열](http://127.0.0.1:5183/#lab/serve-trace)
+
 [23 · 파일 추천기의 학습 배치 만들기](http://127.0.0.1:5183/#lab/sequence)
 
 [24 · 메모장에 스트리밍 API 연결하기](http://127.0.0.1:5183/#lab/generate)
