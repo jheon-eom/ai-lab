@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { pages, type Topic } from './pages'
 
-const ink = '#1c3738',
-  teal = '#087466',
-  gold = '#a04b20',
-  pale = '#d6ede4',
-  muted = '#50635f'
+const ink = '#edf1f8',
+  teal = 'var(--mint)',
+  gold = '#ffc386',
+  stripe = '#1b3738',
+  muted = 'var(--muted)'
 function box(x: number, y: number, w: number, text: string, on = false, h = 40) {
   return (
     <g key={x + '-' + y}>
@@ -15,10 +15,10 @@ function box(x: number, y: number, w: number, text: string, on = false, h = 40) 
         width={w}
         height={h}
         rx={7}
-        stroke={on ? teal : '#b5c7c0'}
-        fill={on ? teal : '#fffefa'}
+        stroke={on ? teal : '#506075'}
+        fill={on ? teal : '#222b38'}
       />
-      <text x={x} y={y + 6} fill={on ? 'white' : ink} fontSize={text.length > 9 ? 15 : 18}>
+      <text x={x} y={y + 6} fill={on ? '#0d1b21' : ink} fontSize={text.length > 9 ? 15 : 18}>
         {text}
       </text>
     </g>
@@ -28,7 +28,7 @@ function arrow(x: number, y: number, to: number, end: number, on = true) {
   return (
     <path
       d={`M${x} ${y} C${(x + to) / 2} ${y} ${(x + to) / 2} ${end} ${to} ${end}`}
-      stroke={on ? teal : '#aebfb9'}
+      stroke={on ? teal : '#8391a5'}
       strokeWidth={on ? 2.4 : 1.5}
       strokeDasharray={on ? undefined : '5 4'}
       markerEnd="url(#bk-arrow)"
@@ -136,7 +136,7 @@ function Drawing({ id, n }: { id: Topic; n: number }) {
           const w = 339 / cells.length
           return (
             <g key={i} className={n === i ? 'bk-row' : ''} opacity={n < i ? 0.72 : 1}>
-              {i === n && <rect x="4" y={7 + i * 62} width="472" height="55" rx="9" fill={pale} />}
+              {i === n && <rect x="4" y={7 + i * 62} width="472" height="55" rx="9" fill={stripe} />}
               <text x="65" y={40 + i * 62} fontSize={label.length > 6 ? 14 : 17}>
                 {label}
               </text>
@@ -206,13 +206,13 @@ function Drawing({ id, n }: { id: Topic; n: number }) {
             {box([277, 377, 451][i], 41, i === 2 ? 36 : 90, i <= n ? s : '…', i === n)}
           </g>
         ))}
-        <path d="M23 74H458" stroke="#b5c7c0" strokeDasharray="4 5" />
+        <path d="M23 74H458" stroke="#506075" strokeDasharray="4 5" />
         {[a, b].map((s, i) => (
           <g key={i}>
             <text x="60" y={115 + 50 * i} fontSize="19">
               {s}
             </text>
-            <rect x="115" y={96 + 50 * i} width="280" height="25" rx="5" fill="#e2e9e2" />
+            <rect x="115" y={96 + 50 * i} width="280" height="25" rx="5" fill="#303a49" />
             <rect
               className="bk-bar"
               x="115"
@@ -220,7 +220,7 @@ function Drawing({ id, n }: { id: Topic; n: number }) {
               width={(i ? 100 - p : p) * 2.8}
               height="25"
               rx="5"
-              fill={i ? '#899f99' : teal}
+              fill={i ? '#ac9cf6' : teal}
             />
             <text x="438" y={115 + 50 * i} fill={i ? muted : teal}>
               {i ? 100 - p : p}%
@@ -245,10 +245,10 @@ function Drawing({ id, n }: { id: Topic; n: number }) {
                 y="69"
                 width={s * 4.4 - 2}
                 height="59"
-                fill={[teal, '#495d83', gold][i]}
+                fill={[teal, '#afabff', gold][i]}
                 rx="4"
               />
-              <text x={x + s * 2.2} y="105" fill="white">
+              <text x={x + s * 2.2} y="105" fill="#0d1b21">
                 {labels[i]}
               </text>
               <text x={x + s * 2.2} y="154">
@@ -271,7 +271,7 @@ function Drawing({ id, n }: { id: Topic; n: number }) {
           </text>
         )}
         {!sample && n === 2 && (
-          <rect x="329" y="70" width="104" height="57" stroke="#ffdda2" strokeWidth="5" fill="none" />
+          <rect x="329" y="70" width="104" height="57" stroke="#fff4dc" strokeWidth="5" fill="none" />
         )}
       </>
     )
@@ -335,8 +335,8 @@ function Drawing({ id, n }: { id: Topic; n: number }) {
     return (
       <>
         <g transform="translate(135 102)">
-          <circle r="82" stroke="#a6c1b7" fill="none" />
-          <path d="M-93 0H94 M0 -95V90" stroke="#bdc8c1" strokeDasharray="3 4" />
+          <circle r="82" stroke="#8b9ab0" fill="none" />
+          <path d="M-93 0H94 M0 -95V90" stroke="#53617a" strokeDasharray="3 4" />
           {[30, 90].map((v, i) => (
             <g
               key={v}
@@ -380,7 +380,7 @@ function Drawing({ id, n }: { id: Topic; n: number }) {
             <text x="52" y={49 + i * 49}>
               {gen ? '조각' : '요청'} {i + 1}
             </text>
-            <path d={`M100 ${43 + i * 49}h330`} stroke="#c1d2c9" strokeWidth="3" />
+            <path d={`M100 ${43 + i * 49}h330`} stroke="#455368" strokeWidth="3" />
             <rect
               className="bk-bar"
               x={100 + scale * a}
@@ -396,7 +396,7 @@ function Drawing({ id, n }: { id: Topic; n: number }) {
                 cx={n === 1 ? 430 : 100 + b * scale}
                 cy={43 + i * 49}
                 r="7"
-                stroke="white"
+                stroke="#0d1b21"
                 strokeWidth="2"
                 fill={ink}
               />
@@ -421,8 +421,8 @@ function Drawing({ id, n }: { id: Topic; n: number }) {
         {[1, 0.5, 0.25].map((v, i) => (
           <g key={i}>
             {i > 0 && arrow(i * 156 - 28, 91, i * 156 + 37, 91, n >= i)}
-            <circle cx={83 + i * 156} cy="91" r={48 * Math.sqrt(v)} fill={n >= i ? teal : '#cddbd5'} />
-            <text x={83 + i * 156} y="97" fill={n >= i ? 'white' : ink}>
+            <circle cx={83 + i * 156} cy="91" r={48 * Math.sqrt(v)} fill={n >= i ? teal : '#303c4a'} />
+            <text x={83 + i * 156} y="97" fill={n >= i ? '#0d1b21' : ink}>
               {v}
             </text>
             <text x={83 + i * 156} y="171">

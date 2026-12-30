@@ -1,8 +1,4 @@
 .journey {
-  --mint: #76edc7;
-  --edge: #303844;
-  --muted: #b2bece;
-  --type: ui-monospace, Menlo, Consolas, monospace;
   min-height: 100dvh;
   background: radial-gradient(ellipse at top, #15202d70, transparent 65%), #0d1016;
   color: #edf1f8;
@@ -14,12 +10,6 @@
   word-break: keep-all;
   text-shadow: none;
   letter-spacing: -0.015em;
-}
-.journey:has(.j-intro) {
-  background:
-    radial-gradient(ellipse at 50% 35%, #18494036, transparent 55%),
-    radial-gradient(#879db314 0.9px, transparent 1px) center / 20px 20px,
-    #0d1016;
 }
 .journey header,
 .journey nav,
@@ -61,12 +51,6 @@
   font-weight: 720;
   letter-spacing: -1px;
 }
-.j-brand i {
-  width: 23px;
-  height: 21px;
-  transform: skew(-18deg);
-  background: repeating-linear-gradient(90deg, var(--mint) 0 5px, transparent 5px 9px);
-}
 .j-location {
   margin-left: 6px;
   padding-left: 18px;
@@ -90,12 +74,6 @@
   text-align: center;
   max-width: 840px;
   padding-top: clamp(20px, 7vh, 96px);
-}
-.j-art {
-  display: block;
-  width: 100%;
-  margin: auto auto 24px;
-  max-height: 24vh;
 }
 .journey h1,
 .journey h2 {
@@ -449,11 +427,6 @@
       transform: translateY(7px);
     }
   }
-  @keyframes j-flow {
-    to {
-      stroke-dashoffset: -100;
-    }
-  }
   @keyframes j-fill {
     from {
       transform: scaleX(0);
@@ -465,9 +438,6 @@
   .j-message,
   .j-intro .j-surface {
     animation: j-rise 0.4s ease-out;
-  }
-  .j-signal {
-    animation: j-flow 3.5s linear infinite;
   }
   .j-chart i {
     animation: j-fill 0.7s ease-out;

@@ -8,6 +8,7 @@ import './styles/editorial.css'
 import './styles/learning-path.css'
 import './styles/crt.css'
 import './styles/reading.css'
+import './journey/theme.css'
 import { Root } from './Root'
 
 createRoot(document.getElementById('root')!).render(

@@ -1,3 +1,5 @@
+import { Artwork } from '../journey/Artwork'
+import { GuideIcon } from '../journey/GuideIcon'
 import { insights } from './insights'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { lessons } from '../journey/routes'
@@ -41,7 +43,7 @@ function Contents({ id }: { id: Topic }) {
           value={query}
           onChange={(e) => {
             search(e.target.value)
-            const panel = e.target.closest('.bk-sidebar,dialog')
+            const panel = e.target.closest('dialog')
             if (panel) panel.scrollTop = 0
           }}
         />
@@ -128,12 +130,8 @@ function Reader({ hash, large, toggle }: { hash: string; large: boolean; toggle:
 
   const dialog = useRef<HTMLDialogElement>(null)
   const article = useRef<HTMLElement>(null)
-  const sidebar = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     document.title = page.title + ' · Build LLM'
-    const panel = sidebar.current
-    const selected = panel?.querySelector('a[aria-current]') as HTMLElement | undefined
-    if (panel && selected) panel.scrollTop = Math.max(0, selected.offsetTop - panel.clientHeight * 0.56)
     article.current?.focus({ preventScroll: true })
     window.scrollTo(0, 0)
   }, [id, page.title])
@@ -143,19 +141,11 @@ function Reader({ hash, large, toggle }: { hash: string; large: boolean; toggle:
     section?.scrollIntoView()
   }
   return (
-    <div className={'bk' + (large ? ' bk-large' : '')}>
+    <div className={'bk' + (id === 'start' ? ' bk-intro' : '') + (large ? ' bk-large' : '')}>
       <header className="bk-head">
-        <a href="#book/start" className="bk-mark">
-          <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
-            <path d="M2 6L16 11L30 6V25L16 30L2 25Z" fill="#087466" />
-            <path
-              d="M2 12L16 17L30 12M2 18L16 23L30 18M16 11V30"
-              fill="none"
-              stroke="white"
-              strokeWidth="1.6"
-            />
-          </svg>
-          Build LLM
+        <a href="#book/start" className="bk-mark j-brand" aria-label="AI Lab 첫 글">
+          <i />
+          AI Lab
         </a>
         <button
           className="bk-menu"
@@ -165,21 +155,41 @@ function Reader({ hash, large, toggle }: { hash: string; large: boolean; toggle:
             dialog.current?.querySelector('[aria-current]')?.scrollIntoView({ block: 'center' })
           }}
         >
-          ☰　목차
+          <svg
+            width="17"
+            height="17"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            aria-hidden="true"
+          >
+            <path d="M2 4 7 2l6 2 5-2v14l-5 2-6-2-5 2zM7 2v14m6-12v14" />
+          </svg>
+          <span>개발 </span>로드맵
         </button>
+        <span className="bk-location">
+          {part.n}부 · {ch.n}장
+        </span>
         <nav aria-label="본문 바로가기">
-          <button onClick={() => jump('theory')}>이론 학습</button>
-          <button onClick={() => jump('reference')}>원리 참고서</button>
-          <button onClick={() => jump('field')}>실무 활용</button>
+          <button onClick={() => jump('theory')}>
+            <GuideIcon label="이론 학습" />
+            이론 학습
+          </button>
+          <button onClick={() => jump('reference')}>
+            <GuideIcon label="원리 참고서" />
+            원리 참고서
+          </button>
+          <button onClick={() => jump('field')}>
+            <GuideIcon label="실무 활용" />
+            실무 활용
+          </button>
         </nav>
         <button aria-label="큰 글씨" aria-pressed={large} onClick={toggle}>
           가<span>가</span>
         </button>
       </header>
       <div className="bk-shell">
-        <div className="bk-sidebar" ref={sidebar}>
-          <Contents id={id} />
-        </div>
         <dialog
           ref={dialog}
           aria-label="책 목차"
@@ -192,14 +202,15 @@ function Reader({ hash, large, toggle }: { hash: string; large: boolean; toggle:
         </dialog>
         <main ref={article} tabIndex={-1}>
           <article>
+            {id === 'start' && <Artwork />}
             <div className="bk-kicker">
-              {part.n}부　{part.title}　/　{ch.n}장　{ch.title}
+              {lessons[index].label}　<span>/</span>　{ch.title}
             </div>
             <h1 id="theory" tabIndex={-1}>
               {page.title}
             </h1>
             <p className="bk-lead">{page.opening}</p>
-            <p>{page.theory}</p>
+            <p className="bk-theory">{page.theory}</p>
             <Figure id={id} frame={frame} change={change} />
             <section>
               <h2>{insights[id][0]}</h2>

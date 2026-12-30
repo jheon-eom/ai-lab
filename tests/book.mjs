@@ -51,6 +51,11 @@ try {
     for (const [i, { route: id }] of lessons.entries()) {
       const item = pages[id]
       await p.getByRole('heading', { level: 1, name: item.title, exact: true }).waitFor()
+      assert.equal(await p.locator('.bk .j-art').count(), Number(i === 0))
+      assert.equal(
+        await p.locator('.bk').evaluate((el) => getComputedStyle(el).backgroundColor),
+        'rgb(13, 16, 22)',
+      )
       if (i === 0) {
         await audit()
         await go('그림 재생')
@@ -83,11 +88,9 @@ try {
         title === '이론 학습' ? pages.deploy.title : title,
       )
     }
-    if (width === 320) {
-      await p.locator('.bk-menu').press('Enter')
-      await p.getByRole('dialog').waitFor()
-      await audit()
-    }
+    await p.locator('.bk-menu').press('Enter')
+    await p.getByRole('dialog').waitFor()
+    await audit()
     const toc = p.locator('.bk-list:visible')
     assert.equal(await toc.locator('section').count(), 6)
     assert.equal(await toc.locator('details').count(), 18)

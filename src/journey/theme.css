@@ -1,0 +1,39 @@
+.journey,
+.bk {
+  --mint: #76edc7;
+  --edge: #303844;
+  --muted: #b2bece;
+  --type: ui-monospace, Menlo, Consolas, monospace;
+  --panel: #181d26;
+  --heading: #f3f7ff;
+  --lab-bg: #0d1016;
+}
+.bk.bk-intro,
+.journey:has(.j-intro) {
+  background:
+    radial-gradient(ellipse at 50% var(--glow-y, 35%), #18494036, transparent 55%),
+    radial-gradient(#879db314 0.9px, transparent 1px) center / 20px 20px,
+    var(--lab-bg);
+}
+.j-brand i {
+  width: 23px;
+  height: 21px;
+  transform: skew(-18deg);
+  background: repeating-linear-gradient(90deg, var(--mint) 0 5px, transparent 5px 9px);
+}
+.j-art {
+  display: block;
+  width: 100%;
+  margin: auto auto 24px;
+  max-height: 24vh;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes j-flow {
+    to {
+      stroke-dashoffset: -100;
+    }
+  }
+  .j-signal {
+    animation: j-flow 3.5s linear infinite;
+  }
+}
