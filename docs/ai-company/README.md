@@ -2,6 +2,8 @@
 
 [공통 실습 설계안](04-design/practice.md) · [첫 시도부터 새 업무까지 시안 열기](http://127.0.0.1:5183/docs/ai-company/04-design/practice.html) · 시안 리뷰 완료
 
+**D31 · 2026-12-31**　[그림과 코드로 읽는 Build LLM](https://build-llm.pages.dev/)이 첫 화면이다. 아래 과제 링크는 선택 실습이다.
+
 **6부 18장 · 프롤로그와 실습 32개**　D30에 따라 자체 검증 후 연속 진행한다.
 
 [my-ai 제품 이야기 · 6부 18장](03-curriculum/product-story.md) · [첫 질문부터 시작](http://127.0.0.1:5183/#lab/start) · [교대 메모](http://127.0.0.1:5183/#lab/block) · [처음 질문으로 돌아가기](http://127.0.0.1:5183/#lab/deploy)

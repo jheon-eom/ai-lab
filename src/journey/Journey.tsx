@@ -798,9 +798,9 @@ export function Journey({ scene }: { scene: number }) {
   return (
     <div className={scene === 2 ? 'journey j-reveal' : 'journey'}>
       <header>
-        <a className="j-brand" href={url(0)}>
+        <a className="j-brand" href={'#book/' + chapter.route} title="이 주제의 본문으로">
           <i />
-          AI Lab
+          본문
         </a>
         <a
           className="j-road-link"

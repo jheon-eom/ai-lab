@@ -1,18 +1,21 @@
-# AI Lab · AI 개발 실습실
+# Build LLM · 그림과 코드로 읽는 언어 모델
+
+**[처음부터 읽기](https://build-llm.pages.dev/)** · [소프트맥스](https://build-llm.pages.dev/#book/softmax) · [인과 마스크](https://build-llm.pages.dev/#book/mask) · [검색과 기억](https://build-llm.pages.dev/#book/rag)
+
+기존 6부 18장 로드맵의 33개 주제를 책처럼 읽습니다. 각 글에 그림, 이론, Python 예제와 출력, 용어 풀이, 실무 사례가 있습니다. 그림은 재생하거나 원하는 단계를 고를 수 있습니다. 브라우저에서 읽을 때 Python 설치는 필요하지 않습니다.
+
+- `/`과 `/#book/start`에서 시작합니다. 목차 검색과 이전·다음 글로 이동합니다.
+- 별도 실습은 `/#lab/start`와 기존 실습 링크에서 열립니다. 실습 상단의 본문 링크로 해당 주제의 글을 엽니다.
+- `npm install` 후 `npm run dev`로 시작합니다. `BASE=http://127.0.0.1:5173 npm run test:book`으로 Python 3 출력과 Chromium 읽기 화면을 확인합니다. 실제 개발 서버 주소에 맞춰 BASE를 설정합니다.
+- `npm run test:journey`는 선택 실습의 전체 경로, `npm run test:roadmap`은 개발 로드맵을 검사합니다.
 
 [기획 허브](docs/ai-company/README.md) · [새 세션 인수인계](docs/ai-company/06-handoff/README.md)
-
-기본 경로에서 비 오는 출근길 질문에 답할 다음 토큰을 고르고 여러 답변 경로를 비교한 뒤 첫 개발 과제로 Bigram 기반 메모장 자동 완성을 구현한다. 코드와 실행 결과는 브라우저에서 재생하는 교육용 예시다. Python과 모델 설치가 필요 없다.
-
-- `npm install` 후 `npm run dev`로 시작한다.
-- `/` 또는 `/#lab/start`에서 프롤로그를 시작한다. `/#lab/predict`는 첫 실습, `/#lab/trigram`은 두 번째 실습이다. 두 번째 실습에서는 같은 여덟 문장으로 Bigram과 Trigram의 추천을 비교하고, 처음 보는 문맥에서 추천을 복구한다. 세 번째 실습 `/#lab/sampling`에서는 메모장 초안을 생성하며 Greedy와 샘플링, 출력 예산을 비교한다. 상단 원리 참고서에서 각 단계의 개념과 예시를 확인할 수 있다. `/#home`은 개편 기간에만 유지하는 구버전이다.
-- 개발 서버가 실행 중일 때 `npm run test:journey`로 Chromium 동작을 검사한다. 서버 주소가 다르면 `BASE=http://127.0.0.1:5183 npm run test:journey`처럼 지정한다.
 
 ## 구버전 · 하드웨어부터 이해하는 AI
 
 전자 스위칭에서 시작해서, LLM이 프롬프트에 답하기까지의 여정을 층별로 쌓아 올려 이해하는 학습 사이트.
 
-**[build-llm.pages.dev에서 실습 시작하기](https://build-llm.pages.dev/)**
+[구버전 열기](https://build-llm.pages.dev/#home)
 
 챕터는 세 단계로 구성되어 있습니다:
 

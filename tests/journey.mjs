@@ -17,7 +17,7 @@ try {
     page.setDefaultTimeout(4000)
     await page.route('https://**', (route) => route.abort())
     await page.clock.install()
-    await page.goto(base)
+    await page.goto(base + '/#lab/start')
     const click = async (name) => page.getByRole('button', { name }).first().click()
     const see = async (str) => page.getByText(str, { exact: false }).filter({ visible: true }).first().waitFor()
     const progress = async () => (await page.locator('.j-flag').innerText()).replace(/\s+/g, ' ').trim()

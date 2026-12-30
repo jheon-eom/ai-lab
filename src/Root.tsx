@@ -1,7 +1,8 @@
 import { lazy, Suspense, useSyncExternalStore } from 'react'
-import { Journey } from './journey/Journey'
 import { getScene, parseRoadmap } from './journey/routes'
 
+const Journey = lazy(() => import('./journey/Journey').then(({ Journey }) => ({ default: Journey })))
+const Book = lazy(() => import('./book/Book'))
 const App = lazy(() => import('./App'))
 const Roadmap = lazy(() => import('./journey/Roadmap'))
 
@@ -18,6 +19,12 @@ const currentHash = () => location.hash
 
 export function Root() {
   const hash = useSyncExternalStore(subscribe, currentHash)
+  if (!hash || hash === '#book' || hash.startsWith('#book/'))
+    return (
+      <Suspense fallback={<p role="status">본문을 불러오는 중입니다.</p>}>
+        <Book hash={hash} />
+      </Suspense>
+    )
   const map = parseRoadmap(hash)
   const scene = map ? (map.origin ?? 0) : getScene(hash)
   if (scene < 0)
@@ -29,7 +36,9 @@ export function Root() {
   // The lesson stays mounted under the full-screen dialog, including local editor state.
   return (
     <>
-      <Journey scene={scene} />
+      <Suspense fallback={<p role="status">실습을 불러오는 중입니다.</p>}>
+        <Journey scene={scene} />
+      </Suspense>
       {map && (
         <Suspense fallback={<p role="status">개발 로드맵을 불러오는 중입니다.</p>}>
           <Roadmap {...map} />
