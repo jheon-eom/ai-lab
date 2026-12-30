@@ -1,6 +1,12 @@
-# Vibe Coding Lab 작업 안내 · D42
+# Vibe Coding Lab 작업 안내 · D43
 
 새 세션은 [기획 허브](docs/ai-company/README.md) → [결정 기록](docs/ai-company/02-decisions/README.md) → [인수인계](docs/ai-company/06-handoff/README.md) 순서로 읽는다. 그다음 [새 과정 문서](docs/ai-lab/README.md)에서 작업에 필요한 명세를 연다.
+
+## D43 · “다음 챕터 리뷰하자”
+
+- 이 말이나 같은 뜻의 요청을 받으면 기본 진입 문서 다음에 [공동 리뷰 진행표](docs/ai-lab/chapter-reviews/README.md), 해당 장 기록, 직전 완료 장의 인계를 읽는다. 사용자가 맥락을 다시 설명할 필요 없이 한 장만 이어간다.
+- 사용자가 따로 지정하지 않으면 진행 중인 장을 우선하고, 없으면 첫 미시작 장을 고른다. 현재 원고를 확인한 뒤 제목과 링크, 직전 합의, 구체적인 질문 하나로 대화를 시작한다. 자동으로 다음 장까지 처리하지 않는다.
+- 피드백과 보강 전후, 자체 검증, 사용자 재확인 및 남은 일을 해당 장에 기록한다. 세션이 끝나기 전에 진행표의 해당 행과 다음 세션 메모, 인수인계를 갱신한다. 공동 리뷰 완료는 사용자의 판단을 따른다.
 
 ## D42 · Vibe Coding Lab
 
@@ -32,4 +38,4 @@
 - [커리큘럼](docs/ai-lab/curriculum.md)과 [학습 설계](docs/ai-lab/learning.md)를 읽는다. 실제 업무에서 시작해 원리와 교육용 구현을 설명하고, 선택이 뒤집히는 조건을 비교한다. 품질·비용·시간·신뢰성을 함께 평가한다.
 - [화면 설계](docs/ai-lab/design.md)의 읽기 중심 흐름과 Vibe Coding Lab의 어두운 배경·민트색 강조를 유지한다. 실험, 입력, 설치 없이 끝까지 읽을 수 있게 한다.
 - Claude의 제품 동작은 공식 문서에서 확인한다. 실측, 교육용 가정, 검증할 가설을 구분한다. 비공개 구현을 사실처럼 쓰지 않는다.
-- [구현 계획](docs/ai-lab/implementation.md)의 제안과 사용자 확정을 구분한다. 현재 요청 범위 안에서 진행한다. 새 결정은 결정 기록, 진척과 다음 작업은 인수인계, 자체 검증과 사용자 리뷰는 [새 검증 기록](docs/ai-lab/reviews.md)에 구분해 남긴다.
+- [구현 계획](docs/ai-lab/implementation.md)의 제안과 사용자 확정을 구분한다. 현재 요청 범위 안에서 진행한다. 새 결정은 결정 기록, 진척과 다음 작업은 인수인계, 자체 검증은 [기술 검증 기록](docs/ai-lab/reviews.md), 사용자와의 공동 리뷰와 보강은 [장별 기록](docs/ai-lab/chapter-reviews/README.md)에 남긴다.

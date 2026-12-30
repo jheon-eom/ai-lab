@@ -2,7 +2,7 @@
 
 개발자가 실제 업무에 맞는 AI 작업 방식을 고르고 그 이유를 설명할 수 있도록 한다. **추천한 방법을 언제 버려야 하는지**까지 설명할 수 있으면 해당 장의 목표를 달성한 것이다.
 
-[1장부터 읽기](https://vibecoding-lab.pages.dev/#course/chapter/request/start) · [확정 결정 D33~D42](../ai-company/02-decisions/README.md) · [현재 상태와 다음 작업](../ai-company/06-handoff/README.md)
+[1장부터 읽기](https://vibecoding-lab.pages.dev/#course/chapter/request/start) · [확정 결정 D33~D43](../ai-company/02-decisions/README.md) · [현재 상태와 다음 작업](../ai-company/06-handoff/README.md)
 
 | 문서 | 용도 |
 |---|---|
@@ -13,6 +13,7 @@
 | [화면 설계](design.md) | 홈, 읽기, 참고서, 실험실, 탐색과 복귀 |
 | [23장 상세 예시](chapter-23.md) | 서브 에이전트 사례의 본문, 코드, 계산과 해석 |
 | [구현 계획](implementation.md) | 버전 분리, 데이터, 개발 순서, 완료 기준 |
-| [검증 기록](reviews.md) | 새 과정의 자체 검증과 사용자 리뷰 |
+| [공동 리뷰 진행표](chapter-reviews/README.md) | 다음에 이어갈 장, 사용자 피드백과 보강 전후 |
+| [기술 검증 기록](reviews.md) | 자체 검증과 회귀 검사 |
 
 D33에 명시된 방향과 D38의 8부 35장 구성이 확정 범위다. 각 장의 세부 사례·수치와 화면·기술 설계의 세부 선택은 구현 제안이다. D33 이전 앱은 전체가 구버전이며 [구버전 허브](../ai-company/legacy.md)에서 이력을 조회할 수 있다.

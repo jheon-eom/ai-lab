@@ -13,7 +13,7 @@
 - 새 공개 사이트는 Cloudflare Pages의 vibecoding-lab 프로젝트입니다. [배포 절차](docs/ai-lab/implementation.md)를 따릅니다.
 - D34에 따라 기존 배포 사이트를 사용하거나 해당 사이트로 자동 배포하지 않습니다.
 
-[새 기획 허브](docs/ai-company/README.md) · [8부 35장](docs/ai-lab/curriculum.md) · [구현 계획](docs/ai-lab/implementation.md) · [인수인계](docs/ai-company/06-handoff/README.md)
+[챕터 공동 리뷰와 보강](docs/ai-lab/chapter-reviews/README.md) · [새 기획 허브](docs/ai-company/README.md) · [8부 35장](docs/ai-lab/curriculum.md) · [구현 계획](docs/ai-lab/implementation.md) · [인수인계](docs/ai-company/06-handoff/README.md)
 
 ## 구버전 · Build LLM · 그림과 코드로 읽는 언어 모델
 

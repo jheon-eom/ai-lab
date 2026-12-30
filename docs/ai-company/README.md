@@ -1,6 +1,8 @@
-# Vibe Coding Lab 기획 허브 · D42
+# Vibe Coding Lab 기획 허브 · D43
 
 **새 과정은 실무 판단 중심 8부 35장이다.** D33 이전의 앱과 배포 화면은 전부 구버전이다. 공개 사이트에서 목차, 미리보기, 35개 정식 본문과 장별 참고서·실험실을 제공한다. [1장부터 읽기](https://vibecoding-lab.pages.dev/#course/chapter/request/start). D34에 따라 기존 배포 사이트는 사용하지 않는다.
+
+“다음 챕터 리뷰하자” 요청은 [공동 리뷰 진행표](../ai-lab/chapter-reviews/README.md)에서 현재 장과 남은 일을 확인한다.
 
 1. [결정 기록](02-decisions/README.md)에서 이전 결정 중 무엇이 바뀌었는지 확인한다.
 2. [인수인계](06-handoff/README.md)에서 실제 구현 상태와 다음 작업을 확인한다.
