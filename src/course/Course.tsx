@@ -89,13 +89,13 @@ export default function Course({ hash }: { hash: string }) {
           <div>
             <div className="co-label">LLM ENGINEERING</div>
             <h1>
-              LLM의 원리를 알고,
+              같은 AI를 쓰는데,
               <br />
-              <em>AI를 더 잘 쓰는 법</em>
+              <em>왜 결과는 다를까?</em>
             </h1>
             <p>
-              프롬프트부터 에이전트 설계까지, 결과의 품질과 토큰 비용을
-              <br className="co-wide" /> 비교하며 내 업무에 맞는 방법을 찾아보세요.
+              언제 모델을 바꾸고, <span>언제 컨텍스트를 비우고,</span> <span>언제 작업을 위임할까?</span>
+              <br /> LLM의 동작 원리에서 그 판단 기준을 찾아보세요.
             </p>
             <div className="co-actions">
               <button

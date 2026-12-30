@@ -83,7 +83,11 @@
   align-items: center;
   padding: 69px 0 74px;
 }
+.co-hero p span {
+  display: inline-block;
+}
 .co-hero > div {
+  max-width: 51%;
   position: relative;
   z-index: 1;
 }
@@ -402,9 +406,6 @@
   .co-layout {
     gap: 25px;
     grid-template-columns: 238px 1fr;
-  }
-  .co-wide {
-    display: none;
   }
 }
 @media (max-width: 800px) {
