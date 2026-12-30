@@ -1,3 +1,5 @@
+> D34에 따라 이 문서의 배포 주소와 배포 작업 지시는 폐기했다.
+
 > **구버전 기록 · D33 이전** — 아래의 현재 상태, 작업 순서, 완료 표시는 구버전에만 해당한다. [새 구현 기준과 인수인계](../../ai-lab/README.md)
 
 # 새 세션 인수인계
@@ -6,11 +8,11 @@
 
 ## 새 세션에서 바로 이어갈 지점
 
-- 2026-12-31 D32에 따라 [읽기 화면](https://build-llm.pages.dev/)에 AI Lab의 프롤로그 그림과 어두운 배경, 민트색 로고 및 상단 메뉴를 복원했다. 목차 검색은 상단 로드맵에서 연다. 실습과 읽기는 `src/journey/theme.css`, `Artwork.tsx`, `GuideIcon.tsx`를 공유한다. 본문·코드·그림의 설명 순서는 그대로다.
+- 2026-12-31 D32에 따라 읽기 화면에 AI Lab의 프롤로그 그림과 어두운 배경, 민트색 로고 및 상단 메뉴를 복원했다. 목차 검색은 상단 로드맵에서 연다. 실습과 읽기는 `src/journey/theme.css`, `Artwork.tsx`, `GuideIcon.tsx`를 공유한다. 본문·코드·그림의 설명 순서는 그대로다.
 
-- 2026-12-31 D31을 적용했다. [읽기 첫 화면](https://build-llm.pages.dev/)과 [그림 예시](https://build-llm.pages.dev/#book/position)는 `src/book`에서 관리한다. 목차는 기존 parts와 lessons를 공유한다. 본문은 pages.ts, 추가 설명은 insights.ts, 세 단계 그림은 Figure.tsx에 있다. Python 예제의 빈 줄은 그림 단계의 경계다. `BASE=http://127.0.0.1:5183 npm run test:book`으로 대조한다. 기존 실습은 `#lab/start`에서 계속 제공한다.
+- 2026-12-31 D31을 적용했다. 읽기 첫 화면과 그림 예시는 `src/book`에서 관리한다. 목차는 기존 parts와 lessons를 공유한다. 본문은 pages.ts, 추가 설명은 insights.ts, 세 단계 그림은 Figure.tsx에 있다. Python 예제의 빈 줄은 그림 단계의 경계다. `BASE=http://127.0.0.1:5183 npm run test:book`으로 대조한다. 기존 실습은 `#lab/start`에서 계속 제공한다.
 
-- 2026-12-31 공식 실습 주소를 [build-llm.pages.dev](https://build-llm.pages.dev/)로 변경했다. Cloudflare Pages의 build-llm 프로젝트는 GitHub main을 자동 배포한다. 기존 ai-layers 프로젝트도 이전 링크를 위해 유지한다.
+- 2026-12-31 구버전 프로젝트가 main 푸시로 자동 배포되던 기록이다. D34에 따라 해당 배포 대상은 사용하지 않는다.
 
 - 2026-12-30 [난이도와 설명 순서](../03-curriculum/playbook.md)를 보완했다. [역전파](http://127.0.0.1:5183/#lab/backprop-gradient)에서 예제를 펼치고 [업무 명세](http://127.0.0.1:5183/#lab/spec)에서 예측 전후 설명 순서를 확인할 수 있다. `npm run test:warmup`은 프롤로그부터 최종 프로젝트까지 연속 이동하며 예제가 중복되거나 첫 판단에 노출되는지도 확인한다.
 

@@ -37,7 +37,7 @@ try {
     const errors = []
     p.on('pageerror', (e) => errors.push(e.message))
     await p.route('https://**', (r) => r.abort())
-    await p.goto(base)
+    await p.goto(base + '/#book')
     const go = async (name) => p.getByRole('button', { name, exact: true }).press('Enter')
     const audit = async () => {
       const result = await new AxeBuilder({ page: p }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()

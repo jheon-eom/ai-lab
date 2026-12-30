@@ -1,16 +1,18 @@
 # AI Lab · LLM 원리로 배우는 실무 판단
 
-**새 과정은 8부 32장으로 기획을 확정했습니다.** 현재 저장소의 모든 앱 구현과 배포 화면은 구버전입니다. 아래 실행법과 검증 기록은 기존 앱에 해당합니다.
+**새 메인 화면과 8부 32장 커리큘럼을 로컬에서 확인할 수 있습니다.** 질문에서 바로 장을 열거나, 부와 검색어로 목차를 좁혀 보세요. 각 장에는 판단 기준, 원리와 과제 미리보기가 있습니다. 정식 본문과 실험은 준비 중입니다.
+
+- `npm install` 후 `npm run dev -- --port 5186`으로 실행하고 [로컬 메인](http://127.0.0.1:5186/)을 엽니다. `/#course`도 같은 화면입니다.
+- 서버 실행 중 `npm run test:course`로 확인합니다. 포트가 다르면 로컬 서버 주소를 BASE로 지정합니다.
+- D34에 따라 기존 배포 사이트를 사용하거나 해당 사이트로 자동 배포하지 않습니다.
 
 [새 기획 허브](docs/ai-company/README.md) · [8부 32장](docs/ai-lab/curriculum.md) · [구현 계획](docs/ai-lab/implementation.md) · [인수인계](docs/ai-company/06-handoff/README.md)
 
 ## 구버전 · Build LLM · 그림과 코드로 읽는 언어 모델
 
-**[처음부터 읽기](https://build-llm.pages.dev/)** · [소프트맥스](https://build-llm.pages.dev/#book/softmax) · [인과 마스크](https://build-llm.pages.dev/#book/mask) · [검색과 기억](https://build-llm.pages.dev/#book/rag)
-
 기존 6부 18장 로드맵의 33개 주제를 책처럼 읽습니다. 각 글에 그림, 이론, Python 예제와 출력, 용어 풀이, 실무 사례가 있습니다. 그림은 재생하거나 원하는 단계를 고를 수 있습니다. 브라우저에서 읽을 때 Python 설치는 필요하지 않습니다.
 
-- `/`과 `/#book/start`에서 시작합니다. 목차 검색과 이전·다음 글로 이동합니다.
+- `/#book`과 `/#book/start`에서 시작합니다. 목차 검색과 이전·다음 글로 이동합니다.
 - 별도 실습은 `/#lab/start`와 기존 실습 링크에서 열립니다. 실습 상단의 본문 링크로 해당 주제의 글을 엽니다.
 - `npm install` 후 `npm run dev`로 시작합니다. `BASE=http://127.0.0.1:5173 npm run test:book`으로 Python 3 출력과 Chromium 읽기 화면을 확인합니다. 실제 개발 서버 주소에 맞춰 BASE를 설정합니다.
 - `npm run test:journey`는 선택 실습의 전체 경로, `npm run test:roadmap`은 개발 로드맵을 검사합니다.
@@ -20,8 +22,6 @@
 ## 구버전 · 하드웨어부터 이해하는 AI
 
 전자 스위칭에서 시작해서, LLM이 프롬프트에 답하기까지의 여정을 층별로 쌓아 올려 이해하는 학습 사이트.
-
-[구버전 열기](https://build-llm.pages.dev/#home)
 
 챕터는 세 단계로 구성되어 있습니다:
 
