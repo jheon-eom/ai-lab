@@ -4,6 +4,8 @@
 
 ## 새 세션에서 바로 이어갈 지점
 
+- 2026-12-30 전체 실습 UI/UX 점검을 마쳤다. [긴 화면의 바로가기](http://127.0.0.1:5183/#lab/bpe-code) · [개발 로드맵](http://127.0.0.1:5183/#lab/roadmap/09). 점검 범위와 회귀 검사는 아래 화면 이동 절에 기록했다.
+
 - 2026-12-30 전체 코드 설명 점검을 마쳤다. [코드 해설 보기](http://127.0.0.1:5183/#lab/backprop-code) · [공통 학습 동작](../04-design/practice.md). 사용자의 리뷰 대기 없이 D30 방식으로 진행한다.
 
 - 2026-12-30 실무 활용 패널을 보완했다. [업무 판단 사례와 비용 비교 기준](../03-curriculum/workflow-practice.md) · [최종 프로젝트의 실무 활용 열기](http://127.0.0.1:5183/#lab/deploy-apply)에서 상단 실무 활용을 선택한다. D30에 따라 자체 검증 후 main에 반영한다.
@@ -19,6 +21,12 @@
 - 2026-12-28 사용자가 시안 리뷰 완료와 프롤로그 본편 적용을 요청했다. 이후 여섯 실습 개편을 마치고 신규 실습을 재개했다.
 - **확정과 구현 구분**　D27·D28은 확정됐다. 로드맵에서 90개 활동을 미리 볼 수 있다. 첫 시도와 재도전을 기록·비교하는 흐름은 프롤로그와 Bigram, Trigram, 샘플링, 모델 평가, 뉴런, 벡터와 행렬, 활성화 함수와 MLP, 임베딩, Softmax, 순전파와 역전파, 최적화, 신경망 언어 모델, RNN, Q·K·V, Self-Attention, 인과 마스크, 멀티 헤드 어텐션, 위치 정보와 RoPE, Transformer 블록, 디코더, 데이터 정제, BPE 토큰화 및 나머지 23~32 실습에 구현했다. [진행 기준](../03-curriculum/playbook.md)과 [기술별 실습표](../03-curriculum/implementation-practice.md)를 참고한다.
 - [앱](http://127.0.0.1:5183/)과 [로드맵](http://127.0.0.1:5183/#lab/roadmap/04)은 로컬 주소다. 서버 상태를 확인하고 필요하면 저장소 루트에서 `npm run dev -- --host 127.0.0.1 --port 5183 --strictPort`로 시작한다.
+
+## 화면 이동과 사용성 · 2026-12-30
+
+src/journey/Journey.tsx, PageShortcuts.tsx와 usability.css가 긴 본문에만 바로가기를 표시한다. 노출된 구역과 화면 높이에 따라 재계산하며 Workshop.tsx와 traces/TraceLab.tsx의 data-judgment는 판정 위치를 지정한다. Bpe.tsx의 토큰 목록이 줄바꿈돼도 번호를 읽을 수 있게 했다. GuideDrawer.tsx는 열기 전에 호출 버튼에 초점을 두고 브라우저의 기본 복귀 동작을 사용한다. 비동기 닫기에서 다시 초점을 옮기면 이후에 연 패널을 방해할 수 있다. PracticeForm.tsx는 동적 필수 질문 수를 계산한다. Roadmap.tsx와 roadmap.css는 실습 번호, 이름과 과제명 검색을 지원한다.
+
+`npm run test:usability`는 기본 서버 5183에서 320·375·768·1024·1360px로 142개 화면을 검사한다. 헤더 배치, 문구 겹침, 출력 잘림, 좁은 화면의 터치 영역, 본문 및 학습 패널 바로가기, 초점과 복귀, 응답 수와 로드맵 검색을 확인한다. tests/roadmap.mjs와 tests/code-reading.mjs, tests/inspect-journey.mjs, tests/study.mjs, tests/field.mjs, tests/workshops.mjs도 통과했다. 전체 학습 경로는 1360·375·760px에서 통과했다. 이후 패널 복귀와 초기화 선택을 보완하고 375px에서 기록 유지와 삭제를 각각 확인했다. 812×375 가로 모드의 BPE 결과도 확인했다. Chromium의 화면 크기와 터치 환경을 모사한 결과다.
 
 ## 전체 코드 설명 · 2026-12-30
 

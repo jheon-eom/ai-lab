@@ -749,3 +749,11 @@ dialog.lab-roadmap {
     white-space: nowrap;
   }
 }
+
+.lab-roadmap .rm-match {
+ display:block;
+ color:var(--mint);
+ margin-top:4px;
+ line-height:1.6;
+ font-size:13px;
+}

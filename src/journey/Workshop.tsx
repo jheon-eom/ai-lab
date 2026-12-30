@@ -425,7 +425,7 @@ export default function Workshop({
                   {exp.run({ ...configuration(lab.id, s), method: retry, fixed: !!usage[feature] }).summary}
                 </p>
               )}
-              <h3>처리 결과와 비용을 보고 선택하세요</h3>
+              <h3 data-judgment>처리 결과와 비용을 보고 선택하세요</h3>
               <Choices
                 label="도입 판단"
                 items={first === retry ? decisions.slice(0, 4) : decisions}

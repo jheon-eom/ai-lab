@@ -312,7 +312,7 @@ export function TraceLab({
           </article>
         ))}
       </div>
-      <h3>현재 선택으로 업무 조건을 충족했나요?</h3>
+      <h3 data-judgment>현재 선택으로 업무 조건을 충족했나요?</h3>
       <Choices
         label="추적 판정"
         items={['충족 · 적용 후보', '미달 · 원인 확인']}

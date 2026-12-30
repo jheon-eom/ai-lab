@@ -132,13 +132,25 @@ export default function Roadmap({ chapter, origin }: { chapter: number; origin: 
     remember(selected)
     expand(group)
   }
+  const term = normalize(query)
+  const byNumber = term.match(/^(?:실습(\d{1,2})번?|(\d{1,2})번)$/)
+  const lessonMatches = lessons.filter((l) => {
+    const number = l.label.slice(0, 2)
+    if (byNumber) return Number(number) === Number(byNumber[1] ?? byNumber[2])
+    return term && [l.label, l.title, l.route].some((text) => normalize(text).includes(term))
+  })
   const results = parts
     .map((part) => ({
       ...part,
-      chapters: part.chapters.filter((ch) =>
-        normalize(
-          [part.title, ch.n + '장', ch.title, ch.tags.join(' '), ch.case, ch.detail, ch.keywords].join(' '),
-        ).includes(normalize(query)),
+      chapters: part.chapters.filter(
+        (ch) =>
+          (!byNumber &&
+            normalize(
+              [part.title, ch.n + '장', ch.title, ch.tags.join(' '), ch.case, ch.detail, ch.keywords].join(
+                ' ',
+              ),
+            ).includes(term)) ||
+          lessonMatches.some((l) => l.chapter === Number(ch.n)),
       ),
     }))
     .filter((part) => part.chapters.length)
@@ -175,7 +187,7 @@ export default function Roadmap({ chapter, origin }: { chapter: number; origin: 
     heading.current?.focus({ preventScroll: true })
   }, [item])
 
-  const chapterButton = (ch: Chapter) => (
+  const chapterButton = (ch: Chapter, showMatches = false) => (
     <button
       key={ch.n}
       className="rm-item"
@@ -183,7 +195,17 @@ export default function Roadmap({ chapter, origin }: { chapter: number; origin: 
       onClick={() => go(+ch.n)}
     >
       <span className="rm-num">{ch.n}</span>
-      <span>{ch.title}</span>
+      <span>
+        {ch.title}
+        {showMatches &&
+          lessonMatches
+            .filter((l) => l.chapter === Number(ch.n))
+            .map((l) => (
+              <small key={l.route} className="rm-match">
+                실습 {l.label} · {l.title}
+              </small>
+            ))}
+      </span>
       {current?.chapter === +ch.n && <i className="rm-dot" role="img" aria-label="현재 실습 위치" />}
     </button>
   )
@@ -265,7 +287,9 @@ export default function Roadmap({ chapter, origin }: { chapter: number; origin: 
                       </span>
                       <Icon name="next" size={16} />
                     </button>
-                    {expanded === k && <div className="rm-branch">{part.chapters.map(chapterButton)}</div>}
+                    {expanded === k && (
+                      <div className="rm-branch">{part.chapters.map((ch) => chapterButton(ch))}</div>
+                    )}
                   </div>
                 ))}
               </nav>
@@ -379,8 +403,8 @@ export default function Roadmap({ chapter, origin }: { chapter: number; origin: 
             type="search"
             ref={input}
             value={query}
-            aria-label="장 제목 또는 주제 검색"
-            placeholder="장 제목 또는 주제 검색"
+            aria-label="장 제목, 주제 또는 실습 번호 검색"
+            placeholder="장·주제·실습 번호 검색"
             onChange={(e) => {
               setQuery(e.target.value)
               outline.current?.scrollTo(0, 0)
@@ -401,7 +425,7 @@ export default function Roadmap({ chapter, origin }: { chapter: number; origin: 
                 {part.n}부 · {part.title}
               </h3>
               <div className="rm-outcome">{part.outcome}</div>
-              {part.chapters.map(chapterButton)}
+              {part.chapters.map((ch) => chapterButton(ch, true))}
             </section>
           ))}
         </div>

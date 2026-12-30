@@ -272,7 +272,7 @@ export default function Bpe({
                 <small>터미널 출력 예시 · 토큰 ID</small>
                 <code>$ python bpe.py</code>
                 <div className="j-output" role="status">
-                  {JSON.stringify(encode(samples[sample], step, !!reverse))}
+                  [{encode(samples[sample], step, !!reverse).join(', ')}]
                 </div>
               </section>
             </section>

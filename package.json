@@ -20,6 +20,7 @@
     "test:inspect-journey": "node tests/inspect-journey.mjs",
     "test:trace-values": "node tests/trace-values.mjs",
     "test:code-reading": "node tests/code-reading.mjs",
+    "test:usability": "node tests/usability.mjs",
     "test:field": "node tests/field.mjs",
     "test:study": "node tests/study.mjs",
     "test:workshops": "node tests/workshops.mjs",

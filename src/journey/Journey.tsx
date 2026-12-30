@@ -21,6 +21,8 @@ import { Artwork } from './Artwork'
 import { GuessToken, TokenLab, type Start } from './Prologue'
 import { FirstPractice } from './FirstPractice'
 import './journey.css'
+import './usability.css'
+import { PageShortcuts } from './PageShortcuts'
 
 import { initial as neuronDefaults } from './neuronData'
 import type { TrainingState } from './TrainingPractice'
@@ -704,7 +706,7 @@ export function Journey({ scene }: { scene: number }) {
   const goal = titles[chapter.start]
   const nextLabel = task
     ? scene === routes.length - 1
-      ? '처음부터 다시 보기'
+      ? '기록을 지우고 다시 시작'
       : '다음 단계'
     : scene === 1
       ? '답변 생성 과정 보기'
@@ -816,9 +818,11 @@ export function Journey({ scene }: { scene: number }) {
         </span>
         <Suspense
           fallback={
-            <span className="j-book" aria-hidden="true">
-              이론 학습
-            </span>
+            <>
+              {['이론 학습', '원리 참고서', '실무 활용'].map((label) => (
+                <span key={label} className="j-book j-loading" aria-hidden="true">{label}</span>
+              ))}
+            </>
           }
         >
           <Theory
@@ -893,7 +897,7 @@ export function Journey({ scene }: { scene: number }) {
       </header>
       <main className={first ? 'j-intro' : prologue ? 'j-prologue' : 'j-workspace'}>
         {first && !mission.first && <Artwork />}
-        <div className={task ? 'j-task-heading' : undefined}>
+        <div className={task ? 'j-task-heading' : 'j-intro-heading'}>
           <div>
             <div className="j-flag">
               {chapter.label}
@@ -930,6 +934,14 @@ export function Journey({ scene }: { scene: number }) {
               ))}
             </ol>
           )}
+          {task && (
+            <div className="j-step-rail" aria-hidden="true">
+              {task.phases.map((phase, i) => (
+                <i key={phase} data-position={i === step ? 'current' : i < step ? 'earlier' : 'later'} />
+              ))}
+            </div>
+          )}
+          <PageShortcuts key={scene} />
         </div>
         {task && step > 0 && !screen && (
           <div className="j-task-step" id="task-step">
@@ -1351,6 +1363,13 @@ export function Journey({ scene }: { scene: number }) {
           (!supportStage || supportStage === 'finish') &&
           (!phase || phase === 'finish') && (
             <nav aria-label="실습 이동">
+              {scene === routes.length - 1 && !waitMessage && (
+                <div className="j-finish">
+                  <strong>최종 프로젝트를 마쳤습니다.</strong>
+                  <p>이 탭에서 다른 실습을 다시 볼 수 있습니다. 새로고침하거나 기록을 지우면 이번 선택이 사라집니다.</p>
+                  <a href={url(0)}>기록을 유지하고 프롤로그 보기 →</a>
+                </div>
+              )}
               {phase === 'finish' ? (
                 <a href={url(0)}>← 첫 시도 확인하기</a>
               ) : scene === dayOne ? (

@@ -1,0 +1,631 @@
+/* Keep reference tools within reach while reading a long implementation. */
+.journey {
+  --lesson-header: 60px;
+  --header-offset: var(--lesson-header);
+}
+.journey > header {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  height: var(--lesson-header);
+  padding-inline: max(4%, calc((100% - 1180px) / 2));
+  background: #0e1219;
+  border-color: #2a3342;
+  flex-wrap: nowrap;
+}
+.journey > header :is(.j-brand, .j-book, .j-road-link) {
+  min-height: 44px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.journey > header .j-road-link {
+  padding-inline: 6px;
+}
+.journey .j-task-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  row-gap: 0;
+  top: var(--header-offset);
+  margin-bottom: 18px;
+  padding: 10px 0 0;
+  border: 0;
+  background: #0e1219;
+  box-shadow: 0 0 0 100vmax #0e1219;
+  clip-path: inset(0 -100vmax);
+}
+.j-task-heading h1 {
+  text-wrap: balance;
+}
+.journey .j-flag {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.015em;
+}
+.journey .j-step-rail {
+  display: flex;
+  gap: 5px;
+  grid-column: 1/-1;
+  margin-top: 12px;
+}
+.j-step-rail i {
+  flex: 1;
+  height: 3px;
+  background: #333d4c;
+  border-radius: 4px;
+}
+.j-step-rail i[data-position='earlier'] {
+  background: #407c73;
+}
+.j-step-rail i[data-position='current'] {
+  background: var(--mint);
+}
+.journey .j-phases {
+  margin: 0;
+  white-space: nowrap;
+  gap: 12px;
+}
+.journey .j-phases li {
+  color: #bbc7d9;
+}
+.journey .j-phases [aria-current] {
+  color: var(--mint);
+}
+.j-jumps:not([hidden]) {
+  grid-column: 1/-1;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  border-bottom: 1px solid #303947;
+}
+.journey .j-jumps button {
+  font-size: 13px;
+  font-weight: 560;
+  min-height: 44px;
+  background: transparent;
+  border: none;
+  padding: 5px 10px;
+  color: #c5d5ea;
+  line-height: 1.2;
+}
+.journey .j-jumps button:focus-visible {
+  outline-offset: -3px;
+}
+.journey .j-jumps button:hover {
+  background: #1c3240;
+  color: var(--mint);
+}
+.journey .j-jumps [data-spot='end'] {
+  margin-left: auto;
+}
+.journey .j-jumps :is([data-spot='end'], [data-spot='top']) {
+  color: #94aaca;
+}
+.journey .j-jumps button span {
+  font-size: 16px;
+}
+.journey .j-jumps [data-spot='top'] {
+  padding-left: 4px;
+}
+.journey .j-jumps [data-spot='end'] {
+  padding-right: 4px;
+}
+.journey .j-intro-heading .j-jumps {
+  background: #141d28;
+  border-radius: 9px;
+  padding-inline: 8px;
+  margin: 14px 0;
+}
+.journey
+  main
+  :is(
+    button,
+    summary,
+    fieldset,
+    input,
+    select,
+    textarea,
+    a,
+    .j-source-lines,
+    .j-preview,
+    .j-line-note,
+    .j-shell,
+    .tr-matrix,
+    .wr-compare,
+    .bp-compare,
+    .mission-pair,
+    .j-output,
+    .j-paper,
+    .j-choices,
+    nav,
+    [data-judgment]
+  ) {
+  scroll-margin-top: calc(var(--header-offset) + var(--heading-height, 0px) + 14px);
+  scroll-margin-bottom: 14px;
+}
+.journey main :is(summary, [tabindex='-1']:not(h1)):focus-visible {
+  outline: 2px solid #baa7ff;
+  outline-offset: 2px;
+}
+.journey main summary {
+  min-height: 44px;
+  cursor: pointer;
+  padding-block: 10px;
+}
+.journey main a:not(.j-brand) {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.journey main a:not(.j-action):not(.j-skip) {
+  color: #97e6d1;
+  text-decoration: underline;
+  text-decoration-color: #427b70;
+  text-underline-offset: 5px;
+}
+.journey main nav {
+  gap: 12px;
+  margin-bottom: env(safe-area-inset-bottom);
+}
+.journey main nav a:not(.j-action) {
+  color: #d7e1ef;
+  text-decoration: none;
+  padding: 9px 13px;
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+}
+.journey main nav a:not(.j-action):hover {
+  background: #202937;
+  border-color: #7995ab;
+}
+.journey main nav .j-wait {
+  flex: 0 1 auto;
+  max-width: min(100%, 680px);
+  line-height: 1.6;
+  color: #deccff;
+}
+.journey main .j-choices button[aria-pressed='true'] {
+  box-shadow: inset 0 -3px 0 #70ebc8;
+  background: #163833;
+  border-color: #64c9ae;
+  color: #baffec;
+  font-weight: 650;
+}
+.journey main .j-choices button:not([aria-pressed='true']):hover {
+  box-shadow: none;
+}
+.journey main .j-controls button:disabled {
+  opacity: 1;
+  color: #98a6b8;
+  background: #171e27;
+  border-color: #354150;
+}
+.journey main .j-controls button:enabled {
+  border-color: #516578;
+}
+.journey main .j-controls span[aria-live] {
+  font-variant-numeric: tabular-nums;
+  color: var(--mint);
+}
+.journey main .j-output,
+.journey .j-shell code,
+.j-ide .j-editor {
+  overflow-wrap: anywhere;
+  word-break: normal;
+  min-width: 0;
+}
+.journey .j-shell .j-output {
+  font-variant-numeric: tabular-nums;
+}
+.journey .j-ide {
+  overflow: clip;
+}
+.journey .j-ide .code-map {
+  padding: 0 12px;
+}
+.journey .j-ide .j-source-lines {
+  padding-block: 6px;
+}
+.journey .j-ide .j-source-line {
+  border-radius: 0;
+  align-items: center;
+}
+.journey .j-source-line.j-on {
+  box-shadow: inset 3px 0 #63c3a8;
+}
+.journey .j-source-line[aria-expanded='true'] {
+  box-shadow: inset 3px 0 #b6a7fd;
+}
+.journey .j-source-line[aria-expanded='true'] code {
+  color: #f0ecff;
+}
+.journey .j-ide .j-source-line:hover {
+  background: #203347;
+}
+.journey .j-ide .j-source-line.j-on:hover {
+  background: #224e47;
+}
+.journey .j-ide .j-source-line:focus-visible {
+  outline-offset: -3px;
+}
+.journey .j-ide .j-editor .j-row {
+  flex-wrap: wrap;
+}
+.journey .j-ide .j-file-note {
+  line-height: 1.65;
+}
+.journey main .bp-path button {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.journey main .bp-path button small {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 981px) {
+  .journey .j-ide:not(:has(.j-preview)) {
+    grid-template-columns: 170px minmax(0, 1fr);
+  }
+  .journey .j-ide aside,
+  .journey .j-ide .j-preview {
+    align-self: start;
+    position: sticky;
+    top: calc(var(--header-offset) + var(--heading-height, 0px) + 8px);
+  }
+  .journey .j-ide {
+    background: linear-gradient(90deg, #191f2a 155px, #181d26 155px);
+  }
+  .journey .j-ide.j-day {
+    background: #181d26;
+  }
+}
+@media (max-width: 980px) {
+  .journey .j-ide:not(:has(.j-preview)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .journey .j-phases [aria-current] {
+    border-radius: 6px;
+    background: #17332f;
+    padding: 4px 8px;
+  }
+}
+@media (max-width: 860px) {
+  .journey > header {
+    gap: 6px;
+  }
+  .journey .j-location {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .journey {
+    --lesson-header: 54px;
+  }
+  .journey > header {
+    padding: 0 3%;
+    gap: 4px;
+  }
+  .journey .j-task-heading {
+    margin-bottom: 14px;
+  }
+  .journey .j-jumps button {
+    flex: 1;
+    white-space: nowrap;
+    padding-inline: 4px;
+    font-size: 13px;
+  }
+  .journey .j-jumps {
+    gap: 0;
+  }
+  .journey .j-ide aside {
+    gap: 3px;
+    border-right: 0;
+    padding: 6px;
+  }
+  .journey .j-ide aside button {
+    flex: 1 1 auto;
+    padding: 9px 10px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .journey .j-ide .j-file-note {
+    padding: 12px;
+  }
+  .journey .j-ide .j-row {
+    padding: 9px 12px;
+  }
+  .journey .j-shell {
+    padding: 14px 12px;
+  }
+  .journey .j-ide .j-preview {
+    padding: 14px;
+  }
+  .journey .j-ide .j-source-line code {
+    font-size: 13px;
+  }
+  .journey main .j-controls button {
+    padding-inline: 10px;
+  }
+  .journey main .j-controls {
+    gap: 6px;
+  }
+  .journey main .tr-time button,
+  .journey main .tr-check button,
+  .journey main .code-map button {
+    min-height: 44px;
+  }
+  .journey .j-task-step {
+    padding-left: 12px;
+  }
+  .journey main .j-task-step p {
+    font-size: 15px;
+    line-height: 1.55;
+  }
+}
+@media (max-width: 600px) {
+  .journey .j-task-heading {
+    display: block;
+    padding-top: 8px;
+  }
+  .journey .j-task-heading .j-phases {
+    top: 6px;
+    max-width: 37%;
+  }
+  .journey .j-task-heading .j-flag {
+    padding-right: 36%;
+    overflow-wrap: anywhere;
+    line-height: 1.7;
+  }
+  .journey .j-task-heading h1 {
+    font-size: 20px;
+    line-height: 1.32;
+    margin-top: 8px;
+  }
+  .journey .j-phases [aria-current] {
+    font-size: 12px;
+    padding: 3px 6px;
+    white-space: normal;
+  }
+  .journey .j-step-rail {
+    margin-top: 9px;
+    gap: 3px;
+  }
+  .journey .j-workspace {
+    padding: 5px 0 20px;
+  }
+  .journey .j-intro {
+    padding-top: 12px;
+  }
+  .journey .j-intro .j-art {
+    height: clamp(86px, 15vh, 136px);
+    min-height: 0;
+    margin-bottom: 12px;
+  }
+  .journey .j-intro h1 {
+    font-size: clamp(25px, 6.8vw, 32px);
+    text-wrap: balance;
+  }
+  .journey .j-intro .mission {
+    margin-top: 16px;
+  }
+  .journey main nav {
+    gap: 8px;
+    align-items: stretch;
+  }
+  .journey main nav .j-action,
+  .journey main nav .mission-next {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+  .journey main nav .j-wait {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #211f30;
+  }
+  .journey main nav > a:only-child {
+    width: 100%;
+    justify-content: center;
+  }
+}
+@media (max-width: 375px) {
+  .journey .j-jumps button {
+    font-size: 12px;
+    padding-inline: 2px;
+  }
+  .journey .j-jumps button span {
+    display: none;
+  }
+  .journey .j-task-heading .j-flag {
+    padding-right: 30%;
+  }
+}
+@media (max-height: 620px) {
+  .journey {
+    --header-offset: 0px;
+  }
+  .journey > header {
+    position: static;
+  }
+  .journey .j-task-heading {
+    padding-top: 5px;
+  }
+  .journey .j-task-heading h1 {
+    font-size: 18px;
+  }
+  .journey .j-step-rail {
+    margin-top: 6px;
+  }
+}
+@media (max-height: 440px) {
+  .journey .j-task-heading {
+    position: static;
+  }
+  .journey
+    main
+    :is(
+      button,
+      summary,
+      fieldset,
+      input,
+      select,
+      textarea,
+      a,
+      .j-source-lines,
+      .j-preview,
+      .j-line-note,
+      .j-shell,
+      .tr-matrix,
+      .wr-compare,
+      .bp-compare,
+      .mission-pair,
+      .j-output,
+      .j-paper,
+      .j-choices,
+      nav,
+      [data-judgment]
+    ) {
+    scroll-margin-top: 12px;
+  }
+}
+.journey .j-book-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+.journey .j-book-jumps button {
+  color: #9ce4d1;
+  font-size: 14px;
+  min-height: 44px;
+  background: #152c2d;
+  border-color: #32504e;
+}
+.j-guide-body :is(summary, button, h3, [tabindex='-1']) {
+  scroll-margin-top: 84px;
+}
+.j-guide .j-guide-body [tabindex='-1']:focus-visible {
+  outline: 2px solid #bcaaff;
+  outline-offset: 2px;
+}
+.journey .j-submit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.journey .j-submit small {
+  color: #c5d5ea;
+}
+.journey .j-submit .mission-next {
+  min-height: 48px;
+}
+.journey .mission label:has(input[type='radio']:checked) {
+  border-color: #76edc7;
+  box-shadow: inset 3px 0 #76edc7;
+}
+.journey .mission label:has(input[type='radio']) {
+  transition:
+    background-color 0.12s ease,
+    border-color 0.12s ease;
+}
+.journey .mission input[type='radio'] {
+  width: 17px;
+  height: 17px;
+}
+.journey main .j-choices button {
+  min-width: 44px;
+}
+.journey main .j-source-lines button.j-source-line {
+  border-radius: 0;
+}
+.journey main .j-source-lines button.j-source-line[aria-expanded='true'] {
+  background: #363052;
+  color: #eee9ff;
+}
+.journey main .tr-lane {
+  overflow: clip;
+  overflow-clip-margin: 0;
+}
+.journey main .tr-lane i {
+  min-width: 0;
+}
+.journey main .tr-lane i::before {
+  left: -5px;
+}
+.journey main .tr-time button {
+  min-height: 40px;
+}
+@media (pointer: coarse) {
+  .journey
+    main
+    :is(.tr-time button, .code-map button, .tr-check button, .j-line-note button, .j-choices button) {
+    min-height: 44px;
+  }
+  .journey .j-line-note button[aria-label='줄 설명 닫기'] {
+    min-width: 44px;
+  }
+}
+@media (max-width: 600px) {
+  .journey .j-submit button.mission-next {
+    flex-grow: 1;
+  }
+  .journey .j-submit small {
+    margin-inline: auto;
+  }
+  .journey .j-ide .j-file-note small {
+    line-height: 1.55;
+  }
+}
+.journey .j-book.j-loading {
+  font: inherit;
+  font-size: 14px;
+  color: #a5afbe;
+  min-height: 44px;
+  display: flex;
+}
+.journey .j-book.j-loading + .j-book {
+  margin-left: 0;
+}
+.journey main .j-finish {
+  width: 100%;
+  border: 1px solid #38615c;
+  background: #112726;
+  border-radius: 12px;
+  padding: 18px;
+}
+.journey main .j-finish p {
+  margin: 6px 0;
+}
+.journey main nav .j-finish a {
+  border: 0;
+  color: #8de6d2;
+  padding: 0;
+}
+.journey .j-submit button:focus-visible,
+.journey .j-task-heading button:focus-visible {
+  outline-color: #c0aeff;
+}
+.journey main .j-jumps button[data-spot='output'],
+.journey main .j-jumps button[data-spot='decide'] {
+  color: #8fe5ce;
+}
+.journey main nav > a:not(.j-action) {
+  text-decoration: none;
+}
+@media (max-width: 540px) {
+  .journey .j-book.j-loading {
+    font-size: 12px;
+    padding-inline: 4px;
+  }
+}
+@media (max-width: 380px) {
+  .journey main nav > a:not(.j-action) {
+    padding-inline: 10px;
+  }
+  .journey .j-task-heading .j-flag {
+    padding-right: 0;
+    width: 68%;
+  }
+  .journey .j-task-heading .j-phases {
+    max-width: 31%;
+  }
+}
