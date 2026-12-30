@@ -1,5 +1,4 @@
 import { workshops, workshopSteps, workshopTasks } from './workshops'
-import Workshop from './Workshop'
 import { pending, type RecordState } from './workshopState'
 import type { BpeState } from './Bpe'
 import type { CleanState } from './Clean'
@@ -38,6 +37,7 @@ const Trigram = lazy(() => import('./Trigram'))
 const Principles = lazy(() => import('./Principles'))
 const FieldNote = lazy(() => import('./FieldNote'))
 const Theory = lazy(() => import('./Theory'))
+const Workshop = lazy(() => import('./Workshop'))
 const Bpe = lazy(() => import('./Bpe'))
 const Clean = lazy(() => import('./Clean'))
 const Decoder = lazy(() => import('./Decoder'))
@@ -1030,17 +1030,19 @@ export function Journey({ scene }: { scene: number }) {
           </Suspense>
         )}
         {current && (
-          <Workshop
-            key={current.route}
-            lab={current.lab}
-            step={step}
-            s={record}
-            update={changeWorkshop}
-            clean={cleanState}
-            bpe={bpe}
-            mission={mission}
-            orders={records.tools}
-          />
+          <Suspense fallback={<p role="status">실습을 불러오는 중입니다.</p>}>
+            <Workshop
+              key={current.route}
+              lab={current.lab}
+              step={step}
+              s={record}
+              update={changeWorkshop}
+              clean={cleanState}
+              bpe={bpe}
+              mission={mission}
+              orders={records.tools}
+            />
+          </Suspense>
         )}
         {scene >= bpeStart && !current && (
           <Suspense fallback={<p role="status">BPE 실습을 불러오는 중입니다.</p>}>

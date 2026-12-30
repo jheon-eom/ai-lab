@@ -68,7 +68,7 @@ try {
     await p.route('https://**', (route) => route.abort())
     const base = process.env.BASE ?? 'http://127.0.0.1:5183'
     const click = (name) => p.getByRole('button', { name }).first().click()
-    const see = (t) => p.getByText(t, { exact: false }).first().waitFor()
+    const see = (t) => p.locator('main').getByText(t, { exact: false }).filter({ visible: true }).first().waitFor()
     const audit = async () => {
       assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
       if (width === 760) {

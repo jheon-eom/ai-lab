@@ -65,7 +65,11 @@ export function mlpFile(index: number, active: boolean): LessonFile {
       '양수면 귤을, 나머지는 사과를 선택합니다.',
       score + ' → ' + output,
     ],
-    ['print(word)', '선택한 다음 단어를 메모장에 표시합니다.', (a ? '오늘' : '어제') + ' 나는 ' + output],
+    [
+      'print(word)',
+      '선택한 단어 하나를 출력합니다. 메모장에서는 기존 문맥 뒤에 붙여 보여 줍니다.',
+      '출력 · ' + output + ' / 메모 · ' + (a ? '오늘' : '어제') + ' 나는 ' + output,
+    ],
   ]
   return {
     name: 'mlp.py',

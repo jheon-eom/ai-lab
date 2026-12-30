@@ -1,3 +1,4 @@
+import { paths } from './prologueData'
 import { useState } from 'react'
 import { question, type Start } from './Prologue'
 import { SourceFile, type LessonFile } from './SourceFile'
@@ -176,7 +177,7 @@ export function ChatCode({ state, update, word }: Props & { word: Start | null }
     name: 'chat.py',
     role: '질문 조립과 답변 생성',
     description:
-      '채팅창에서 질문과 자료를 받아 후보표에서 답변을 만들고 근거 상태와 함께 화면으로 보냅니다. 예보센터는 가상 출처입니다.',
+      '채팅창에서 질문과 자료를 받아 후보표에서 답변을 만들고 근거 상태와 함께 화면으로 보냅니다. question은 질문, record는 선택한 자료입니다. next_token과 matches, show는 미리 준비된 교육용 함수입니다.',
     lines: [
       {
         text: 'request = [question, record]',
@@ -193,12 +194,12 @@ export function ChatCode({ state, update, word }: Props & { word: Start | null }
             {
               text: 'while not text.endswith("."):',
               meaning: '이 예시의 세 경로는 마침표로 끝납니다. 실제 서비스에는 길이 제한도 필요합니다.',
-              example: advice[start] + ' → 종료',
+              example: '비가 많이 온다면 ' + advice[start] + ' → 마침표 확인 · 종료',
             },
             {
               text: '    text += next_token(request, text)',
               meaning: '후보표에서 가장 높은 확률의 토큰을 붙여 다음 입력을 만듭니다.',
-              example: start + ' → ' + advice[start].slice(start.length).trim().split(' ')[0],
+              example: '첫 후보 ‘' + start + '’ 뒤에 붙는 순서 · ' + paths[start].map(row => JSON.stringify(row[0][0])).join(' → '),
             },
             {
               text: 'ok = matches(record, "오늘", "서울", "08시", "예보센터")',
@@ -208,7 +209,7 @@ export function ChatCode({ state, update, word }: Props & { word: Start | null }
             {
               text: 'show(text, record if ok else None)',
               meaning: '조언과 검증된 자료를 구분해 표시합니다. 외부 조회는 하지 않습니다.',
-              example: advice[start] + ' / ' + (valid(source) ? evidence[source] : '예보 보류'),
+              example: '비가 많이 온다면 ' + advice[start] + ' / ' + (valid(source) ? evidence[source] : '예보 보류'),
             },
           ]
         : [

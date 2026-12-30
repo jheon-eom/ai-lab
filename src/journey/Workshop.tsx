@@ -1,3 +1,4 @@
+import { rules } from './study/features'
 import { experiments, configuration } from './traces'
 import { briefs } from './traces/briefs'
 import { TraceLab, Replay } from './traces/TraceLab'
@@ -169,6 +170,12 @@ export default function Workshop({
     text: edits[i] ? after : before,
     meaning: topic + ' · ' + why,
     example: edits[i] ? good : bad,
+    why: '검증 기준 · ' + rules[topic][0] + '\n' + rules[topic][1],
+    contrast:
+      (edits[i] ? '기준 코드 · ' : '변경 코드 · ') +
+      (edits[i] ? before : after) +
+      '\n→ ' +
+      (edits[i] ? bad : good),
   }))
   const choose = (n: number) => update({ feature: n })
   const [, a, b, ra, rb] = lab.transfer
@@ -279,7 +286,7 @@ export default function Workshop({
       {step === 1 && (
         <>
           <h3>
-            탐색기 · {lab.id}.py · {lab.label} 처리 규칙
+            탐색기 · {lab.id}_rules.py · {lab.label} 처리 규칙
           </h3>
           <p>
             다음 실행에서 추적할 기능은 <strong>{lab.trials[exp.feature][0]}</strong>입니다. 다른 행에서는
@@ -324,10 +331,15 @@ export default function Workshop({
           {lab.id === 'sequence' && <Batch s={s} update={update} />}
           <SourceFile
             file={{
-              name: lab.id + '.py',
+              name: lab.id + '_rules.py',
+              independent: true,
               role: lab.title,
               description:
-                '업무 요청을 받아 단계별 판정 기록을 비교 화면에 전달합니다. 각 행은 독립된 예시이며 공통 함수와 입력은 준비돼 있습니다.',
+                '각 행은 준비된 입력과 보조 함수를 쓰는 독립 예시입니다. 위에서 아래로 이어 실행하지 않습니다. ' +
+                lab.trials[exp.feature][0] +
+                ' 설정은 ' +
+                lab.id +
+                '_trace.py의 입력이 되고, 나머지 기능은 재도전에서 개별 비교합니다.',
               lines,
             }}
             selected={selected}

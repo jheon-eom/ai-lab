@@ -70,7 +70,9 @@ export const serve: Experiment = {
         row('for i,n in enumerate(lengths):', '접수 순서대로 배정합니다.', 10),
         row(
           fixed ? '    # 먼저 끝난 슬롯을 그대로 사용' : '    if i%2==0: free = [max(free)]*2',
-          '고정 배치에서는 묶음이 끝날 때까지 기다립니다.',
+          fixed
+            ? '동기화 연산이 없습니다. 먼저 빈 슬롯에 다음 요청을 바로 배정합니다.'
+            : '짝수 인덱스에서 두 슬롯의 시작을 이전 묶음의 마지막 완료 시각에 맞춥니다.',
           fixed ? '개별 완료' : '동시 시작',
         ),
         row(
@@ -156,7 +158,9 @@ export const tools: Experiment = {
         row('k = ' + k, '내부 검산용 미리보기입니다. 외부 도구 요청은 5개까지 허용합니다.', k),
         row(
           'net = ' + (fixed ? '[g-r for g,r in zip(sales,refunds)]' : 'sales.copy()'),
-          '상품별 순매출을 계산합니다.',
+          fixed
+            ? '같은 상품의 매출에서 환불을 차감합니다.'
+            : '총매출 목록을 그대로 복사합니다. 환불 원장을 읽었지만 차감하지 않습니다.',
           net,
         ),
         row('total = sum(net)', '상위 목록을 잘라내기 전에 전표와 대조합니다.', total),
@@ -337,7 +341,9 @@ export const deploy: Experiment = {
         row('verify = ' + (fixed ? 'True' : 'False'), '출력 내용과 비용을 검사할지 고릅니다.', fixed),
         row(
           'send = [not verify or (ok and c<=30) for ok,c in zip(facts,cost)]',
-          '예산과 근거를 모두 충족한 경로를 표시합니다.',
+          fixed
+            ? '예산과 근거를 모두 충족한 경로만 게시합니다.'
+            : 'not verify가 참이므로 근거와 예산을 확인하지 않고 모든 경로를 게시합니다.',
           send,
         ),
         row(

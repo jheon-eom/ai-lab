@@ -282,7 +282,7 @@ export function TraceLab({
               role: exp.title,
               description:
                 lab.id +
-                '.py에서 선택한 ' +
+                '_rules.py에서 선택한 ' +
                 lab.trials[exp.feature][0] +
                 ' 설정과 위 입력을 받아 result에 검증값을 남깁니다. 재도전에서 같은 조건으로 다시 비교합니다.',
               lines: run.lines.map((item, i) =>

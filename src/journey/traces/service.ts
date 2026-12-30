@@ -173,7 +173,13 @@ export const cache: Experiment = {
           keys,
         ),
         row('times, ttl = [0,1,3], ' + ttl, '요청 시각과 만료 시간은 분 단위입니다.', ttl + '분'),
-        row('enabled = ' + (fixed ? 'True' : 'False'), '접두사만 캐시합니다.', fixed),
+        row(
+          'enabled = ' + (fixed ? 'True' : 'False'),
+          fixed
+            ? '응답 본문은 저장하지 않고 공통 접두사 계산만 재사용합니다.'
+            : '저장과 읽기를 모두 생략하고 일반 단가를 적용합니다.',
+          fixed,
+        ),
         row('prev, saved, total = None, -100, 0', '이전 기록이 없는 상태에서 시작합니다.', '저장된 키 없음'),
         row('for key,t in zip(keys,times):', '세 요청을 시간 순으로 대조합니다.', time),
         row(
@@ -290,10 +296,16 @@ export const rag: Experiment = {
         ),
         row(
           fixed ? '    if not ok: continue' : '    # 접근 검사 생략',
-          '권한이나 유효 기간이 맞지 않으면 건너뜁니다.',
+          fixed
+            ? '권한이나 유효 기간이 맞지 않으면 건너뜁니다.'
+            : '주석만 있고 접근 검사가 빠졌습니다. 제한된 문서도 길이 검사에 들어갑니다.',
           fixed ? '검사' : '생략',
         ),
-        row('    if n > room: continue', '한도를 넘는 문서를 자르지 않습니다.', left + '개 남음'),
+        row(
+          '    if n > room: continue',
+          '한도를 넘는 문서를 자르지 않습니다.',
+          left < 0 ? -left + '개 초과' : '검사 종료 후 ' + left + '개 남음',
+        ),
         row('    chosen.append(key); room -= n', '포함한 문서 길이만 차감합니다.', kept),
         row('    unsafe |= not ok', '허용되지 않은 인용을 기록합니다.', leak),
         row(

@@ -78,23 +78,39 @@ export function positionFile(r: ReturnType<typeof positionRun>): LessonFile {
     [
       '    return x + np.array([i / 4, 0.])',
       '첫 좌표에 위치 번호의 1/4을 더합니다. 투영은 항등행렬로 둡니다.',
-      '첫 위치 ' + pos[0] + ' → ' + vector([1 + pos[0] / 4, 0]),
+      (mode === 1 ? '첫 위치 ' : '호출 안 함 · 가정한 첫 위치 ') +
+        pos[0] +
+        ' → ' +
+        vector([1 + pos[0] / 4, 0]),
     ],
     [
       'def rotate(i):',
       '두 좌표를 한 쌍으로 묶어 같은 각도 규칙을 적용합니다.',
       mode === 2 ? 'Q와 K에 적용' : mode === 3 ? 'Q에만 적용' : '이번 버전에서는 회전하지 않습니다.',
     ],
-    ['    t = i * np.pi / 3', '한 칸에 60도씩 돌리는 예제입니다.', pos.map((n) => n * 60 + '°').join(' · ')],
+    [
+      '    t = i * np.pi / 3',
+      '한 칸에 60도씩 돌리는 예제입니다.',
+      mode === 2
+        ? pos.map((n) => n * 60 + '°').join(' · ')
+        : mode === 3
+          ? '질문만 ' + pos[2] * 60 + '°'
+          : '회전 함수를 호출하지 않습니다.',
+    ],
     [
       '    c, s = np.cos(t), np.sin(t)',
       '각도의 코사인과 사인을 계산합니다.',
-      '질문 위치 → ' + vector([Math.cos((pos[2] * Math.PI) / 3), Math.sin((pos[2] * Math.PI) / 3)]),
+      (mode < 2 ? '호출 안 함 · 가정한 질문 위치 → ' : '질문 위치 → ') +
+        vector([Math.cos((pos[2] * Math.PI) / 3), Math.sin((pos[2] * Math.PI) / 3)]),
     ],
     [
       '    return np.array([[c,-s],[s,c]]) @ x',
       '회전 행렬은 벡터의 길이를 유지하고 방향을 바꿉니다.',
-      '첫 위치 회전 예시 → ' + vector([Math.cos((pos[0] * Math.PI) / 3), Math.sin((pos[0] * Math.PI) / 3)]),
+      mode < 2
+        ? '현재 설정은 회전하지 않습니다.'
+        : mode === 3
+          ? '질문만 회전 → ' + vector(q)
+          : '첫 위치 회전 예시 → ' + vector(vecs[0]),
     ],
     [
       'K = np.stack([' + ['x', 'add(i)', 'rotate(i)', 'x'][mode] + ' for i in p[:2]])',

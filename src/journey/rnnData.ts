@@ -79,7 +79,9 @@ export function rnnFile(run: Run, index: number): LessonFile {
     [
       'elif h <= -0.2:',
       '승인 조건이 아닐 때 음의 기준을 검사합니다.',
-      `최종 상태 ${f(last)} · ${last <= -threshold ? '거절 조건 충족' : '거절 조건 미충족'}`,
+      last >= threshold
+        ? '승인 조건이 참이므로 이 비교를 건너뜁니다.'
+        : `최종 상태 ${f(last)} · ${last <= -threshold ? '거절 조건 충족' : '거절 조건 미충족'}`,
     ],
     [
       '    result = "거절"',

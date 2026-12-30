@@ -147,7 +147,9 @@ export const generate: Experiment = {
         row('ready = ' + py(times), '요청 시작부터 각 조각이 준비된 시각입니다.', times),
         row(
           'size = ' + (fixed ? size : 'len(parts)'),
-          'SSE를 끄면 전부 모은 뒤 한 번만 보냅니다.',
+          fixed
+            ? '선택한 수만큼 조각을 모아서 보냅니다. 마지막 묶음은 더 작아도 보냅니다.'
+            : 'SSE를 끄면 전부 모은 뒤 한 번만 보냅니다.',
           size + '개씩',
         ),
         row(
@@ -222,11 +224,19 @@ export const chat: Experiment = {
       ),
       lines: [
         row('tokens = ' + py(text), '템플릿을 적용한 정답 토큰의 교육용 표시입니다.', text),
-        row('roles = ' + py(roles), '고객 발화를 운영 지시와 구분합니다.', roles),
+        row(
+          'roles = ' + py(roles),
+          method
+            ? '고객 발화와 운영 지시의 역할을 따로 표시합니다.'
+            : '인용문까지 운영 역할에 섞여 있어 고객 발화를 구별할 수 없습니다.',
+          roles,
+        ),
         row('loss = ' + py(losses), '위치별 음의 로그 확률을 가정한 값입니다.', losses),
         row(
           'mask = [' + (fixed ? 'int(r=="답변")' : '1') + ' for r in roles]',
-          '답변 위치만 1로 표시할지 결정합니다.',
+          fixed
+            ? '답변 위치만 1, 나머지는 0으로 표시합니다.'
+            : '모든 위치에 1을 붙여 고객 문구와 지시까지 손실에 포함합니다.',
           mask,
         ),
         row(

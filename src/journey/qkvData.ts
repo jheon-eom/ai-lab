@@ -25,7 +25,7 @@ export function project(topic: number, negative: boolean, fault: number) {
   const value = v[best][0]
   const result =
     best !== topic + 2 ? '다른 항목을 참조했습니다' : !value ? '값이 없어 보류합니다' : '원문과 일치합니다'
-  return { x, wq, wk, wv, q, k, v, scores, best, names, value, result }
+  return { x, wq, wk, wv, q, k, v, scores, best, names, value, result, fault }
 }
 export function qkvFile(run: ReturnType<typeof project>, topic: number): LessonFile {
   const { x, wq, wk, wv, q, k, v, scores, best, names, value } = run
@@ -39,17 +39,21 @@ export function qkvFile(run: ReturnType<typeof project>, topic: number): LessonF
     ],
     [
       'Wq = np.array(' + fmt(wq) + ').T',
-      '두 열을 전치해 5×2 행렬로 만듭니다. 질문 종류를 뽑습니다.',
+      '두 행을 쓴 뒤 .T로 행과 열을 바꿉니다. 5×2가 되어 입력 다섯 칸에서 질문 두 좌표를 꺼냅니다.',
       names[topic] + ' → ' + q[topic],
     ],
     [
       'Wk = np.array(' + fmt(wk) + ').T',
-      '근거의 주제를 두 좌표로 옮깁니다. 열을 바꾸면 항목이 뒤집힙니다.',
+      run.fault === 1
+        ? '저장 열과 증빙 열을 바꿔 읽고 있습니다. 배열 크기는 같지만 키의 의미가 뒤집힙니다.'
+        : '증빙과 저장에 해당하는 입력 열을 그 순서대로 선택합니다.',
       names[2] + ' → ' + k[2] + ' / 저장 완료 → ' + k[3],
     ],
     [
       'Wv = np.array(' + fmt(wv) + ').T',
-      '마지막 열을 읽거나 연결을 끊습니다.',
+      run.fault === 2
+        ? '가중치를 전부 0으로 두어 어떤 근거에서도 실제 값을 읽지 못합니다.'
+        : '다섯 번째 입력에만 1을 곱해 근거의 부호를 그대로 읽습니다.',
       names[2] + ' → ' + v[2] + ' / 저장 완료 → ' + v[3],
     ],
     ['Q = X @ Wq', '각 행이 무엇을 찾는지 나타냅니다.', fmt(q)],

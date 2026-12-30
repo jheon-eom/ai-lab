@@ -48,7 +48,9 @@ export function attentionFile(r: ReturnType<typeof attention>): LessonFile {
     ],
     [
       mode === 1 ? 'S = dots' : 'S = dots / np.sqrt(K.shape[1])',
-      '키 차원의 제곱근으로 나눠 점수 차이를 조절합니다.',
+      mode === 1
+        ? '내적을 그대로 전달합니다. 정상 버전보다 점수 간격이 커져 같은 키에 더 많이 집중할 수 있습니다.'
+        : 'K의 열 수 2에 제곱근을 취해 내적을 나눕니다. 이때 순위는 그대로이고 점수 차이만 작아집니다.',
       (mode === 1 ? '나눗셈 생략' : '√2로 나눔') + ' → ' + vector(scores),
     ],
     [
@@ -58,7 +60,9 @@ export function attentionFile(r: ReturnType<typeof attention>): LessonFile {
     ],
     [
       mode === 2 ? 'A = S' : 'A = E / E.sum(axis=1, keepdims=True)',
-      '행마다 지수값의 합으로 나눕니다. 점수를 바로 쓰면 합이 1이라는 보장이 없습니다.',
+      mode === 2
+        ? '8행의 지수값 E를 버리고 S를 직접 계수로 사용합니다. 합이 1인 확률 분포가 아닐 수 있습니다.'
+        : '각 질문 행의 지수값을 그 행의 합으로 나눕니다. 다른 질문 행의 합은 섞지 않습니다.',
       (mode === 2 ? '점수 사용' : 'Softmax') + ' → ' + vector(weights) + ' · 합 ' + fmt(total),
     ],
     ['Y = A @ V', '각 값에 계수를 곱하고 행별로 더합니다.', vector(parts) + ' → ' + fmt(out)],

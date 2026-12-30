@@ -110,3 +110,26 @@ export const sampleFile: LessonFile = {
     },
   ],
 }
+
+export function sampleAt(turn: number): LessonFile {
+  const draws = draft(trials[0])
+  const { roll, pool, index, picked, context } = draws[turn]
+  const position = turn + 1 + '번째 추첨 · '
+  const examples = [
+    context.join(' ') + ' → ' + JSON.stringify(context),
+    JSON.stringify(pool) + ' · ' + pool.length + '칸',
+    roll + ' × ' + pool.length + ' = ' + Number((roll * pool.length).toFixed(2)) + ' → ' + index + '번',
+    'words[' +
+      index +
+      '] = ' +
+      picked +
+      ' → ' +
+      [...prompt, ...draws.slice(0, turn + 1).map((d) => d.picked)].join(' '),
+  ]
+  return {
+    ...sampleFile,
+    lines: sampleFile.lines.map((line, i) =>
+      i >= 8 && i <= 11 ? { ...line, example: position + examples[i - 8] } : line,
+    ),
+  }
+}

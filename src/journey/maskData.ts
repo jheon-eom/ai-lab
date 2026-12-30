@@ -42,7 +42,9 @@ export function maskFile(run: ReturnType<typeof maskRun>): LessonFile {
     ],
     [
       open ? 'Z = S.copy()' : 'Z = np.where(future, -np.inf, S)',
-      'Softmax 전에 미래 점수를 음의 무한대로 바꿉니다. 복사만 하면 미래 위치가 열립니다.',
+      open
+        ? '원본 점수를 복사합니다. future 표를 만들었어도 여기에 쓰지 않아 미래 위치의 점수가 남습니다.'
+        : 'future가 True인 위치에 음의 무한대, 나머지 위치에 원래 S를 넣어 미래 정보를 차단합니다.',
       (open ? '마스크 해제' : '마스크 적용') + ' → ' + format(masked[row]),
     ],
     [

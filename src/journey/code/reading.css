@@ -1,0 +1,100 @@
+.code-map {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 2px;
+}
+.journey .code-map button,
+.journey .j-line-note button.code-jump {
+  min-width: 0;
+  min-height: 36px;
+  padding: 7px 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  white-space: normal;
+  text-align: left;
+}
+.code-map button span {
+  color: var(--mint);
+  font-variant-numeric: tabular-nums;
+}
+.j-line-note .code-reading {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  line-height: 1.65;
+}
+.code-reading small {
+  display: block;
+  color: #c6b8d9;
+  margin-top: 9px;
+}
+.j-line-note .code-reading code {
+  display: block;
+  padding: 8px 10px;
+  margin: 3px 0;
+  background: #171427;
+  border-radius: 7px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.journey .code-reading .code-context,
+.journey .code-reading .code-contrast {
+  white-space: pre-line;
+  margin: 9px 0 0;
+  line-height: 1.6;
+  font-size: 14px;
+  color: #eee9f7;
+}
+.journey .code-reading .code-contrast {
+  border-top: 1px solid #544768;
+  padding-top: 8px;
+  color: #c4ecff;
+}
+.journey .j-line-note button.code-jump {
+  margin-top: 10px;
+  color: #c6f8ea;
+  background: #1f3440;
+  border-color: #4d766f;
+}
+@media (max-width: 540px) {
+  .journey .j-line-note {
+    padding: 10px 6px 12px 10px;
+  }
+  .journey .code-map button,
+  .journey .j-line-note button.code-jump {
+    min-height: 44px;
+  }
+}
+
+.journey .code-syntax {
+  background: transparent;
+  border: 0;
+  margin: 6px 0 0;
+  padding: 0;
+  border-top: 1px solid #534765;
+}
+.journey .code-syntax summary {
+  cursor: pointer;
+  color: #bad9ff;
+  font-size: 13px;
+  padding: 9px 0;
+  line-height: 1.5;
+  scroll-margin-top: 110px;
+}
+.journey .code-syntax summary:focus-visible {
+  outline: 2px solid #bcaaff;
+  outline-offset: 2px;
+}
+.journey .code-syntax p {
+  color: #e7edf9;
+  font-size: 14px;
+  margin: 5px 0 10px;
+  line-height: 1.6;
+}
+.journey .code-syntax b {
+  color: #bad9ff;
+}

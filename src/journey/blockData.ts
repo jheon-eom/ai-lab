@@ -69,7 +69,9 @@ export function blockFile(run: ReturnType<typeof blockRun>): LessonFile {
     ],
     [
       mode === 3 ? 'Z = X.copy()' : 'Z = ln(X)',
-      '어텐션에 넣을 두 토큰의 크기를 조절합니다. 원래 입력 X는 잔차 경로에 보존합니다.',
+      mode === 3
+        ? '첫 정규화를 생략하고 X를 그대로 복사합니다. MLP 앞의 정규화는 유지합니다.'
+        : '두 토큰을 각각 정규화해 Z에 넣고 원래 입력 X는 그대로 둡니다.',
       z.map(vec).join(' / '),
     ],
     [
@@ -86,7 +88,9 @@ export function blockFile(run: ReturnType<typeof blockRun>): LessonFile {
     ],
     [
       mode === 0 ? 'h = attn.copy()' : 'h = X[-1] + attn',
-      '첫 잔차 연결이 응답 근거를 그대로 전달합니다.',
+      mode === 0
+        ? '첫 잔차를 끊고 어텐션 결과만 복사합니다. 응답 근거를 담은 원본 벡터가 빠집니다.'
+        : '마지막 입력 행을 어텐션 결과에 더해 응답 근거를 보존합니다.',
       (mode === 0 ? '원본 경로 제거' : '응답 원본 더함') + ' → ' + vec(h),
     ],
     ['u = ln(h)', 'MLP 입력을 정규화합니다. h 자체는 둘째 잔차 경로로 남깁니다.', vec(u)],
@@ -97,12 +101,16 @@ export function blockFile(run: ReturnType<typeof blockRun>): LessonFile {
     ],
     [
       mode === 1 ? 'm = np.zeros(3)' : 'm = np.array([0., 0., r])',
-      '은닉 뉴런 하나를 세 좌표로 투영합니다. 제거 버전에서는 계산한 신호를 버립니다.',
+      mode === 1
+        ? '13행에서 구한 r을 사용하지 않고 0 세 개로 대체합니다. 관계 신호가 전달되지 않습니다.'
+        : '세 번째 좌표에 r을 넣고 나머지는 0으로 둡니다.',
       vec(m),
     ],
     [
       mode === 4 ? 'y = m.copy()' : 'y = h + m',
-      '둘째 잔차 경로로 중간 상태와 MLP 출력을 더합니다.',
+      mode === 4
+        ? '둘째 잔차를 끊어 h를 더하지 않습니다. MLP가 만든 세 번째 신호만 남을 수 있습니다.'
+        : '중간 상태 h와 MLP 출력 m을 같은 위치끼리 더합니다.',
       (mode === 4 ? '중간 상태 제거' : '중간 상태 유지') + ' → ' + vec(y),
     ],
     [

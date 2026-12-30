@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { historyFile } from './trigramFiles'
-import { draft, draw, prompt, sampleFile, trials } from './samplingData'
+import { draft, draw, prompt, sampleAt, sampleFile, trials } from './samplingData'
 import { SourceFile } from './SourceFile'
 import { useSteps, type StepState } from './Steps'
 import './sampling.css'
@@ -137,7 +137,7 @@ function Editor({ steps }: { steps: StepState }) {
       </aside>
       <section className="j-editor">
         <SourceFile
-          file={file}
+          file={file === sampleFile ? sampleAt(frame < 2 ? 0 : 1) : file}
           highlighted={file === sampleFile ? current.lines : []}
           selected={selected}
           inspect={select}

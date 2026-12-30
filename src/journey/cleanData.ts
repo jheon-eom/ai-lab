@@ -100,7 +100,9 @@ export function cleanFiles(run: ReturnType<typeof clean>, index: number): Lesson
     ],
     [
       filter ? '        if d["source"] not in allowed:' : '        if False:',
-      '허용 목록 밖의 출처인지 검사합니다.',
+      filter
+        ? '출처가 allowed에 없으면 조건이 참이 되어 다음 행에서 제외합니다.'
+        : '조건을 False로 고정해 출처를 검사하지 않습니다. 허용되지 않은 행도 중복 검사로 넘어갑니다.',
       filter ? doc.source + ' → ' + (!approved(doc) ? 'True' : 'False') : '출처 검사 생략',
     ],
     [
@@ -110,7 +112,9 @@ export function cleanFiles(run: ReturnType<typeof clean>, index: number): Lesson
     ],
     [
       dedup ? '        if d["original"] in seen:' : '        if False:',
-      '본문이나 행 ID가 달라도 같은 원본이면 사본으로 봅니다.',
+      dedup
+        ? '현재 original이 seen에 있으면 본문이 달라도 같은 원본의 사본으로 봅니다.'
+        : '조건을 False로 고정해 이미 등록한 원본의 사본도 통과시킵니다.',
       passed ??
         (!dedup
           ? '원본 검사 생략'
@@ -129,7 +133,9 @@ export function cleanFiles(run: ReturnType<typeof clean>, index: number): Lesson
     [
       '        kept.append(d)',
       '사용할 문서만 분할 전 목록에 추가합니다.',
-      doc.id + ' 처리 직후 · ' + listIds(keptNow ? [...before, doc] : before),
+      doc.id +
+        (keptNow ? ' 추가 후 · ' : ' 처리 직후 · 추가하지 않음 · ') +
+        listIds(keptNow ? [...before, doc] : before),
     ],
     [
       'train, test = kept[:3], kept[3:]',
@@ -163,7 +169,7 @@ export function cleanFiles(run: ReturnType<typeof clean>, index: number): Lesson
       name: 'clean.py',
       role: '출처 검사와 중복 제거',
       description:
-        'notes.jsonl에서 허용 출처의 첫 원본만 남기고 학습·평가 목록을 만듭니다. 5~13행은 위에서 선택한 문서, 마지막 두 행은 전체 처리 결과입니다.',
+        'notes.jsonl에서 선택한 출처·중복 검사만 적용하고 남은 문서를 학습·평가 목록으로 나눕니다. 5~13행은 위에서 선택한 문서, 마지막 두 행은 전체 처리 결과입니다.',
       lines: lines.map(([text, meaning, example]) => ({ text, meaning, example })),
     },
   ]

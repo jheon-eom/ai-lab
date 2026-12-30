@@ -137,7 +137,7 @@ export function backupFile(enabled: boolean): LessonFile {
       {
         text: 'print(words.most_common(1))',
         meaning: '가장 자주 나온 후보 하나와 횟수를 표시합니다. 근거가 없으면 빈 목록을 돌려줍니다.',
-        example: enabled ? '사과를 5회 · 전체 8회 중 62.5%' : '[] · 추천 없음',
+        example: enabled ? "[('사과를', 5)] · 전체 8회 중 62.5%" : '[] · 추천 없음',
       },
     ],
   }

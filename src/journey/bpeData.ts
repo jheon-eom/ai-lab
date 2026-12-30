@@ -119,7 +119,7 @@ export function bpeFile(step: number, sample: number, reverse: boolean): LessonF
     ],
     [
       'def merge(row, pair, new):',
-      '한 행에서 지정한 한 쌍만 새 ID로 바꿉니다.',
+      '지정한 쌍을 한 행에서 왼쪽부터 찾아 겹치지 않는 모든 위치를 새 ID로 바꿉니다.',
       r.left + ' + ' + r.right + ' → ' + r.id,
     ],
     [
@@ -181,12 +181,14 @@ export function bpeFile(step: number, sample: number, reverse: boolean): LessonF
     ],
     [
       reverse ? 'for pair, new in reversed(rules):' : 'for pair, new in rules:',
-      '저장 순서대로 재사용해야 앞에서 만든 ID를 다음 규칙이 읽을 수 있습니다.',
+      reverse
+        ? '마지막 규칙부터 거꾸로 꺼냅니다. 필요한 중간 ID가 아직 만들어지지 않아 병합 기회를 놓칠 수 있습니다.'
+        : '학습 순서대로 규칙을 꺼냅니다. 앞에서 만든 중간 ID를 다음 규칙이 읽을 수 있습니다.',
       (reverse ? '역순 · ' : '정순 · ') + (reverse ? r.id : 256) + '부터 적용',
     ],
     [
       '    ids = merge(ids, pair, new)',
-      '현재 입력에만 적용합니다. 여기서 빈도를 다시 세지 않습니다.',
+      '현재 규칙 한 개로 ids를 갱신합니다. 아래 길이는 선택한 규칙 전체를 적용하기 전과 후입니다.',
       bytes(input).length + ' → ' + output.length + '토큰',
     ],
     ['print(ids)', '모델에 보낼 토큰 ID를 출력합니다.', arr(output)],

@@ -120,7 +120,7 @@ export function trainingFile(run: Run): LessonFile {
       blocked
         ? '전달 누락을 재현합니다. 실제 미분값 대신 0을 보냅니다.'
         : '사과 점수 2h − 1.5를 h로 미분한 2를 곱합니다.',
-      blocked ? `정상 ${fmt(2 * dz)} → 전달 0` : `2 × ${fmt(dz)} = ${fmt(dh)}`,
+      blocked ? `정상 ${fmt(2 * dz)} → 전달 0` : `2 × ${fmt(dz)} ≈ ${fmt(dh)}`,
     ],
     [
       'du = dh if u > 0 else 0.0',
@@ -130,7 +130,7 @@ export function trainingFile(run: Run): LessonFile {
     [
       'dw = x * du',
       'u를 w로 미분한 x를 곱해 가중치까지 기울기를 전달합니다.',
-      `${feature} × ${fmt(du)} = ${fmt(dw)}`,
+      `${feature} × ${fmt(du)} ≈ ${fmt(dw)}`,
     ],
     [
       `w = w - ${rate} * dw`,

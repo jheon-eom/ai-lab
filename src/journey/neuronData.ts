@@ -67,7 +67,7 @@ export function neuronFile(settings: Settings): LessonFile {
     [
       'else:',
       '양수와 음수에 속하지 않는 0을 처리합니다.',
-      `점수 ${score} → ${score === 0 ? '동점 처리' : '단독 추천'}`,
+      `점수 ${score} → ${score === 0 ? '동점 처리' : '단독 추천으로 이미 결정 · 건너뜀'}`,
     ],
     [
       '    print("사과를 · 바나나를")',

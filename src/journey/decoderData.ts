@@ -94,7 +94,7 @@ export function decoderFile(run: ReturnType<typeof decode>, index: number): Less
     ],
     [
       'def block(X):',
-      '19의 C 버전을 길이가 늘어나는 입력에 적용합니다. 마지막 토큰만 계산합니다.',
+      '19번 실습의 C 버전을 길이가 늘어나는 입력에 적용합니다. 마지막 토큰만 계산합니다.',
       'X 모양 ' + before.length + ' × 3',
     ],
     ['    Z = ln(X)', '어텐션 직전에 각 행을 정규화합니다.', '첫 행 ' + vec(b.z[0])],
@@ -137,7 +137,9 @@ export function decoderFile(run: ReturnType<typeof decode>, index: number): Less
     ],
     [
       mode === 2 ? '    pass' : '    ids.append(token)',
-      '다음 계산에서 방금 생성한 문구를 볼 수 있도록 입력 끝에 붙입니다.',
+      mode === 2
+        ? 'pass는 아무 동작도 하지 않습니다. 출력은 보이지만 ids는 그대로여서 다음에도 같은 접두사를 읽습니다.'
+        : '본문 토큰의 번호를 ids 끝에 추가합니다. 종료 토큰이면 21행에서 이미 멈춰 이 줄은 실행하지 않습니다.',
       next === 5 ? '종료로 건너뜀' : arr(before) + ' → ' + arr(after),
     ],
   ]

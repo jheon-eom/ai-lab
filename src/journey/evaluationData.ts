@@ -26,6 +26,7 @@ export function score(rows: string[], model: number) {
   return { items, top, hits: items.filter((item) => item.target === top).length, mean, ppl: 2 ** mean }
 }
 
+const validationScore = score(recent, 1)
 const validation: LessonFile = {
   name: 'valid.txt',
   role: '검증 메모',
@@ -35,7 +36,21 @@ const validation: LessonFile = {
     text,
     meaning: '‘오늘 나는’ 다음에 고객이 실제로 쓴 단어를 확인합니다.',
     example:
-      '정답 ' + text.split(' ')[2] + ' · Trigram 확률 ' + score(recent, 1).items[i].probability * 100 + '%',
+      '정답 ' +
+      validationScore.items[i].target +
+      ' · Trigram 확률 ' +
+      validationScore.items[i].probability * 100 +
+      '%',
+    why:
+      'evaluate.py의 1위 · ' +
+      validationScore.top +
+      ' / ' +
+      (validationScore.top === validationScore.items[i].target ? '정답' : '오답') +
+      '. 이 행의 손실 −log₂(' +
+      validationScore.items[i].probability +
+      ') ≈ ' +
+      validationScore.items[i].loss.toFixed(3) +
+      '비트가 평균에 들어갑니다. 마지막 동사는 채점하지 않습니다.',
   })),
 }
 const code: LessonFile = {
@@ -79,7 +94,7 @@ const code: LessonFile = {
     ],
     [
       'print(round(h, 3), round(2 ** h, 2))',
-      '평균 손실과 2의 평균 손실 제곱인 Perplexity를 표시합니다.',
+      '평균 손실 h와 퍼플렉서티 2 ** h를 표시합니다. h는 소수 셋째 자리, 퍼플렉서티는 둘째 자리까지 반올림합니다.',
       '1.604 3.04',
     ],
   ].map(([text, meaning, example]) => ({ text, meaning, example })),
@@ -93,7 +108,7 @@ export const files = [
       text,
       meaning: 'Bigram은 8줄 모두, 이번 Trigram 계산은 오늘의 기록만 사용합니다.',
       example:
-        text.slice(0, 5) +
+        text.split(' ').slice(0, 2).join(' ') +
         ' → ' +
         text.split(' ')[2] +
         (i < 4 ? ' · 이번 입력에서 제외' : ' · 확률표에 포함'),
