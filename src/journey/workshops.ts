@@ -560,7 +560,7 @@ export const workshops: Workshop[] = [
       ],
     ],
     field: '검색 서비스가 느려졌을 때 검색 대기와 생성 대기를 따로 계측한 뒤 증설합니다.',
-    limit: '고정 배치는 토큰당 0.1점, 연속은 0.08점인 가상 기록입니다. 작은 표본의 p95는 불안정합니다.',
+    limit: '고정 배치는 토큰당 0.1점, 연속은 0.08점인 가상 기록입니다. p95는 지연 시간을 짧은 순으로 정렬해 95% 지점의 순번을 올림한 값입니다. 여기서는 10건 중 10번째라 한 건에도 민감합니다.',
     transfer: [
       '전체 지연은 300ms지만 신규 고객 2명 중 1명에게 잘못 환불했습니다.',
       '확대 중지와 복구',
@@ -851,7 +851,7 @@ export const workshopSteps = workshops.flatMap((lab, index) =>
     ][i],
     purpose: [
       lab.brief,
-      '각 기능에서 기준 코드와 변경 코드를 번갈아 선택하고 처리 결과를 확인하세요.',
+      '먼저 ‘' + lab.trials[experiments[lab.id].feature][0] + '’의 기준 코드와 변경 결과를 비교하세요.',
       experiments[lab.id].goal,
       '사용법을 바꾼 효과와 ' + lab.versions[1] + ' 적용 효과를 따로 확인하세요.',
       lab.transfer[0],

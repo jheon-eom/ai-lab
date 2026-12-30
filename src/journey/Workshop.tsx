@@ -174,6 +174,12 @@ export default function Workshop({
   const chosenSlot = chosenRun(s)
   const chosen = chosenSlot === undefined ? undefined : lab.runs[chosenSlot]
 
+  const objective = (
+    <div className="wr-objective">
+      <h2>{lab.brief}</h2>
+      <p>{lab.limit}</p>
+    </div>
+  )
   if (step === 2) return <TraceLab lab={lab} s={s} update={update} />
   return (
     <section className="j-surface bp-review wr">
@@ -181,8 +187,8 @@ export default function Workshop({
         교육용 실행 기록 · {lab.label} ·{' '}
         {lab.id === 'sequence' ? '모델 호출 없이 학습 자료만 계산' : '토큰은 입력과 출력의 합계'}
       </small>
-      <h2>{lab.brief}</h2>
-      <p>{lab.limit}</p>
+      {(step === 1 || step === 3) && objective}
+      {step === 4 && <p>이전 업무에서 내린 판단을 확인한 뒤, 위의 새 조건에서도 같은 방식을 쓸 수 있는지 결정하세요.</p>}
       {lab.id === 'sequence' && (
         <details>
           <summary>9장 · 정제와 토큰화 기록</summary>
@@ -229,6 +235,7 @@ export default function Workshop({
           />
           {s.prediction !== undefined && (
             <>
+              {objective}
               <h3>어떤 방식으로 시작할까요?</h3>
               <Choices
                 label="첫 방식"
@@ -274,8 +281,10 @@ export default function Workshop({
             탐색기 · {lab.id}_rules.py · {lab.label} 처리 규칙
           </h3>
           <p>
-            다음 실행에서 추적할 기능은 <strong>{lab.trials[exp.feature][0]}</strong>입니다. 다른 행에서는
-            관련 기능의 정상 동작과 실패를 따로 시험할 수 있습니다.
+            다음 실행에 쓰는 코드 · <strong>{lab.trials[exp.feature][0]} / {edits[exp.feature] ? '변경 적용' : '기준 코드'}</strong>
+            {feature === exp.feature
+              ? ' · 다른 기능은 이 비교를 마친 뒤 하나씩 살펴보세요.'
+              : ' · 현재 살펴보는 기능은 별도 예시이며 다음 실행에 영향을 주지 않습니다.'}
           </p>
           <Choices
             label="기능"

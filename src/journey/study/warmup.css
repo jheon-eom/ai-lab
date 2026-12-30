@@ -1,0 +1,24 @@
+.journey .study-warmup {
+  margin: 0 0 16px;
+  padding: 0 16px;
+  border-left: 3px solid #62cdb7;
+  background: #15242d;
+  border-radius: 4px 10px 10px 4px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.65;
+}
+.journey .study-warmup summary {
+  padding: 11px 0;
+  color: #a7ede0;
+  cursor: pointer;
+}
+.journey .study-warmup details {
+  border-top: 1px solid #364651;
+}
+.journey .study-warmup p {
+  margin: 0;
+  color: #dde8f2;
+  padding-bottom: 12px;
+}

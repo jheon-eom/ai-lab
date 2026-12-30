@@ -163,6 +163,15 @@ export function TraceLab({
   return (
     <section className="j-surface wr tr">
       <small>개발자 실험 · {lab.trials[exp.feature][0]} · 교육용 입력</small>
+      <p className="tr-coach" role="status">
+        {!pinned
+          ? '첫 비교는 현재 실행을 기준으로 저장하는 것부터 시작하세요. 네 조건은 그대로 두세요.'
+          : differences.length === 0
+            ? '이제 적용한 코드만 ‘' + exp.patch[Number(!fixed)] + '’로 바꾸면 어떤 결과가 나올지 예상한 뒤 확인하세요.'
+            : differences.length === 1
+              ? '저장한 결과와 현재 실행을 비교하세요. 결과가 같다면 실행 기록에서 중간값도 같은지 확인하세요.'
+              : '저장한 조건을 복원한 뒤 한 항목만 바꿔야 그 항목의 효과를 구분할 수 있습니다.'}
+      </p>
       <div className="tr-input">
         <div>
           <h3>업무 방식 {s.first === method ? '· 첫 선택' : ''}</h3>

@@ -25,7 +25,8 @@
     "test:field": "node tests/field.mjs",
     "test:study": "node tests/study.mjs",
     "test:workshops": "node tests/workshops.mjs",
-    "test:roadmap": "node tests/roadmap.mjs"
+    "test:roadmap": "node tests/roadmap.mjs",
+    "test:warmup": "node tests/warmup.mjs"
   },
   "dependencies": {
     "react": "^19.2.8",
