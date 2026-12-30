@@ -1,3 +1,5 @@
+> **구버전 기록 · D33 이전** — 아래의 현재 상태, 작업 순서, 완료 표시는 구버전에만 해당한다. [새 구현 기준과 인수인계](../../ai-lab/README.md)
+
 # 제품 구현 단계 · 제안
 
 [사용자의 학습 순서](../03-curriculum/README.md)와 구별한 개발 계획이다. 일정과 작업 범위는 미확정이다. 아래 시즌 번호는 [이전 초안](../03-curriculum/curriculum-v1.md) 기준이다. [대응표](../03-curriculum/coverage.md)와 [구현 현황](../06-handoff/README.md)을 함께 참고한다.

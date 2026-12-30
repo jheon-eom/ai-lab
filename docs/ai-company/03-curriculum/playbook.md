@@ -1,3 +1,5 @@
+> **구버전 기록 · D33 이전** — 아래의 현재 상태, 작업 순서, 완료 표시는 구버전에만 해당한다. [새 구현 기준과 인수인계](../../ai-lab/README.md)
+
 # AI 활용 실습 진행과 평가 기준
 
 [6부 18장](README.md) · [설계 선택 대본](decision-labs.md) · [실무 판단 연습](workflow-practice.md)

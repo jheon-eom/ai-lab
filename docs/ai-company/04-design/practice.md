@@ -1,3 +1,5 @@
+> **구버전 기록 · D33 이전** — 아래의 현재 상태, 작업 순서, 완료 표시는 구버전에만 해당한다. [새 구현 기준과 인수인계](../../ai-lab/README.md)
+
 # 한 업무를 세 관점에서 이어가는 공통 실습
 
 2026-12-28 · 시안 리뷰 완료 · [프롤로그 본편 리뷰 완료](http://127.0.0.1:5183/#lab/start) · [시안 열기](http://127.0.0.1:5183/docs/ai-company/04-design/practice.html) · [진행 기준](../03-curriculum/playbook.md) · [기술별 실습표](../03-curriculum/implementation-practice.md)

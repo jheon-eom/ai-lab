@@ -1,4 +1,10 @@
-# Build LLM · 그림과 코드로 읽는 언어 모델
+# AI Lab · LLM 원리로 배우는 실무 판단
+
+**새 과정은 8부 32장으로 기획을 확정했습니다.** 현재 저장소의 모든 앱 구현과 배포 화면은 구버전입니다. 아래 실행법과 검증 기록은 기존 앱에 해당합니다.
+
+[새 기획 허브](docs/ai-company/README.md) · [8부 32장](docs/ai-lab/curriculum.md) · [구현 계획](docs/ai-lab/implementation.md) · [인수인계](docs/ai-company/06-handoff/README.md)
+
+## 구버전 · Build LLM · 그림과 코드로 읽는 언어 모델
 
 **[처음부터 읽기](https://build-llm.pages.dev/)** · [소프트맥스](https://build-llm.pages.dev/#book/softmax) · [인과 마스크](https://build-llm.pages.dev/#book/mask) · [검색과 기억](https://build-llm.pages.dev/#book/rag)
 
