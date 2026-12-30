@@ -21,6 +21,12 @@ function readLast() {
   }
 }
 
+function jump(id: string) {
+  const target = document.getElementById(id)
+  target?.focus({ preventScroll: true })
+  target?.scrollIntoView()
+}
+
 export default function Course() {
   const [query, setQuery] = useState('')
   const [part, setPart] = useState(0)
@@ -60,6 +66,7 @@ export default function Course() {
   useEffect(() => {
     const oldTitle = document.title
     document.title = 'AI Lab · LLM 원리로 배우는 실무 판단'
+    if (location.hash === '#course/catalog') jump('catalog')
     function shortcut(e: KeyboardEvent) {
       if (
         e.key === '/' &&
@@ -80,11 +87,6 @@ export default function Course() {
       window.removeEventListener('keydown', shortcut)
     }
   }, [])
-  const jump = (id: string) => {
-    const target = document.getElementById(id)
-    target?.focus({ preventScroll: true })
-    target?.scrollIntoView()
-  }
   return (
     <div className="course">
       <header>
@@ -211,6 +213,7 @@ export default function Course() {
                         <span>
                           {c.question}
                           <small>{c.principles}</small>
+                          {c.id === 'delegation' && <em className="co-published">본문 공개</em>}
                         </span>
                         <Icon name="right" />
                       </button>
@@ -248,7 +251,13 @@ export default function Course() {
             <p>{selected.principles}</p>
             <h3>{selected.part === 8 ? '최종 과제' : '비교 과제'}</h3>
             <p>{selected.task}</p>
-            <small>이 장의 본문과 실험은 준비 중입니다.</small>
+            {selected.id === 'delegation' ? (
+              <a className="co-read" href="#course/chapter/delegation">
+                23장 읽기 <Icon name="arrow" />
+              </a>
+            ) : (
+              <small>이 장의 본문과 실험은 준비 중입니다.</small>
+            )}
             <div className="co-pager">
               <button
                 disabled={selected === chapters[0]}

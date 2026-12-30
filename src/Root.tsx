@@ -1,6 +1,7 @@
 import { lazy, Suspense, useSyncExternalStore } from 'react'
 import { getScene, parseRoadmap } from './journey/routes'
 
+const Delegation = lazy(() => import('./course/Delegation'))
 const Course = lazy(() => import('./course/Course'))
 const Journey = lazy(() => import('./journey/Journey').then(({ Journey }) => ({ default: Journey })))
 const Book = lazy(() => import('./book/Book'))
@@ -20,6 +21,16 @@ const currentHash = () => location.hash
 
 export function Root() {
   const hash = useSyncExternalStore(subscribe, currentHash)
+  if (
+    ['#course/chapter/delegation', '#course/reference/context', '#course/experiment/delegation'].includes(
+      hash,
+    )
+  )
+    return (
+      <Suspense fallback={<p role="status">23장을 불러오는 중입니다.</p>}>
+        <Delegation hash={hash} />
+      </Suspense>
+    )
   if (!hash || hash === '#course' || hash.startsWith('#course/'))
     return (
       <Suspense fallback={<p role="status">커리큘럼을 불러오는 중입니다.</p>}>

@@ -2,6 +2,8 @@
 
 [커리큘럼](curriculum.md) · [학습 설계](learning.md)
 
+[로컬 본문](http://127.0.0.1:5186/#course/chapter/delegation) · [참고서](http://127.0.0.1:5186/#course/reference/context) · [실험실](http://127.0.0.1:5186/#course/experiment/delegation)
+
 모든 실행 기록과 수치는 **교육용 가정**이다. 아래 두 사례는 준비된 비교 장면이다. 첫 버전에서는 사례 전환과 단계 탐색만 제공해도 된다.
 
 ## 1. 문제 발견

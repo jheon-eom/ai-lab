@@ -1,6 +1,6 @@
 # 새 세션 인수인계 · D37
 
-**신규 메인과 커리큘럼 8부 32장 미리보기 구현 완료. 정식 본문은 0/32장.** [결정 기록](../02-decisions/README.md)과 [새 과정 명세](../../ai-lab/README.md)를 먼저 읽는다.
+**신규 메인과 커리큘럼 8부 32장 미리보기 구현 완료. 정식 본문 1/32장 · 23장 서브 에이전트 구현 완료.** [결정 기록](../02-decisions/README.md)과 [새 과정 명세](../../ai-lab/README.md)를 먼저 읽는다.
 
 ## 배포 금지 대상
 
@@ -18,6 +18,9 @@ D35의 주 독자와 교육 목표, 기존 구현 범위와 계획을 [PRODUCT.m
 
 ## 현재 구현
 
+- [23장](http://127.0.0.1:5186/#course/chapter/delegation)은 6부 목차나 추천 질문의 미리보기에서 연다. src/course/Delegation.tsx가 본문과 참고서 및 실험실을 연결한다. Flow.tsx는 4단계 그림과 코드 추적, Comparison.tsx와 delegationModel.ts는 세 조건의 교육용 계산, delegation.css는 읽기 화면을 담당한다.
+- 선택한 그림 단계·코드 줄·실험 조건은 세션 키 ai-lab.course.v1.delegation에 저장한다. 저장 차단 시 현재 화면의 상태로 동작한다. 본문과 참고서·실험실 간 이동은 초점과 위치를 복원한다. 로컬 서버에서 npm run test:delegation으로 확인한다.
+
 - src/Root.tsx의 /와 #course에서 src/course/Course.tsx를 연다. catalog.ts에 8부 32장, 검색어, 원리, 비교 과제와 판단 기준을 담았다. Chip.tsx, Icon.tsx와 course.css는 새 화면 전용이다. index.html의 제목과 설명을 갱신했다.
 - 추천 질문 4개, 부 선택, 검색과 단축키 /, 장별 미리보기, 이전·다음과 최근 장 다시 보기를 제공한다. 저장 키는 ai-lab.course.v1.preview다. 미리보기를 본 사실은 학습 완료로 계산하지 않는다.
 - npm run dev -- --port 5186 실행 후 로컬 /에서 확인한다. npm run test:course는 로컬 서버만 대상으로 한다. [검증 기록](../../ai-lab/reviews.md)을 참고한다.
@@ -25,6 +28,6 @@ D35의 주 독자와 교육 목표, 기존 구현 범위와 계획을 [PRODUCT.m
 
 ## 다음 구현 제안
 
-[23장 예시](../../ai-lab/chapter-23.md)와 [구현 계획](../../ai-lab/implementation.md)에 따라 delegation 미리보기에서 여섯 단계 본문, 컨텍스트 참고서, 직접 조사·위임 비교 실험과 복귀를 연결한다. 나머지는 작성된 장만 본문 링크를 제공한다. 사용자 리뷰와 자체 검증을 분리한다.
+[구현 계획](../../ai-lab/implementation.md)의 다음 제안은 01장부터 순차 적용하는 것이다. 23장은 중복 작성하지 않는다. 나머지는 작성된 장만 본문 링크를 제공한다. 사용자 리뷰와 자체 검증을 분리한다.
 
 [구버전 인수인계 원문](legacy.md)은 과거 이력 조회용이다.

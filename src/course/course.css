@@ -570,3 +570,21 @@ html:has(.course dialog[open]) {
     font-size: 22px;
   }
 }
+.course .co-read {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--mint);
+  color: #09221d;
+  font-size: 16px;
+  font-weight: 650;
+  padding: 10px 18px;
+  border-radius: 7px;
+  margin-top: 22px;
+}
+.course .co-read:hover {
+  background: #a0fada;
+}
+.course .co-published {
+  font-size: 14px;
+}
