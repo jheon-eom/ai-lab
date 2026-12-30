@@ -1,19 +1,16 @@
 .dg {
-  background: #0d1016;
-  --blue: #89baff;
-  --paper: #141923;
+  background: var(--canvas);
 }
-.dg a,
+.dg .dg-copy a,
 .course.dg .dg-link,
 .dg summary {
   color: var(--mint);
   cursor: pointer;
 }
-.dg nav a,
 .dg aside a {
-  color: #c6cfdd;
+  color: var(--menu);
 }
-.dg :is(nav, aside) a:hover,
+.dg aside a:hover,
 .course.dg button:hover:not(:disabled) {
   color: var(--mint);
 }
@@ -42,8 +39,8 @@
   color: var(--dim);
 }
 .course.dg button[aria-current='step'],
-.course.dg button[aria-pressed='true']:not(.dg-logs button) {
-  background: #162d2b;
+.course.dg .dg-trace button[aria-pressed='true'] {
+  background: var(--selected);
   color: var(--mint);
 }
 .dg :is(aside, footer, .dg-copy) a,
@@ -58,36 +55,36 @@
   text-underline-offset: 4px;
 }
 .dg-copy h1 {
-  font-size: clamp(32px, 3.2vw, 44px);
+  font-size: var(--reading-title);
   letter-spacing: -0.04em;
   text-wrap: balance;
   margin: 0 0 20px;
 }
 .dg-copy .dg-lead {
-  font-size: 20px;
-  color: #c3cfe0;
+  font-size: var(--reading-intro);
+  color: var(--menu);
   line-height: 1.75;
 }
 .dg-copy section {
-  margin-top: 60px;
+  margin-top: var(--section-gap);
 }
 .dg-copy section:first-of-type {
   margin-top: 36px;
 }
 .dg-copy h2 {
-  font-size: 26px;
-  scroll-margin-top: 32px;
+  font-size: var(--reading-heading);
+  scroll-margin-top: var(--head-space);
   margin-bottom: 16px;
 }
 .dg-copy p,
 .dg-copy li {
-  font-size: 18px;
-  color: #ced7e5;
+  font-size: var(--reading-body);
+  color: var(--body);
   line-height: 1.86;
   margin-bottom: 16px;
 }
 .dg-copy strong {
-  color: #f3f6fc;
+  color: var(--ink);
 }
 .dg-copy code {
   font: 0.9em/1.7 var(--type);
@@ -96,7 +93,7 @@
 .dg-copy small {
   display: block;
   color: var(--dim);
-  font-size: 14px;
+  font-size: var(--caption);
   margin-top: 16px;
 }
 .dg-copy h3,
@@ -130,13 +127,11 @@
   font-size: 16px;
 }
 .dg-flow,
-.dg-trace,
-.dg-logs,
-.dg-lab {
+.dg-panel {
   margin: 26px 0;
-  padding: 24px;
+  padding: var(--panel-inset);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--panel-radius);
   background: var(--paper);
 }
 .dg-options {
@@ -145,8 +140,8 @@
 }
 .course.dg .dg-options button {
   flex: 1;
-  background: #1e2634;
-  color: #bdcadd;
+  background: var(--option);
+  color: var(--menu);
   font-size: 15px;
   text-align: center;
   padding: 9px 4px;
@@ -155,8 +150,8 @@
 }
 .course.dg .dg-options button[aria-pressed='true'] {
   color: var(--mint);
-  background: #16312f;
-  border-color: #367a6c;
+  background: var(--selected);
+  border-color: var(--choice-line);
 }
 .dg-map {
   display: grid;
@@ -180,8 +175,8 @@
   display: grid;
   place-items: center;
   gap: 5px;
-  background: #112d2a;
-  border: 1px solid #4ca88c;
+  background: var(--selected);
+  border: 1px solid var(--source-line);
   padding: 16px 0;
   border-radius: 10px;
 }
@@ -191,47 +186,46 @@
   height: 26px;
 }
 .dg-tasks > div {
-  height: 42px;
+  min-height: 42px;
   margin: 8px 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #1e2b41;
-  border: 1px solid #49699a;
+  background: var(--input-bg);
+  border: 1px solid var(--input-line);
   padding: 0 12px;
-  border-radius: 7px;
+  border-radius: var(--control);
 }
 .dg-tasks code {
-  color: #a8cbff;
+  color: var(--code);
 }
 .dg-map[data-phase='0'] > svg,
 .dg-map[data-phase='1'] > svg:last-of-type {
-  stroke: #475772;
+  stroke: var(--connector);
   stroke-dasharray: 4 4;
 }
 .dg-map:not([data-phase='3']) .dg-end:last-child,
 .dg-map[data-phase='0'] .dg-tasks > div {
   background: transparent;
-  border-color: #435063;
+  border-color: var(--inactive);
 }
 .dg-map[data-phase='3'] .dg-end:last-child {
-  background: #302942;
-  border-color: #b9a0ff;
+  background: var(--process-bg);
+  border-color: var(--violet);
 }
 .dg-flow figcaption {
   font-size: 16px;
   line-height: 1.75;
-  color: #d3dce7;
+  color: var(--secondary);
   min-height: 3.5em;
 }
-.dg-caption,
-.dg-legend {
+.dg-caption {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   margin-bottom: 16px;
-  font-size: 14px;
+  font-size: var(--caption);
   color: var(--dim);
 }
 .dg-caption strong {
@@ -248,7 +242,7 @@
   white-space: pre-wrap;
 }
 .dg-logs code + code {
-  color: #cadcff;
+  color: var(--code);
 }
 .dg-logs p,
 .dg-lab p {
@@ -258,7 +252,7 @@
 .dg-trace {
   padding: 20px 0;
   margin-bottom: 12px;
-  background: #101620;
+  background: var(--code-bg);
 }
 .dg-trace .dg-caption,
 .dg-trace > div:last-child {
@@ -266,7 +260,7 @@
 }
 .dg-trace > div:last-child {
   margin-top: 18px;
-  color: #c9d5e5;
+  color: var(--body);
   line-height: 1.8;
 }
 .course.dg .dg-trace button {
@@ -277,11 +271,11 @@
   font-size: 16px;
 }
 .dg-trace button span {
-  color: #98a9c0;
+  color: var(--dim);
   min-width: 2ch;
 }
 .dg-trace code {
-  color: #bed8ff;
+  color: var(--code);
   white-space: pre-wrap;
   word-break: break-word;
 }
@@ -291,41 +285,25 @@
 .course.dg .dg-link {
   margin-bottom: 22px;
 }
-.dg-legend {
-  justify-content: start;
-  gap: 20px;
-  margin: 24px 0 18px;
-}
-.dg-legend span:before {
-  content: '';
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
-  background: var(--blue);
-  margin-right: 7px;
-}
-.dg-legend span + span:before {
-  background: var(--mint);
-}
 .dg-metric {
   display: grid;
   gap: 6px;
   margin: 0 0 18px;
   font-size: 15px;
-  color: #c6cfdd;
+  color: var(--menu);
   font-variant-numeric: tabular-nums;
 }
 .dg-metric > div {
   display: grid;
-  grid-template-columns: 1fr 108px;
+  grid-template-columns: 3em minmax(0, 1fr) 7em;
+  gap: 10px;
   align-items: center;
   text-align: right;
 }
 .dg-track,
 .dg-timeline > div > div {
   height: 10px;
-  background: #293446;
+  background: var(--track);
   border-radius: 3px;
 }
 .dg-track i,
@@ -338,13 +316,6 @@
 .dg-metric > div + div i,
 .dg-timeline i {
   background: var(--mint);
-}
-.dg-sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
 }
 .dg-extra {
   max-width: 740px;
@@ -361,7 +332,6 @@
 }
 .dg-memory > div > div {
   display: flex;
-  gap: 2px;
   margin-top: 6px;
 }
 .dg-memory span {
@@ -431,25 +401,6 @@
   }
 }
 @media (max-width: 680px) {
-  .dg-copy .dg-lead,
-  .dg-copy p,
-  .dg-copy li {
-    font-size: 16px;
-  }
-  .dg-copy h1 {
-    font-size: 30px;
-  }
-  .dg-copy h2 {
-    font-size: 22px;
-  }
-  .dg-copy section {
-    margin-top: 40px;
-  }
-  .dg-flow,
-  .dg-lab,
-  .dg-logs {
-    padding: 14px;
-  }
   .dg-map {
     grid-template-columns: 21fr 9fr 40fr 9fr 21fr;
     font-size: 13px;
@@ -458,7 +409,8 @@
   .dg-tasks > div {
     flex-direction: column;
     justify-content: center;
-    height: 52px;
+    min-height: 52px;
+    height: auto;
     margin: 6px 0;
     padding: 0 3px;
   }
@@ -470,10 +422,9 @@
   }
   .dg-end code,
   .dg-tasks code {
-    font-size: 11px;
+    font-size: 12px;
   }
-  .dg-caption,
-  .dg-legend {
+  .dg-caption {
     font-size: 13px;
   }
   .course.dg .dg-options button {
@@ -487,7 +438,7 @@
   .course.dg .dg-trace button {
     padding: 6px 12px;
     gap: 6px;
-    font-size: 14px;
+    font-size: var(--caption);
   }
   .dg-timeline > div {
     grid-template-columns: 60px 1fr 78px;
@@ -497,18 +448,12 @@
   .dg-extra {
     padding-top: 36px;
   }
-  .course.dg nav {
-    gap: 12px;
-    font-size: 13px;
-  }
+
   .dg-flow figcaption {
     font-size: 15px;
   }
 }
 
-.dg .dg-lab {
-  border-radius: 14px;
-}
 .dg-copy code {
   overflow-wrap: anywhere;
 }
@@ -517,4 +462,95 @@
 }
 .dg-copy h2 + small {
   margin: -6px 0 14px;
+}
+.course.dg :is(button, summary, .dg-copy a, footer a) {
+  min-height: var(--tap);
+}
+.dg-copy summary {
+  display: list-item;
+  line-height: 1.7;
+  padding-block: 8px;
+}
+.dg-metric > div > span:first-child {
+  text-align: left;
+}
+.dg-metric > div > span:last-child {
+  color: var(--ink);
+}
+.dg-lab .dg-result strong {
+  color: var(--orange);
+}
+.dg-logs .dg-warning {
+  color: var(--warning);
+}
+.dg-key {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 0 6px;
+  color: var(--dim);
+  font-size: var(--caption);
+}
+.dg-key svg {
+  color: var(--violet);
+}
+.dg-map[data-phase='3'] .dg-end:last-child :is(code, svg) {
+  color: var(--violet);
+}
+.dg-caption {
+  flex-wrap: wrap;
+}
+
+.dg-options button[aria-pressed='true'],
+.dg aside button[aria-current='step'] {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.dg-trace button[aria-pressed='true'] span {
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.dg-trace code {
+  min-width: 0;
+}
+
+.dg-trace button span {
+  align-self: center;
+}
+.dg-trace button {
+  align-items: center;
+}
+.dg-trace button[aria-pressed='true'] span {
+  color: var(--mint);
+}
+.dg-copy .dg-flow-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+  padding-top: 8px;
+}
+.dg-flow-nav button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--caption);
+}
+.dg-flow-nav button:first-child svg {
+  transform: rotate(180deg);
+}
+.dg-flow-nav span {
+  font: 13px var(--type);
+  color: var(--dim);
+}
+@media (max-width: 520px) {
+  .dg-metric > div {
+    gap: 6px;
+    grid-template-columns: 2.3em minmax(0, 1fr) 6.4em;
+  }
+  .dg-metric {
+    font-size: var(--caption);
+  }
 }

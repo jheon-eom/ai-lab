@@ -1,3 +1,5 @@
+import { Panel, Choices } from './Controls'
+import { Icon } from './Icon'
 import { cases, compare, durations, modes, type Mode } from './delegationModel'
 const fmt = (n: number) => n.toLocaleString('ko-KR')
 const metrics = [
@@ -10,22 +12,21 @@ export default function Comparison({ mode, change }: { mode: Mode; change: (m: M
   const small = mode === 'button'
   const saved = direct.seconds - delegated.seconds
   return (
-    <div className="dg-lab">
+    <Panel kind="lab">
       <div className="dg-caption">
         <strong>교육용 시뮬레이션</strong>
         <button onClick={() => change('parallel')}>초기화</button>
       </div>
-      <div className="dg-options" role="group" aria-label="비교 조건">
-        {modes.map((m) => (
-          <button key={m} aria-pressed={mode === m} onClick={() => change(m)}>
-            {cases[m]}
-          </button>
-        ))}
-      </div>
+      <Choices
+        label="비교 조건"
+        choices={modes.map((m) => [m, cases[m]] as const)}
+        value={mode}
+        change={change}
+      />
       <div aria-live="polite" aria-atomic="true">
-        <div className="dg-legend">
-          <span>직접 수행</span>
-          <span>서브 에이전트 {agents}개</span>
+        <div className="dg-key">
+          <Icon name="delegation" />
+          직접 수행과 서브 에이전트 {agents}개 위임 비교
         </div>
         {metrics.map(([key, label, unit]) => {
           const a = direct[key],
@@ -39,11 +40,11 @@ export default function Comparison({ mode, change }: { mode: Mode; change: (m: M
                 <>
                   {[a, b].map((n, i) => (
                     <div key={i}>
-                      <span className="dg-track">
+                      <span>{i ? '위임' : '직접'}</span>
+                      <span className="dg-track" aria-hidden="true">
                         <i style={{ width: (100 * n) / Math.max(a, b) + '%' }} />
                       </span>
                       <span>
-                        <span className="dg-sr">{i ? '위임' : '직접'} </span>
                         {fmt(n)}
                         {unit}
                       </span>
@@ -54,7 +55,7 @@ export default function Comparison({ mode, change }: { mode: Mode; change: (m: M
             </div>
           )
         })}
-        <p>
+        <p className="dg-result">
           <strong>위임하면 {fmt(delegated.tokens - direct.tokens)}토큰을 더 씁니다.</strong>{' '}
           {saved > 0
             ? `완료까지 ${saved}초를 아끼지만, 조사자 네 곳의 호출도 전부 사용량에 들어갑니다.`
@@ -98,6 +99,6 @@ export default function Comparison({ mode, change }: { mode: Mode; change: (m: M
           사례로 반복 성공률도 추정할 수 없습니다.
         </p>
       </details>
-    </div>
+    </Panel>
   )
 }

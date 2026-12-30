@@ -1,3 +1,4 @@
+import { Choices, Panel } from './Controls'
 import { Icon } from './Icon'
 const evidence = [
   ['인증 코드', 'auth.log', '응답 3초'],
@@ -27,13 +28,12 @@ type Props = { step: number; setStep: (n: number) => void }
 export function Flow({ step, setStep }: Props) {
   return (
     <figure className="dg-flow">
-      <div className="dg-options" role="group" aria-label="조사 흐름">
-        {stages.map(([name], i) => (
-          <button key={name} onClick={() => setStep(i)} aria-pressed={step === i}>
-            {i + 1}. {name}
-          </button>
-        ))}
-      </div>
+      <Choices
+        label="조사 흐름"
+        choices={stages.map(([name], i) => [i, i + 1 + '. ' + name] as const)}
+        value={step}
+        change={setStep}
+      />
       <div className="dg-map" data-phase={step}>
         <div className="dg-end">
           <Icon name="delegation" />
@@ -63,6 +63,19 @@ export function Flow({ step, setStep }: Props) {
         </div>
       </div>
       <figcaption aria-live="polite">{stages[step][1]}</figcaption>
+      <div className="dg-flow-nav">
+        <button disabled={step === 0} onClick={() => setStep(step - 1)}>
+          <Icon name="right" />
+          이전 단계
+        </button>
+        <span>
+          {step + 1} / {stages.length}
+        </span>
+        <button disabled={step === stages.length - 1} onClick={() => setStep(step + 1)}>
+          다음 단계
+          <Icon name="right" />
+        </button>
+      </div>
     </figure>
   )
 }
@@ -96,7 +109,7 @@ const lines: [string, number, string][] = [
 ]
 export function Trace({ line, select }: { line: number; select: (n: number, phase: number) => void }) {
   return (
-    <div className="dg-trace">
+    <Panel kind="trace">
       <div className="dg-caption">
         <strong>Python 의사 코드</strong>줄을 선택해 흐름 보기
       </div>
@@ -109,6 +122,6 @@ export function Trace({ line, select }: { line: number; select: (n: number, phas
       <div aria-live="polite">
         <strong>{stages[lines[line][1]][0]}</strong> · {lines[line][2]}
       </div>
-    </div>
+    </Panel>
   )
 }

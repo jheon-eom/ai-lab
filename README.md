@@ -4,7 +4,9 @@
 
 - [25장 스킬, 26장 MCP, 31장 에이전트 환경 설계](docs/ai-lab/agent-environment.md)의 학습 흐름과 비교 과제를 확인할 수 있습니다.
 - `npm install` 후 `npm run dev -- --port 5186`으로 실행하고 [로컬 메인](http://127.0.0.1:5186/)을 엽니다. `/#course`도 같은 화면입니다.
-- 서버 실행 중 `npm run test:course`와 `npm run test:delegation`으로 확인합니다. 포트가 다르면 로컬 서버 주소를 BASE로 지정합니다.
+- 서버 실행 중 `npm run test:course`, `npm run test:delegation`, `npm run test:course-system`으로 확인합니다. 포트가 다르면 로컬 서버 주소를 BASE로 지정합니다.
+- 상단 검색이나 `/`로 자료를 찾습니다. ‘gather’를 검색하면 [23장 코드 문단](http://127.0.0.1:5186/#course/chapter/delegation/4)으로 이동합니다. 본문을 읽은 뒤에는 홈과 목차에서 이어 읽기를 선택할 수 있습니다.
+- [공통 디자인 시스템](DESIGN.md)은 현재 홈, 목차, 본문, 참고서와 실험실에 적용되는 기준입니다.
 - D34에 따라 기존 배포 사이트를 사용하거나 해당 사이트로 자동 배포하지 않습니다.
 
 [새 기획 허브](docs/ai-company/README.md) · [8부 35장](docs/ai-lab/curriculum.md) · [구현 계획](docs/ai-lab/implementation.md) · [인수인계](docs/ai-company/06-handoff/README.md)

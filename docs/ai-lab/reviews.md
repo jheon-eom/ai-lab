@@ -35,3 +35,11 @@ D33 이전의 [구버전 리뷰](../ai-company/07-reviews/README.md)는 새 과�
 - src/course/catalog.ts, index.html, tests/course.mjs와 현행 문서를 갱신했다. 이전 검증 기록은 당시 장 수를 유지한다.
 - npm run build, npm run lint, npm run test:course, npm run test:delegation 통과. 로컬 5186에서 35장 제목·번호 순서, 부별 4·4·4·4·4·6·5·4장 구성, 새 세 장 검색과 미리보기, 최근 장 복원, 하네스 추천 질문과 기존 23장 이동을 확인했다.
 - 기존 32개 장의 ID와 순서를 보존했다. 명세와 앱 목차 일치 및 변경 문서의 로컬 링크를 검사했다. 세 장 추가 방향은 사용자 승인, 상세 집필안과 미리보기의 사용자 리뷰는 미진행이다.
+
+## D39 · 공통 디자인 시스템 자체 검증
+
+- src/main.tsx에서 구버전 전역 CSS를 제거하고 src/Legacy.tsx, src/legacy.css에 분리했다. src/course의 공통 스타일, 메뉴·검색, 선택·패널, 본문 위치와 학습 화면을 변경했다. DESIGN.md를 전면 갱신하고 .impeccable/design.json을 동기화했다.
+- npm run build, npm run lint, npm run test:course, npm run test:delegation, npm run test:course-system 및 로컬 BASE를 지정한 npm run test:book 통과. 테스트 대상은 로컬 Chromium이다. 실제 휴대폰과 보조공학 기기에서의 사용자 검증은 미진행이다.
+- 새 공통 검사는 Vite 개발 서버와 빌드 미리보기에서 1440·820·375·320px로 수행했다. 터치 입력, / 검색과 Esc, 미리보기와 공개 문단 이동, 목차·새로고침을 통한 문단 복귀, 저장 차단, 구버전 왕복 후 패널 반경을 확인했다. 375px 검색창에서 axe 검사도 통과했다.
+- Impeccable 디자인 규격 검사에서 src/course 대상 권고 0건. 정렬 도구는 로고 글자의 시작점을 기준으로 38px 차이를 보고했으나 기호 28px와 간격 10px에 해당한다. 320~1440px 10개 너비에서 실제 로고 기호와 제목의 왼쪽 좌표가 같았다. 별도 시각 점검과 구분한다.
+- 디자인 문서 링크·토큰 참조와 Impeccable 예시 10개를 검사했다. 320px 폭의 독립 Shadow DOM에서 예시가 가로로 넘치지 않았다. 사용자 화면 리뷰는 미진행이다.

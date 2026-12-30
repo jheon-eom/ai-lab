@@ -1,4 +1,4 @@
-# 새 세션 인수인계 · D38
+# 새 세션 인수인계 · D39
 
 **신규 메인과 커리큘럼 8부 35장 미리보기 구현 완료. 정식 본문 1/35장 · 23장 서브 에이전트 구현 완료.** [결정 기록](../02-decisions/README.md)과 [새 과정 명세](../../ai-lab/README.md)를 먼저 읽는다.
 
@@ -6,9 +6,11 @@
 
 사용자 지시로 기존 배포 사이트는 앞으로 절대 사용하지 않는다. 접속, 링크 안내, 검증, 배포를 모두 중단한다. 기존 자동 배포 연결이 남아 있는 동안 main에 푸시하지 않는다. 로컬에서만 커밋한다. 기존 사이트를 삭제하거나 외부 설정을 변경하지 않았다.
 
-## D37 · 현재 디자인 시스템
+## D39 · 공통 디자인 시스템
 
-[DESIGN.md](../../../DESIGN.md)는 새 메인과 커리큘럼의 실제 화면 기준이다. .impeccable/design.json은 패널용 예시와 확장 정보다. 두 문서를 함께 검토한 뒤 Impeccable의 design-sidecar stamp로 동기화한다. 전역 CSS가 적용된 버튼 반경과 제목 색을 특히 확인한다. 화면 변경은 없었다.
+- [DESIGN.md](../../../DESIGN.md)를 개선 화면에 맞춰 전면 갱신했다. .impeccable/design.json의 패널 예시 10개와 문서 지문도 갱신했다. 새 과정은 src/course/system.css를 사용한다. 구버전 전역 CSS와 전용 웹폰트는 src/Legacy.tsx 및 src/legacy.css를 통해 구버전 경로에서만 불러온다.
+- Header.tsx와 Controls.tsx에 메뉴·검색·선택·학습 패널을 모았다. navigation.ts에서 검색 결과와 문단 주소를 관리한다. 23장 뒤의 /1~6은 단계별 직접 링크다. readingPosition.ts에서 단계, 문단과 내부 오프셋을 저장한다. 현재 키는 ai-lab.course.v1.reading.delegation이다. 다음 장 추가 시 장별 키와 경로를 분리한다.
+- 새 과정과 로컬 #book 간 이동은 npm run test:course-system, 본문 흐름은 npm run test:delegation, 35장 목차는 npm run test:course로 검증한다. 자체 검증 기록은 [리뷰](../../ai-lab/reviews.md)에 있다.
 
 ## Impeccable 초기화
 

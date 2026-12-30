@@ -1,12 +1,12 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-30T20:28:02.435Z",
+  "generatedAt": "2026-12-30T20:51:45.648Z",
   "title": "Design System: AI Lab",
   "extensions": {
     "colorMeta": {
       "mint": {
         "role": "primary",
-        "displayName": "민트 강조",
+        "displayName": "민트",
         "canonical": "#76edc7",
         "tonalRamp": [
           "#001009",
@@ -21,7 +21,7 @@
       },
       "mint-hover": {
         "role": "primary",
-        "displayName": "주요 버튼 호버",
+        "displayName": "버튼 호버",
         "canonical": "#a0fada",
         "tonalRamp": [
           "#010f09",
@@ -36,7 +36,7 @@
       },
       "on-mint": {
         "role": "primary",
-        "displayName": "민트 위 글자",
+        "displayName": "버튼 글자",
         "canonical": "#09221d",
         "tonalRamp": [
           "#070c0b",
@@ -94,9 +94,24 @@
           "#fdebdb"
         ]
       },
+      "warning": {
+        "role": "secondary",
+        "displayName": "경고",
+        "canonical": "#ffacaf",
+        "tonalRamp": [
+          "#150607",
+          "#3a181a",
+          "#653033",
+          "#8f4c51",
+          "#ba6d71",
+          "#e29195",
+          "#f5bebf",
+          "#ffe8e8"
+        ]
+      },
       "canvas": {
         "role": "neutral",
-        "displayName": "화면 배경",
+        "displayName": "화면 바탕",
         "canonical": "#0d1016",
         "tonalRamp": [
           "#0a0b0d",
@@ -109,9 +124,9 @@
           "#edeef1"
         ]
       },
-      "panel": {
+      "paper": {
         "role": "neutral",
-        "displayName": "카드와 검색창",
+        "displayName": "학습 패널",
         "canonical": "#141923",
         "tonalRamp": [
           "#0a0b0e",
@@ -124,9 +139,9 @@
           "#eceef2"
         ]
       },
-      "dialog": {
+      "modal": {
         "role": "neutral",
-        "displayName": "미리보기",
+        "displayName": "대화상자",
         "canonical": "#151b25",
         "tonalRamp": [
           "#0a0b0e",
@@ -137,21 +152,6 @@
           "#a3abb9",
           "#c9ced7",
           "#eceff2"
-        ]
-      },
-      "selection": {
-        "role": "neutral",
-        "displayName": "선택한 부",
-        "canonical": "#162d2b",
-        "tonalRamp": [
-          "#070c0c",
-          "#1b2725",
-          "#354645",
-          "#526866",
-          "#738c89",
-          "#97b1ae",
-          "#c1d2d0",
-          "#e9f0ef"
         ]
       },
       "line": {
@@ -199,9 +199,24 @@
           "#eeeef0"
         ]
       },
+      "body": {
+        "role": "neutral",
+        "displayName": "읽기 본문",
+        "canonical": "#ced7e5",
+        "tonalRamp": [
+          "#0a0b0e",
+          "#21242a",
+          "#3d434c",
+          "#5d646f",
+          "#7e8794",
+          "#a3abb9",
+          "#c8ced7",
+          "#eceff2"
+        ]
+      },
       "dim": {
         "role": "neutral",
-        "displayName": "부가 설명",
+        "displayName": "보조 설명",
         "canonical": "#aebacb",
         "tonalRamp": [
           "#090b0e",
@@ -214,9 +229,24 @@
           "#ebeff3"
         ]
       },
-      "secondary-action": {
+      "menu": {
         "role": "neutral",
-        "displayName": "보조 버튼",
+        "displayName": "탐색 메뉴",
+        "canonical": "#c6cfdd",
+        "tonalRamp": [
+          "#0a0b0e",
+          "#21242a",
+          "#3d434c",
+          "#5c646f",
+          "#7e8794",
+          "#a3abb9",
+          "#c8ced7",
+          "#eceff2"
+        ]
+      },
+      "secondary": {
+        "role": "neutral",
+        "displayName": "보조 동작",
         "canonical": "#d3dce7",
         "tonalRamp": [
           "#0a0b0d",
@@ -229,26 +259,169 @@
           "#eceff2"
         ]
       },
-      "menu": {
+      "selected": {
         "role": "neutral",
-        "displayName": "상단 메뉴",
-        "canonical": "#c6cfdd",
+        "displayName": "선택 바탕",
+        "canonical": "#162d2b",
+        "tonalRamp": [
+          "#070c0c",
+          "#1b2725",
+          "#354645",
+          "#526866",
+          "#738c89",
+          "#97b1ae",
+          "#c1d2d0",
+          "#e9f0ef"
+        ]
+      },
+      "option": {
+        "role": "neutral",
+        "displayName": "선택지",
+        "canonical": "#1e2634",
+        "tonalRamp": [
+          "#090b0f",
+          "#20242c",
+          "#3c434f",
+          "#5b6473",
+          "#7d8798",
+          "#a1abbd",
+          "#c7ceda",
+          "#eceff4"
+        ]
+      },
+      "choice-line": {
+        "role": "neutral",
+        "displayName": "선택선",
+        "canonical": "#367a6c",
+        "tonalRamp": [
+          "#030e0b",
+          "#092a24",
+          "#194c42",
+          "#337063",
+          "#529586",
+          "#77baab",
+          "#aed8ce",
+          "#e2f3ee"
+        ]
+      },
+      "track": {
+        "role": "neutral",
+        "displayName": "막대 바탕",
+        "canonical": "#293446",
+        "tonalRamp": [
+          "#090b0f",
+          "#1f242e",
+          "#3a4351",
+          "#596476",
+          "#7a879c",
+          "#9eacc2",
+          "#c5cedd",
+          "#ebeff5"
+        ]
+      },
+      "code": {
+        "role": "neutral",
+        "displayName": "코드",
+        "canonical": "#bed8ff",
+        "tonalRamp": [
+          "#070b12",
+          "#1a2434",
+          "#33435c",
+          "#4f6483",
+          "#7088ab",
+          "#94acd2",
+          "#becfe8",
+          "#e8eff9"
+        ]
+      },
+      "code-bg": {
+        "role": "neutral",
+        "displayName": "코드 바탕",
+        "canonical": "#101620",
         "tonalRamp": [
           "#0a0b0e",
           "#21242a",
           "#3d434c",
-          "#5c646f",
-          "#7e8794",
+          "#5d646f",
+          "#7f8794",
           "#a3abb9",
           "#c8ced7",
           "#eceff2"
+        ]
+      },
+      "input-bg": {
+        "role": "neutral",
+        "displayName": "입력 영역",
+        "canonical": "#1e2b41",
+        "tonalRamp": [
+          "#080b10",
+          "#1d2430",
+          "#384355",
+          "#56647b",
+          "#7787a1",
+          "#9bacc7",
+          "#c3cee1",
+          "#eaeff6"
+        ]
+      },
+      "process-bg": {
+        "role": "neutral",
+        "displayName": "처리 영역",
+        "canonical": "#302942",
+        "tonalRamp": [
+          "#0c0a10",
+          "#25222f",
+          "#443f53",
+          "#655f79",
+          "#88819f",
+          "#ada5c5",
+          "#cfcadf",
+          "#efedf6"
+        ]
+      },
+      "placeholder": {
+        "role": "neutral",
+        "displayName": "입력 안내",
+        "canonical": "#95a4b8",
+        "tonalRamp": [
+          "#090b0f",
+          "#1e252d",
+          "#394351",
+          "#586475",
+          "#79879b",
+          "#9dacc0",
+          "#c5cfdc",
+          "#ebeff4"
+        ]
+      },
+      "field-line": {
+        "role": "neutral",
+        "displayName": "입력선",
+        "canonical": "#343e50",
+        "tonalRamp": [
+          "#090b0f",
+          "#1f242d",
+          "#3b4351",
+          "#5a6476",
+          "#7b879b",
+          "#9fabc1",
+          "#c6cedd",
+          "#ebeff5"
         ]
       }
     },
     "typographyMeta": {
       "display": {
         "displayName": "display",
-        "purpose": "첫 제목"
+        "purpose": "홈 제목"
+      },
+      "display-mobile": {
+        "displayName": "display-mobile",
+        "purpose": "모바일 홈 제목"
+      },
+      "card-label-mobile": {
+        "displayName": "card-label-mobile",
+        "purpose": "작은 카드 장 번호"
       },
       "headline": {
         "displayName": "headline",
@@ -273,6 +446,66 @@
       "chapter": {
         "displayName": "chapter",
         "purpose": "목차의 장 제목"
+      },
+      "reading-title": {
+        "displayName": "reading-title",
+        "purpose": "읽기 제목"
+      },
+      "reading-heading": {
+        "displayName": "reading-heading",
+        "purpose": "읽기 소제목"
+      },
+      "reading-body": {
+        "displayName": "reading-body",
+        "purpose": "읽기 문단"
+      },
+      "reading-intro": {
+        "displayName": "reading-intro",
+        "purpose": "도입"
+      },
+      "caption": {
+        "displayName": "caption",
+        "purpose": "보조 설명"
+      },
+      "choice": {
+        "displayName": "choice",
+        "purpose": "선택지"
+      },
+      "code": {
+        "displayName": "code",
+        "purpose": "코드"
+      },
+      "reading-mobile": {
+        "displayName": "reading-mobile",
+        "purpose": "모바일 문단"
+      },
+      "reading-title-mobile": {
+        "displayName": "reading-title-mobile",
+        "purpose": "모바일 읽기 제목"
+      },
+      "reading-heading-mobile": {
+        "displayName": "reading-heading-mobile",
+        "purpose": "모바일 소제목"
+      },
+      "compact-label": {
+        "displayName": "compact-label",
+        "purpose": "작은 표식"
+      },
+      "fine-label": {
+        "displayName": "fine-label",
+        "purpose": "자료 이름"
+      },
+      "part-title": {
+        "displayName": "part-title",
+        "purpose": "부 제목"
+      },
+      "lead": {
+        "displayName": "lead",
+        "purpose": "홈 설명"
+      },
+      "brand": {
+        "displayName": "brand",
+        "purpose": "로고"
       }
     },
     "shadows": [
@@ -285,7 +518,7 @@
     "motion": [
       {
         "name": "button",
-        "value": "background 120ms ease, border-color 120ms ease, transform 120ms ease",
+        "value": "background-color 120ms ease, border-color 120ms ease, transform 120ms ease",
         "purpose": "버튼 상태 전환"
       }
     ],
@@ -295,8 +528,16 @@
         "value": "1000px"
       },
       {
+        "name": "reading-stack",
+        "value": "960px"
+      },
+      {
         "name": "stacked",
         "value": "800px"
+      },
+      {
+        "name": "reading-mobile",
+        "value": "680px"
       },
       {
         "name": "mobile",
@@ -311,7 +552,7 @@
       "refersTo": "button-primary",
       "description": "전체 목차나 다음 장으로 이동한다.",
       "html": "<button class=\"ds-button-primary\">전체 커리큘럼 보기 <svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 12h16m-7-7 7 7-7 7\"></path></svg></button>",
-      "css": ".ds-button-primary{box-sizing:border-box;max-width:100%;display:flex;align-items:center;gap:10px;word-break:keep-all;overflow-wrap:anywhere;color:#f3f6fc;font:16px/1.6 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;letter-spacing:-.4px;text-align:left;border:0;background:none;border-radius:7px;cursor:pointer;padding:0;transition:background 120ms ease,border-color 120ms ease,transform 120ms ease;font-size:15px;font-weight:650;line-height:22px;padding:13px 20px;background:#76edc7;color:#09221d;gap:13px}.ds-button-primary:hover{background:#a0fada}.ds-button-primary:focus-visible{outline:2px solid #76edc7;outline-offset:3px}.ds-button-primary:active{transform:translateY(1px)}"
+      "css": ".ds-button-primary{box-sizing:border-box;max-width:100%;display:flex;align-items:center;gap:10px;word-break:keep-all;overflow-wrap:anywhere;color:#f3f6fc;font:16px/1.6 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;letter-spacing:-.4px;text-align:left;border:0;background:none;border-radius:7px;cursor:pointer;padding:0;transition:background-color 120ms ease,border-color 120ms ease,transform 120ms ease;font-size:15px;font-weight:650;line-height:22px;padding:13px 20px;background:#76edc7;color:#09221d;gap:13px}.ds-button-primary:hover{background:#a0fada}.ds-button-primary:focus-visible{outline:2px solid #76edc7;outline-offset:3px}.ds-button-primary:active{transform:translateY(1px)}@media(prefers-reduced-motion:reduce){.ds-button-primary{transition:none;transform:none}}"
     },
     {
       "name": "보조 버튼",
@@ -319,15 +560,15 @@
       "refersTo": "button-secondary",
       "description": "첫 장 또는 최근 장을 다시 연다.",
       "html": "<button aria-haspopup=\"dialog\" class=\"ds-button-secondary\">첫 장 미리보기<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 5l7 7-7 7\"></path></svg></button>",
-      "css": ".ds-button-secondary{box-sizing:border-box;max-width:100%;display:flex;align-items:center;gap:10px;word-break:keep-all;overflow-wrap:anywhere;color:#f3f6fc;font:16px/1.6 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;letter-spacing:-.4px;text-align:left;border:0;background:none;border-radius:7px;cursor:pointer;padding:0;transition:background 120ms ease,border-color 120ms ease,transform 120ms ease;font-size:15px;font-weight:650;line-height:22px;padding:13px 20px;color:#d3dce7;gap:5px}.ds-button-secondary svg{width:15px}.ds-button-secondary:hover{color:#76edc7}.ds-button-secondary:focus-visible{outline:2px solid #76edc7;outline-offset:3px}.ds-button-secondary:active{transform:translateY(1px)}"
+      "css": ".ds-button-secondary{box-sizing:border-box;max-width:100%;display:flex;align-items:center;gap:10px;word-break:keep-all;overflow-wrap:anywhere;color:#f3f6fc;font:16px/1.6 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;letter-spacing:-.4px;text-align:left;border:0;background:none;border-radius:7px;cursor:pointer;padding:0;transition:background-color 120ms ease,border-color 120ms ease,transform 120ms ease;font-size:15px;font-weight:650;line-height:22px;padding:13px 20px;color:#d3dce7;gap:5px}.ds-button-secondary svg{width:15px}.ds-button-secondary:hover{color:#76edc7}.ds-button-secondary:focus-visible{outline:2px solid #76edc7;outline-offset:3px}.ds-button-secondary:active{transform:translateY(1px)}@media(prefers-reduced-motion:reduce){.ds-button-secondary{transition:none;transform:none}}"
     },
     {
       "name": "상단 메뉴",
       "kind": "nav",
       "refersTo": "navigation",
-      "description": "추천 질문, 목차, 검색으로 이동한다.",
-      "html": "<nav aria-label=\"학습 메뉴\" class=\"ds-navigation\"><button>추천 질문</button><button>커리큘럼</button><button aria-label=\"커리큘럼 검색\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 20l-5-5 M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0\"></path></svg><span>검색</span><kbd>/</kbd></button></nav>",
-      "css": ".ds-navigation{box-sizing:border-box;max-width:100%;display:flex;align-items:center;gap:10px;word-break:keep-all;overflow-wrap:anywhere;color:#f3f6fc;font:16px/1.6 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;letter-spacing:-.4px;gap:32px;color:#c6cfdd;font-size:15px;font-weight:550;flex-wrap:wrap}.ds-navigation button{text-align:left;border:0;background:none;border-radius:7px;cursor:pointer;padding:0;transition:background 120ms ease,border-color 120ms ease,transform 120ms ease;font:inherit;letter-spacing:inherit;color:inherit;display:flex;align-items:center;gap:10px}.ds-navigation button:last-child{padding-left:26px;border-left:1px solid #29313e}.ds-navigation kbd{text-align:center;width:22px;box-sizing:border-box;background:#191e27;border:1px solid #354051;color:#aebacb;font:13px/21px ui-monospace,Menlo,Consolas,monospace}.ds-navigation button:hover{color:#76edc7}.ds-navigation button:focus-visible{outline:2px solid #76edc7;outline-offset:3px}.ds-navigation button:active{transform:translateY(1px)}"
+      "description": "공통 메뉴에서 목차·참고서·실험실·검색을 열고 홈에서 추천 질문으로 이동한다.",
+      "html": "<nav aria-label=\"학습 메뉴\" class=\"ds-navigation\"><button>추천 질문</button><button>커리큘럼</button><button>원리 참고서</button><button>실험실</button><button aria-label=\"커리큘럼 검색\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 20l-5-5 M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0\"></path></svg><span>검색</span><kbd>/</kbd></button></nav>",
+      "css": ".ds-navigation{box-sizing:border-box;max-width:100%;display:flex;align-items:center;gap:10px;word-break:keep-all;overflow-wrap:anywhere;color:#f3f6fc;font:16px/1.6 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;letter-spacing:-.4px;gap:32px;color:#c6cfdd;font-size:15px;font-weight:550;flex-wrap:wrap}.ds-navigation button{text-align:left;border:0;background:none;border-radius:7px;cursor:pointer;padding:0;transition:background-color 120ms ease,border-color 120ms ease,transform 120ms ease;font:inherit;letter-spacing:inherit;color:inherit;display:flex;align-items:center;gap:10px}.ds-navigation button:last-child{padding-left:26px;border-left:1px solid #29313e}.ds-navigation kbd{text-align:center;width:22px;box-sizing:border-box;background:#191e27;border:1px solid #354051;color:#aebacb;font:13px/21px ui-monospace,Menlo,Consolas,monospace}.ds-navigation button:hover{color:#76edc7}.ds-navigation button:focus-visible{outline:2px solid #76edc7;outline-offset:3px}.ds-navigation button:active{transform:translateY(1px)} .ds-navigation button{min-height:44px}.ds-navigation button:last-child{padding-left:22px}@media(prefers-reduced-motion:reduce){.ds-navigation button{transition:none;transform:none}}"
     },
     {
       "name": "추천 질문",
@@ -335,7 +576,7 @@
       "refersTo": "question-card",
       "description": "아이콘, 장 번호와 두 줄 질문을 함께 보여준다.",
       "html": "<button aria-haspopup=\"dialog\" class=\"ds-question-card\"><span><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 2h6v5H9zM2 16h6v5H2zM16 16h6v5h-6zM12 7v5M5 16v-4h14v4\"></path></svg>CH. 23<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 12h16m-7-7 7 7-7 7\"></path></svg></span>서브 에이전트는<br>언제 쓰는 게 좋을까?</button>",
-      "css": ".ds-question-card{box-sizing:border-box;max-width:100%;display:flex;align-items:center;gap:10px;word-break:keep-all;overflow-wrap:anywhere;color:#f3f6fc;font:16px/1.6 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;letter-spacing:-.4px;text-align:left;border:0;background:none;border-radius:7px;cursor:pointer;padding:0;transition:background 120ms ease,border-color 120ms ease,transform 120ms ease;display:block;width:268px;background:linear-gradient(125deg,color-mix(in srgb,#76edc7 4%,#141923),#141923 80%);border:1px solid #29313e;padding:22px 24px 23px;font-size:19px;font-weight:620;line-height:1.48;letter-spacing:-.035em}.ds-question-card span{display:flex;gap:10px;align-items:center;color:#76edc7;margin-bottom:20px;font:600 12px/1.5 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.07em}.ds-question-card svg:first-child{width:25px;height:25px}.ds-question-card svg:last-child{margin-left:auto;transform:rotate(-45deg);color:#aebacb}.ds-question-card:hover{border-color:#76edc7;background-color:#192432}.ds-question-card:focus-visible{outline:2px solid #76edc7;outline-offset:3px}.ds-question-card:active{transform:translateY(1px)}"
+      "css": ".ds-question-card{box-sizing:border-box;max-width:100%;display:flex;align-items:center;gap:10px;word-break:keep-all;overflow-wrap:anywhere;color:#f3f6fc;font:16px/1.6 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;letter-spacing:-.4px;text-align:left;border:0;background:none;border-radius:7px;cursor:pointer;padding:0;transition:background-color 120ms ease,border-color 120ms ease,transform 120ms ease;display:block;width:268px;background:linear-gradient(125deg,color-mix(in srgb,#76edc7 4%,#141923),#141923 80%);border:1px solid #29313e;padding:22px 24px 23px;font-size:19px;font-weight:620;line-height:1.48;letter-spacing:-.035em}.ds-question-card span{display:flex;gap:10px;align-items:center;color:#76edc7;margin-bottom:20px;font:600 12px/1.5 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.07em}.ds-question-card svg:first-child{width:25px;height:25px}.ds-question-card svg:last-child{margin-left:auto;transform:rotate(-45deg);color:#aebacb}.ds-question-card:hover{border-color:#76edc7;background-color:#192432}.ds-question-card:focus-visible{outline:2px solid #76edc7;outline-offset:3px}.ds-question-card:active{transform:translateY(1px)}@media(prefers-reduced-motion:reduce){.ds-question-card{transition:none;transform:none}}"
     },
     {
       "name": "목차 검색",
@@ -343,7 +584,7 @@
       "refersTo": "search",
       "description": "검색어를 입력하는 동안 외곽선이 민트색으로 바뀐다.",
       "html": "<label class=\"ds-search\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 20l-5-5 M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0\"></path></svg><input placeholder=\"질문, 원리, 키워드 검색\" aria-label=\"질문, 원리, 키워드 검색\" type=\"search\" value=\"\"></label>",
-      "css": ".ds-search{box-sizing:border-box;max-width:100%;display:flex;align-items:center;gap:10px;word-break:keep-all;overflow-wrap:anywhere;color:#f3f6fc;font:16px/1.6 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;letter-spacing:-.4px;width:290px;border-radius:9px;background:#141923;padding:9px 14px;border:1px solid #343e50;color:#aebacb}.ds-search input{font:15px -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;border:0;min-width:0;flex:1;color:#f3f6fc;background:none;height:25px;padding:0;outline:none}.ds-search input::placeholder{color:#95a4b8}.ds-search:focus-within{border-color:#76edc7}.ds-search input:hover{cursor:text}.ds-search input:focus-visible{outline:none}.ds-search input:active{color:#f3f6fc}"
+      "css": ".ds-search{box-sizing:border-box;max-width:100%;display:flex;align-items:center;gap:10px;word-break:keep-all;overflow-wrap:anywhere;color:#f3f6fc;font:16px/1.6 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;letter-spacing:-.4px;width:290px;border-radius:9px;background:#141923;padding:9px 14px;border:1px solid #343e50;color:#aebacb}.ds-search input{font:16px -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;border:0;min-width:0;flex:1;color:#f3f6fc;background:none;height:25px;padding:0;outline:none}.ds-search input::placeholder{color:#95a4b8}.ds-search:focus-within{border-color:#76edc7}.ds-search input:hover{cursor:text}.ds-search input:focus-visible{outline:none}.ds-search input:active{color:#f3f6fc}"
     },
     {
       "name": "선택한 부",
@@ -351,7 +592,7 @@
       "refersTo": "part-selected",
       "description": "현재 선택 범위를 표시한다.",
       "html": "<button aria-pressed=\"true\" class=\"ds-part-selected\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5\"></path></svg>전체 보기</button>",
-      "css": ".ds-part-selected{box-sizing:border-box;max-width:100%;display:flex;align-items:center;gap:10px;word-break:keep-all;overflow-wrap:anywhere;color:#f3f6fc;font:16px/1.6 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;letter-spacing:-.4px;text-align:left;border:0;background:none;border-radius:7px;cursor:pointer;padding:0;transition:background 120ms ease,border-color 120ms ease,transform 120ms ease;width:265px;padding:12px;gap:12px;font-size:15px;color:#76edc7;background:#162d2b}.ds-part-selected:hover{background:#162d2b;color:#76edc7}.ds-part-selected:focus-visible{outline:2px solid #76edc7;outline-offset:3px}.ds-part-selected:active{transform:translateY(1px)}"
+      "css": ".ds-part-selected{box-sizing:border-box;max-width:100%;display:flex;align-items:center;gap:10px;word-break:keep-all;overflow-wrap:anywhere;color:#f3f6fc;font:16px/1.6 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;letter-spacing:-.4px;text-align:left;border:0;background:none;border-radius:7px;cursor:pointer;padding:0;transition:background-color 120ms ease,border-color 120ms ease,transform 120ms ease;width:265px;padding:12px;gap:12px;font-size:15px;color:#76edc7;background:#162d2b}.ds-part-selected:hover{background:#162d2b;color:#76edc7}.ds-part-selected:focus-visible{outline:2px solid #76edc7;outline-offset:3px}.ds-part-selected:active{transform:translateY(1px)}@media(prefers-reduced-motion:reduce){.ds-part-selected{transition:none;transform:none}}"
     },
     {
       "name": "목차의 장",
@@ -359,38 +600,63 @@
       "refersTo": "chapter-row",
       "description": "장 번호, 질문과 핵심 원리를 한 줄 단위로 탐색한다.",
       "html": "<button aria-haspopup=\"dialog\" class=\"ds-chapter-row\"><b>01</b><span>Claude에게 요청하면 무슨 일이 일어날까?<small>입력 조립, 토큰화, 생성, 도구 결과 재입력</small></span><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 5l7 7-7 7\"></path></svg></button>",
-      "css": ".ds-chapter-row{box-sizing:border-box;max-width:100%;display:flex;align-items:center;gap:10px;word-break:keep-all;overflow-wrap:anywhere;color:#f3f6fc;font:16px/1.6 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;letter-spacing:-.4px;text-align:left;border:0;background:none;border-radius:7px;cursor:pointer;padding:0;transition:background 120ms ease,border-color 120ms ease,transform 120ms ease;width:100%;border-top:1px solid #29313e;padding:20px 6px;gap:20px;font-size:18px;font-weight:600}.ds-chapter-row b{color:#92a1b5;font:600 12px/1.5 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.07em;width:20px;text-align:center}.ds-chapter-row small{display:block;margin-top:4px;font-size:14px;font-weight:400;color:#aebacb}.ds-chapter-row svg{margin-left:auto;flex:none;color:#92a1b5}.ds-chapter-row:hover{color:#76edc7;background:#151b24}.ds-chapter-row:focus-visible{outline:2px solid #76edc7;outline-offset:3px}.ds-chapter-row:active{transform:translateY(1px)}"
+      "css": ".ds-chapter-row{box-sizing:border-box;max-width:100%;display:flex;align-items:center;gap:10px;word-break:keep-all;overflow-wrap:anywhere;color:#f3f6fc;font:16px/1.6 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;letter-spacing:-.4px;text-align:left;border:0;background:none;border-radius:7px;cursor:pointer;padding:0;transition:background-color 120ms ease,border-color 120ms ease,transform 120ms ease;width:100%;border-top:1px solid #29313e;padding:20px 6px;gap:20px;font-size:18px;font-weight:600}.ds-chapter-row b{color:#92a1b5;font:600 12px/1.5 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.07em;width:20px;text-align:center}.ds-chapter-row small{display:block;margin-top:4px;font-size:14px;font-weight:400;color:#aebacb}.ds-chapter-row svg{margin-left:auto;flex:none;color:#92a1b5}.ds-chapter-row:hover{color:#76edc7;background:#151b24}.ds-chapter-row:focus-visible{outline:2px solid #76edc7;outline-offset:3px}.ds-chapter-row:active{transform:translateY(1px)}@media(prefers-reduced-motion:reduce){.ds-chapter-row{transition:none;transform:none}}"
+    },
+    {
+      "name": "단계 선택",
+      "kind": "custom",
+      "refersTo": "choice-selected",
+      "description": "현재 단계를 밑줄과 글자색으로 구분한다.",
+      "html": "<div class=\"ds-choice-selected\"><button aria-pressed=\"true\">1. 요청</button><button aria-pressed=\"false\">2. 분배</button><button aria-pressed=\"false\">3. 요약</button><button aria-pressed=\"false\">4. 대조</button></div>",
+      "css": ".ds-choice-selected{font:15px/1.6 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;box-sizing:border-box;max-width:100%;background:#141923;color:#ced7e5;border:1px solid #29313e;border-radius:14px;padding:14px}.ds-choice-selected{display:flex;gap:6px}.ds-choice-selected button{display:flex;min-height:44px;align-items:center;justify-content:center;border:1px solid transparent;border-radius:7px;cursor:pointer;background:#1e2634;color:#c6cfdd;font:600 13px/1.6 sans-serif;padding:8px 4px;flex:1}.ds-choice-selected button:hover{color:#76edc7}.ds-choice-selected button:focus-visible{outline:2px solid #76edc7;outline-offset:3px}.ds-choice-selected button:active{background:#162d2b}.ds-choice-selected button[aria-pressed=true]{color:#76edc7;text-decoration:underline;text-underline-offset:4px;background:#162d2b;border-color:#367a6c}"
+    },
+    {
+      "name": "코드와 해설",
+      "kind": "custom",
+      "refersTo": "code-panel",
+      "description": "선택한 줄과 그 단계의 중간값을 함께 표시한다.",
+      "html": "<div class=\"ds-code-panel\"><button aria-pressed=\"false\">1　logs = await inspect(ctx)</button><button aria-pressed=\"true\">2　return extract(logs, fields)</button><p>요약 · r17 / gateway.conf / 제한 2초</p></div>",
+      "css": ".ds-code-panel{font:15px/1.6 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;box-sizing:border-box;max-width:100%;background:#141923;color:#ced7e5;border:1px solid #29313e;border-radius:14px;padding:14px}.ds-code-panel button{display:flex;min-height:44px;align-items:center;justify-content:center;border:1px solid transparent;border-radius:7px;cursor:pointer;background:#1e2634;color:#c6cfdd;font:600 13px/1.6 sans-serif;padding:8px 4px;flex:1}.ds-code-panel button:hover{color:#76edc7}.ds-code-panel button:focus-visible{outline:2px solid #76edc7;outline-offset:3px}.ds-code-panel button:active{background:#162d2b}.ds-code-panel button[aria-pressed=true]{color:#76edc7;text-decoration:underline;text-underline-offset:4px;background:#162d2b;border-color:#367a6c}.ds-code-panel{background:#101620;padding:20px 0}.ds-code-panel button{font:14px/1.7 ui-monospace,monospace;text-align:left;justify-content:start;width:100%;padding:6px 14px;background:transparent;color:#bed8ff;overflow-wrap:anywhere}.ds-code-panel p{margin:14px 16px 0}"
+    },
+    {
+      "name": "비교 막대",
+      "kind": "custom",
+      "refersTo": "comparison",
+      "description": "각 행의 방식, 양과 단위를 동시에 읽을 수 있다.",
+      "html": "<div class=\"ds-comparison\"><strong>전체 처리량 · 교육용 가정</strong><div>직접<span><i></i></span>82,000토큰</div><div>위임<span><i></i></span>124,000토큰</div></div>",
+      "css": ".ds-comparison{font:15px/1.6 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;box-sizing:border-box;max-width:100%;background:#141923;color:#ced7e5;border:1px solid #29313e;border-radius:14px;padding:14px}.ds-comparison div{display:grid;grid-template-columns:2em 1fr 6em;align-items:center;gap:10px;margin-top:10px;text-align:right;font-size:14px;font-variant-numeric:tabular-nums;color:#f3f6fc}.ds-comparison span,.ds-comparison i{display:block;height:10px;border-radius:3px;background:#293446}.ds-comparison i{width:66.13%;background:#89baff}.ds-comparison div+div i{width:100%;background:#76edc7}"
     }
   ],
   "narrative": {
     "northStar": "AI 연구실",
-    "overview": "AI 연구실은 독자가 모델 안에서 어떤 일이 일어나는지 편하게 들여다보는 공간이다. 겹친 칩과 양쪽으로 뻗은 회로가 구조를 보여 주고, 바로 옆의 짧은 문장이 그 구조를 살펴볼 이유를 알려 준다.\n\n“서브 에이전트는 언제 쓰는 게 좋을까?”처럼 동료에게 건넬 법한 질문으로 시작한다. 질문을 먼저 읽고 그 아래에서 기술 용어를 확인할 수 있게 글자 크기와 밝기를 나눈다. 설명은 친근하고 명료하게 쓴다.",
+    "overview": "AI 연구실에서는 독자가 직접 질문을 고르고, 모델 내부에서 정보가 이동하는 과정을 따라간다. “서브 에이전트는 언제 효율적일까?”처럼 동료와 주고받을 법한 말로 시작한다. 질문에 이어 실제로 비교할 두 방법과 판정 근거를 보여 준다.\n\n화면마다 같은 위치에 목차, 참고서, 실험실과 검색을 둔다. 글을 읽다가 계산 근거를 확인하고 돌아와도 어떤 문단과 조건을 보고 있었는지 알 수 있어야 한다. 조작하지 않는 독자도 기본 결과와 반례까지 읽을 수 있게 한다.",
     "keyCharacteristics": [
-      "한글 질문과 고정폭 장 번호의 대비",
-      "어두운 화면에서 선택과 이동을 알려 주는 민트색",
-      "회로의 세부 묘사와 차분한 읽기 영역의 구분"
+      "질문을 먼저 읽고 그 아래에서 원리와 근거를 확인하는 한글 위계",
+      "선택과 탐색을 이어 주는 민트색, 용도를 글자로 밝힌 비교 막대",
+      "같은 입력을 연결하는 흐름 그림, 코드 줄, 실행 결과",
+      "창 너비가 달라져도 같은 이름과 순서를 유지하는 학습 메뉴"
     ],
     "rules": [
       {
         "name": "The Question First Rule",
-        "body": "강조색을 지워도 장 번호와 질문만으로 같은 항목을 찾을 수 있어야 한다.",
+        "body": "색을 없애도 장 번호와 질문, 비교 방식과 단위, 현재 선택을 읽을 수 있어야 한다.",
         "section": "colors"
       }
     ],
     "dos": [
-      "Do 질문을 먼저 읽을 수 있게 장 제목과 핵심 원리의 위계를 구분한다.",
-      "Do 추천 질문의 아이콘, 장 번호, 호버 테두리에 같은 강조색을 쓴다.",
-      "Do 검색과 미리보기를 닫은 뒤 다시 탐색할 위치가 보이게 한다."
+      "Do 동료에게 물을 법한 자연스러운 질문으로 시작하고 근거가 되는 자료를 바로 이어서 보여 준다.",
+      "Do 막대마다 비교 대상과 수치, 단위를 붙이고 모르는 값은 이유를 설명한다.",
+      "Do 새 장에서 검색, 초점 복귀, 저장 차단, 작은 화면과 동작 줄이기를 함께 확인한다."
     ],
     "donts": [
-      "Don't 지나치게 딱딱한 설명이나 기술 용어 나열로 질문을 대신하지 않는다.",
-      "Don't 카드 색만으로 장을 구분하거나 선택 여부를 전달하지 않는다.",
-      "Don't 칩 그림의 발광 효과를 본문 글자나 조작 버튼에 확대 적용하지 않는다."
+      "Don't 미리보기 열람을 본문 읽기나 학습 완료로 계산하지 않는다.",
+      "Don't 구버전 전역 스타일을 새 과정의 공통 진입점에 다시 불러오지 않는다.",
+      "Don't 실험 수치를 실제 제품의 보장된 성능처럼 제시하지 않는다."
     ]
   },
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "dbaafd0e50ab24b5c67bec370c49262fdff5a15c951e1674e58b284aa942ea17"
+    "digest": "82b619f3912d1c3f65e979cb1fbbe53d1d77c5ae038a6d3a109bd6f334199cd3"
   }
 }

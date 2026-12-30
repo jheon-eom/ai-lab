@@ -1,3 +1,7 @@
+import { Header, Results } from './Header'
+import { SearchField } from './Controls'
+import { readPosition } from './readingPosition'
+import { findChapters, findResources, jump, normalize, routes, sections } from './navigation'
 import { useEffect, useRef, useState } from 'react'
 import { chapters, parts, type Chapter } from './catalog'
 import { Chip } from './Chip'
@@ -11,7 +15,6 @@ const picks = [
   ['harness', '하네스에 규칙을', '얼마나 넣어야 할까?'],
 ] as const
 const storageKey = 'ai-lab.course.v1.preview'
-const normalize = (value: string) => value.toLowerCase().replace(/[\s-]/g, '')
 function readLast() {
   try {
     const id = localStorage.getItem(storageKey)
@@ -21,28 +24,26 @@ function readLast() {
   }
 }
 
-function jump(id: string) {
-  const target = document.getElementById(id)
-  target?.focus({ preventScroll: true })
-  target?.scrollIntoView()
-}
-
-export default function Course() {
+export default function Course({ hash }: { hash: string }) {
+  const [resume] = useState(readPosition)
+  const resumeLink = resume && (
+    <a className="co-resume" href={routes.chapter}>
+      23장 이어 읽기
+      <Icon name="arrow" />
+    </a>
+  )
   const [query, setQuery] = useState('')
   const [part, setPart] = useState(0)
   const [last, setLast] = useState(readLast)
-  const [selected, setSelected] = useState<Chapter>()
+  const [selected, setSelected] = useState<Chapter | undefined>(() =>
+    chapters.find((c) => hash === '#course/preview/' + c.id),
+  )
   const dialog = useRef<HTMLDialogElement>(null)
   const search = useRef<HTMLInputElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const term = normalize(query)
-  const matches = chapters.filter(
-    (c) =>
-      (!part || c.part === part) &&
-      normalize(
-        [c.number + '장', c.title, c.question, c.principles, c.keywords, c.task, c.insight].join(' '),
-      ).includes(term),
-  )
+  const matches = findChapters(query, part)
+  const links = term && (!part || part === 6) ? findResources(query) : []
   const clear = () => {
     setPart(0)
     setQuery('')
@@ -66,46 +67,23 @@ export default function Course() {
   useEffect(() => {
     const oldTitle = document.title
     document.title = 'AI Lab · LLM 원리로 배우는 실무 판단'
-    if (location.hash === '#course/catalog') jump('catalog')
-    function shortcut(e: KeyboardEvent) {
-      if (
-        e.key === '/' &&
-        !e.isComposing &&
-        !e.ctrlKey &&
-        !e.metaKey &&
-        !e.altKey &&
-        e.target !== search.current &&
-        !dialog.current?.open
-      ) {
-        e.preventDefault()
-        search.current?.focus()
-      }
-    }
-    window.addEventListener('keydown', shortcut)
     return () => {
       document.title = oldTitle
-      window.removeEventListener('keydown', shortcut)
     }
   }, [])
+  useEffect(() => {
+    if (hash === routes.catalog) jump('catalog')
+    else if (!hash.startsWith('#course/preview/')) window.scrollTo(0, 0)
+  }, [hash])
   return (
     <div className="course">
-      <header>
-        <div className="co-wrap">
-          <a className="co-logo" href="#course" onClick={() => window.scrollTo(0, 0)}>
-            <i />
-            AI Lab
-          </a>
-          <nav aria-label="학습 메뉴">
-            <button onClick={() => jump('questions')}>추천 질문</button>
-            <button onClick={() => jump('catalog')}>커리큘럼</button>
-            <button aria-label="커리큘럼 검색" onClick={() => search.current?.focus()}>
-              <Icon name="search" />
-              <span>검색</span>
-              <kbd>/</kbd>
-            </button>
-          </nav>
-        </div>
-      </header>
+      <Header
+        hash={hash}
+        homeSearch={() => {
+          jump('catalog')
+          search.current?.focus({ preventScroll: true })
+        }}
+      />
       <main className="co-wrap">
         <section className="co-hero">
           <div>
@@ -128,10 +106,12 @@ export default function Course() {
               >
                 전체 커리큘럼 보기 <Icon name="arrow" />
               </button>
-              <button aria-haspopup="dialog" onClick={() => open(last ?? chapters[0])}>
-                {last ? last.number + '장 다시 보기' : '첫 장 미리보기'}
-                <Icon name="right" />
-              </button>
+              {resumeLink || (
+                <button aria-haspopup="dialog" onClick={() => open(last ?? chapters[0])}>
+                  {last ? last.number + '장 다시 보기' : '첫 장 미리보기'}
+                  <Icon name="right" />
+                </button>
+              )}
             </div>
           </div>
           <Chip />
@@ -166,17 +146,7 @@ export default function Course() {
                 {parts.length}부 · {chapters.length}장
               </small>
             </h2>
-            <label>
-              <Icon name="search" />
-              <input
-                type="search"
-                placeholder="질문, 원리, 키워드 검색"
-                aria-label="질문, 원리, 키워드 검색"
-                ref={search}
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-              />
-            </label>
+            <SearchField query={query} change={setQuery} input={search} />
           </div>
           <div className="co-layout">
             <aside aria-label="부 선택">
@@ -188,17 +158,25 @@ export default function Course() {
               ))}
             </aside>
             <div className="co-groups">
+              {resume && !term && (!part || part === 6) && (
+                <a className="co-resume" href={routes.chapter}>
+                  23장 이어 읽기 · {sections[resume.section]} <Icon name="arrow" />
+                </a>
+              )}
+              {links.length > 0 && <Results items={links} />}
               <div role="status">
                 {(query || part > 0) && (
                   <>
-                    {matches.length}개 장 표시{' '}
+                    {matches.length}개 장 표시{links.length > 0 && ' · 바로가기 ' + links.length + '개'}{' '}
                     <button onClick={clear}>
                       전체 보기 <Icon name="close" />
                     </button>
                   </>
                 )}
               </div>
-              {!matches.length && <p>일치하는 장이 없습니다. 다른 검색어나 부를 선택해 보세요.</p>}
+              {!matches.length && !links.length && (
+                <p>일치하는 장이 없습니다. 다른 검색어나 부를 선택해 보세요.</p>
+              )}
               {parts.map(({ title }, index) => {
                 const rows = matches.filter((c) => c.part === index + 1)
                 return rows.length ? (
@@ -228,7 +206,10 @@ export default function Course() {
       <dialog
         ref={dialog}
         aria-labelledby="co-title"
-        onClose={() => setSelected(undefined)}
+        onClose={() => {
+          setSelected(undefined)
+          if (hash.startsWith('#course/preview/')) location.replace(routes.catalog)
+        }}
         onClick={(e) => {
           if (e.target === e.currentTarget) dialog.current?.close()
         }}

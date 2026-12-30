@@ -1,70 +1,14 @@
-html:has(.course),
-body:has(.course),
-#root:has(.course) {
-  background: #0d1016;
-}
-body:has(.course)::after {
-  content: none;
-}
-html:has(.course dialog[open]) {
-  overflow: hidden;
-}
+@import './system.css';
 .course {
-  --mint: #76edc7;
-  --ink: #f3f6fc;
-  --dim: #aebacb;
-  --line: #29313e;
-  --type: ui-monospace, Menlo, Consolas, monospace;
-  background: radial-gradient(ellipse 580px 360px at 72% 245px, #12333477, transparent), #0d1016;
-  min-height: 100dvh;
-  color: var(--ink);
-  font:
-    16px/1.6 -apple-system,
-    BlinkMacSystemFont,
-    'Apple SD Gothic Neo',
-    'Noto Sans KR',
-    sans-serif;
-  letter-spacing: -0.025em;
-  text-shadow: none;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-}
-.course :is(h1, h2, h3, p) {
-  margin: 0;
-}
-.course button:hover:not(:disabled) {
-  background: none;
-  box-shadow: none;
-}
-.course button {
-  background: none;
-  border: 0;
-  color: inherit;
-  padding: 0;
-  font: inherit;
-  letter-spacing: inherit;
-  text-align: left;
-  border-radius: 6px;
-  box-shadow: none;
-  text-shadow: none;
-}
-.course button:disabled {
-  opacity: 0.45;
-}
-.course :focus-visible {
-  outline: 2px solid var(--mint);
-  outline-offset: 3px;
-}
-.course [tabindex='-1']:focus {
-  outline: 0;
+  background: radial-gradient(ellipse 580px 360px at 72% 245px, var(--glow), transparent), var(--canvas);
 }
 .course .co-wrap {
   width: min(1120px, 89%);
   margin: auto;
 }
 .course header {
-  border-bottom: 1px solid #222b36;
-  background: #0d1016;
+  border-bottom: 1px solid var(--divider);
+  background: var(--canvas);
 }
 .course header .co-wrap,
 .course nav,
@@ -93,28 +37,40 @@ html:has(.course dialog[open]) {
   letter-spacing: -0.045em;
 }
 .course .co-logo i {
-  width: 23px;
+  width: 28px;
   height: 21px;
-  transform: skew(-18deg);
-  background: repeating-linear-gradient(90deg, var(--mint) 0 5px, transparent 5px 9px);
+  background: var(--mint);
+  clip-path: polygon(
+    0 100%,
+    21% 0,
+    39% 0,
+    18% 100%,
+    30% 100%,
+    51% 0,
+    69% 0,
+    48% 100%,
+    60% 100%,
+    81% 0,
+    99% 0,
+    78% 100%
+  );
 }
 .course nav {
   gap: 32px;
-  color: #c6cfdd;
+  color: var(--menu);
   font-size: 15px;
   font-weight: 550;
 }
-.course nav button:last-child {
+.course nav .co-search {
   border-left: 1px solid var(--line);
-  padding-left: 26px;
-  border-radius: 0;
+  padding-left: 22px;
 }
 .course nav button:hover:not(:disabled) {
   color: var(--mint);
 }
 .course kbd {
-  border: 1px solid #354051;
-  background: #191e27;
+  border: 1px solid var(--key-line);
+  background: var(--keycap);
   color: var(--dim);
   border-radius: 5px;
   font: 13px/21px var(--type);
@@ -179,7 +135,7 @@ html:has(.course dialog[open]) {
 .course .co-actions button,
 .course .co-pager button {
   padding: 13px 20px;
-  border-radius: 9px;
+  border-radius: var(--control);
   font-size: 15px;
   font-weight: 650;
   gap: 13px;
@@ -188,14 +144,14 @@ html:has(.course dialog[open]) {
 .course .co-actions button:first-child,
 .course .co-pager button:last-child {
   background: var(--mint);
-  color: #09221d;
+  color: var(--on-mint);
 }
 .course .co-actions button:first-child:hover,
 .course .co-pager button:last-child:hover {
-  background: #a0fada;
+  background: var(--mint-hover);
 }
 .course .co-actions button + button {
-  color: #d3dce7;
+  color: var(--secondary);
   gap: 5px;
 }
 .course .co-actions button + button:hover,
@@ -209,7 +165,7 @@ html:has(.course dialog[open]) {
   font-size: 24px;
   letter-spacing: -0.038em;
   line-height: 1.4;
-  scroll-margin-top: 32px;
+  scroll-margin-top: var(--head-space);
 }
 .co-cards {
   display: grid;
@@ -220,8 +176,7 @@ html:has(.course dialog[open]) {
 .course .co-cards button {
   --tint: var(--mint);
   border: 1px solid var(--line);
-  background: linear-gradient(125deg, color-mix(in srgb, var(--tint) 4%, #141923), #141923 80%);
-  border-radius: 15px;
+  background: linear-gradient(125deg, color-mix(in srgb, var(--tint) 4%, var(--paper)), var(--paper) 80%);
   padding: 22px 24px 23px;
   font-size: 19px;
   font-weight: 620;
@@ -229,17 +184,17 @@ html:has(.course dialog[open]) {
   letter-spacing: -0.035em;
 }
 .course .co-cards button:nth-child(2) {
-  --tint: #89baff;
+  --tint: var(--blue);
 }
 .course .co-cards button:nth-child(3) {
-  --tint: #b9a0ff;
+  --tint: var(--violet);
 }
 .course .co-cards button:nth-child(4) {
-  --tint: #f7b476;
+  --tint: var(--orange);
 }
 .course .co-cards button:hover:not(:disabled) {
   border-color: var(--tint);
-  background-color: #192432;
+  background-color: var(--surface-hover);
 }
 .co-cards span {
   display: flex;
@@ -279,9 +234,9 @@ html:has(.course dialog[open]) {
   width: 290px;
   max-width: 100%;
   padding: 9px 14px;
-  background: #141923;
-  border: 1px solid #343e50;
-  border-radius: 9px;
+  background: var(--paper);
+  border: 1px solid var(--field-line);
+  border-radius: var(--field-radius);
   color: var(--dim);
 }
 .co-bar label:focus-within {
@@ -295,13 +250,13 @@ html:has(.course dialog[open]) {
   padding: 0;
   color: var(--ink);
   font-family: inherit;
-  font-size: 15px;
+  font-size: 16px;
   min-width: 0;
   flex: 1;
   height: 25px;
 }
 .co-bar input::placeholder {
-  color: #95a4b8;
+  color: var(--placeholder);
 }
 .co-layout {
   margin-top: 26px;
@@ -316,7 +271,7 @@ html:has(.course dialog[open]) {
   display: grid;
   gap: 3px;
   font-size: 15px;
-  color: #bec9da;
+  color: var(--filter-text);
 }
 .course aside button {
   padding: 12px;
@@ -327,7 +282,7 @@ html:has(.course dialog[open]) {
 .course aside button[aria-pressed='true'],
 .course aside button:hover:not(:disabled) {
   color: var(--mint);
-  background: #162d2b;
+  background: var(--selected);
 }
 .course aside b,
 .co-groups button b {
@@ -352,7 +307,6 @@ html:has(.course dialog[open]) {
 }
 .course .co-groups section button {
   width: 100%;
-  border-radius: 0;
   border-top: 1px solid var(--line);
   display: flex;
   align-items: center;
@@ -364,7 +318,7 @@ html:has(.course dialog[open]) {
 .co-groups button small {
   display: block;
   color: var(--dim);
-  font-size: 14px;
+  font-size: var(--caption);
   font-weight: 400;
   margin-top: 4px;
 }
@@ -373,11 +327,11 @@ html:has(.course dialog[open]) {
   flex: none;
 }
 .co-groups section button :is(b, svg) {
-  color: #92a1b5;
+  color: var(--muted-label);
 }
 .course .co-groups section button:hover:not(:disabled) {
   color: var(--mint);
-  background: #151b24;
+  background: var(--row-hover);
 }
 .co-groups [role='status']:not(:empty) {
   margin-bottom: 20px;
@@ -394,13 +348,13 @@ html:has(.course dialog[open]) {
   color: var(--ink);
   padding: 0;
   width: min(540px, 93vw);
-  border-radius: 18px;
-  border: 1px solid #354152;
-  background: #151b25;
+  border-radius: var(--dialog-radius);
+  border: 1px solid var(--modal-line);
+  background: var(--modal);
   max-height: 90dvh;
 }
 .course dialog::backdrop {
-  background: #03050bd6;
+  background: var(--overlay);
 }
 .course article {
   padding: 30px;
@@ -416,7 +370,7 @@ html:has(.course dialog[open]) {
 }
 .course article p {
   font-size: 16px;
-  color: #ced7e5;
+  color: var(--body);
 }
 .course article small {
   display: block;
@@ -426,8 +380,8 @@ html:has(.course dialog[open]) {
 .co-top button {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: var(--tap);
+  height: var(--tap);
 }
 .co-pager {
   border-top: 1px solid var(--line);
@@ -500,13 +454,13 @@ html:has(.course dialog[open]) {
   }
   .course aside button {
     white-space: nowrap;
-    background: #161c26;
+    background: var(--filter-bg);
   }
   .course nav {
     gap: 16px;
-    font-size: 14px;
+    font-size: var(--caption);
   }
-  .course nav button:last-child {
+  .course nav .co-search {
     padding-left: 14px;
   }
   .course nav :is(span, kbd) {
@@ -534,7 +488,7 @@ html:has(.course dialog[open]) {
   }
   .course .co-actions button {
     padding: 11px 12px;
-    font-size: 14px;
+    font-size: var(--caption);
     gap: 5px;
   }
   .course .co-actions button + button {
@@ -571,20 +525,174 @@ html:has(.course dialog[open]) {
   }
 }
 .course .co-read {
+  border-radius: var(--control);
   display: inline-flex;
   align-items: center;
   gap: 12px;
   background: var(--mint);
-  color: #09221d;
+  color: var(--on-mint);
   font-size: 16px;
   font-weight: 650;
   padding: 10px 18px;
-  border-radius: 7px;
   margin-top: 22px;
 }
 .course .co-read:hover {
-  background: #a0fada;
+  background: var(--mint-hover);
 }
 .course .co-published {
-  font-size: 14px;
+  font-size: var(--caption);
+}
+.course header :is(a, button) {
+  min-height: var(--tap);
+  display: inline-flex;
+  align-items: center;
+}
+.course header nav a:is(:hover, [aria-current='page']) {
+  color: var(--mint);
+}
+.course header nav a[aria-current='page'] {
+  text-decoration: underline;
+  text-underline-offset: 7px;
+}
+.course .co-search {
+  min-width: var(--tap);
+  justify-content: center;
+}
+.course header .co-search:hover {
+  color: var(--mint);
+}
+.course .co-results {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.course .co-results a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: var(--tap);
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--line);
+}
+.course .co-results a:hover {
+  color: var(--mint);
+}
+.co-results b {
+  flex: none;
+  letter-spacing: 0;
+}
+.co-results svg {
+  margin-left: auto;
+}
+
+.course .co-resume {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--mint);
+  min-height: var(--tap);
+  font-weight: 600;
+  font-size: 15px;
+}
+.course .co-resume:hover {
+  text-decoration: underline;
+}
+.co-layout .co-resume {
+  margin-bottom: 14px;
+}
+.co-return {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  margin-bottom: 18px;
+}
+.co-search-dialog .co-bar label {
+  width: 100%;
+}
+.course .co-search-dialog h2 {
+  margin: 0;
+  font-size: 22px;
+}
+.course .co-search-dialog .co-top {
+  margin-bottom: 14px;
+}
+.course .co-search-dialog p {
+  margin-top: 16px;
+}
+.course .co-search-dialog .co-results {
+  font-size: 15px;
+}
+.course .co-search-dialog {
+  scroll-padding: 18px;
+}
+.co-search-dialog .co-bar {
+  position: sticky;
+  top: 0;
+  background: var(--modal);
+  padding-block: 6px;
+}
+.co-search-dialog .co-results a {
+  scroll-margin-top: 70px;
+}
+.course .co-groups [role='status'] button {
+  min-height: var(--tap);
+}
+@media (max-width: 680px) {
+  .course header .co-wrap {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    height: auto;
+    gap: 0;
+    padding: 6px 0;
+  }
+  .course header nav {
+    display: contents;
+  }
+  .course header .co-logo {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+  }
+  .course header nav .co-search {
+    grid-column: 2;
+    grid-row: 1;
+    border: 0;
+    padding: 0;
+  }
+  .course header .co-nav-links {
+    display: flex;
+    justify-content: space-between;
+    grid-column: 1/-1;
+    border-top: 1px solid var(--line);
+  }
+  .course .co-actions {
+    flex-wrap: wrap;
+  }
+}
+@media (min-width: 681px) {
+  .co-nav-links {
+    display: contents;
+  }
+}
+
+@media (max-width: 520px) {
+  .course .co-results a {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 10px;
+  }
+  .course .co-results svg {
+    grid-row: 1/3;
+    grid-column: 2;
+  }
+  .course .co-search-dialog article {
+    padding: 16px;
+  }
+}
+@media (max-height: 720px) and (min-width: 801px) {
+  .course .co-layout aside {
+    max-height: calc(100dvh - var(--head-space) - 10px);
+    overflow: auto;
+    padding: 5px;
+  }
 }

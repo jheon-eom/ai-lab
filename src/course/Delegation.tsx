@@ -1,4 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Header } from './Header'
+import { Panel } from './Controls'
+import { routes, sections, chapterSection } from './navigation'
+import { useReadingPosition } from './readingPosition'
+import { useEffect, useState } from 'react'
 import { chapters } from './catalog'
 import { Flow, Trace } from './Flow'
 import Comparison from './Comparison'
@@ -8,12 +12,6 @@ import './course.css'
 import './delegation.css'
 
 const chapter = chapters.find((c) => c.id === 'delegation')!
-const sections = ['문제 발견', '가설 설정', '내부 원리', '구현 이해', '비교 실험', '실무 적용']
-const routes = {
-  chapter: '#course/chapter/delegation',
-  reference: '#course/reference/context',
-  experiment: '#course/experiment/delegation',
-}
 const storeKey = 'ai-lab.course.v1.delegation'
 function initial() {
   const defaults = { step: 0, line: 0, mode: 'parallel' as Mode }
@@ -72,13 +70,11 @@ function Reference() {
 }
 export default function Delegation({ hash }: { hash: string }) {
   const [state, setState] = useState(initial)
-  const [active, setActive] = useState(0)
   const [missing, setMissing] = useState(false)
-  const previous = useRef('')
-  const returnTo = useRef<{ y: number; target: HTMLElement | null } | null>(null)
   const reference = hash === routes.reference
   const experiment = hash === routes.experiment
   const reading = !reference && !experiment
+  const { active, savePosition } = useReadingPosition(reading, chapterSection(hash))
   const change = (mode: Mode) => setState({ ...state, mode })
   useEffect(() => {
     try {
@@ -87,67 +83,19 @@ export default function Delegation({ hash }: { hash: string }) {
       /* optional */
     }
   }, [state])
-  useLayoutEffect(() => {
+  useEffect(() => {
     document.title =
       (reference ? '컨텍스트 참고서' : experiment ? '위임 비교 실험' : chapter.question) + ' · AI Lab'
-    if (reading && previous.current && returnTo.current) {
-      const { y, target } = returnTo.current
-      window.scrollTo(0, y)
-      target?.focus({ preventScroll: true })
-    } else {
-      window.scrollTo(0, 0)
-      document.getElementById('dg-main')?.focus({ preventScroll: true })
-    }
-    previous.current = hash
-  }, [hash, reading, reference, experiment])
-  useEffect(() => {
-    if (!reading) return
-    function update() {
-      let index = 0
-      sections.forEach((_, i) => {
-        if ((document.getElementById('dg-' + i)?.getBoundingClientRect().top ?? Infinity) < 150) index = i
-      })
-      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 3) index = 5
-      setActive(index)
-    }
-    update()
-    window.addEventListener('scroll', update)
-    return () => window.removeEventListener('scroll', update)
-  }, [reading])
+  }, [reference, experiment])
   function jump(i: number) {
     const el = document.getElementById('dg-' + i)
     el?.focus({ preventScroll: true })
     el?.scrollIntoView()
   }
-  function savePosition(e: React.MouseEvent<HTMLAnchorElement>) {
-    returnTo.current = { y: window.scrollY, target: e.currentTarget }
-  }
   const back = <a href={routes.chapter}>23장으로 돌아가기</a>
   return (
     <div className="course dg">
-      <header>
-        <div className="co-wrap">
-          <a className="co-logo" href="#course">
-            <i />
-            AI Lab
-          </a>
-          <nav aria-label="23장 학습 메뉴">
-            {reading ? (
-              <>
-                <a href="#course/catalog">커리큘럼</a>
-                <a href={routes.reference} onClick={savePosition}>
-                  원리 참고서
-                </a>
-                <a href={routes.experiment} onClick={savePosition}>
-                  실험실
-                </a>
-              </>
-            ) : (
-              back
-            )}
-          </nav>
-        </div>
-      </header>
+      <Header hash={hash} onLeave={reading ? savePosition : undefined} />
       <main id="dg-main" tabIndex={-1} className="co-wrap">
         <div hidden={!reading}>
           <div className="dg-layout">
@@ -166,7 +114,7 @@ export default function Delegation({ hash }: { hash: string }) {
                 ))}
               </div>
             </aside>
-            <div className="dg-copy">
+            <div className="dg-copy dg-reading">
               <h1>{chapter.question}</h1>
               <p className="dg-lead">
                 긴 로그를 나눠 읽히면 내 대화는 짧아집니다. 그런데 전체 토큰은 더 쓸 수 있어요. 로그인 한 건을
@@ -221,7 +169,7 @@ export default function Delegation({ hash }: { hash: string }) {
                   조사자가 원문을 그대로 보낸다면 메인 대화도 다시 커집니다. 어디까지 줄여도 될까요? 아래는
                   같은 시간대의 서로 다른 요청 두 건입니다.
                 </p>
-                <div className="dg-logs">
+                <Panel kind="logs">
                   <div className="dg-caption">
                     <strong>가상 로그</strong>
                     <button aria-pressed={missing} onClick={() => setMissing(!missing)}>
@@ -239,13 +187,13 @@ export default function Delegation({ hash }: { hash: string }) {
                         <code>{s}</code>
                       </div>
                     ))}
-                    <p>
+                    <p className={missing ? 'dg-warning' : undefined}>
                       {missing
                         ? '두 인증 기록 중 어느 것이 연결 종료와 관련 있는지 알 수 없습니다. 원문을 다시 확인해야 합니다.'
                         : '인증 만료는 r18에서 발생했습니다. r17의 게이트웨이는 인증 응답이 오기 전에 연결을 닫았습니다.'}
                     </p>
                   </div>
-                </div>
+                </Panel>
                 <p>
                   첫 보고서는 다른 요청의 오류를 가져왔습니다. 요약할 때 같은 사건을 확인할 열쇠인 요청 ID와
                   근거 위치를 남겨야 하는 이유입니다.
@@ -364,6 +312,7 @@ export default function Delegation({ hash }: { hash: string }) {
         </div>
         {!reading && (
           <div className="dg-copy dg-extra">
+            <div className="co-return">{back}</div>
             {reference ? (
               <Reference />
             ) : (

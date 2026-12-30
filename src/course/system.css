@@ -1,0 +1,181 @@
+html:has(.course),
+body:has(.course) {
+  margin: 0;
+  background: #0d1016;
+  color-scheme: dark;
+}
+html:has(.course dialog[open]) {
+  overflow: hidden;
+}
+.course {
+  --option: #1e2634;
+  --choice-line: #367a6c;
+  --code-bg: #101620;
+  --code: #bed8ff;
+  --input-bg: #1e2b41;
+  --process-bg: #302942;
+  --input-line: #49699a;
+  --source-line: #4ca88c;
+  --inactive: #435063;
+  --connector: #475772;
+  --placeholder: #95a4b8;
+  --field-line: #343e50;
+  --muted-label: #92a1b5;
+  --divider: #222b36;
+  --row-hover: #151b24;
+  --overlay: #03050bd6;
+  --glow: #12333477;
+  --surface-hover: #192432;
+  --keycap: #191e27;
+  --key-line: #354051;
+  --filter-bg: #161c26;
+  --filter-text: #bec9da;
+  --modal-line: #354152;
+  --canvas: #0d1016;
+  --paper: #141923;
+  --modal: #151b25;
+  --line: #29313e;
+  --track: #293446;
+  --ink: #f3f6fc;
+  --heading: #e6fff5;
+  --body: #ced7e5;
+  --dim: #aebacb;
+  --menu: #c6cfdd;
+  --secondary: #d3dce7;
+  --mint: #76edc7;
+  --mint-hover: #a0fada;
+  --on-mint: #09221d;
+  --selected: #162d2b;
+  --blue: #89baff;
+  --violet: #b9a0ff;
+  --orange: #f7b476;
+  --warning: #ffacaf;
+  --control: 7px;
+  --panel-radius: 14px;
+  --dialog-radius: 18px;
+  --field-radius: 9px;
+  --tap: 44px;
+  --panel-inset: 24px;
+  --section-gap: 60px;
+  --type: ui-monospace, Menlo, Consolas, monospace;
+  --reading-title: clamp(32px, 3.2vw, 44px);
+  --reading-intro: 20px;
+  --reading-heading: 26px;
+  --reading-body: 18px;
+  --caption: 14px;
+  --sans: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  font: 16px/1.6 var(--sans);
+  letter-spacing: -0.025em;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  min-height: 100dvh;
+  caret-color: var(--mint);
+}
+.course,
+.course *,
+.course *::before,
+.course *::after {
+  box-sizing: border-box;
+}
+.course :is(h1, h2, h3, p) {
+  margin: 0;
+}
+.course :is(h1, h2) {
+  color: var(--heading);
+}
+.course a {
+  color: inherit;
+  text-decoration: none;
+  text-underline-offset: 4px;
+}
+.course button {
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  border-radius: var(--control);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+}
+.course button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+.course :focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 3px;
+}
+.course [tabindex='-1']:focus {
+  outline: 0;
+}
+.course ::selection {
+  background: var(--mint);
+  color: var(--on-mint);
+}
+.course :is(button, a, summary) {
+  touch-action: manipulation;
+}
+.course svg {
+  flex-shrink: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .course button,
+  .course .co-read {
+    transition:
+      background-color 120ms ease,
+      border-color 120ms ease,
+      transform 120ms ease;
+  }
+  .course button:active:not(:disabled),
+  .course .co-read:active {
+    transform: translateY(1px);
+  }
+}
+@media (max-width: 680px) {
+  .course {
+    --panel-inset: 14px;
+    --reading-title: 30px;
+    --reading-intro: 16px;
+    --reading-heading: 22px;
+    --reading-body: 16px;
+    --section-gap: 40px;
+  }
+}
+.course {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  --head-space: 96px;
+}
+.course header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+.course main :is(a, button, input, summary, [tabindex]) {
+  scroll-margin-top: var(--head-space);
+}
+.course .co-layout aside,
+.course.dg aside {
+  top: var(--head-space);
+}
+.course .co-bar label {
+  min-height: var(--tap);
+}
+@media (max-width: 680px) {
+  .course {
+    --head-space: 120px;
+  }
+}
+@media (max-height: 550px) {
+  .course {
+    --head-space: 20px;
+  }
+  .course header,
+  .course .co-layout aside,
+  .course.dg aside {
+    position: static;
+  }
+}
