@@ -239,8 +239,8 @@ export const parts = [
         id: 'tools',
         number: '22',
         question: '도구를 많이 연결하면 좋을까?',
-        principles: '도구 정의, 선택, MCP, 지연 로딩',
-        keywords: 'mcp tool 도구',
+        principles: '도구 정의, 인자 스키마, 선택 오류, 노출 범위',
+        keywords: 'tool 도구 스키마',
         task: '유사한 도구가 여러 개일 때 선택 오류와 입력량을 보고 노출 범위를 정한다.',
         insight:
           '설명이 겹치는 도구 사이에서 오선택이 생기면 역할을 구분한다. 드물게 쓰는 도구는 필요할 때 불러오는 비용도 비교한다.',
@@ -265,6 +265,27 @@ export const parts = [
         insight:
           '독립 파일은 병렬로 바꾸기 쉽다. 공통 타입을 함께 고쳐야 한다면 먼저 변경 순서와 병합 담당을 정한다.',
       },
+      {
+        id: 'skills',
+        number: '25',
+        question: '스킬은 언제, 어떻게 불러올까?',
+        principles: 'SKILL.md, description, 점진적 정보 공개, 스크립트',
+        keywords: 'skills engineering 스킬 설계 progressive disclosure impeccable reference scripts',
+        task: '코드 리뷰 절차를 CLAUDE.md에 둘 때와 스킬·참고 문서·스크립트로 나눌 때의 입력량과 누락을 비교한다.',
+        insight:
+          '모든 작업에 필요한 규칙은 짧게 남기고 리뷰할 때만 필요한 절차를 스킬로 분리해 본다. 설명이 모호해 엉뚱한 스킬이 선택되거나 필수 검사가 빠지는지도 확인한다.',
+      },
+      {
+        id: 'mcp',
+        number: '26',
+        question: 'MCP로 외부 도구를 어떻게 호출할까?',
+        principles: '호스트·클라이언트·서버, tools/list, tools/call, Tool Search',
+        keywords:
+          'MCP Architecture Model Context Protocol 엠씨피 Host Client Server 도구 검색 지연 로딩 Code Mode',
+        task: '같은 이슈를 MCP 직접 호출, 도구 검색 후 호출, CLI, 코드 모드로 집계하며 입력량과 누락을 비교한다.',
+        insight:
+          '도구 설명을 읽는 비용과 결과를 읽는 비용을 나눠 본다. 도구가 많으면 필요한 정의만 찾고, 결과가 크면 코드로 먼저 집계한 뒤 예외가 빠지지 않았는지 원문과 대조한다.',
+      },
     ],
   },
   {
@@ -272,7 +293,7 @@ export const parts = [
     chapters: [
       {
         id: 'loop',
-        number: '25',
+        number: '27',
         question: '언제 반복 실행을 맡길까?',
         principles: '상태 관찰, 일정, 목표, 종료 조건',
         keywords: '루프 엔지니어링 /loop /goal',
@@ -282,7 +303,7 @@ export const parts = [
       },
       {
         id: 'feedback',
-        number: '26',
+        number: '28',
         question: 'AI가 스스로 검증할 수 있을까?',
         principles: '평가기, 테스트, 피드백 루프',
         keywords: '평가 검증 test',
@@ -292,23 +313,34 @@ export const parts = [
       },
       {
         id: 'guardrails',
-        number: '27',
+        number: '29',
         question: '어떤 통제를 어디에 둘까?',
-        principles: '지침, Skills, Hooks, 권한과 실행 환경',
-        keywords: '가드레일 하네스 hooks skills',
+        principles: '지침, Hooks, 권한과 실행 환경',
+        keywords: '가드레일 하네스 hooks 권한',
         task: '코드 스타일과 배포 승인을 구분해 안내·자동 검증·강제 차단을 배치한다.',
         insight:
           '코드 스타일은 지침으로 안내할 수 있다. 승인 없이 실행해서는 안 되는 작업은 권한과 실행 단계에서 차단한다.',
       },
       {
         id: 'harness',
-        number: '28',
+        number: '30',
         question: '하네스는 얼마나 두꺼워야 할까?',
         principles: '지시 간섭, 오래된 메모리, 검증 비용',
         keywords: '하네스 harness 메모리',
         task: '안전 경계를 고정하고 중복 규칙과 검증 빈도를 하나씩 바꿔 모델별 유지·삭제·이동을 판단한다.',
         insight:
           '권한 경계를 유지하면서 중복 지침만 덜어 낸다. 같은 검증 과제에서 누락이 늘면 어떤 규칙이 필요했는지 다시 확인한다.',
+      },
+      {
+        id: 'agent-environment',
+        number: '31',
+        question: '에이전트 작업 환경에 어떤 기술을 조합할까?',
+        principles: 'CLAUDE.md, 메모리, Skills, MCP, Hooks, 서브 에이전트, 코드 모드, 루프',
+        keywords:
+          'Agent Environment Design 에이전트 환경 설계 스킬 하네스 메모리 memory subagent code mode loop',
+        task: '릴리스 점검에서 공통 규칙, 업무 절차, 외부 조회와 승인 경계를 나누고 불필요한 자동화를 덜어 낸다.',
+        insight:
+          '반복되는 리뷰 절차는 스킬로 정리하고 외부 이슈는 읽기 전용 도구로 확인한다. 배포 승인 권한을 고정한 채 위임과 반복 확인을 하나씩 빼 보며 비용과 누락이 어떻게 달라지는지 본다.',
       },
     ],
   },
@@ -317,7 +349,7 @@ export const parts = [
     chapters: [
       {
         id: 'analysis',
-        number: '29',
+        number: '32',
         question: '대규모 코드베이스 분석',
         principles: '탐색 범위, 위임, 요약, 출처',
         keywords: '코드베이스 분석',
@@ -327,7 +359,7 @@ export const parts = [
       },
       {
         id: 'feature',
-        number: '30',
+        number: '33',
         question: '신규 기능 개발',
         principles: '명세, 계획, 구현, 회귀 검증',
         keywords: '기능 개발',
@@ -337,7 +369,7 @@ export const parts = [
       },
       {
         id: 'automation',
-        number: '31',
+        number: '34',
         question: '반복 업무 자동화',
         principles: '코드, 도구, 루프, 캐시',
         keywords: '자동화',
@@ -347,9 +379,9 @@ export const parts = [
       },
       {
         id: 'workflow',
-        number: '32',
+        number: '35',
         question: '개인 AI 개발 환경 구축',
-        principles: '모델·effort, 메모리, 하네스와 평가',
+        principles: '모델·effort, 스킬·도구 구성, 메모리, 하네스와 평가',
         keywords: '워크플로 최종 프로젝트',
         task: '내 업무의 기본 전략과 전환 조건을 작성하고 낯선 업무에서 채택·수정·폐기를 결정한다.',
         insight:

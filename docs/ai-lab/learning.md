@@ -45,6 +45,8 @@
 
 ### 집필 시 확인할 공식 자료
 
+- [25·26·31장 집필안](agent-environment.md) · [Skills](https://code.claude.com/docs/en/skills) · [MCP 구조](https://modelcontextprotocol.io/docs/learn/architecture) · [Claude Code MCP](https://code.claude.com/docs/en/mcp)
+
 - [대화 명령](https://code.claude.com/docs/en/commands), [프로젝트 메모리](https://code.claude.com/docs/en/memory), [서브 에이전트](https://code.claude.com/docs/en/sub-agents)
 - [프롬프트 캐싱](https://platform.claude.com/docs/en/build-with-claude/prompt-caching), [도구 결과 처리](https://platform.claude.com/docs/en/agents-and-tools/tool-use/manage-tool-context), [Effort](https://platform.claude.com/docs/en/build-with-claude/effort)
 - [예약 실행](https://code.claude.com/docs/en/scheduled-tasks), [Hooks](https://code.claude.com/docs/en/hooks)

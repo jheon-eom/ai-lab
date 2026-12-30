@@ -7,7 +7,8 @@ const base = process.env.BASE ?? 'http://127.0.0.1:5186'
 assert.ok(['127.0.0.1', 'localhost', '[::1]'].includes(new URL(base).hostname))
 const spec = readFileSync(new URL('../docs/ai-lab/curriculum.md', import.meta.url), 'utf8')
 const titles = [...spec.matchAll(/^\| (\d\d) \| (.*?) \|/gm)].map((m) => m[2])
-assert.equal(titles.length, 32)
+assert.equal(titles.length, 35)
+const counts = [4, 4, 4, 4, 4, 6, 5, 4]
 const browser = await chromium.launch()
 try {
   for (const width of [1320, 800, 375, 320]) {
@@ -41,7 +42,11 @@ try {
     }
     await cards.first().waitFor()
     assert.equal(await groups.count(), 8)
-    assert.equal(await rows.count(), 32)
+    assert.equal(await rows.count(), titles.length)
+    for (const [index, count] of counts.entries())
+      assert.equal(await groups.nth(index).locator('button').count(), count)
+    assert.match(await page.locator('#catalog').innerText(), /8부 · 35장/)
+    assert.match(await cards.last().innerText(), /CH. 30/)
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)
     if (width === 1320 || width === 320) await audit()
     await cards.first().scrollIntoViewIfNeeded()
@@ -68,8 +73,29 @@ try {
     await search.fill('없는검색어')
     await page.getByText(/일치하는 장이 없습니다/).waitFor()
     await page.locator('.co-groups [role=status] button').click()
-    await page.locator('aside button').nth(6).click()
-    assert.equal(await rows.count(), 4)
+    for (const [term, number] of [
+      ['impeccable', 25],
+      ['tools/call', 26],
+      ['Agent Environment Design', 31],
+    ]) {
+      await search.fill(term)
+      assert.equal(await rows.count(), 1)
+      await rows.first().click()
+      assert.equal(await dialog.locator('h2').textContent(), titles[number - 1])
+      assert.equal(await dialog.getByRole('link').count(), 0)
+      await button('닫기').click()
+    }
+    await search.fill('')
+    if (width !== 320) {
+      await page.reload()
+      await button('31장 다시 보기').click()
+      assert.equal(await dialog.locator('h2').textContent(), titles[30])
+      await button('닫기').click()
+    }
+    for (const part of [6, 7, 8]) {
+      await page.locator('aside button').nth(part).click()
+      assert.equal(await rows.count(), counts[part - 1])
+    }
     await page.locator('aside button').first().click()
     await rows.first().click()
     assert(await button('이전 장').isDisabled())
@@ -77,10 +103,11 @@ try {
       for (const [i, title] of titles.entries()) {
         assert.equal(await dialog.locator('h2').textContent(), title)
         assert((await rows.nth(i).innerText()).includes(title))
-        if (i < 31) await button('다음 장').click()
+        assert.equal(await rows.nth(i).locator('b').innerText(), String(i + 1).padStart(2, '0'))
+        if (i < titles.length - 1) await button('다음 장').click()
       }
       await button('이전 장').click()
-      assert.equal(await dialog.locator('h2').textContent(), titles[30])
+      assert.equal(await dialog.locator('h2').textContent(), titles.at(-2))
     }
     await page.keyboard.press('Escape')
     await page.goto(base + '/#book')

@@ -1,12 +1,13 @@
 # AI Lab · LLM 원리로 배우는 실무 판단
 
-**새 메인 화면과 8부 32장 커리큘럼을 로컬에서 확인할 수 있습니다.** 질문에서 바로 장을 열거나, 부와 검색어로 목차를 좁혀 보세요. 각 장에는 판단 기준, 원리와 과제 미리보기가 있습니다. [23장 서브 에이전트](http://127.0.0.1:5186/#course/chapter/delegation)에서 첫 정식 본문과 [컨텍스트 참고서](http://127.0.0.1:5186/#course/reference/context), [위임 비교 실험](http://127.0.0.1:5186/#course/experiment/delegation)을 확인할 수 있습니다. 나머지 31장은 미리보기입니다.
+**새 메인 화면과 8부 35장 커리큘럼을 로컬에서 확인할 수 있습니다.** 질문에서 바로 장을 열거나, 부와 검색어로 목차를 좁혀 보세요. 각 장에는 판단 기준, 원리와 과제 미리보기가 있습니다. [23장 서브 에이전트](http://127.0.0.1:5186/#course/chapter/delegation)에서 첫 정식 본문과 [컨텍스트 참고서](http://127.0.0.1:5186/#course/reference/context), [위임 비교 실험](http://127.0.0.1:5186/#course/experiment/delegation)을 확인할 수 있습니다. 나머지 34장은 미리보기입니다.
 
+- [25장 스킬, 26장 MCP, 31장 에이전트 환경 설계](docs/ai-lab/agent-environment.md)의 학습 흐름과 비교 과제를 확인할 수 있습니다.
 - `npm install` 후 `npm run dev -- --port 5186`으로 실행하고 [로컬 메인](http://127.0.0.1:5186/)을 엽니다. `/#course`도 같은 화면입니다.
 - 서버 실행 중 `npm run test:course`와 `npm run test:delegation`으로 확인합니다. 포트가 다르면 로컬 서버 주소를 BASE로 지정합니다.
 - D34에 따라 기존 배포 사이트를 사용하거나 해당 사이트로 자동 배포하지 않습니다.
 
-[새 기획 허브](docs/ai-company/README.md) · [8부 32장](docs/ai-lab/curriculum.md) · [구현 계획](docs/ai-lab/implementation.md) · [인수인계](docs/ai-company/06-handoff/README.md)
+[새 기획 허브](docs/ai-company/README.md) · [8부 35장](docs/ai-lab/curriculum.md) · [구현 계획](docs/ai-lab/implementation.md) · [인수인계](docs/ai-company/06-handoff/README.md)
 
 ## 구버전 · Build LLM · 그림과 코드로 읽는 언어 모델
 
