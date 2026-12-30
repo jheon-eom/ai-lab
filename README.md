@@ -1,6 +1,6 @@
-# AI Lab · LLM 원리로 배우는 실무 판단
+# Vibe Coding Lab · LLM 원리로 배우는 실무 판단
 
-**[1장부터 읽기](http://127.0.0.1:5186/#course/chapter/request/start)** · [8부 35장 목차](http://127.0.0.1:5186/#course/catalog) · [최종 운영 문서](http://127.0.0.1:5186/#course/chapter/workflow/6)
+**[Vibe Coding Lab](https://vibecoding-lab.pages.dev/)** · **[1장부터 읽기](https://vibecoding-lab.pages.dev/#course/chapter/request/start)** · [8부 35장 목차](https://vibecoding-lab.pages.dev/#course/catalog) · [최종 운영 문서](https://vibecoding-lab.pages.dev/#course/chapter/workflow/6)
 
 35개 장에서 업무 상황, 가설, 내부 원리, 교육용 코드, 비교 실험과 새 업무 적용을 읽습니다. 장별 참고서와 실험실을 열고 읽던 문단으로 돌아올 수 있습니다. 수치는 교육용 가정이며 실제 API를 호출하지 않습니다.
 
@@ -8,8 +8,9 @@
 - `npm install` 후 `npm run dev -- --port 5186`으로 실행하고 [로컬 메인](http://127.0.0.1:5186/)을 엽니다. `/#course`도 같은 화면입니다.
 - 서버 실행 중 `npm run test:course`, `npm run test:delegation`, `npm run test:course-system`으로 확인합니다. 포트가 다르면 로컬 서버 주소를 BASE로 지정합니다.
 - 전체 본문은 `npm run test:chapters`, 순차 이동과 35장 Markdown 다운로드는 `npm run test:sequence`로 검사합니다.
-- 상단 검색이나 `/`로 자료를 찾습니다. ‘gather’를 검색하면 [23장 코드 문단](http://127.0.0.1:5186/#course/chapter/delegation/4)으로 이동합니다. 본문을 읽은 뒤에는 홈과 목차에서 이어 읽기를 선택할 수 있습니다.
+- 상단 검색이나 `/`로 자료를 찾습니다. ‘gather’를 검색하면 [23장 코드 문단](https://vibecoding-lab.pages.dev/#course/chapter/delegation/4)으로 이동합니다. 본문을 읽은 뒤에는 홈과 목차에서 이어 읽기를 선택할 수 있습니다.
 - [공통 디자인 시스템](DESIGN.md)은 현재 홈, 목차, 본문, 참고서와 실험실에 적용되는 기준입니다.
+- 새 공개 사이트는 Cloudflare Pages의 vibecoding-lab 프로젝트입니다. [배포 절차](docs/ai-lab/implementation.md)를 따릅니다.
 - D34에 따라 기존 배포 사이트를 사용하거나 해당 사이트로 자동 배포하지 않습니다.
 
 [새 기획 허브](docs/ai-company/README.md) · [8부 35장](docs/ai-lab/curriculum.md) · [구현 계획](docs/ai-lab/implementation.md) · [인수인계](docs/ai-company/06-handoff/README.md)
@@ -79,7 +80,7 @@ npm run dev
 - 진행 상태 두 축: **방문(✓, 스크롤 완료)** 는 전체 챕터(31개) 대비, **이해(★, 확인 문제 통과)** 는 확인 문제가 있는 챕터(30개) 대비로 계산. 두 수치 모두 챕터 레지스트리에서 파생되며 하드코딩된 값이 없습니다.
 - 각 챕터 메타(`chapters/index.ts`)에 `hasQuiz`, `keywords`가 있어 ⌘K 검색이 챕터 제목 뿐 아니라 본문 용어(예: `KV 캐시`, `RoPE`, `softmax`, `프롬프트 인젝션`, `멱등성`)로도 매칭됩니다. 사전(`src/glossary/data.ts`)에 등록된 용어는 팔레트와 사전 상세 페이지 양쪽에서 접근할 수 있습니다.
 
-## 배포
+## 구버전 배포 기록 · 현재 사용하지 않음
 
 `npm run build` 결과인 `dist/` 를 정적 호스팅에 올리면 됩니다.
 `vite.config.ts` 에 `base` 옵션이 필요할 경우(예: GitHub Pages 서브 경로) 아래처럼:

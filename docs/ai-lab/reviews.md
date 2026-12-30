@@ -93,3 +93,9 @@ D33 이전의 [구버전 리뷰](../ai-company/07-reviews/README.md)는 새 과�
 | [33](http://127.0.0.1:5186/#course/chapter/feature/start) | [신규 기능 개발](../../src/course/lessons/part8.ts) | 그림·코드·참고서·실험·복귀 통과 |
 | [34](http://127.0.0.1:5186/#course/chapter/automation/start) | [반복 업무 자동화](../../src/course/lessons/part8.ts) | 그림·코드·참고서·실험·복귀 통과 |
 | [35](http://127.0.0.1:5186/#course/chapter/workflow/start) | [개인 AI 개발 환경 구축](../../src/course/lessons/part8.ts) | 그림·코드·참고서·실험·복귀 통과 |
+
+## D42 · Vibe Coding Lab 신규 공개 검증
+
+- npm run build:pages와 npm run lint를 통과했다. 새 프로젝트 vibecoding-lab의 프로덕션 배포 10932ae9에 코드 커밋 45e4bfc의 공개 빌드를 올렸다. 이전 사이트와 Git 자동 배포는 사용하지 않았다.
+- 초기 전파 중 대표 주소에서 522가 발생했으나 재검사에서 대표 주소와 배포별 주소 모두 Chromium으로 HTTP 200을 확인했다. 공개된 정적 파일 11개의 내용을 로컬 공개 빌드와 대조해 일치를 확인했다.
+- 공개 홈의 브랜드, 35개 장 목차, 1장 시작, 23장, 컨텍스트 참고서, 26장 실험실, 35장 양식을 확인했다. Chromium에서 320~1440px까지 8개 너비로 로고 줄바꿈과 가로 넘침을 검사했다. 실제 단말 사용자 리뷰는 미진행이다.

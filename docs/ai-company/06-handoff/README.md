@@ -1,6 +1,12 @@
-# 새 세션 인수인계 · D41
+# 새 세션 인수인계 · D42
 
 **8부 35장 전체 본문과 장별 참고서·실험실 구현 완료. 자체 검증과 사용자 리뷰는 구분한다.** [결정 기록](../02-decisions/README.md)과 [새 과정 명세](../../ai-lab/README.md)를 먼저 읽는다.
+
+## D42 · Vibe Coding Lab 공개
+
+- [공식 사이트](https://vibecoding-lab.pages.dev/)는 기존 대상과 별개인 Cloudflare Pages 프로젝트 vibecoding-lab이다. 공개 코드 45e4bfc, 첫 배포 10932ae9. Git 자동 배포와 연결하지 않았다.
+- src/course/brand.ts, index.html, public/favicon.svg에 새 브랜드를 적용했다. 학습 기록 호환성을 위해 내부 저장 키는 유지한다. 주소가 바뀌면 브라우저 저장소가 분리돼 기존 읽기 기록이 자동으로 옮겨지지 않는다.
+- [공개 빌드 절차](../../ai-lab/implementation.md)를 확인한다. 구버전 화면은 로컬 개발용으로 유지하고 공개 빌드에 포함하지 않는다.
 
 ## 배포 금지 대상
 

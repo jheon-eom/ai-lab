@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-30T20:51:45.648Z",
-  "title": "Design System: AI Lab",
+  "title": "Design System: Vibe Coding Lab",
   "extensions": {
     "colorMeta": {
       "mint": {
@@ -657,6 +657,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "82b619f3912d1c3f65e979cb1fbbe53d1d77c5ae038a6d3a109bd6f334199cd3"
+    "digest": "ebb43de67ef5dda99aa4e6206108e6feaf2768bbe38dc5077f367b8a3ed0bc5f"
   }
 }

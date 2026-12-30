@@ -1,8 +1,15 @@
-# 구현 계획과 현황 · D41
+# 구현 계획과 현황 · D42
 
 [문서 모음](README.md) · [현재 진척](../ai-company/06-handoff/README.md)
 
-새 메인과 8부 35장 전체 본문·참고서·실험실이 로컬에 구현됐다. 기존 배포 사이트는 사용하지 않는다. 아래 개발 순서에서 공개 전환은 미정이다.
+[Vibe Coding Lab](https://vibecoding-lab.pages.dev/)에 8부 35장 전체 본문과 참고서·실험실을 공개했다. 구버전 배포 대상은 사용하지 않는다.
+
+## D42 · 신규 사이트 배포 절차
+
+1. 개발과 구버전 회귀 검사는 로컬에서 진행한다. 공개 요청이 있으면 `npm run build:pages`로 빌드한다. src/Root.tsx는 pages 모드에서 과거 앱의 동적 가져오기를 제외한다.
+2. `npx vite preview --outDir dist/pages`로 공개 빌드를 확인한다. 업로드 범위는 dist/pages 하위 정적 파일뿐이다.
+3. Cloudflare Wrangler에 인증된 환경에서 `wrangler pages deploy dist/pages --project-name vibecoding-lab --branch main`으로 직접 업로드한다. 여기서 main은 Pages의 프로덕션 분기 이름이다. Git 푸시는 하지 않는다.
+4. 대표 주소에서 홈, 파비콘, 목차, 첫 장·마지막 장, 참고서와 실험실을 확인한다. 실제 배포 ID와 검증 결과는 인수인계에 남긴다.
 
 ## 본문 구현과 점검
 

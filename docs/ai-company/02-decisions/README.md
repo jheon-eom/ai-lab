@@ -1,4 +1,8 @@
-# AI Lab 결정 기록
+# Vibe Coding Lab 결정 기록
+
+## D42 · 브랜드 변경과 신규 공개 · 사용자 확정
+
+브랜드명을 Vibe Coding Lab으로 변경하고 [vibecoding-lab.pages.dev](https://vibecoding-lab.pages.dev/)로 새로 배포한다. D34에 따라 과거 사이트는 계속 사용하지 않는다. 이번 공개는 신규 Cloudflare Pages 프로젝트로 직접 업로드했다. 현재 35장 과정만 공개하며 구버전 코드는 로컬에서 보존한다.
 
 ## D41 · 1장부터 순차 구현 · 사용자 요청
 

@@ -1,5 +1,5 @@
 ---
-name: "AI Lab"
+name: "Vibe Coding Lab"
 description: "AI 연구실의 공통 탐색, 읽기, 그림과 비교 실험을 위한 웹 디자인 시스템"
 colors:
   mint: "#76edc7"
@@ -222,7 +222,7 @@ components:
     padding: "{spacing.panel-inset}"
 ---
 
-# Design System: AI Lab
+# Design System: Vibe Coding Lab
 
 ## Overview
 
