@@ -1,3 +1,4 @@
+import { brand } from './brand'
 import { useEffect, useState } from 'react'
 import { chapters } from './catalog'
 import { calculations } from './calculations'
@@ -274,7 +275,8 @@ export default function Reader({ id, hash }: { id: string; hash: string }) {
       chapter.number +
       '장 · ' +
       (reference ? '원리 참고서' : experiment ? '비교 실험' : chapter.question) +
-      ' · AI Lab'
+      ' · ' +
+      brand
   }, [chapter, reference, experiment])
   const figure = { lesson, step: state.step, select: (step: number) => set({ ...state, step }) }
   const lab = (

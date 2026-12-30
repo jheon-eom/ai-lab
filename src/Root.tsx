@@ -4,7 +4,8 @@ import { lazy, Suspense, useSyncExternalStore } from 'react'
 const Reader = lazy(() => import('./course/Reader'))
 const Delegation = lazy(() => import('./course/Delegation'))
 const Course = lazy(() => import('./course/Course'))
-const Legacy = lazy(() => import('./Legacy'))
+// Keep archived routes out of the public Pages bundle.
+const Legacy = import.meta.env.MODE === 'pages' ? null : lazy(() => import('./Legacy'))
 
 function subscribe(update: () => void) {
   window.addEventListener('hashchange', update)
@@ -26,7 +27,7 @@ export function Root() {
         {id === 'delegation' ? <Delegation hash={hash} /> : <Reader key={id} id={id} hash={hash} />}
       </Suspense>
     )
-  if (!hash || hash === '#course' || hash.startsWith('#course/'))
+  if (!Legacy || !hash || hash === '#course' || hash.startsWith('#course/'))
     return (
       <Suspense fallback={<p role="status">커리큘럼을 불러오는 중입니다.</p>}>
         <Course key={hash.startsWith('#course/preview/') ? hash : 'home'} hash={hash} />

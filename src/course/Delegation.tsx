@@ -1,3 +1,4 @@
+import { brand } from './brand'
 import { ChapterLinks } from './ChapterLinks'
 import { Header } from './Header'
 import { Panel } from './Controls'
@@ -86,7 +87,7 @@ export default function Delegation({ hash }: { hash: string }) {
   }, [state])
   useEffect(() => {
     document.title =
-      (reference ? '컨텍스트 참고서' : experiment ? '위임 비교 실험' : chapter.question) + ' · AI Lab'
+      (reference ? '컨텍스트 참고서' : experiment ? '위임 비교 실험' : chapter.question) + ' · ' + brand
   }, [reference, experiment])
   function jump(i: number) {
     const el = document.getElementById('dg-' + i)

@@ -1,3 +1,4 @@
+import { brand } from './brand'
 import { Header, Results } from './Header'
 import { SearchField } from './Controls'
 import { lastRead } from './readingPosition'
@@ -67,7 +68,7 @@ export default function Course({ hash }: { hash: string }) {
   }, [selected])
   useEffect(() => {
     const oldTitle = document.title
-    document.title = 'AI Lab · LLM 원리로 배우는 실무 판단'
+    document.title = brand + ' · LLM 원리로 배우는 실무 판단'
     return () => {
       document.title = oldTitle
     }

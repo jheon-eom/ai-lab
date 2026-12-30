@@ -1,3 +1,4 @@
+import { brand } from './brand'
 import { useEffect, useRef, useState, type MouseEventHandler } from 'react'
 import { Icon } from './Icon'
 import { SearchField } from './Controls'
@@ -84,7 +85,7 @@ export function Header({ hash, homeSearch, onLeave }: Props) {
             }}
           >
             <i />
-            AI Lab
+            {brand}
           </a>
           <nav aria-label="학습 메뉴">
             <div className="co-nav-links">
