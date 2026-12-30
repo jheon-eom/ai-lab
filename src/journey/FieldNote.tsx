@@ -1,34 +1,20 @@
-import { panels, type WorkshopStep } from './workshops'
+import { templates } from './field/templates'
 import type { Mission } from './Mission'
+import { chapterAt, routes } from './routes'
+import type { WorkshopRoute, WorkshopStep } from './workshops'
+import type { RecordState } from './workshopState'
 import { GuideDrawer } from './GuideDrawer'
-import { useState } from 'react'
-import { routes } from './routes'
+import { cases } from './field/cases'
+import { Decision } from './field/Decision'
+import { comparisons } from './field/comparisons'
+import { CostComparison } from './field/CostComparison'
+import { workshopNote } from './field/workshops'
 import './field-note.css'
 
-type Approach = { name: string; input: number; output: number; result: string }
-type Note = {
-  title: string
-  apply: string
-  check: string
-  comparison?: { task: string; options: [Approach, Approach]; decision: string }
-}
-
-function workshopNote({ lab, phase, trial, experiment, i }: WorkshopStep): Note {
-  if (i === 2) return {
-    title: lab.label + ' · 실행 기록 검토',
-    apply: experiment.field,
-    check: experiment.formula + ' 교육용 수치이므로 실제 업무에서는 같은 단위로 다시 측정하세요.',
-  }
-  return {
-    title: lab.label + ' · ' + phase + '의 업무 판단',
-    apply: lab.field,
-    check: trial[0] + ' · ' + trial[4] + ' → ' + trial[5] + '. ' + lab.limit,
-  }
-}
-
-const notes: Record<(typeof routes)[number], Note> = {
-  ...panels(workshopNote),
-  'bpe': {
+type Note = { title: string; apply: string; check: string }
+type StaticTopic = Exclude<(typeof routes)[number], WorkshopRoute>
+const notes: Record<StaticTopic, Note> = {
+  bpe: {
     title: '파일 검토 요청 묶기',
     apply: '실제 요청에 들어가는 경로와 코드, 지시문, 줄바꿈을 함께 세고 결과가 들어갈 공간을 예약합니다.',
     check: '경로만 잘리면 수정 위치를 특정하기 어려우므로 묶음 경계에서 문서를 나눕니다.',
@@ -48,7 +34,7 @@ const notes: Record<(typeof routes)[number], Note> = {
     apply: '다국어 경로와 기호를 그대로 인코딩하고 필수 표시가 보존되는지 검증합니다.',
     check: '한도에 맞추려고 위험 표시를 지우면 의미가 바뀝니다. 원문을 보존하고 검토를 요청하세요.',
   },
-  'clean': {
+  clean: {
     title: '코드 검색 도우미 선정',
     apply: '기존 코드와 복제한 저장소의 이력을 대조하고 새 프로젝트에서 검색 결과를 재검증합니다.',
     check: '이름이 다른 저장소에도 같은 예제 코드가 복사돼 있을 수 있습니다.',
@@ -56,7 +42,8 @@ const notes: Record<(typeof routes)[number], Note> = {
   'clean-filter': {
     title: '기술 문서 모음 정리',
     apply: '학습과 평가에 사용할 수 있는 자료를 구분하고 배포본과 원본의 관계를 기록합니다.',
-    check: '팀 위키와 팀 코드만 허용된다는 것은 이 실습의 가정입니다. 자료별 실제 사용 범위는 별도로 확인해야 합니다.',
+    check:
+      '팀 위키와 팀 코드만 허용된다는 것은 이 실습의 가정입니다. 자료별 실제 사용 범위는 별도로 확인해야 합니다.',
   },
   'clean-code': {
     title: '평가 데이터 갱신 자동화',
@@ -68,7 +55,7 @@ const notes: Record<(typeof routes)[number], Note> = {
     apply: '원문과 번역본을 같은 묶음으로 관리하고 학습에 쓴 묶음을 새 문의 평가에서 제외합니다.',
     check: '번역본을 제외한 뒤 남은 언어별 독립 사례가 적으면 추가로 수집하고 판단을 보류합니다.',
   },
-  'decoder': {
+  decoder: {
     title: '인계 메모 자동 저장',
     apply: '저장 전에 필수 필드와 응답 종료 사유를 점검하고 잘린 결과는 검토 대기 상태로 둡니다.',
     check: '마침표가 있어도 필수 문구가 빠질 수 있습니다.',
@@ -88,7 +75,7 @@ const notes: Record<(typeof routes)[number], Note> = {
     apply: '한도를 바꿔 다시 생성한 뒤 적용 대상과 예외를 원문에서 각각 대조합니다.',
     check: '길이를 늘려도 잘못된 해석은 남을 수 있습니다. 불확실한 사례는 담당자에게 넘깁니다.',
   },
-  'block': {
+  block: {
     title: '교대 근무 인수인계',
     apply: '측정값과 대응 기준, 필요한 조치를 별도 항목으로 정하고 요약을 원문과 대조합니다.',
     check: '수치가 맞아도 조치 조건을 빠뜨리면 다음 근무자가 다른 결정을 내릴 수 있습니다.',
@@ -100,7 +87,8 @@ const notes: Record<(typeof routes)[number], Note> = {
   },
   'block-code': {
     title: '배포 전 회귀 테스트',
-    apply: '고정한 입력과 가중치로 기준 출력을 저장하고 변경 범위를 하나씩 좁혀 결과가 처음 갈리는 단계를 찾습니다.',
+    apply:
+      '고정한 입력과 가중치로 기준 출력을 저장하고 변경 범위를 하나씩 좁혀 결과가 처음 갈리는 단계를 찾습니다.',
     check: '소수점 반올림과 실제 판정 변화를 구분하고 여러 입력에서도 재현되는지 확인합니다.',
   },
   'block-check': {
@@ -108,7 +96,7 @@ const notes: Record<(typeof routes)[number], Note> = {
     apply: '배포 대상과 적용 시각, 복구 조건을 별도로 검증하고 필수 문장이 없으면 자동 발송을 보류합니다.',
     check: '검증용 예시 한 건에서 모두 맞았어도 실제 적용 범위와 예외 조건을 추가로 점검하세요.',
   },
-  'position': {
+  position: {
     title: '재고 동기화 검증',
     apply: '입고와 출고를 처리한 원본 시각과 수신 시각을 모두 남기고 업무 규칙에 맞게 정렬합니다.',
     check: '기기 시계가 다르면 순번이나 거래 원장을 대조해야 합니다.',
@@ -128,7 +116,7 @@ const notes: Record<(typeof routes)[number], Note> = {
     apply: '변경과 철회 기록을 실행 시각으로 정렬하고 최종 처리 상태를 원장과 대조합니다.',
     check: '시각이 누락되면 자동 반영을 멈추고 거래 담당자에게 확인합니다.',
   },
-  'heads': {
+  heads: {
     title: '운영 교대 보고서',
     apply: '오류율과 지연 시간을 각각 요청하고 원본 차트의 집계 구간을 확인합니다.',
     check: '서로 다른 시간대의 수치를 합치면 동시에 나타난 현상으로 오해할 수 있습니다.',
@@ -148,7 +136,7 @@ const notes: Record<(typeof routes)[number], Note> = {
     apply: '요청자의 소속과 승인자의 권한을 서로 다른 원문에 대조합니다.',
     check: '승인 기록이 없으면 다른 조건을 만족해도 담당자에게 확인합니다.',
   },
-  'mask': {
+  mask: {
     title: '배송 지연 알림 평가',
     apply: '주문 시점에 저장된 배송 정보만 복원해 지연 예측을 평가합니다.',
     check: '현재 상태로 덮어쓴 배송 완료 기록을 과거 입력에 쓰면 결과가 섞입니다.',
@@ -168,7 +156,7 @@ const notes: Record<(typeof routes)[number], Note> = {
     apply: '접수 원문과 종료 시 기록된 담당 팀을 분리하고 새 문의에 대한 분류 결과를 대조합니다.',
     check: '인계 후 담당 팀이 바뀌면 최초 라우팅의 정답 기준부터 재검토합니다.',
   },
-  'attention': {
+  attention: {
     title: '장애 원인과 영향 범위 분리',
     apply: '요청 번호로 로그를 묶고 원인과 고객 영향에 각각 근거를 붙입니다.',
     check: '같은 시각에 발생했다는 사실만으로 원인이라고 단정할 수 없습니다.',
@@ -188,7 +176,7 @@ const notes: Record<(typeof routes)[number], Note> = {
     apply: '요약 전에 필수 제한 조건 목록을 만들고 축약 후 원문 인용이 남았는지 대조합니다.',
     check: '제한 조건을 확인할 수 없으면 원문과 함께 검토자에게 전달합니다.',
   },
-  'qkv': {
+  qkv: {
     title: '문의 이력에서 최초 접수 찾기',
     apply: '최초 접수 시각과 마지막 답변 시각을 구분해 요청하고 인용 행을 확인합니다.',
     check: '일부 대화만 받았다면 가장 이른 기록도 최초 접수가 아닐 수 있습니다.',
@@ -215,13 +203,15 @@ const notes: Record<(typeof routes)[number], Note> = {
   },
   'rnn-state': {
     title: '고객 대화의 상태 관리',
-    apply: '고객별 대화 상태를 분리하고 앞에서 확인한 요청이 후속 답변에 반영되는지 대화 순서대로 검사합니다.',
+    apply:
+      '고객별 대화 상태를 분리하고 앞에서 확인한 요청이 후속 답변에 반영되는지 대화 순서대로 검사합니다.',
     check: '새 고객의 대화에 이전 상태를 넘기면 다른 사람의 정보가 섞일 수 있습니다. 대화 경계를 검증하세요.',
   },
   'rnn-code': {
     title: '로그 스트림을 여러 조각으로 처리할 때',
     apply: '같은 기록을 한 번에 처리한 결과와 두 조각으로 나눠 직전 상태를 넘긴 결과를 대조합니다.',
-    check: '순서가 바뀌거나 중복된 이벤트가 들어오면 상태를 전달해도 값이 달라집니다. 원본 순서와 누락을 먼저 확인하세요.',
+    check:
+      '순서가 바뀌거나 중복된 이벤트가 들어오면 상태를 전달해도 값이 달라집니다. 원본 순서와 누락을 먼저 확인하세요.',
   },
   'rnn-check': {
     title: '긴 문서에서 예외 조항 확인하기',
@@ -235,18 +225,23 @@ const notes: Record<(typeof routes)[number], Note> = {
   },
   'language-code': {
     title: '배포 직후 이전 버전이 남았을 때',
-    apply: '평가 작업과 서비스가 읽은 모델 버전과 어휘 버전을 대조하고 고정 문장에서 후보별 확률을 확인합니다.',
-    check: '캐시나 서버별 버전 차이가 있을 수 있습니다. 한 요청의 출력만으로 전체 배포를 판단하기 어렵습니다.',
+    apply:
+      '평가 작업과 서비스가 읽은 모델 버전과 어휘 버전을 대조하고 고정 문장에서 후보별 확률을 확인합니다.',
+    check:
+      '캐시나 서버별 버전 차이가 있을 수 있습니다. 한 요청의 출력만으로 전체 배포를 판단하기 어렵습니다.',
   },
   'language-compare': {
     title: '추천 엔진 교체 실험',
-    apply: '같은 요청 묶음으로 먼저 비공개 비교를 진행합니다. 정답률과 함께 지연 시간과 요청당 비용도 기록하세요.',
-    check: '토큰 분할이 다르면 토큰당 손실을 바로 비교하기 어렵습니다. 같은 문자열 단위의 성공 조건도 정하세요.',
+    apply:
+      '같은 요청 묶음으로 먼저 비공개 비교를 진행합니다. 정답률과 함께 지연 시간과 요청당 비용도 기록하세요.',
+    check:
+      '토큰 분할이 다르면 토큰당 손실을 바로 비교하기 어렵습니다. 같은 문자열 단위의 성공 조건도 정하세요.',
   },
   'language-check': {
     title: '신규 고객군에 추천 기능 열기',
     apply: '기존 고객과 신규 고객, 평일과 행사 기간을 나눠 추천이 틀린 건수와 직접 입력량을 확인합니다.',
-    check: '결과를 보고 설정을 다시 조정했다면 이번 자료는 이미 선택에 쓰였습니다. 다음 평가용 표본을 새로 남겨 두세요.',
+    check:
+      '결과를 보고 설정을 다시 조정했다면 이번 자료는 이미 선택에 쓰였습니다. 다음 평가용 표본을 새로 남겨 두세요.',
   },
   optimizer: {
     title: '사내 용어 추천 학습률 점검',
@@ -266,31 +261,37 @@ const notes: Record<(typeof routes)[number], Note> = {
   'optimizer-check': {
     title: '제한된 예산으로 학습 후보 고르기',
     apply: '같은 자료와 갱신 횟수로 비교한 뒤 실제 소요 시간과 메모리 사용량도 확인합니다.',
-    check: '검증 자료로 고른 설정은 별도 시험 자료에서 다시 평가하세요. 네 건의 예시로 운영 품질을 보장할 수 없습니다.',
+    check:
+      '검증 자료로 고른 설정은 별도 시험 자료에서 다시 평가하세요. 네 건의 예시로 운영 품질을 보장할 수 없습니다.',
   },
   backprop: {
     title: '고객 교정 기록을 학습에 쓸 때',
-    apply: '자동 완성 시점의 문장과 나중에 고객이 쓴 단어를 분리해 저장합니다. 정답을 입력에서 읽을 수 없는지 확인하세요.',
+    apply:
+      '자동 완성 시점의 문장과 나중에 고객이 쓴 단어를 분리해 저장합니다. 정답을 입력에서 읽을 수 없는지 확인하세요.',
     check: '같은 문장의 복사본을 학습과 평가에 나눠 넣으면 새 문장 성능을 과대평가할 수 있습니다.',
   },
   'backprop-gradient': {
     title: '기울기가 0이면 장애일까요?',
-    apply: '학습 작업에서 가중치가 그대로라면 출력층부터 기울기 기록을 대조하고 첫 번째로 사라진 구간을 찾습니다.',
+    apply:
+      '학습 작업에서 가중치가 그대로라면 출력층부터 기울기 기록을 대조하고 첫 번째로 사라진 구간을 찾습니다.',
     check: '동결된 층이나 비활성 ReLU는 0이 정상일 수 있습니다. 학습 대상과 실제 입력부터 확인하세요.',
   },
   'backprop-code': {
     title: '학습 재시작 전에 작은 예제로 검사하기',
     apply: '긴 작업을 재시작하기 전에 고정 입력 한 묶음에서 기울기와 실제 갱신량을 확인하세요.',
-    check: '훈련과 평가 모드, 가중치 초기값, 손실의 합과 평균을 맞추지 않으면 같은 코드라도 비교하기 어렵습니다.',
+    check:
+      '훈련과 평가 모드, 가중치 초기값, 손실의 합과 평균을 맞추지 않으면 같은 코드라도 비교하기 어렵습니다.',
   },
   'backprop-check': {
     title: '고객별 모델 버전을 바꿀 때',
-    apply: '신규 고객의 전문 용어와 기존 고객의 자주 쓰는 표현을 각각 평가합니다. 변경 전후에 같은 사례를 넣으세요.',
+    apply:
+      '신규 고객의 전문 용어와 기존 고객의 자주 쓰는 표현을 각각 평가합니다. 변경 전후에 같은 사례를 넣으세요.',
     check: '조정 과정에서 본 예시만으로 출시를 결정하지 마세요. 다른 시기의 교정 기록으로 다시 확인합니다.',
   },
   softmax: {
     title: '분류 후보를 추가한 뒤 기준 다시 검증하기',
-    apply: '문서 분류에 새 부서를 추가하면 기존 부서의 점수가 같아도 확률이 달라집니다. 같은 문서로 검토 대기 건수를 비교하세요.',
+    apply:
+      '문서 분류에 새 부서를 추가하면 기존 부서의 점수가 같아도 확률이 달라집니다. 같은 문서로 검토 대기 건수를 비교하세요.',
     check: '최고 확률이 90%인 사례 중 실제로 맞은 비율은 검증 자료에서 따로 측정해야 합니다.',
   },
   'softmax-code': {
@@ -305,18 +306,22 @@ const notes: Record<(typeof routes)[number], Note> = {
   },
   'softmax-loss': {
     title: '오류 비용이 큰 분류의 출시 판단',
-    apply: '장애 알림 분류기의 평균 손실과 놓친 긴급 건을 함께 확인합니다. 점수 구간별로 실제 정답 비율도 계산합니다.',
+    apply:
+      '장애 알림 분류기의 평균 손실과 놓친 긴급 건을 함께 확인합니다. 점수 구간별로 실제 정답 비율도 계산합니다.',
     check: '전체 손실이 줄어도 긴급 누락이 늘었다면 자동 적용을 미루고 새 기간의 기록으로 재검증합니다.',
   },
   embedding: {
     title: '모델 배포 때 함께 확인할 파일',
-    apply: '문서 분류 모델을 배포할 때 토크나이저와 모델 버전을 묶어 기록합니다. 대표 문서의 토큰과 번호를 이전 환경과 대조합니다.',
-    check: '번호가 달라져도 모델 표와 함께 바뀌었다면 정상일 수 있습니다. 기준 단어가 어느 행으로 가는지도 확인하세요.',
+    apply:
+      '문서 분류 모델을 배포할 때 토크나이저와 모델 버전을 묶어 기록합니다. 대표 문서의 토큰과 번호를 이전 환경과 대조합니다.',
+    check:
+      '번호가 달라져도 모델 표와 함께 바뀌었다면 정상일 수 있습니다. 기준 단어가 어느 행으로 가는지도 확인하세요.',
   },
   'embedding-table': {
     title: '문서 검색에서 벡터를 비교할 때',
     apply: '검색어와 문서에 같은 임베딩 모델과 전처리를 사용했는지 확인합니다.',
-    check: '길이가 같아도 모델이 다르면 좌표의 의미가 다를 수 있습니다. 이 실습의 토큰 한 행을 문서 전체의 검색 벡터로 간주하지 마세요.',
+    check:
+      '길이가 같아도 모델이 다르면 좌표의 의미가 다를 수 있습니다. 이 실습의 토큰 한 행을 문서 전체의 검색 벡터로 간주하지 마세요.',
   },
   'embedding-code': {
     title: '모델 교체 후 추천이 뒤바뀌었다면',
@@ -326,7 +331,8 @@ const notes: Record<(typeof routes)[number], Note> = {
   'embedding-check': {
     title: '오래된 상품 색인 다시 만들기',
     apply: '버전별로 대표 상품을 복원하고 새 색인에서 같은 상품이 검색되는지 확인합니다.',
-    check: '원본을 잃은 항목은 추측해 덮어쓰지 않고 별도 검토합니다. 검색 결과가 나온다는 사실만으로 올바른 연결을 보장할 수 없습니다.',
+    check:
+      '원본을 잃은 항목은 추측해 덮어쓰지 않고 별도 검토합니다. 검색 결과가 나온다는 사실만으로 올바른 연결을 보장할 수 없습니다.',
   },
   mlp: {
     title: '두 버전 중 하나만 활성화하기',
@@ -335,74 +341,72 @@ const notes: Record<(typeof routes)[number], Note> = {
   },
   'mlp-hidden': {
     title: '방향이 다른 차이를 분리하기',
-    apply: '재고와 주문량의 차이를 두 방향으로 계산하고 양수만 남기면 남는 수량과 부족한 수량을 분리할 수 있습니다.',
+    apply:
+      '재고와 주문량의 차이를 두 방향으로 계산하고 양수만 남기면 남는 수량과 부족한 수량을 분리할 수 있습니다.',
     check: '한 방향에만 ReLU를 쓰면 반대 방향의 크기를 잃습니다. 어떤 정보가 필요한지 먼저 정하세요.',
   },
   'mlp-code': {
     title: '모델 변환 후 출력이 바뀌었다면',
-    apply: '배포 전후에 같은 입력을 넣고 각 층의 중간값을 대조합니다. 음수가 있는 입력으로 활성화 누락을 검사합니다.',
+    apply:
+      '배포 전후에 같은 입력을 넣고 각 층의 중간값을 대조합니다. 음수가 있는 입력으로 활성화 누락을 검사합니다.',
     check: '양수만 있는 예시는 ReLU가 빠져도 결과가 같습니다. 실수 연산의 오차 허용 범위도 정하세요.',
   },
   'mlp-check': {
     title: '분류기를 바꾸기 전에 검증할 것',
     apply: '티켓 자동 분류에서 검증용 표시를 직접 넣은 결과와 원문에서 표시를 뽑아 넣은 결과를 대조합니다.',
-    check: '표시 추출 오류라면 분류기만 교체해도 같은 문제가 남습니다. 신규 언어와 누락 사례를 따로 검사하세요.',
+    check:
+      '표시 추출 오류라면 분류기만 교체해도 같은 문제가 남습니다. 신규 언어와 누락 사례를 따로 검사하세요.',
   },
   matrix: {
     title: '특징 순서가 바뀌면 무엇이 깨질까요?',
-    apply: '문의 분류에서 결제 여부와 반복 여부를 벡터로 보낸다면 학습 코드와 서비스 코드가 같은 순서를 쓰도록 버전을 관리합니다.',
+    apply:
+      '문의 분류에서 결제 여부와 반복 여부를 벡터로 보낸다면 학습 코드와 서비스 코드가 같은 순서를 쓰도록 버전을 관리합니다.',
     check: '두 값이 같은 테스트만으로는 순서 오류를 놓칩니다. [1, 0]과 [0, 1]처럼 값이 다른 사례를 넣으세요.',
   },
   'matrix-rows': {
     title: '분류 대상에 새 부서를 추가한다면',
-    apply: '독립적인 선형 점수에 새 부서의 행과 편향을 추가하면 기존 점수를 유지하면서 새 후보와 순위를 비교할 수 있습니다.',
-    check: '기존 점수가 같아도 새 후보가 1위가 될 수 있습니다. 기존 문의의 담당 부서가 바뀌는지 별도로 검사하세요.',
+    apply:
+      '독립적인 선형 점수에 새 부서의 행과 편향을 추가하면 기존 점수를 유지하면서 새 후보와 순위를 비교할 수 있습니다.',
+    check:
+      '기존 점수가 같아도 새 후보가 1위가 될 수 있습니다. 기존 문의의 담당 부서가 바뀌는지 별도로 검사하세요.',
   },
   'matrix-code': {
     title: '반복문을 행렬 연산으로 바꿀 때',
-    apply: '같은 입력을 두 구현에 넣고 후보별 점수와 최종 선택을 비교하세요. 최고점이 같은 사례도 포함합니다.',
-    check: '실수 계산은 연산 순서에 따라 미세하게 달라질 수 있습니다. 허용 오차와 동점 판정 기준을 먼저 정하세요.',
+    apply:
+      '같은 입력을 두 구현에 넣고 후보별 점수와 최종 선택을 비교하세요. 최고점이 같은 사례도 포함합니다.',
+    check:
+      '실수 계산은 연산 순서에 따라 미세하게 달라질 수 있습니다. 허용 오차와 동점 판정 기준을 먼저 정하세요.',
   },
   'matrix-parallel': {
     title: '요청을 묶으면 토큰도 줄어들까요?',
-    apply: '코드 리뷰 봇이 여러 파일의 변경 요약을 묶어서 만들 때 첫 파일의 응답 시간과 전체 토큰 수를 따로 기록합니다.',
-    check: '사용자의 첫 응답 시간에는 묶음을 채우는 대기도 포함됩니다. 메모리 한도와 지연 목표를 함께 확인하세요.',
-    comparison: {
-      task: '교육용 가정입니다. 요청 8건이 동시에 도착하고 건당 입력 100토큰과 출력 20토큰을 사용합니다. 캐시와 재시도는 없습니다.',
-      options: [
-        {name:'한 건씩 순차 처리',input:800,output:160,result:'건당 10ms로 가정하면 첫 완료 10ms, 전체 완료 80ms입니다.'},
-        {name:'8건 묶음 처리',input:800,output:160,result:'8건이 30ms에 함께 끝난다고 가정합니다. 첫 완료와 전체 완료가 모두 30ms입니다.'},
-      ],
-      decision:'전체 처리 시간은 줄지만 토큰 수는 같습니다. 첫 완료가 20ms 이내여야 한다면 이 묶음은 조건을 충족하지 못합니다.',
-    },
+    apply:
+      '코드 리뷰 봇이 여러 파일의 변경 요약을 묶어서 만들 때 첫 파일의 응답 시간과 전체 토큰 수를 따로 기록합니다.',
+    check:
+      '사용자의 첫 응답 시간에는 묶음을 채우는 대기도 포함됩니다. 메모리 한도와 지연 목표를 함께 확인하세요.',
   },
   neuron: {
     title: '빌드 실패를 어떻게 분류할까요?',
     apply: '실패한 빌드를 분류할 때 배포 브랜치인지, 직전 빌드도 실패했는지 각각 표시합니다.',
-    check: '빌드 시점에 알 수 있는 값만 사용하세요. 사후에 결정한 배포 중단 여부는 정답을 노출할 수 있습니다.',
+    check:
+      '빌드 시점에 알 수 있는 값만 사용하세요. 사후에 결정한 배포 중단 여부는 정답을 노출할 수 있습니다.',
   },
   'neuron-code': {
     title: '긴급 알림이 발생한 이유 추적하기',
-    apply: '알림 로그에 각 입력의 기여도와 최종 점수를 남기면 입력 추출 오류와 분류 기준 오류를 구별할 수 있습니다.',
+    apply:
+      '알림 로그에 각 입력의 기여도와 최종 점수를 남기면 입력 추출 오류와 분류 기준 오류를 구별할 수 있습니다.',
     check: '원문에 개인정보가 들어갈 수 있습니다. 디버깅에 필요한 최소한의 상태만 기록합니다.',
   },
   'neuron-weights': {
     title: '예외 하나를 고칠 때 살펴볼 범위',
-    apply: '결제 장애의 우선순위만 높이려면 전체 기본 점수와 결제 특징의 가중치를 각각 바꿔 기존 사례에 미치는 영향을 비교합니다.',
+    apply:
+      '결제 장애의 우선순위만 높이려면 전체 기본 점수와 결제 특징의 가중치를 각각 바꿔 기존 사례에 미치는 영향을 비교합니다.',
     check: '수동 조정은 단서가 적을 때 이해하기 쉽습니다. 특징이 늘면 검증 사례와 자동 평가가 필요합니다.',
   },
   'neuron-check': {
     title: '단순 분류기로 모델 호출을 줄일까요?',
     apply: '긴급 문의는 놓치지 않으면서 일반 문의의 분류 비용을 줄일 방법을 비교합니다.',
-    check: '긴급 누락을 허용하지 않는 조건입니다. 실제 도입 전에는 새로운 문의와 누락 사례를 따로 검증합니다.',
-    comparison: {
-      task: '가상 문의 10건 중 긴급 3건입니다. 모델 호출당 입력 200토큰, 출력 20토큰으로 가정합니다. 로컬 점수 계산은 호출 토큰을 쓰지 않습니다.',
-      options: [
-        {name: '전부 모델로 분류', input: 2000, output: 200, result: '10회 호출 · 긴급 3건 모두 발견'},
-        {name: '경계 근처만 호출', input: 800, output: 80, result: '4회 호출 · 자동 처리한 6건에서 긴급 1건 누락'},
-      ],
-      decision: '1,320토큰을 절약하지만 긴급 누락이 있어 도입을 보류합니다. 점수가 경계에서 멀어도 틀릴 수 있습니다.',
-    },
+    check:
+      '긴급 누락을 허용하지 않는 조건입니다. 실제 도입 전에는 새로운 문의와 누락 사례를 따로 검증합니다.',
   },
   evaluation: {
     title: '과거 문의로 답변 도우미 평가하기',
@@ -411,33 +415,27 @@ const notes: Record<(typeof routes)[number], Note> = {
   },
   'evaluation-code': {
     title: '답변의 어느 부분을 채점할까?',
-    apply: '문의 분류에서는 정답 부서에 준 확률을 기록합니다. 인사말이 길어도 부서 선택 오류가 평균에 묻히지 않습니다.',
+    apply:
+      '문의 분류에서는 정답 부서에 준 확률을 기록합니다. 인사말이 길어도 부서 선택 오류가 평균에 묻히지 않습니다.',
     check: '후보별 확률을 제공하지 않는 API라면 분류 일치율과 부서별 오류를 따로 집계합니다.',
   },
   'evaluation-compare': {
     title: '프롬프트 변경 효과 분리하기',
-    apply: '동일한 문의와 정답을 두 버전에 넣고 검색 자료와 모델 버전은 고정합니다. 두 버전의 결과가 갈리는 문의를 직접 읽어 보세요.',
+    apply:
+      '동일한 문의와 정답을 두 버전에 넣고 검색 자료와 모델 버전은 고정합니다. 두 버전의 결과가 갈리는 문의를 직접 읽어 보세요.',
     check: '전체 평균이 개선돼도 환불처럼 실수 비용이 큰 유형에서 오류가 늘었는지 확인합니다.',
   },
   'evaluation-release': {
     title: '문의 분류에 예시를 추가할까?',
     apply: '같은 검증 문의 10건에서 분류 성공과 위험한 오분류를 분리해 봅니다.',
-    check: '환불 오분류를 허용하지 않는다는 가정입니다. 새 문의로 재검증하기 전까지 환불은 담당자에게 넘깁니다.',
-    comparison: {
-      task: '가상 문의 10건에 각 1회 호출합니다. 건당 입력은 기본 100토큰, 예시 포함 180토큰이고 출력은 모두 10토큰입니다.',
-      options: [
-        {name: '기본 지시', input: 1000, output: 100, result: '8건 정답 · 환불 오분류 0건'},
-        {name: '예시 추가', input: 1800, output: 100, result: '9건 정답 · 환불 오분류 1건'},
-      ],
-      decision: '예시를 추가하면 입력이 800토큰 늘고 한 건 더 맞힙니다. 환불 오류가 있어 전면 적용을 보류합니다.',
-    },
+    check:
+      '환불 오분류를 허용하지 않는다는 가정입니다. 새 문의로 재검증하기 전까지 환불은 담당자에게 넘깁니다.',
   },
   sampling: {
     title: '자동 완성과 아이디어 제안에 같은 규칙을 쓸까?',
     apply:
       '정해진 명령어를 완성할 때에는 유효한 후보를 검증한 뒤 상위 항목을 보여줍니다. 릴리스 노트 문구를 구상할 때에는 여러 표현을 뽑아 검토할 수 있습니다.',
-    check:
-      '변경 사실이 틀린 문구는 표현이 새로워도 버립니다. 초안의 다양성과 사실 일치율을 나눠 확인하세요.',
+    check: '변경 사실이 틀린 문구는 표현이 새로워도 버립니다. 초안의 다양성과 사실 일치율을 나눠 확인하세요.',
   },
   'sampling-code': {
     title: '에이전트가 다른 출력을 낸 원인 좁히기',
@@ -458,25 +456,6 @@ const notes: Record<(typeof routes)[number], Note> = {
     apply: '코드 리뷰 요약을 생성할 때 같은 변경 내역을 매번 요청에 포함하면 반복 입력도 누적됩니다.',
     check:
       '한 번에 여러 초안을 요청하는 방식도 같은 변경 내역으로 비교하세요. 중복, 누락, 검토 시간과 첫 결과까지 걸린 시간을 확인합니다.',
-    comparison: {
-      task: '요청마다 변경 내역 800토큰과 출력 100토큰을 사용하는 가상 기록입니다. 캐시와 추가 검증 호출은 없습니다.',
-      options: [
-        {
-          name: '한 번 생성',
-          input: 800,
-          output: 100,
-          result: '검토할 수 있는 요약 한 개가 생성됐습니다.',
-        },
-        {
-          name: '세 번 생성',
-          input: 2400,
-          output: 300,
-          result: '요약 세 개 중 한 개가 중복되어 서로 다른 결과는 두 개였습니다.',
-        },
-      ],
-      decision:
-        '서로 다른 후보 하나를 더 얻는 데 1,800토큰을 추가로 썼습니다. 첫 요약이 충분하다면 자동 반복을 중단하세요.',
-    },
   },
   start: {
     title: 'AI에게 최신 정보를 물어볼 때',
@@ -498,25 +477,6 @@ const notes: Record<(typeof routes)[number], Note> = {
       '첫 선택이 달라지면 이후 코드도 달라질 수 있습니다. 같은 버그를 여러 방식으로 고쳐 보게 하려면 후보를 고를 독립적인 테스트가 필요합니다.',
     check:
       '각 후보의 테스트 통과 여부와 전체 호출량을 함께 봅니다. 같은 결함이 반복되면 새 후보를 더 뽑기 전에 실패 로그나 빠진 요구사항부터 확인하세요.',
-    comparison: {
-      task: '날짜 변환 버그 수정 · 같은 입력 1,000토큰을 호출마다 전송하고, 후보당 200토큰을 생성합니다. 테스트는 일반 코드로 실행합니다.',
-      options: [
-        {
-          name: '후보 1개',
-          input: 1000,
-          output: 200,
-          result: '기본 테스트는 통과했지만 자정을 넘기는 사례에서 실패했습니다.',
-        },
-        {
-          name: '후보 3개',
-          input: 3000,
-          output: 600,
-          result: '세 후보 중 두 번째만 자정 경계까지 통과했습니다. 이 후보를 검토 대상으로 남깁니다.',
-        },
-      ],
-      decision:
-        '이 사례에서는 추가 호출로 통과 후보를 얻었습니다. 첫 후보가 이미 모든 검사를 통과했다면 그때 멈추는 방식도 비교해 보세요.',
-    },
   },
   'day-one': {
     title: '모델이 제안하고 앱이 결정하는 경계',
@@ -552,25 +512,6 @@ const notes: Record<(typeof routes)[number], Note> = {
       '‘어제’와 ‘오늘’이 빠지면 차이를 놓치듯, 오류의 마지막 줄만 보내면 서로 다른 원인을 구별하기 어렵습니다. 처음 실패한 위치와 관련 변경 사항을 함께 제공해 보세요.',
     check:
       '현대 LLM은 여러 토큰을 참고할 수 있지만 전달하지 않은 프로젝트 정보는 확인할 수 없습니다. 관련 부분만 보낸 뒤 재현 테스트가 실패하면 필요한 범위를 넓히세요.',
-    comparison: {
-      task: '빌드 실패 분석 · 두 로그의 마지막 줄은 모두 “빌드 실패”입니다. 아래는 각 방식으로 한 번씩 요청한 결과입니다.',
-      options: [
-        {
-          name: '마지막 줄만',
-          input: 100,
-          output: 120,
-          result: '일반적인 재설치를 제안했지만 같은 빌드가 다시 실패했습니다.',
-        },
-        {
-          name: '첫 오류와 변경 내역',
-          input: 650,
-          output: 150,
-          result: '바뀐 설정 키를 찾아 수정하자 빌드와 기존 테스트가 통과했습니다.',
-        },
-      ],
-      decision:
-        '짧은 요청이 실패하면 재호출이 필요합니다. 두 방식을 순서대로 시도했다면 첫 실패까지 더해 총 1,020토큰입니다.',
-    },
   },
   trigram: {
     title: '프롬프트에 업무 조건을 한 가지 더 넣기',
@@ -599,78 +540,48 @@ const notes: Record<(typeof routes)[number], Note> = {
       'Trigram이 근거를 찾지 못하면 짧은 문맥으로 돌아갔습니다. 버그 수정 루프에서도 같은 오류가 반복되면 입력을 바꾸거나 사람에게 넘기는 분기를 설계하세요.',
     check:
       '여기서 백오프는 짧은 통계 모델로 전환하는 방법입니다. 실제 에이전트에서는 실패 종류별로 도구, 재시도 횟수와 중단 조건을 직접 정해야 합니다.',
-    comparison: {
-      task: '첫 수정이 실패했습니다. 두 방식 모두 첫 호출에 입력 2,000토큰과 출력 400토큰을 썼습니다. 아래 수치는 재시도를 포함한 두 호출의 합계입니다.',
-      options: [
-        {
-          name: '전체 로그 재전송',
-          input: 8400,
-          output: 700,
-          result:
-            '재시도 입력 6,400 · 출력 300. 원인 로그를 찾아 재현 테스트와 회귀 테스트를 통과했습니다.',
-        },
-        {
-          name: '관련 로그만 전송',
-          input: 4900,
-          output: 700,
-          result: '재시도 입력 2,900 · 출력 300. 두 테스트를 모두 통과했고 3,500토큰을 덜 썼습니다.',
-        },
-      ],
-      decision:
-        '이 사례에서는 발췌가 유리합니다. 원인이 로그 앞부분에만 있는 사례에서도 통과하는지 확인하세요. 다시 실패하면 누락된 구간을 요청하고 예산을 넘기면 중단합니다.',
-    },
   },
 }
 
-export default function FieldNote({ scene, phase, workshop }: { workshop?: WorkshopStep; scene: number; phase?: Mission['phase'] }) {
-  const note = workshop ? workshopNote(workshop) : notes[routes[scene]]
-  const [index, setIndex] = useState(0)
-  const example = note.comparison
-  const option = example?.options[index]
+type Props = { scene: number; phase?: Mission['phase']; workshop?: WorkshopStep; record?: RecordState }
+export default function FieldNote({ scene, phase, workshop, record }: Props) {
+  const topic = routes[scene]
+  const chapter = chapterAt(scene)
+  const data = workshop ? workshopNote(workshop, record) : undefined
+  const note = data ?? notes[topic as StaticTopic]
+  const example = data?.example ?? cases[topic as StaticTopic]
+  const comparison = scene === chapter.end - 1 ? comparisons[chapter.route] : undefined
   return (
     <GuideDrawer scene={scene} label="실무 활용" title={note.title}>
       <div className="field-body">
-      {(routes[scene] === 'trigram' || routes[scene] === 'unseen') && <p>재고 문의도 입고 전과 후의 안내가 다릅니다. 입고 상태를 모를 때 인기 상품의 평소 재고만으로 배송을 약속하면 안 됩니다. 창고 기록을 확인하거나 담당자에게 넘기세요.</p>}
-      {(routes[scene] === 'sampling' || routes[scene] === 'sampling-budget') && <p>변경 이력에서 고객 공지를 만들 때는 배포가 승인된 항목과 예정된 항목을 대조하세요. 문구를 더 뽑아도 승인 여부를 검증할 수 없습니다. 목록이 없다면 게시를 미루고 담당자에게 확인하세요.</p>}
-      {(routes[scene] === 'evaluation' || routes[scene] === 'evaluation-release') && <p>고객 안내문 자동 완성을 도입할 때는 최근 문의를 학습 자료에서 분리하고 추천 수락률과 사실 오류를 따로 확인하세요. 문장의 예측 점수만으로 환불 조건이 맞는지 알 수 없습니다.</p>}
-      {scene >= 3 && scene <= 7 && <p>{[
-  "지원 요청을 분류할 때는 로그에서 계정 정보를 제외하고 담당자가 확인할 항목을 남기세요. 자동 추천만으로 조치를 실행하지 않습니다.",
-  "제품명과 약어가 같은 미등록 ID로 바뀌면 구분이 사라집니다. 승인된 명칭으로 변환하고 원문도 대조하세요.",
-  "전체 장애 중 가장 흔한 유형과 특정 버전에서 가장 흔한 유형은 다를 수 있습니다. 버전별 표본 수도 확인하세요.",
-  "재시도 로그를 중복 집계하면 한 고객의 오류가 전체 순위를 바꿀 수 있습니다. 요청 단위와 고객 단위를 비교하세요.",
-  "환불과 취소가 모두 “요청”으로 끝나면 끝말만으로 부서를 나누기 어렵습니다. 유형을 별도 필드로 받고 누락 시 사람에게 넘기세요."
-][scene - 3]}</p>}
-      {phase && <p>{phase === 'analysis' || phase === 'retry' ? '장애 응답을 요약할 때 같은 로그로 요약 지시만 바꿔 보세요. 호출량이 줄어도 필수 오류가 빠지면 채택을 보류합니다.' : '서비스 중단 제보를 받았을 때는 모니터링 기록으로 영향 범위를 확인한 뒤 공지합니다. 제보 건수만으로 전체 장애라고 판단하기 어렵습니다.'}</p>}
-      {scene < 3 && !phase && <p>배송 안내도 발송 기록의 출처와 갱신 시각을 확인하세요. 배송 중이라는 기록만으로 도착 시각을 약속할 수 없습니다. 확답이 필요하면 배송 담당자에게 인계하세요.</p>}
-        <p>{note.apply}</p>
-        {example && option && (
-          <section>
-            <small>워크플로 비교　 /　 교육용 가상 기록</small>
-            <p>{example.task}</p>
-            <div className="j-choices">
-              {example.options.map((item, i) => (
-                <button key={item.name} aria-pressed={i === index} onClick={() => setIndex(i)}>
-                  {item.name}
-                </button>
-              ))}
-            </div>
-            <div aria-live="polite">
-              <div className="field-total">
-                입력 {option.input.toLocaleString('ko-KR')} + 출력 {option.output.toLocaleString('ko-KR')}{' '}
-                <strong>총 {(option.input + option.output).toLocaleString('ko-KR')}토큰</strong>
-              </div>
-              <p>{option.result}</p>
-            </div>
-            <p>{example.decision}</p>
-            <small>
-              토큰 합계는 사용량입니다. 요금을 계산하려면 입력·출력 단가와 캐시 적용 조건도 필요합니다.
-            </small>
-          </section>
+        <Decision key={JSON.stringify(example)} example={example} />
+        <h3>업무에 적용하기</h3>
+        <p className="field-record">{note.apply}</p>
+        {phase && (
+          <p>
+            {phase === 'analysis' || phase === 'retry'
+              ? '장애 응답을 요약할 때 같은 로그로 요약 지시만 바꿔 보세요. 호출량이 줄어도 필수 오류가 빠지면 채택을 보류합니다.'
+              : '서비스 중단 제보를 받았을 때는 모니터링 기록으로 영향 범위를 확인한 뒤 공지합니다. 제보 건수만으로 전체 장애라고 판단하기 어렵습니다.'}
+          </p>
         )}
-        <p>
-          <strong>도입 전 확인할 점　</strong>
-          {note.check}
-        </p>
+        <h3>도입 전 확인할 점</h3>
+        <p className="field-record">{note.check}</p>
+        <details className="field-template">
+          <summary>이 실습의 업무 요청서 예시</summary>
+          <p>
+            대괄호를 업무에 맞게 채우고 허용된 자료만 사용하세요. 요청서와 별도로 실행 권한과 검증 결과를
+            확인하세요.
+          </p>
+          <textarea
+            readOnly
+            aria-label="업무 요청서 예시"
+            rows={6}
+            value={templates[chapter.route]}
+            onFocus={(e) => e.currentTarget.select()}
+          />
+          <small>내용을 선택해 복사할 수 있습니다.</small>
+        </details>
+        {comparison && <CostComparison route={chapter.route} />}
       </div>
     </GuideDrawer>
   )

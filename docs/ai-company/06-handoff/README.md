@@ -4,6 +4,8 @@
 
 ## 새 세션에서 바로 이어갈 지점
 
+- 2026-12-30 실무 활용 패널을 보완했다. [업무 판단 사례와 비용 비교 기준](../03-curriculum/workflow-practice.md) · [최종 프로젝트의 실무 활용 열기](http://127.0.0.1:5183/#lab/deploy-apply)에서 상단 실무 활용을 선택한다. D30에 따라 자체 검증 후 main에 반영한다.
+
 - 2026-12-30 전체 이론 학습·원리 참고서 점검을 마쳤다. [참고서 계산 예시](http://127.0.0.1:5183/#lab/attention-weights) · [사용 방법](../03-curriculum/learning-goals.md). 아래 전체 학습 패널 절에 변경 범위와 검증 방법을 남겼다.
 
 - 2026-12-30 사용자 피드백에 따라 23~32번을 다섯 단계로 확장했다. 총 142개 화면이다. [23번 시작](http://127.0.0.1:5183/#lab/sequence) · [실습별 추적](../03-curriculum/implementation-practice.md). 아래의 132개 화면은 확장 전 검증 이력이다.
@@ -15,6 +17,14 @@
 - 2026-12-28 사용자가 시안 리뷰 완료와 프롤로그 본편 적용을 요청했다. 이후 여섯 실습 개편을 마치고 신규 실습을 재개했다.
 - **확정과 구현 구분**　D27·D28은 확정됐다. 로드맵에서 90개 활동을 미리 볼 수 있다. 첫 시도와 재도전을 기록·비교하는 흐름은 프롤로그와 Bigram, Trigram, 샘플링, 모델 평가, 뉴런, 벡터와 행렬, 활성화 함수와 MLP, 임베딩, Softmax, 순전파와 역전파, 최적화, 신경망 언어 모델, RNN, Q·K·V, Self-Attention, 인과 마스크, 멀티 헤드 어텐션, 위치 정보와 RoPE, Transformer 블록, 디코더, 데이터 정제, BPE 토큰화 및 나머지 23~32 실습에 구현했다. [진행 기준](../03-curriculum/playbook.md)과 [기술별 실습표](../03-curriculum/implementation-practice.md)를 참고한다.
 - [앱](http://127.0.0.1:5183/)과 [로드맵](http://127.0.0.1:5183/#lab/roadmap/04)은 로컬 주소다. 서버 상태를 확인하고 필요하면 저장소 루트에서 `npm run dev -- --host 127.0.0.1 --port 5183 --strictPort`로 시작한다.
+
+## 실무 활용 패널 · 2026-12-30
+
+Journey.tsx에서 본문 기록을 FieldNote.tsx로 전달한다. src/journey/field의 cases.ts는 이전 92개 화면, featureCases.ts와 operations.ts, workshops.ts는 23~32번의 선택별 사례를 관리한다. Decision.tsx의 두 대응은 패널 안에서만 선택한다. templates.ts는 과제별 요청서, comparisons.ts와 CostComparison.tsx는 가상 비용과 검토 시간 계산, field-note.css는 좁은 화면의 배치를 담당한다.
+
+전체 학습 경로를 1360·375·760px에서, 로드맵을 1360·375·320·760px에서 확인했다. 요청서와 검토 계획을 보강한 뒤 전용 검사와 tests/workshops.mjs를 다시 통과했다. 375px에서 후반 열 실습의 선택 행과 버전별 결과도 대조했다.
+
+전용 검사 `npm run test:field`는 기본 서버 5183에서 320·1360px로 전체 패널의 양쪽 대응과 피드백, 요청서, 33개 비교, 3개 물량, 키보드 복귀를 확인한다. 65개 기능과 360개 추적 설정의 일치도 검사한다. 대표 여섯 화면은 320px에서 펼친 상태로 axe를 실행한다. 테스트는 Chromium의 화면 동작과 예시 계산을 확인하며 실제 요금과 학습 효과를 측정하지 않는다.
 
 ## 전체 학습 패널 · 2026-12-30
 

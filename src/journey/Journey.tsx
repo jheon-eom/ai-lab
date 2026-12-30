@@ -888,7 +888,7 @@ export function Journey({ scene }: { scene: number }) {
             scene={scene}
           />
           <Principles record={record} workshop={activeWorkshop} phase={phase} key={scene} scene={scene} extra={extra} word={branch ?? choice} />
-          <FieldNote workshop={activeWorkshop} phase={phase} key={routes[scene]} scene={scene} />
+          <FieldNote record={record} workshop={activeWorkshop} phase={phase} key={routes[scene]} scene={scene} />
         </Suspense>
       </header>
       <main className={first ? 'j-intro' : prologue ? 'j-prologue' : 'j-workspace'}>
