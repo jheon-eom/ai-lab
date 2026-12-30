@@ -1,10 +1,13 @@
 # AI Lab · LLM 원리로 배우는 실무 판단
 
-**새 메인 화면과 8부 35장 커리큘럼을 로컬에서 확인할 수 있습니다.** 질문에서 바로 장을 열거나, 부와 검색어로 목차를 좁혀 보세요. 각 장에는 판단 기준, 원리와 과제 미리보기가 있습니다. [23장 서브 에이전트](http://127.0.0.1:5186/#course/chapter/delegation)에서 첫 정식 본문과 [컨텍스트 참고서](http://127.0.0.1:5186/#course/reference/context), [위임 비교 실험](http://127.0.0.1:5186/#course/experiment/delegation)을 확인할 수 있습니다. 나머지 34장은 미리보기입니다.
+**[1장부터 읽기](http://127.0.0.1:5186/#course/chapter/request/start)** · [8부 35장 목차](http://127.0.0.1:5186/#course/catalog) · [최종 운영 문서](http://127.0.0.1:5186/#course/chapter/workflow/6)
+
+35개 장에서 업무 상황, 가설, 내부 원리, 교육용 코드, 비교 실험과 새 업무 적용을 읽습니다. 장별 참고서와 실험실을 열고 읽던 문단으로 돌아올 수 있습니다. 수치는 교육용 가정이며 실제 API를 호출하지 않습니다.
 
 - [25장 스킬, 26장 MCP, 31장 에이전트 환경 설계](docs/ai-lab/agent-environment.md)의 학습 흐름과 비교 과제를 확인할 수 있습니다.
 - `npm install` 후 `npm run dev -- --port 5186`으로 실행하고 [로컬 메인](http://127.0.0.1:5186/)을 엽니다. `/#course`도 같은 화면입니다.
 - 서버 실행 중 `npm run test:course`, `npm run test:delegation`, `npm run test:course-system`으로 확인합니다. 포트가 다르면 로컬 서버 주소를 BASE로 지정합니다.
+- 전체 본문은 `npm run test:chapters`, 순차 이동과 35장 Markdown 다운로드는 `npm run test:sequence`로 검사합니다.
 - 상단 검색이나 `/`로 자료를 찾습니다. ‘gather’를 검색하면 [23장 코드 문단](http://127.0.0.1:5186/#course/chapter/delegation/4)으로 이동합니다. 본문을 읽은 뒤에는 홈과 목차에서 이어 읽기를 선택할 수 있습니다.
 - [공통 디자인 시스템](DESIGN.md)은 현재 홈, 목차, 본문, 참고서와 실험실에 적용되는 기준입니다.
 - D34에 따라 기존 배포 사이트를 사용하거나 해당 사이트로 자동 배포하지 않습니다.

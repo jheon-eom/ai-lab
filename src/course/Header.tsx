@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type MouseEventHandler } from 'react'
 import { Icon } from './Icon'
 import { SearchField } from './Controls'
-import { findChapters, findResources, jump, routes } from './navigation'
+import { findChapters, findResources, jump, routes, urls, lessonRoute, published } from './navigation'
 
 type LinkItem = { href: string; label: string; title: string }
 export function Results({ items, close }: { items: LinkItem[]; close?: () => void }) {
@@ -31,18 +31,19 @@ export function Results({ items, close }: { items: LinkItem[]; close?: () => voi
 }
 type Props = { hash: string; homeSearch?: () => void; onLeave?: MouseEventHandler<HTMLAnchorElement> }
 export function Header({ hash, homeSearch, onLeave }: Props) {
+  const current = urls(lessonRoute(hash) ?? 'request')
   const ref = useRef<HTMLDialogElement>(null)
   const field = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState('')
   const [visible, setVisible] = useState(false)
   const results = visible
     ? [
-        ...findResources(query),
         ...findChapters(query).map((c) => ({
           title: c.question,
-          label: c.number + '장' + (c.id === 'delegation' ? '' : ' 미리보기'),
-          href: c.id === 'delegation' ? routes.chapter : '#course/preview/' + c.id,
+          label: c.number + '장' + (published(c.id) ? '' : ' 미리보기'),
+          href: published(c.id) ? urls(c.id).chapter : '#course/preview/' + c.id,
         })),
+        ...findResources(query),
       ]
     : []
   function search() {
@@ -98,15 +99,15 @@ export function Header({ hash, homeSearch, onLeave }: Props) {
                 커리큘럼
               </a>
               <a
-                href={routes.reference}
-                aria-current={hash === routes.reference ? 'page' : undefined}
+                href={current.reference}
+                aria-current={hash === current.reference ? 'page' : undefined}
                 onClick={onLeave}
               >
                 원리 참고서
               </a>
               <a
-                href={routes.experiment}
-                aria-current={hash === routes.experiment ? 'page' : undefined}
+                href={current.experiment}
+                aria-current={hash === current.experiment ? 'page' : undefined}
                 onClick={onLeave}
               >
                 실험실

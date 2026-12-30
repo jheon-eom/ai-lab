@@ -1,13 +1,27 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import { chapters } from './catalog'
 import { jump, sections } from './navigation'
 
 type Position = { section: number; block: number; offset: number }
-const key = 'ai-lab.course.v1.reading.delegation'
-let memory: Position | undefined
-export function readPosition(): Position | undefined {
+const prefix = 'ai-lab.course.v1.reading.'
+const positions = new Map<string, Position>()
+let recent: string | undefined
+export function lastRead() {
+  try {
+    recent ??= localStorage.getItem(prefix + 'latest') ?? undefined
+  } catch {
+    /* optional */
+  }
+  const id = recent ?? 'delegation'
+  const position = readPosition(id)
+  const chapter = chapters.find((c) => c.id === id)
+  return position && chapter ? { ...position, chapter } : undefined
+}
+export function readPosition(id: string): Position | undefined {
+  const memory = positions.get(id)
   if (memory) return memory
   try {
-    const saved = JSON.parse(localStorage.getItem(key) ?? 'null')
+    const saved = JSON.parse(localStorage.getItem(prefix + id) ?? 'null')
     if (
       saved &&
       Number.isInteger(saved.section) &&
@@ -20,7 +34,7 @@ export function readPosition(): Position | undefined {
     /* Browser storage is optional. */
   }
 }
-export function useReadingPosition(reading: boolean, section: number) {
+export function useReadingPosition(reading: boolean, section: number, id = 'delegation') {
   const returnTo = useRef<{ y: number; target: HTMLElement; from: number } | null>(null)
   function savePosition(e: React.MouseEvent<HTMLAnchorElement>) {
     if (!e.metaKey && !e.ctrlKey && !e.shiftKey)
@@ -34,7 +48,7 @@ export function useReadingPosition(reading: boolean, section: number) {
       return
     }
     const groups = sections.map((_, i) => document.getElementById('dg-' + i)!.parentElement!)
-    const saved = readPosition()
+    const saved = readPosition(id)
     const origin = returnTo.current
     returnTo.current = null
     const getMargin = () => parseFloat(getComputedStyle(groups[0].querySelector('h2')!).scrollMarginTop)
@@ -43,7 +57,7 @@ export function useReadingPosition(reading: boolean, section: number) {
       window.scrollTo(0, origin.y)
       origin.target?.focus({ preventScroll: true })
     } else if (section >= 0) jump('dg-' + section)
-    else if (saved && saved.block >= 0) {
+    else if (section === -1 && saved && saved.block >= 0) {
       const group = groups[saved.section]
       const block = group.children[saved.block] ?? group
       const height = block.getBoundingClientRect().height
@@ -69,11 +83,16 @@ export function useReadingPosition(reading: boolean, section: number) {
         setActive(groups.length - 1)
       else setActive(index)
       const offset = block < 0 ? 0 : margin - group.children[block].getBoundingClientRect().top
-      memory = { section: index, block, offset }
+      recent = id
+      positions.set(id, { section: index, block, offset })
     }
     function persist() {
       try {
-        if (memory) localStorage.setItem(key, JSON.stringify(memory))
+        const memory = positions.get(id)
+        if (memory) {
+          localStorage.setItem(prefix + id, JSON.stringify(memory))
+          localStorage.setItem(prefix + 'latest', id)
+        }
       } catch {
         /* keep the in-memory position */
       }
@@ -93,6 +112,6 @@ export function useReadingPosition(reading: boolean, section: number) {
       window.removeEventListener('resize', onScroll)
       persist()
     }
-  }, [reading, section])
+  }, [reading, section, id])
   return { active, savePosition }
 }

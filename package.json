@@ -30,7 +30,9 @@
     "test:book": "node tests/book.mjs",
     "test:course": "node tests/course.mjs",
     "test:delegation": "node tests/delegation.mjs",
-    "test:course-system": "node tests/course-system.mjs"
+    "test:course-system": "node tests/course-system.mjs",
+    "test:chapters": "node tests/chapters.mjs",
+    "test:sequence": "node tests/sequence.mjs"
   },
   "dependencies": {
     "react": "^19.2.8",

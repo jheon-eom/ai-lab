@@ -1,3 +1,4 @@
+import { lessons } from './lessons'
 import { chapters } from './catalog'
 
 export const routes = {
@@ -21,7 +22,70 @@ export const readingTargets = [
   label: '23장 · ' + sections[index],
   href: routes.chapter + '/' + (index + 1),
 }))
-export const resources = [
+export function urls(id: string) {
+  if (id === 'delegation') return routes
+  return {
+    chapter: '#course/chapter/' + id,
+    reference: '#course/reference/' + id,
+    experiment: '#course/experiment/' + id,
+  }
+}
+export function published(id: string) {
+  return id === 'delegation' || Object.hasOwn(lessons, id)
+}
+export function lessonRoute(hash: string) {
+  const [, kind, slug, anchor, ...rest] = hash.split('/')
+  const id = kind === 'reference' && slug === 'context' ? 'delegation' : slug
+  if (!hash.startsWith('#course/') || !id || !published(id) || rest.length) return
+  const links = urls(id)
+  if (
+    hash === links.reference ||
+    hash === links.experiment ||
+    hash === links.chapter ||
+    (kind === 'chapter' && anchor && (anchor === 'start' || /^[1-6]$/.test(anchor)))
+  )
+    return id
+}
+const extra = chapters.flatMap((c) => {
+  const lesson = lessons[c.id]
+  if (!lesson) return []
+  const paths = urls(c.id)
+  const label = c.number + '장 · '
+  const titles = [
+    lesson.caseTitle,
+    lesson.prediction,
+    lesson.concept,
+    lesson.steps.map((s) => s.title).join(' → '),
+    lesson.trials.map((t) => t.name).join(' / '),
+    lesson.nextCase,
+  ]
+  const keywords = [
+    lesson.situation,
+    lesson.prediction,
+    lesson.mechanism,
+    lesson.steps.map((s) => s.code).join(' '),
+    lesson.decision,
+    lesson.application,
+  ]
+  return [
+    ...sections.map((s, i) => ({
+      title: titles[i],
+      keywords: keywords[i],
+      label: label + s,
+      href: paths.chapter + '/' + (i + 1),
+      part: c.part,
+    })),
+    {
+      title: lesson.concept,
+      keywords: c.principles,
+      label: label + '원리 참고서',
+      href: paths.reference,
+      part: c.part,
+    },
+    { title: c.question, keywords: titles[4], label: label + '실험실', href: paths.experiment, part: c.part },
+  ]
+})
+const existing = [
   ...readingTargets,
   {
     title: '컨텍스트는 어디에 남을까?',
@@ -36,16 +100,9 @@ export const resources = [
     href: routes.experiment,
   },
 ]
+const resources = [...existing.map((item) => ({ ...item, part: 6 })), ...extra]
 export function chapterSection(hash: string) {
-  return readingTargets.findIndex((t) => t.href === hash)
-}
-export function isLesson(hash: string) {
-  return (
-    hash === routes.chapter ||
-    hash === routes.reference ||
-    hash === routes.experiment ||
-    chapterSection(hash) >= 0
-  )
+  return hash.endsWith('/start') ? -2 : Number(hash.split('/')[3] ?? 0) - 1
 }
 export const normalize = (value: string) => value.toLowerCase().replace(/[\s-]/g, '')
 export function findChapters(query: string, part = 0) {
@@ -58,10 +115,13 @@ export function findChapters(query: string, part = 0) {
       ).includes(term),
   )
 }
-export function findResources(query: string) {
+export function findResources(query: string, part = 0) {
   const term = normalize(query)
-  return resources.filter((item) =>
-    normalize([item.title, item.label, item.keywords].join(' ')).includes(term),
+  if (!term) return []
+  return resources.filter(
+    (item) =>
+      (!part || part === item.part) &&
+      normalize([item.title, item.label, item.keywords].join(' ')).includes(term),
   )
 }
 export function jump(id: string) {

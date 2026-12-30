@@ -2,7 +2,7 @@
 
 개발자가 실제 업무에 맞는 AI 작업 방식을 고르고 그 이유를 설명할 수 있도록 한다. **추천한 방법을 언제 버려야 하는지**까지 설명할 수 있으면 해당 장의 목표를 달성한 것이다.
 
-[확정 결정 D33](../ai-company/02-decisions/README.md) · [현재 상태와 다음 작업](../ai-company/06-handoff/README.md)
+[로컬에서 1장부터 읽기](http://127.0.0.1:5186/#course/chapter/request/start) · [확정 결정 D33~D41](../ai-company/02-decisions/README.md) · [현재 상태와 다음 작업](../ai-company/06-handoff/README.md)
 
 | 문서 | 용도 |
 |---|---|

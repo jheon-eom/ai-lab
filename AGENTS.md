@@ -1,4 +1,4 @@
-# AI Lab 작업 안내 · D39
+# AI Lab 작업 안내 · D41
 
 새 세션은 [기획 허브](docs/ai-company/README.md) → [결정 기록](docs/ai-company/02-decisions/README.md) → [인수인계](docs/ai-company/06-handoff/README.md) 순서로 읽는다. 그다음 [새 과정 문서](docs/ai-lab/README.md)에서 작업에 필요한 명세를 연다.
 
@@ -17,6 +17,11 @@
 
 - [DESIGN.md](DESIGN.md)와 [제품 기준](PRODUCT.md)을 읽고 src/course/system.css, Header.tsx, Controls.tsx와 navigation.ts를 우선 사용한다. 구버전 전역 CSS나 그 전용 폰트를 src/main.tsx와 index.html에 다시 연결하지 않는다.
 - 새 본문은 고유 경로와 검색할 문단, 읽기 위치 저장 범위를 등록한다. 미리보기와 이어 읽기를 구분한다. npm run test:course-system으로 공통 탐색, 저장 차단, 복귀와 스타일 격리를 확인한다.
+
+## 전체 본문 · D41
+
+- 01~35장 모두 정식 본문과 참고서, 실험실을 제공한다. 23장의 기존 전용 구현과 링크를 유지한다. 다른 장은 src/course/lessons/part1.ts~part8.ts의 자료와 Reader.tsx를 사용한다. [현재 구현](docs/ai-lab/implementation.md)을 참고한다.
+- 장을 변경하면 npm run test:chapters로 확인한다. npm run test:sequence는 첫 장부터 마지막 장까지 이동하고 계산기와 최종 문서 저장을 검증한다. 자동 검증과 사용자 리뷰를 구분한다.
 
 ## 새 과정 작업 기준
 

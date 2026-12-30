@@ -1,12 +1,13 @@
 import { Header, Results } from './Header'
 import { SearchField } from './Controls'
-import { readPosition } from './readingPosition'
-import { findChapters, findResources, jump, normalize, routes, sections } from './navigation'
+import { lastRead } from './readingPosition'
+import { findChapters, findResources, jump, normalize, routes, published, urls, sections } from './navigation'
 import { useEffect, useRef, useState } from 'react'
 import { chapters, parts, type Chapter } from './catalog'
 import { Chip } from './Chip'
 import { Icon } from './Icon'
 import './course.css'
+import './reader.css'
 
 const picks = [
   ['delegation', '서브 에이전트는', '언제 쓰는 게 좋을까?'],
@@ -25,10 +26,10 @@ function readLast() {
 }
 
 export default function Course({ hash }: { hash: string }) {
-  const [resume] = useState(readPosition)
+  const [resume] = useState(lastRead)
   const resumeLink = resume && (
-    <a className="co-resume" href={routes.chapter}>
-      23장 이어 읽기
+    <a className="co-resume" href={urls(resume.chapter.id).chapter}>
+      {resume.chapter.number}장 이어 읽기
       <Icon name="arrow" />
     </a>
   )
@@ -43,7 +44,7 @@ export default function Course({ hash }: { hash: string }) {
   const heading = useRef<HTMLHeadingElement>(null)
   const term = normalize(query)
   const matches = findChapters(query, part)
-  const links = term && (!part || part === 6) ? findResources(query) : []
+  const links = term ? findResources(query, part) : []
   const clear = () => {
     setPart(0)
     setQuery('')
@@ -98,20 +99,25 @@ export default function Course({ hash }: { hash: string }) {
               <br /> LLM의 동작 원리에서 그 판단 기준을 찾아보세요.
             </p>
             <div className="co-actions">
-              <button
-                onClick={() => {
-                  clear()
-                  jump('catalog')
-                }}
-              >
-                전체 커리큘럼 보기 <Icon name="arrow" />
-              </button>
-              {resumeLink || (
-                <button aria-haspopup="dialog" onClick={() => open(last ?? chapters[0])}>
-                  {last ? last.number + '장 다시 보기' : '첫 장 미리보기'}
-                  <Icon name="right" />
-                </button>
-              )}
+              <a className="co-read" href={urls('request').chapter + '/start'}>
+                1장부터 읽기 <Icon name="arrow" />
+              </a>
+              {resumeLink ||
+                (last ? (
+                  <button aria-haspopup="dialog" onClick={() => open(last)}>
+                    {last.number}장 다시 보기
+                    <Icon name="right" />
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => {
+                      clear()
+                      jump('catalog')
+                    }}
+                  >
+                    전체 커리큘럼 보기 <Icon name="right" />
+                  </button>
+                ))}
             </div>
           </div>
           <Chip />
@@ -158,9 +164,9 @@ export default function Course({ hash }: { hash: string }) {
               ))}
             </aside>
             <div className="co-groups">
-              {resume && !term && (!part || part === 6) && (
-                <a className="co-resume" href={routes.chapter}>
-                  23장 이어 읽기 · {sections[resume.section]} <Icon name="arrow" />
+              {resume && !term && (!part || part === resume.chapter.part) && (
+                <a className="co-resume" href={urls(resume.chapter.id).chapter}>
+                  {resume.chapter.number}장 이어 읽기 · {sections[resume.section]} <Icon name="arrow" />
                 </a>
               )}
               {links.length > 0 && <Results items={links} />}
@@ -191,7 +197,6 @@ export default function Course({ hash }: { hash: string }) {
                         <span>
                           {c.question}
                           <small>{c.principles}</small>
-                          {c.id === 'delegation' && <em className="co-published">본문 공개</em>}
                         </span>
                         <Icon name="right" />
                       </button>
@@ -232,9 +237,9 @@ export default function Course({ hash }: { hash: string }) {
             <p>{selected.principles}</p>
             <h3>{selected.part === 8 ? '최종 과제' : '비교 과제'}</h3>
             <p>{selected.task}</p>
-            {selected.id === 'delegation' ? (
-              <a className="co-read" href="#course/chapter/delegation">
-                23장 읽기 <Icon name="arrow" />
+            {published(selected.id) ? (
+              <a className="co-read" href={urls(selected.id).chapter}>
+                {Number(selected.number)}장 읽기 <Icon name="arrow" />
               </a>
             ) : (
               <small>이 장의 본문과 실험은 준비 중입니다.</small>

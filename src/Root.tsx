@@ -1,6 +1,7 @@
-import { isLesson } from './course/navigation'
+import { lessonRoute } from './course/navigation'
 import { lazy, Suspense, useSyncExternalStore } from 'react'
 
+const Reader = lazy(() => import('./course/Reader'))
 const Delegation = lazy(() => import('./course/Delegation'))
 const Course = lazy(() => import('./course/Course'))
 const Legacy = lazy(() => import('./Legacy'))
@@ -18,10 +19,11 @@ const currentHash = () => location.hash
 
 export function Root() {
   const hash = useSyncExternalStore(subscribe, currentHash)
-  if (isLesson(hash))
+  const id = lessonRoute(hash)
+  if (id)
     return (
-      <Suspense fallback={<p role="status">23장을 불러오는 중입니다.</p>}>
-        <Delegation hash={hash} />
+      <Suspense fallback={<p role="status">본문을 불러오는 중입니다.</p>}>
+        {id === 'delegation' ? <Delegation hash={hash} /> : <Reader key={id} id={id} hash={hash} />}
       </Suspense>
     )
   if (!hash || hash === '#course' || hash.startsWith('#course/'))

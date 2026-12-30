@@ -47,3 +47,49 @@ D33 이전의 [구버전 리뷰](../ai-company/07-reviews/README.md)는 새 과�
 ## D40 · 홈 문구 자체 검증
 
 320~1440px 7개 너비에서 두 줄 제목, 두 번째 줄 강조색, 설명 문구와 가로 넘침 여부를 검증했다. 빌드와 린트 통과. 사용자는 문구를 확정했고 적용 화면 리뷰는 미진행이다.
+
+## D41 · 전체 과정 자체 검증
+
+- 기존 23장을 유지하고 나머지 34개 장의 정식 본문을 1부부터 8부까지 연결했다. 각 장의 사례와 실행 기록은 교육용이다. 실제 모델 성능, 사용 요금 또는 학습 효과를 측정하지 않았다.
+- 로컬 Chromium에서 npm run test:chapters로 1320px·320px 본문, 장 순서, 그림과 코드의 값, 참고서와 실험실, 조건 변경과 복귀를 대조했다. 23장의 독립된 동작은 npm run test:delegation으로 검증했다.
+- npm run test:sequence로 375px에서 홈의 첫 장 링크부터 35장까지 이동했다. 11개 계산기의 양 끝과 초기화, 최종 Markdown 파일 내용, 최근 장 복원을 확인했다. 로컬 빌드 미리보기에서도 이 경로를 확인했다.
+- npm run build, npm run lint, npm run test:course, npm run test:course-system 통과. 키보드·터치와 axe는 대표 화면에서 확인했다. 전체 장에 대한 실제 단말·화면 낭독기 검사는 수행하지 않았다.
+- 사용자 리뷰는 미진행이다. 아래 결과는 구현 자체 검증이다.
+
+| 장 | 본문 원고 | 확인한 동작 |
+|---|---|---|
+| [01](http://127.0.0.1:5186/#course/chapter/request/start) | [Claude에게 요청하면 무슨 일이 일어날까?](../../src/course/lessons/part1.ts) | 그림·코드·참고서·실험·복귀 통과 |
+| [02](http://127.0.0.1:5186/#course/chapter/sampling/start) | [같은 질문에 왜 답이 달라질까?](../../src/course/lessons/part1.ts) | 그림·코드·참고서·실험·복귀 통과 |
+| [03](http://127.0.0.1:5186/#course/chapter/attention/start) | [LLM은 문맥을 어떻게 이해할까?](../../src/course/lessons/part1.ts) | 그림·코드·참고서·실험·복귀 통과 |
+| [04](http://127.0.0.1:5186/#course/chapter/grounding/start) | [왜 그럴듯한 거짓말을 할까?](../../src/course/lessons/part1.ts) | 그림·코드·참고서·실험·복귀 통과 |
+| [05](http://127.0.0.1:5186/#course/chapter/prompt/start) | [좋은 프롬프트는 무엇을 담을까?](../../src/course/lessons/part2.ts) | 그림·코드·참고서·실험·복귀 통과 |
+| [06](http://127.0.0.1:5186/#course/chapter/examples/start) | [예시를 주면 언제 좋아질까?](../../src/course/lessons/part2.ts) | 그림·코드·참고서·실험·복귀 통과 |
+| [07](http://127.0.0.1:5186/#course/chapter/constraints/start) | [어디까지 자세히 설명할까?](../../src/course/lessons/part2.ts) | 그림·코드·참고서·실험·복귀 통과 |
+| [08](http://127.0.0.1:5186/#course/chapter/planning/start) | [복잡한 업무를 어떻게 요청할까?](../../src/course/lessons/part2.ts) | 그림·코드·참고서·실험·복귀 통과 |
+| [09](http://127.0.0.1:5186/#course/chapter/window/start) | [컨텍스트에는 무엇이 들어갈까?](../../src/course/lessons/part3.ts) | 그림·코드·참고서·실험·복귀 통과 |
+| [10](http://127.0.0.1:5186/#course/chapter/interference/start) | [대화가 길어지면 왜 놓칠까?](../../src/course/lessons/part3.ts) | 그림·코드·참고서·실험·복귀 통과 |
+| [11](http://127.0.0.1:5186/#course/chapter/compact/start) | [Compact와 Clear는 언제 쓸까?](../../src/course/lessons/part3.ts) | 그림·코드·참고서·실험·복귀 통과 |
+| [12](http://127.0.0.1:5186/#course/chapter/memory/start) | [AI에게 무엇을 기억시킬까?](../../src/course/lessons/part3.ts) | 그림·코드·참고서·실험·복귀 통과 |
+| [13](http://127.0.0.1:5186/#course/chapter/tokens/start) | [토큰은 어디에서 소비될까?](../../src/course/lessons/part4.ts) | 그림·코드·참고서·실험·복귀 통과 |
+| [14](http://127.0.0.1:5186/#course/chapter/cache/start) | [KV Cache와 Prompt Caching은 어떻게 다를까?](../../src/course/lessons/part4.ts) | 그림·코드·참고서·실험·복귀 통과 |
+| [15](http://127.0.0.1:5186/#course/chapter/prefix/start) | [캐시는 왜 깨질까?](../../src/course/lessons/part4.ts) | 그림·코드·참고서·실험·복귀 통과 |
+| [16](http://127.0.0.1:5186/#course/chapter/code-mode/start) | [Code Mode는 언제 유리할까?](../../src/course/lessons/part4.ts) | 그림·코드·참고서·실험·복귀 통과 |
+| [17](http://127.0.0.1:5186/#course/chapter/models/start) | [모델마다 왜 능력이 다를까?](../../src/course/lessons/part5.ts) | 그림·코드·참고서·실험·복귀 통과 |
+| [18](http://127.0.0.1:5186/#course/chapter/training/start) | [모델은 어떻게 지시를 따르게 될까?](../../src/course/lessons/part5.ts) | 그림·코드·참고서·실험·복귀 통과 |
+| [19](http://127.0.0.1:5186/#course/chapter/effort/start) | [Effort를 높이면 항상 좋아질까?](../../src/course/lessons/part5.ts) | 그림·코드·참고서·실험·복귀 통과 |
+| [20](http://127.0.0.1:5186/#course/chapter/routing/start) | [업무별로 어떤 모델을 선택할까?](../../src/course/lessons/part5.ts) | 그림·코드·참고서·실험·복귀 통과 |
+| [21](http://127.0.0.1:5186/#course/chapter/agent/start) | [에이전트는 어떻게 일할까?](../../src/course/lessons/part6.ts) | 그림·코드·참고서·실험·복귀 통과 |
+| [22](http://127.0.0.1:5186/#course/chapter/tools/start) | [도구를 많이 연결하면 좋을까?](../../src/course/lessons/part6.ts) | 그림·코드·참고서·실험·복귀 통과 |
+| [23](http://127.0.0.1:5186/#course/chapter/delegation/start) | [서브 에이전트는 언제 효율적일까?](../../src/course/Delegation.tsx) | 전용 네 단계 조사·ID·타임라인 통과 |
+| [24](http://127.0.0.1:5186/#course/chapter/parallel/start) | [여러 에이전트가 어떻게 협업할까?](../../src/course/lessons/part6.ts) | 그림·코드·참고서·실험·복귀 통과 |
+| [25](http://127.0.0.1:5186/#course/chapter/skills/start) | [스킬은 언제, 어떻게 불러올까?](../../src/course/lessons/part6.ts) | 그림·코드·참고서·실험·복귀 통과 |
+| [26](http://127.0.0.1:5186/#course/chapter/mcp/start) | [MCP로 외부 도구를 어떻게 호출할까?](../../src/course/lessons/part6.ts) | 그림·코드·참고서·실험·복귀 통과 |
+| [27](http://127.0.0.1:5186/#course/chapter/loop/start) | [언제 반복 실행을 맡길까?](../../src/course/lessons/part7.ts) | 그림·코드·참고서·실험·복귀 통과 |
+| [28](http://127.0.0.1:5186/#course/chapter/feedback/start) | [AI가 스스로 검증할 수 있을까?](../../src/course/lessons/part7.ts) | 그림·코드·참고서·실험·복귀 통과 |
+| [29](http://127.0.0.1:5186/#course/chapter/guardrails/start) | [어떤 통제를 어디에 둘까?](../../src/course/lessons/part7.ts) | 그림·코드·참고서·실험·복귀 통과 |
+| [30](http://127.0.0.1:5186/#course/chapter/harness/start) | [하네스는 얼마나 두꺼워야 할까?](../../src/course/lessons/part7.ts) | 그림·코드·참고서·실험·복귀 통과 |
+| [31](http://127.0.0.1:5186/#course/chapter/agent-environment/start) | [에이전트 작업 환경에 어떤 기술을 조합할까?](../../src/course/lessons/part7.ts) | 그림·코드·참고서·실험·복귀 통과 |
+| [32](http://127.0.0.1:5186/#course/chapter/analysis/start) | [대규모 코드베이스 분석](../../src/course/lessons/part8.ts) | 그림·코드·참고서·실험·복귀 통과 |
+| [33](http://127.0.0.1:5186/#course/chapter/feature/start) | [신규 기능 개발](../../src/course/lessons/part8.ts) | 그림·코드·참고서·실험·복귀 통과 |
+| [34](http://127.0.0.1:5186/#course/chapter/automation/start) | [반복 업무 자동화](../../src/course/lessons/part8.ts) | 그림·코드·참고서·실험·복귀 통과 |
+| [35](http://127.0.0.1:5186/#course/chapter/workflow/start) | [개인 AI 개발 환경 구축](../../src/course/lessons/part8.ts) | 그림·코드·참고서·실험·복귀 통과 |

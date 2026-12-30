@@ -1,10 +1,17 @@
-# 새 세션 인수인계 · D40
+# 새 세션 인수인계 · D41
 
-**신규 메인과 커리큘럼 8부 35장 미리보기 구현 완료. 정식 본문 1/35장 · 23장 서브 에이전트 구현 완료.** [결정 기록](../02-decisions/README.md)과 [새 과정 명세](../../ai-lab/README.md)를 먼저 읽는다.
+**8부 35장 전체 본문과 장별 참고서·실험실 구현 완료. 자체 검증과 사용자 리뷰는 구분한다.** [결정 기록](../02-decisions/README.md)과 [새 과정 명세](../../ai-lab/README.md)를 먼저 읽는다.
 
 ## 배포 금지 대상
 
 사용자 지시로 기존 배포 사이트는 앞으로 절대 사용하지 않는다. 접속, 링크 안내, 검증, 배포를 모두 중단한다. 기존 자동 배포 연결이 남아 있는 동안 main에 푸시하지 않는다. 로컬에서만 커밋한다. 기존 사이트를 삭제하거나 외부 설정을 변경하지 않았다.
+
+## D41 · 35장 전체 읽기
+
+- [1장 시작](http://127.0.0.1:5186/#course/chapter/request/start) → [35장 운영 문서](http://127.0.0.1:5186/#course/chapter/workflow/6). 홈의 시작 링크와 장별 이전·다음은 /start로 맨 위에서 연다. 장 ID로 끝나는 주소는 저장한 문단을 복원한다. /1~6은 각 단계로 바로 간다.
+- src/course/lessons 아래 부별 원고, types.ts, sources.ts를 확인한다. Reader.tsx가 34개 장의 본문과 원리 참고서, 비교 실험을 제공하고 calculations.ts에서 11개 장의 추가 계산식을 관리한다. ChapterLinks.tsx가 기존 23장까지 연결한다. 23장은 기존 Delegation.tsx와 context 참고서 주소를 유지한다.
+- navigation.ts에서 문단과 자료를 검색한다. readingPosition.ts는 장 ID별 위치와 최근 장을 저장한다. 새 장의 그림과 실험은 ai-lab.course.v1.lesson. 뒤에 ID를 붙인 세션 키를 쓴다. 35장의 편집한 운영 문서는 자동 저장되지 않는다. 이동 전 Markdown 다운로드가 필요하다.
+- npm run test:chapters, npm run test:sequence, npm run test:course, npm run test:course-system, npm run test:delegation으로 확인한다. [검증 기록](../../ai-lab/reviews.md)을 참조한다.
 
 ## D40 · 홈 문구
 
@@ -13,7 +20,7 @@ src/course/Course.tsx와 course.css에 확정한 제목과 설명을 적용했�
 ## D39 · 공통 디자인 시스템
 
 - [DESIGN.md](../../../DESIGN.md)를 개선 화면에 맞춰 전면 갱신했다. .impeccable/design.json의 패널 예시 10개와 문서 지문도 갱신했다. 새 과정은 src/course/system.css를 사용한다. 구버전 전역 CSS와 전용 웹폰트는 src/Legacy.tsx 및 src/legacy.css를 통해 구버전 경로에서만 불러온다.
-- Header.tsx와 Controls.tsx에 메뉴·검색·선택·학습 패널을 모았다. navigation.ts에서 검색 결과와 문단 주소를 관리한다. 23장 뒤의 /1~6은 단계별 직접 링크다. readingPosition.ts에서 단계, 문단과 내부 오프셋을 저장한다. 현재 키는 ai-lab.course.v1.reading.delegation이다. 다음 장 추가 시 장별 키와 경로를 분리한다.
+- Header.tsx와 Controls.tsx에 메뉴·검색·선택·학습 패널을 모았다. navigation.ts에서 검색 결과와 문단 주소를 관리한다. 각 장 뒤의 /1~6은 단계별 직접 링크다. readingPosition.ts에서 단계, 문단과 내부 오프셋을 장별로 저장한다.
 - 새 과정과 로컬 #book 간 이동은 npm run test:course-system, 본문 흐름은 npm run test:delegation, 35장 목차는 npm run test:course로 검증한다. 자체 검증 기록은 [리뷰](../../ai-lab/reviews.md)에 있다.
 
 ## Impeccable 초기화
@@ -24,7 +31,7 @@ D35의 주 독자와 교육 목표, 기존 구현 범위와 계획을 [PRODUCT.m
 
 ## D38 · 35장 목차
 
-6부 25장 스킬, 26장 MCP와 7부 31장 에이전트 환경 설계의 미리보기와 검색어를 추가했다. [세 장의 상세 집필안](../../ai-lab/agent-environment.md)을 참고한다. 정식 본문은 23장 한 편이다. 기존 장의 문자열 ID와 저장 키를 유지했다. 6부 6장, 7부 5장, 나머지 각 4장이다. 인덱스를 부 번호 × 4로 계산하지 않는다.
+6부 25장 스킬, 26장 MCP와 7부 31장 에이전트 환경 설계의 미리보기와 검색어를 추가했다. [세 장의 상세 집필안](../../ai-lab/agent-environment.md)을 참고한다. D41에서 세 장 모두 정식 본문으로 연결했다. 기존 장의 문자열 ID와 저장 키를 유지했다. 6부 6장, 7부 5장, 나머지 각 4장이다. 인덱스를 부 번호 × 4로 계산하지 않는다.
 
 ## 현재 구현
 
@@ -36,8 +43,8 @@ D35의 주 독자와 교육 목표, 기존 구현 범위와 계획을 [PRODUCT.m
 - npm run dev -- --port 5186 실행 후 로컬 /에서 확인한다. npm run test:course는 로컬 서버만 대상으로 한다. [검증 기록](../../ai-lab/reviews.md)을 참고한다.
 - src/book, src/journey, src/App.tsx 등 D33 이전 화면은 로컬 구버전이다. 구버전 읽기는 #book으로 분리했고 tests/book.mjs의 진입점도 맞췄다. 구버전 진도를 새 과정에 이전하지 않았다.
 
-## 다음 구현 제안
+## 남은 검토
 
-[구현 계획](../../ai-lab/implementation.md)의 다음 제안은 01장부터 순차 적용하는 것이다. 23장은 중복 작성하지 않는다. 나머지는 작성된 장만 본문 링크를 제공한다. 사용자 리뷰와 자체 검증을 분리한다.
+전체 본문의 사용자 리뷰와 실제 업무에서의 학습 효과 평가는 진행하지 않았다. 가상 수치를 실측으로 해석하지 않는다. 향후 모델이나 제품 명령이 변경되면 해당 장의 출처와 적용 범위를 다시 확인한다.
 
 [구버전 인수인계 원문](legacy.md)은 과거 이력 조회용이다.

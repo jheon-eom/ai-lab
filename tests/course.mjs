@@ -82,7 +82,7 @@ try {
       assert.equal(await rows.count(), 1)
       await rows.first().click()
       assert.equal(await dialog.locator('h2').textContent(), titles[number - 1])
-      assert.equal(await dialog.getByRole('link').count(), 0)
+      assert.equal(await dialog.getByRole('link', { name: number + '장 읽기' }).count(), 1)
       await button('닫기').click()
     }
     await search.fill('')

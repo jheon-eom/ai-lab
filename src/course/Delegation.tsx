@@ -1,3 +1,4 @@
+import { ChapterLinks } from './ChapterLinks'
 import { Header } from './Header'
 import { Panel } from './Controls'
 import { routes, sections, chapterSection } from './navigation'
@@ -293,6 +294,7 @@ export default function Delegation({ hash }: { hash: string }) {
                   찾은 횟수와 검증까지 걸린 시간을 비교하세요.
                 </p>
               </section>
+              <ChapterLinks chapter={chapter} />
               <footer>
                 <a href="#course/catalog">
                   <Icon name="list" />
