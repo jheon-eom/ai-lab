@@ -1,3 +1,4 @@
+import { version as decisions } from './story/decisions'
 import { Form, Options } from './PracticeForm'
 import { DispatchRecord, type DispatchState } from './DispatchPractice'
 import { evaluate, plans, fmt, labels } from './embeddingData'
@@ -15,7 +16,6 @@ const reasons = [
   '원문 확인 전에는 자동화를 보류한다',
   '기존 결과를 다시 검증한다',
 ]
-const decisions = ['첫 방식으로 제한 운영', '재도전 방식으로 제한 운영', '배포 보류 후 사람 검토']
 const limits = ['변환기나 표가 업데이트되면', '미등록이 한 건을 넘으면', '정상 번호에서 오배정이 나오면']
 const actions = [
   '저장된 ID를 v2 표로 바로 읽기',

@@ -1,3 +1,4 @@
+import { log as decisions } from './story/decisions'
 import { Form, Options } from './PracticeForm'
 import { LanguageRecord, type LanguageState } from './LanguagePractice'
 import { countTokens, fmtState, initialRows, inspectLog, logs, ranges } from './rnnData'
@@ -38,7 +39,6 @@ const reasons = [
   '원문 순서와 전체 내용을 보존했다',
   '첫 선택이 두 조건을 충족해 그대로 유지했다',
 ]
-const decisions = ['첫 구간 유지', '재도전 발췌 채택', '자동 요약 보류 · 원문과 함께 인계']
 const clauses = [
   '기본 보관 기간은 30일이다',
   '계약 변경 시 기록한다',

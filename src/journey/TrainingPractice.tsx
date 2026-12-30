@@ -1,3 +1,6 @@
+import { gradeTraining as grade } from './backpropData'
+import { trainingPlans as plans } from './story/choices'
+import { training as choices } from './story/decisions'
 import { Form, Options } from './PracticeForm'
 import { ConfidenceRecord, type Confidence } from './ConfidencePractice'
 
@@ -6,7 +9,6 @@ const sources = [
   '일부는 학습에서 빼고 검증용으로 보관',
   '추가 학습을 보류하고 원인부터 조사',
 ]
-const plans = ['기존 버전 A 사용', '수정 버전 B 사용', '전송을 보류하고 담당자에게 인계']
 const forecasts = [
   '신규 환불을 맞히고 기존 문의도 유지',
   '기존 정답이 일부 깨지거나 환불을 놓침',
@@ -22,7 +24,6 @@ const reasons = [
   '별도 문의에서 과거 정답과 새 오답을 함께 확인했다',
   '회귀 오류나 검증 부족으로 적용을 보류한다',
 ]
-const choices = ['첫 방식 유지', '재도전 방식 채택', '두 버전 모두 보류']
 const checks = [
   '추가 학습 전에 기울기 전달 경로 점검',
   '같은 설정으로 학습 횟수를 늘린다',
@@ -37,13 +38,6 @@ const grounds = [
   '네 건 중 세 건이 맞았다',
   '반복된 학습 예시가 신규 성능을 부풀린다',
   '고객마다 약어 의미가 다를 수 있다',
-]
-const cases = [
-  { name: '비밀번호 변경', target: '계정', a: '계정', b: '계정' },
-  { name: '영수증 발급', target: '결제', a: '결제', b: '결제' },
-  { name: '구독 계정 변경', target: '계정', a: '계정', b: '결제' },
-  { name: '신규 · 탈퇴 뒤 이중 청구 환불', target: '결제', a: '계정', b: '결제' },
-  { name: '신규 · 해지 후 잔액 환불', target: '결제', a: '계정', b: '결제' },
 ]
 type Attempt = { plan: number; forecast: number }
 export type TrainingState = {
@@ -72,15 +66,6 @@ export type TrainingProps = {
   resetPrevious: () => void
 }
 
-function grade(plan: number) {
-  const rows = cases.map((row) => {
-    const prediction = plan === 2 ? '검토' : plan === 0 ? row.a : row.b
-    return { ...row, prediction, hit: prediction === row.target }
-  })
-  const old = rows.slice(0, 3).filter((r) => r.hit).length
-  const fresh = rows.slice(3).filter((r) => r.hit).length
-  return { rows, old, fresh, total: old + fresh, pass: old === 3 && fresh === 2 }
-}
 function Result({ attempt, title }: { attempt: Attempt; title: string }) {
   const { rows, old, fresh, pass } = grade(attempt.plan)
   const held = attempt.plan === 2

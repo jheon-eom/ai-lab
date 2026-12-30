@@ -1,12 +1,8 @@
+import { supportInputs as inputs, supportResults as results } from './story/choices'
+import { support as decisions } from './story/decisions'
 import { Form, Options } from './PracticeForm'
 import { routes, url } from './routes'
 
-const inputs = [
-  '문의만 보내기 · 접속이 안 돼요',
-  '오류 로그 보내기 · 인증서만료 접속 실패',
-  '오류 코드만 보내기 · 인증서만료',
-  'AI를 쓰지 않고 담당자에게 인계',
-]
 const forecasts = ['확인할 대상을 구분한다', '다른 오류와 같은 추천을 한다', '추천 없이 확인을 기다린다']
 const causes = [
   '오류 코드가 입력에 없다',
@@ -20,7 +16,6 @@ const reasons = [
   '첫 방식이 이미 적절하다',
   '확인 전에는 추천을 보류한다',
 ]
-const decisions = ['첫 방식 채택', '재도전 방식 채택', '입력 수정 후 재검토', '자동 추천을 끄고 담당자에게 인계']
 const limits = ['등록되지 않은 코드가 나타나면', '여러 오류가 동시에 발생하면', '원인 확정이나 실제 조치가 필요하면']
 const delivery = [
   '주문번호와 주소를 포함한 원문 전체',
@@ -48,19 +43,6 @@ export type Support = {
   priority?: number
 }
 type Props = { state: Support; update: (patch: Support) => void }
-const results = [
-  {
-    key: '돼요',
-    other: '돼요',
-    text: '미등록 단어 · 오류 코드를 요청하세요.',
-    otherText: '추천 없음',
-    input: 3,
-    output: 0,
-  },
-  { key: '실패', other: '실패', text: '일반 점검', otherText: '일반 점검', input: 3, output: 1 },
-  { key: '인증서만료', other: '이름해석실패', text: '인증서 점검', otherText: 'DNS 점검', input: 1, output: 1 },
-  { key: '—', other: '—', text: '담당자 확인 대기', otherText: '담당자 확인 대기', input: 0, output: 0 },
-]
 function Result({ attempt, title }: { attempt: Attempt; title: string }) {
   const r = results[attempt.input]
   return (

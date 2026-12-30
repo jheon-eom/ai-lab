@@ -1,9 +1,9 @@
+import { runBatch as run } from './matrixData'
+import { batchPlans as plans } from './story/choices'
+import { batch as decisions } from './story/decisions'
 import { Form, Options } from './PracticeForm'
-import { devices, duration } from './matrixData'
 import { TriageRecord, type Triage } from './Triage'
 
-const sizes = [1, 8, 32]
-const plans = ['한 건씩 바로 처리', '8건씩 묶어서 처리', '32건을 한 번에 처리', '자동 추천을 끄고 직접 입력']
 const forecasts = ['두 시간 목표 모두 충족', '첫 응답만 충족', '전체 완료만 충족', '자동 처리 보류']
 const causes = [
   '묶음마다 준비 시간이 든다',
@@ -15,12 +15,6 @@ const reasons = [
   '첫 응답과 전체 완료를 함께 확인했다',
   '처리량만 비교했다',
   '운영 환경과 차이가 있어 적용을 미룬다',
-]
-const decisions = [
-  '첫 방식으로 시험 운영',
-  '재도전 방식으로 시험 운영',
-  '운영 데이터로 추가 검증',
-  '자동 추천 중단',
 ]
 const limits = [
   '첫 응답이 10칸을 넘으면',
@@ -59,16 +53,6 @@ export type BatchProps = {
   resetTriage: () => void
 }
 
-// Each batch finishes together. The next one starts after the previous batch returns.
-function run(plan: number, count = 32) {
-  const size = sizes[plan]
-  if (!size) return null
-  const first = duration(size, devices[1])
-  const groups = count / size
-  const total = first * groups
-  const outcome = first > 10 ? 2 : total > 45 ? 1 : 0
-  return { size, first, total, groups, outcome, tokens: count * (2 + 1) }
-}
 export function NightRecord({ plan }: { plan: number }) {
   const result = run(plan, 64)
   return (

@@ -3,7 +3,7 @@ import { Choices } from '../Choices'
 import { SourceFile } from '../SourceFile'
 import type { Workshop } from '../workshops'
 import type { RecordState } from '../workshopState'
-import { experiments, configuration } from './index'
+import { experiments, configuration, replay } from './index'
 import type { Trace, Id } from './model'
 import './trace.css'
 
@@ -338,7 +338,7 @@ export function Replay({ lab, s, slot }: { lab: Workshop; s: RecordState; slot?:
     return <a href={'#lab/' + lab.id + '-trace'}>실행 기록에서 조건을 선택하고 판정하기</a>
   const method = slot === undefined ? s.retry! : slot % 2
   const fixed = Boolean(s.usage?.[exp.feature] ?? config.fixed)
-  const run = exp.run({ ...config, method, fixed })
+  const run = replay(lab.id, s, method)
   return (
     <article className="tr-detail" data-alert={!run.pass}>
       <small>

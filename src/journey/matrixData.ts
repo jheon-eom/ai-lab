@@ -108,3 +108,14 @@ export function matrixFile(m: Model): LessonFile {
     lines: lines.map(([text, meaning, example]) => ({ text, meaning, example })),
   }
 }
+
+const sizes = [1, 8, 32]
+export function runBatch(plan: number, count = 32) {
+  const size = sizes[plan]
+  if (!size) return null
+  const first = duration(size, devices[1])
+  const groups = count / size
+  const total = first * groups
+  const outcome = first > 10 ? 2 : total > 45 ? 1 : 0
+  return { size, first, total, groups, outcome, tokens: count * (2 + 1) }
+}

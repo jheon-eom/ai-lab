@@ -1,3 +1,4 @@
+import { language as decisions } from './story/decisions'
 import { Form, Options } from './PracticeForm'
 import { TrainingRecord, type TrainingState } from './TrainingPractice'
 import { OptimizationRecord, type OptimizationState } from './OptimizationPractice'
@@ -37,7 +38,6 @@ const reasons = [
   '두 시기의 정답과 오추천, 직접 입력을 따로 확인했다',
   '추천을 끄면 오추천이 없다',
 ]
-const decisions = ['첫 방식 유지', '재도전 방식 채택', '교체 보류 · 담당자에게 추가 평가 요청']
 const actions = [
   '두 요청 모두 승인으로 자동 완성',
   '두 요청 모두 거절로 자동 완성',

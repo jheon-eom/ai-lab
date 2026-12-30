@@ -1,3 +1,4 @@
+import { assessment as decisions } from './story/decisions'
 import { Form, Options } from './PracticeForm'
 import { models, recent, score, today } from './evaluationData'
 import { generate } from './releaseData'
@@ -16,12 +17,6 @@ const reasons = [
   '검증 PPL이 더 낮았다',
   '기존 선택을 유지하고 더 확인한다',
   '검증 범위가 좁아 자동 추천을 보류한다',
-]
-const decisions = [
-  '첫 선택을 제한적으로 채택',
-  '재도전 선택을 제한적으로 채택',
-  '다른 고객의 메모로 추가 검증',
-  '자동 추천을 끄고 직접 입력',
 ]
 const limits = [
   '다른 시간대에서 순위가 바뀌면',

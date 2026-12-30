@@ -1,12 +1,9 @@
+import { evaluateTriage as evaluate } from './neuronData'
+import { triageStrategies as strategies } from './story/choices'
+import { triage as decisions } from './story/decisions'
 import { Form, Options } from './PracticeForm'
 import { cases, predict, type Settings } from './neuronData'
 
-const strategies = [
-  '현재 기준 3점 유지',
-  '모든 문의의 기준을 2점으로 낮추기',
-  '접수 기록에서 반복 여부를 다시 읽고 3점 유지',
-  '자동 분류를 끄고 네 건 모두 담당자에게 인계',
-]
 const forecasts = [
   '누락과 오탐 없이 자동 분류',
   '긴급 누락 또는 일반 오탐 발생',
@@ -18,7 +15,6 @@ const reasons = [
   '빠진 단서만 복구하면 다른 점수는 유지된다',
   '자동 분류의 근거가 부족하다',
 ]
-const decisions = ['첫 방식을 시험 운영', '재도전 방식을 시험 운영', '추가 검증까지 담당자에게 인계']
 const limits = [
   '긴급 누락이 한 건이라도 생기면',
   '일반 문의가 긴급으로 올라가면',
@@ -33,12 +29,6 @@ const grounds = [
   '첫 번째 결제 실패만 잡으면 된다',
   '두 기록에서 첫째 값과 둘째 값이 뒤바뀌었다',
   '전송 규격을 확인할 때까지 직접 검토가 필요하다',
-]
-const tickets = [
-  { name: 'A · 전체 접속 불가, 두 번째 신고', outage: 1, repeat: 0, reported: 1, urgent: true },
-  { name: 'B · 전체 접속 불가, 첫 신고', outage: 1, repeat: 0, reported: 0, urgent: false },
-  { name: 'C · 전체 저장 불가, 반복 신고', outage: 1, repeat: 1, reported: 1, urgent: true },
-  { name: 'D · 개인 설정 문의, 반복 신고', outage: 0, repeat: 1, reported: 1, urgent: false },
 ]
 
 type Attempt = { strategy: number; forecast: number }
@@ -58,33 +48,6 @@ export type Triage = {
 }
 type Props = { state: Triage; update: (patch: Triage) => void; reset: () => void }
 
-function evaluate({ strategy }: Attempt) {
-  const threshold = strategy === 1 ? 2 : 3
-  const rows = tickets.map((t) => {
-    const repeat = strategy === 2 ? t.reported : t.repeat
-    const score = 2 * t.outage + repeat
-    const result = strategy === 3 ? '인계' : score >= threshold ? '긴급' : '일반'
-    return {
-      ...t,
-      score,
-      repeat,
-      result,
-      verdict:
-        result === '인계'
-          ? '대기'
-          : result === (t.urgent ? '긴급' : '일반')
-            ? '일치'
-            : t.urgent
-              ? '누락'
-              : '오탐',
-    }
-  })
-  const count = (label: string) => rows.filter((r) => r.verdict === label).length
-  const errors = count('누락') + count('오탐')
-  const summary =
-    strategy === 3 ? '4건 인계 · 채점 보류' : `긴급 누락 ${count('누락')}건 · 일반 오탐 ${count('오탐')}건`
-  return { rows, summary, errors, outcome: strategy === 3 ? 2 : errors ? 1 : 0 }
-}
 
 function Result({ attempt, title }: { attempt: Attempt; title: string }) {
   const { rows, summary, outcome } = evaluate(attempt)

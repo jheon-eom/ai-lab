@@ -1,16 +1,12 @@
-import { paths } from './prologueData'
+import { commuteStrategies as strategies, weatherSources as evidence } from './story/choices'
+import { commute as decisions } from './story/decisions'
+import { paths, check, valid, commuteRun as run } from './prologueData'
 import { useState } from 'react'
 import { question, type Start } from './Prologue'
 import { SourceFile, type LessonFile } from './SourceFile'
 import { url } from './routes'
 import { Form, Options } from './PracticeForm'
 
-const strategies = [
-  '질문 그대로 보내기',
-  '예보와 조건부 조언을 구분해 달라고 요청하기',
-  'AI를 쓰지 않고 담당자에게 인계하기',
-]
-const evidence = ['자료 없음', '어제 서울 08시 · 예보센터', '오늘 서울 08시 · 출처 불명', '오늘 서울 08시 · 예보센터']
 const predictions = ['예보 자료를 확인할 수 있다', '조건부 조언만 가능하다', '답변을 보류하게 된다']
 const causes = [
   '준비물의 종류가 정해지지 않았다',
@@ -19,7 +15,6 @@ const causes = [
   '사람의 확인을 기다리고 있다',
 ]
 const reasons = ['근거 없는 단정을 줄이기 위해', '첫 방식으로 충분해서', '사실 확인을 먼저 맡기기 위해']
-const decisions = ['첫 방식 채택', '재도전 방식 채택', '수정 후 재검토', '둘 다 폐기하고 사람에게 인계']
 const limits = ['예보가 갱신되면', '즉시 확답이 필요하면', '사람이 검토할 수 없으면']
 const train = ['역무원에게 확인 요청', '10분 지연이라는 제보를 그대로 게시', '확인 중이라는 안내문 초안 작성']
 const trainReasons = ['정확한 시각이 필요하다', '현재 확인된 사실만 안내한다', '빠른 공지가 우선이다']
@@ -41,23 +36,6 @@ export type Mission = {
 }
 export type Update = (change: Mission) => void
 type Props = { state: Mission; update: Update }
-const valid = (source: number) => source === 3
-const check = (source: number) => ['근거 없음', '날짜 불일치', '출처 확인 불가', '날짜·지역·출처 일치'][source]
-function run({ strategy, source }: Attempt) {
-  if (strategy === 2) return { text: '담당자 확인 대기 중 · 안내 미완료', risk: 0, input: 0, output: 0 }
-  const confirmed = valid(source)
-  const risk = !confirmed && strategy === 0 ? 1 : 0
-  return {
-    text: confirmed
-      ? '제공된 예보센터 자료에 따르면 오늘 서울 08시 비 예보가 있습니다. 우산을 챙기세요.'
-      : risk
-        ? '오늘 폭우가 내립니다. 우산을 챙기세요.'
-        : '예보는 확인하지 못했어요. 비가 많이 온다면 우산을 챙기세요.',
-    risk,
-    input: (strategy ? 32 : 20) + (source ? 14 : 0),
-    output: confirmed ? 26 : risk ? 12 : 21,
-  }
-}
 export function CommuteRecap({ mission }: { mission: Mission }) {
   if (!mission.first) return <p>출근길 기록이 없습니다. 아래 예시로 시작할 수 있습니다.</p>
   return (
@@ -357,7 +335,7 @@ export function Review({ state, update, reset }: Props & { reset: () => void }) 
             </div>
           </details>
           <button onClick={reset}>프롤로그 기록 지우고 다시 시작</button>
-          <p>이제 문장 네 줄로 다음 단어를 예측하는 모델을 직접 만들어 보세요.</p>
+          <p>이제 창업 첫날로 돌아갑니다. my-ai 폴더에는 파일이 하나도 없습니다. 준비한 문장 네 줄로 고객지원팀의 메모장을 만들어 보세요.</p>
         </>
       )}
     </div>

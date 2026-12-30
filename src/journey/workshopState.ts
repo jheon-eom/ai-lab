@@ -32,3 +32,11 @@ export function pending(step: number, s: RecordState) {
   if (step === 4 && s.transfer === undefined) return '새 업무에 적용할 방식을 고르세요.'
   return ''
 }
+
+export function chosenRun({ first, retry, decision }: RecordState) {
+  if (first === undefined || retry === undefined || decision === undefined) return undefined
+  if (decision === 0) return first
+  if (decision === 4) return retry
+  if (decision === 5) return first + 2
+  return retry + 2
+}

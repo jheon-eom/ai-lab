@@ -1,3 +1,4 @@
+import { clean as decisions } from './story/decisions'
 import { useState } from 'react'
 import { Choices } from './Choices'
 import { SourceFile } from './SourceFile'
@@ -36,7 +37,6 @@ const causes = [
   '출처 미확인 자료가 남았다',
   '허용된 새 원본만 남았다',
 ]
-const decisions = ['첫 평가표 채택', '재구성한 평가표 채택', '비교 중단 · 담당자에게 검토 요청']
 const printIds = (ids: string[]) => '[' + ids.map((id) => "'" + id + "'").join(', ') + ']'
 function Score({ ids, title, reveal }: { ids: string[]; title: string; reveal: boolean }) {
   const r = review(ids)

@@ -1,3 +1,4 @@
+import { optimization as decisions } from './story/decisions'
 import { TrainingRecord, type TrainingState } from './TrainingPractice'
 import { Form, Options } from './PracticeForm'
 import { fmt } from './backpropData'
@@ -37,7 +38,6 @@ const reasons = [
   '네 번의 최종값과 최대 상승 폭을 함께 확인했다',
   '마지막 학습 손실만 확인했다',
 ]
-const decisions = ['첫 설정 유지', '재도전 설정 채택', '적용 보류 · 담당자 검토']
 const actions = ['경사하강법 후보 승인', 'Adam 후보 승인', '둘 다 보류하고 같은 예산으로 재검증 요청']
 const evidence = [
   '마지막 숫자가 가장 낮다',

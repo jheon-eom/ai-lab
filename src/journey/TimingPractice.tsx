@@ -1,12 +1,7 @@
+import { timingPrompts as prompts, timingOutcomes as outcomes } from './story/choices'
+import { timing as decisions } from './story/decisions'
 import { Form, Options } from './PracticeForm'
 
-const prompts = [
-  '증상만 · 접속실패',
-  '시간대와 증상 · 새벽 접속실패',
-  '배포 기준 시점과 증상 · 배포후 접속실패',
-  '고객에게 발생 시각을 다시 질문',
-  'AI를 사용하지 않고 담당자에게 인계',
-]
 const predictions = ['시점에 맞는 점검 항목을 찾는다', '시점과 관계없이 같은 항목이 나온다', '답변을 기다린다']
 const causes = [
   '입력에 배포 기준 시점이 없다',
@@ -20,7 +15,6 @@ const reasons = [
   '오류 기록을 더 확인한다',
   '입력량을 줄인다',
 ]
-const decisions = ['첫 방식 채택', '재도전 방식 채택', '조건을 수정해 재검토', '자동 추천을 끄고 인계']
 const limits = ['배포 시점이 누락되면', '같은 조합의 기록이 부족하면', '실제 복구 조치가 필요하면']
 const options = [
   '‘취소’만 보고 가장 흔한 절차를 확정한다',
@@ -44,13 +38,6 @@ export type Timing = {
   ground?: number
 }
 type Props = { state: Timing; update: (patch: Timing) => void }
-const outcomes = [
-  ['접속실패', '일반 점검 · 시점 구분 불가', 1, 1],
-  ['새벽 접속실패 → 접속실패', '일반 점검 · 두 토큰 기록이 없어 한 토큰으로 복귀', 2, 1],
-  ['배포후 접속실패', '배포 변경점 점검 · 배포 전과 구분', 2, 1],
-  ['조회 없음', '발생 시각 확인 대기 · 추가 질문 1회', 0, 0],
-  ['조회 없음', '담당자 확인 대기', 0, 0],
-] as const
 function Result({ attempt, title }: { attempt: Attempt; title: string }) {
   const [key, result, input, output] = outcomes[attempt.input]
   return (

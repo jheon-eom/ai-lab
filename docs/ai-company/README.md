@@ -4,6 +4,8 @@
 
 **6부 18장 · 프롤로그와 실습 32개**　D30에 따라 자체 검증 후 연속 진행한다.
 
+[my-ai 제품 이야기 · 6부 18장](03-curriculum/product-story.md) · [첫 질문부터 시작](http://127.0.0.1:5183/#lab/start) · [교대 메모](http://127.0.0.1:5183/#lab/block) · [처음 질문으로 돌아가기](http://127.0.0.1:5183/#lab/deploy)
+
 **23~32번 실행 추적 추가**　[열 과제의 원리와 추적 화면](03-curriculum/implementation-practice.md) · [캐시 비용 계산](http://127.0.0.1:5183/#lab/cache-trace) · [추론 대기열](http://127.0.0.1:5183/#lab/serve-trace)
 
 [23 · 파일 추천기의 학습 배치 만들기](http://127.0.0.1:5183/#lab/sequence)

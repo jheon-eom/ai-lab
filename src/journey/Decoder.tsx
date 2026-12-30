@@ -1,3 +1,4 @@
+import { decoder as actions } from './story/decisions'
 import { useState } from 'react'
 import { Choices } from './Choices'
 import { SourceFile } from './SourceFile'
@@ -26,7 +27,6 @@ const guesses = [
   '내용은 다 나왔지만 종료 신호는 못 봤다',
   '모델이 종료 신호를 냈다',
 ]
-const actions = ['첫 설정 유지', '재도전 설정 채택', '자동 인계 보류 · 원문 전달']
 function Memo({ choice, title }: { choice: number; title: string }) {
   const r = memoRun(choice)
   return (

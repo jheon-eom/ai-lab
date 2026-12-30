@@ -1,3 +1,4 @@
+import { heads as actions } from './story/decisions'
 import { useState } from 'react'
 import { Choices } from './Choices'
 import { SourceFile } from './SourceFile'
@@ -28,7 +29,6 @@ function canUse(choice: number) {
   const { hits, tokens } = evidence[choice]
   return hits === 2 && tokens <= 8
 }
-const actions = ['첫 답변 채택', '재도전 답변 채택', '자동 판단 중단 · 원문 인계']
 const signal = (n: number) => (n === 0 ? '보류' : n > 0 ? '기준 이상' : '기준 미만')
 function Answer({ choice, title, score }: { choice: number; title: string; score: boolean }) {
   const x = evidence[choice]
@@ -106,7 +106,7 @@ export default function Heads({
           <h2>응답 시간과 대기열이 각각 기준을 넘었나요?</h2>
           <p>
             {mask.decision === undefined
-              ? '앞 실습에서 지표 하나만 보고 놓친 사건입니다.'
+              ? '응답 시간만으로는 놓칠 수 있는 경보 사례입니다.'
               : '앞 실습의 선택 · ' + decisions[mask.decision] + '.'}{' '}
             당시 수집한 대기열 기록을 추가했습니다. 09:00까지 공개된 두 수치와 행 번호를 함께 인용하세요.
           </p>

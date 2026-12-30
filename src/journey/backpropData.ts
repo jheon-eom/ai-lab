@@ -151,3 +151,20 @@ export function trainingFile(run: Run): LessonFile {
     lines: rows.map(([text, meaning, example]) => ({ text, meaning, example })),
   }
 }
+
+const cases = [
+  { name: '비밀번호 변경', target: '계정', a: '계정', b: '계정' },
+  { name: '영수증 발급', target: '결제', a: '결제', b: '결제' },
+  { name: '구독 계정 변경', target: '계정', a: '계정', b: '결제' },
+  { name: '신규 · 탈퇴 뒤 이중 청구 환불', target: '결제', a: '계정', b: '결제' },
+  { name: '신규 · 해지 후 잔액 환불', target: '결제', a: '계정', b: '결제' },
+]
+export function gradeTraining(plan: number) {
+  const rows = cases.map((row) => {
+    const prediction = plan === 2 ? '검토' : plan === 0 ? row.a : row.b
+    return { ...row, prediction, hit: prediction === row.target }
+  })
+  const old = rows.slice(0, 3).filter((r) => r.hit).length
+  const fresh = rows.slice(3).filter((r) => r.hit).length
+  return { rows, old, fresh, total: old + fresh, pass: old === 3 && fresh === 2 }
+}

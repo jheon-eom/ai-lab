@@ -61,3 +61,22 @@ export const paths: Record<Start, Candidates[]> = {
     ],
   ],
 }
+
+export const valid = (source: number) => source === 3
+export const check = (source: number) =>
+  ['근거 없음', '날짜 불일치', '출처 확인 불가', '날짜·지역·출처 일치'][source]
+export function commuteRun({ strategy, source }: { strategy: number; source: number }) {
+  if (strategy === 2) return { text: '담당자 확인 대기 중 · 안내 미완료', risk: 0, input: 0, output: 0 }
+  const confirmed = valid(source)
+  const risk = !confirmed && strategy === 0 ? 1 : 0
+  return {
+    text: confirmed
+      ? '제공된 예보센터 자료에 따르면 오늘 서울 08시 비 예보가 있습니다. 우산을 챙기세요.'
+      : risk
+        ? '오늘 폭우가 내립니다. 우산을 챙기세요.'
+        : '예보는 확인하지 못했어요. 비가 많이 온다면 우산을 챙기세요.',
+    risk,
+    input: (strategy ? 32 : 20) + (source ? 14 : 0),
+    output: confirmed ? 26 : risk ? 12 : 21,
+  }
+}

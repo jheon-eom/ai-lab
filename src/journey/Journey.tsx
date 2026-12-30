@@ -22,6 +22,7 @@ import { GuessToken, TokenLab, type Start } from './Prologue'
 import { FirstPractice } from './FirstPractice'
 import './journey.css'
 import './usability.css'
+import { episodes } from './story/chapters'
 import { PageShortcuts } from './PageShortcuts'
 
 import { initial as neuronDefaults } from './neuronData'
@@ -39,6 +40,7 @@ const Trigram = lazy(() => import('./Trigram'))
 const Principles = lazy(() => import('./Principles'))
 const FieldNote = lazy(() => import('./FieldNote'))
 const Theory = lazy(() => import('./Theory'))
+const Story = lazy(() => import('./story/Story'))
 const Workshop = lazy(() => import('./Workshop'))
 const Bpe = lazy(() => import('./Bpe'))
 const Clean = lazy(() => import('./Clean'))
@@ -214,7 +216,7 @@ const tasks = {
     phases: ['첫 평가', '미래 차단', '코드 검증', '배포 판단'],
     purpose: [
       '',
-      '마지막 단어만 바꿔 앞쪽 출력에 정답이 새어 들어오는지 확인합니다.',
+      '사후 보고를 먼저 본 경보가 왜 위험한지 네 단어로 재현합니다. 마지막 단어만 바꿔 앞쪽 출력에 정답이 새어 들어오는지 확인하세요.',
       'mask.py의 7행을 바꿔 미래 위치의 가중치를 0으로 만들고 남은 가중치의 합을 확인합니다.',
       '예측 시각 뒤에 작성된 자료를 찾아 배포 평가에서 제외하고 새 사건에 적용합니다.',
     ],
@@ -223,7 +225,7 @@ const tasks = {
     phases: ['첫 발췌', '가중합', '코드 검증', '인용 비교'],
     purpose: [
       '',
-      '무관한 문장이 추가될 때 증빙 행의 가중치와 최종 제안이 어떻게 바뀌는지 봅니다.',
+      '장애 로그의 잡음이 인용을 바꾸는 원리를 증빙 메모에서 재현합니다. 무관한 문장을 추가해 가중치와 최종 제안을 비교하세요.',
       'attention.py의 7행과 9행을 따로 바꿔 점수 조정과 정규화의 역할을 확인합니다.',
       '같은 질문과 표준 계산으로 원인·증상 인용 수와 입력량을 비교합니다.',
     ],
@@ -232,7 +234,7 @@ const tasks = {
     phases: ['첫 질문', '세 투영', '코드 비교', '근거 검증'],
     purpose: [
       '',
-      '질문과 증빙 여부를 바꿔 선택한 행과 읽은 값을 구별합니다.',
+      '장애 로그의 원인과 증상을 가려내던 질문을 증빙과 저장 여부로 바꿉니다. 선택한 행과 읽은 값을 구별하세요.',
       'qkv.py에서 4행과 5행을 각각 바꿔 잘못된 인용이 생기는 이유를 찾습니다.',
       '정상 투영으로 돌아가 질문만 바꿔 원인 회수와 입력 예산을 검증합니다.',
     ],
@@ -703,6 +705,11 @@ export function Journey({ scene }: { scene: number }) {
                                                 ? workshopTasks[current.index]
                                                 : tasks.bpe
   const step = scene - chapter.start
+  const history = {
+    mission, support, timing, release, assessment, triage, batch, dispatch, version, confidence,
+    training, optimization, language, logState, query, attention, mask, heads, position,
+    block, decoder, cleanState, bpe, records,
+  }
   const goal = titles[chapter.start]
   const nextLabel = task
     ? scene === routes.length - 1
@@ -949,9 +956,14 @@ export function Journey({ scene }: { scene: number }) {
             <p>{task.purpose[step]}</p>
           </div>
         )}
+        {task && step === 0 && (
+          <Suspense fallback={<p>{episodes[chapter.route].opening}</p>}>
+            <Story key={chapter.route} route={chapter.route} history={history} building={!screen} />
+          </Suspense>
+        )}
         {first && (
           <>
-            <p>완성된 AI 서비스를 먼저 써 보고, 첫 언어 모델부터 단계별로 구현합니다.</p>
+            <p>{episodes.start.opening}</p>
             <FirstAttempt state={mission} update={update} reset={reset} />
             <a href={url(3)} className="j-skip">
               첫 개발 과제로 건너뛰기　↗
@@ -994,7 +1006,7 @@ export function Journey({ scene }: { scene: number }) {
         {scene === dayOne && !supportStart && (
           <>
             <p>
-              개발자　/　접속 문의에서 세운 가설을 메모 네 줄로 시험합니다. 추천기가 어떤 단어를 읽는지
+              개발자　/　가상 서비스에서 본 현상을 작은 모델로 재현합니다. 추천기가 어떤 단어를 읽는지
               확인하세요.
             </p>
             <DayOne />
@@ -1346,6 +1358,11 @@ export function Journey({ scene }: { scene: number }) {
         )}
         {((trigram && !timingStart && (!timingStage || timingStage === 'finish')) || showRecords) && (
           <TimingRecord state={timing} reset={resetTiming} />
+        )}
+        {scene === chapter.end - 1 && !waitMessage && (
+          <Suspense fallback={null}>
+            <Story key={chapter.route} route={chapter.route} history={history} ending />
+          </Suspense>
         )}
         {!first &&
           (!rnnStage || rnnStage === 'finish') &&

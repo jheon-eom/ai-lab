@@ -1,3 +1,4 @@
+import {episodes} from './story/chapters'
 // Chapter summaries and practice previews from docs/ai-company/03-curriculum.
 export const parts = [
   {
@@ -22,7 +23,7 @@ export const parts = [
         detail:
           '출근길 질문을 보내고 답변을 멈춘다. 첫 토큰을 고르고 세 갈래 응답을 추적한다. “비가 온다면”이라는 조건과 실제 강수 예보를 구분한다. 마지막 장에서 같은 요청을 다시 검증한다.',
         previous: '비 오는 날의 출근 준비를 묻는 채팅 요청',
-        challenge: '답변은 어떻게 만들어질까?',
+        challenge: episodes.start.question,
         keywords: '프롤로그',
       },
       {
@@ -41,7 +42,7 @@ export const parts = [
         detail:
           '빈 프로젝트에 문장을 넣는다. 공백 토큰과 어휘 ID를 왕복 변환하고, 이웃한 단어의 횟수로 Bigram을 만든다. ‘어제’와 ‘오늘’이 섞이는 실패를 본 뒤 같은 자료로 Trigram과 백오프를 비교한다. 로그 한 줄과 관련 문맥을 함께 보낸 사례에서 어떤 단서가 유용했는지 짚는다.',
         previous: '단어를 이어 답변을 완성하는 과정',
-        challenge: '마지막 단어만 보면 무엇을 놓칠까?',
+        challenge: episodes.trigram.question,
         keywords: '토큰화',
       },
       {
@@ -60,7 +61,7 @@ export const parts = [
         detail:
           '최고 확률 추천과 샘플링 초안을 비교하고 중복·출력 예산을 정한다. 학습 메모와 이후 메모를 분리해 정답 단어의 확률, 교차 엔트로피, PPL과 추천 일치율을 본다. 같은 지시로 초안을 여러 번 만들 때 얻는 이득을 검증한다. 다음 모델도 비교할 수 있게 입력, 정답, 채점 위치를 저장한다.',
         previous: '시간에 따라 추천이 달라지는 메모장',
-        challenge: '새 메모에서도 좋은 추천일까?',
+        challenge: episodes.evaluation.question,
         keywords: '평가 모델',
       },
     ],
@@ -87,7 +88,7 @@ export const parts = [
         detail:
           '기존 뉴런·벡터·행렬 실습이다. 이전 추천을 재현한 뒤 가중치와 편향을 조절하고 세 후보의 점수를 묶는다. 같은 입력에서 점수와 확률을 구분한다. 직전 선택은 사람이 만든 특징이며 이 버전은 원문을 읽는 언어 모델로 완성되기 전의 부품이다.',
         previous: '새 메모로 성능을 비교한 Bigram과 Trigram',
-        challenge: '두 단서가 다를 때만 귤을 추천할 수 있을까?',
+        challenge: episodes.matrix.question,
         keywords: '벡터와 행렬 신경망',
       },
       {
@@ -106,7 +107,7 @@ export const parts = [
         detail:
           '같은 확인 사례에서 단일 선형 계산이 실패하는 조건을 찾고 활성화 함수가 있는 다층 퍼셉트론(MLP)과 비교한다. 문장을 토큰 ID로 바꾸고 임베딩 표에서 벡터를 찾는다. 고정 길이 문맥을 입력으로 쓰고 출력 행을 전체 어휘로 늘린다. Softmax로 만든 확률을 3장의 샘플러와 손실 계산에 다시 연결한다.',
         previous: '세 후보의 점수를 계산하는 가중치 행렬',
-        challenge: '가중치를 손으로 계속 고칠 수 있을까?',
+        challenge: episodes.softmax.question,
         keywords: '활성화 함수 ReLU 토큰 ID 어휘 임베딩 소프트맥스 로짓 손실',
       },
       {
@@ -125,7 +126,7 @@ export const parts = [
         detail:
           '입력 문맥과 바로 다음 토큰을 짝짓고 미니배치를 만든다. 순전파 → 손실 → 연쇄 법칙과 역전파 → 경사하강법 한 번 → 같은 입력 재평가를 따라간다. 학습률별 갱신을 비교한다. 경사하강법과 Adam으로 네 번씩 갱신하고 같은 검증 자료에서 최종 손실과 최대 상승 폭을 비교한다. 신경망 학습 전후와 Trigram에 같은 메모를 넣고 다음 주에도 결과가 유지되는지 확인한다. 한 번의 학습 손실 감소와 새 데이터 성능을 구분한다.',
         previous: '전체 어휘에 다음 토큰 확률을 주는 모델',
-        challenge: '앞 문장에만 정답의 단서가 있다면?',
+        challenge: episodes.language.question,
         keywords: '옵티마이저 손실 역전파 순전파 기울기 경사하강법 Adam 신경망 언어 모델 Trigram',
       },
     ],
@@ -152,7 +153,7 @@ export const parts = [
         detail:
           '결재 메모의 마지막 두 단어 밖에 있는 증빙 단서를 찾는다. RNN에서 현재 토큰의 입력과 이전 상태를 결합하고 거리에 따른 기억의 변화를 확인한다. 같은 문장에서 Q·K·V, 내적, 스케일링, Softmax, 가중합을 따라간다. 관련 없는 문장을 추가해 답이 어떻게 바뀌는지 본다. Attention 가중치만으로 원인을 단정하지 않는다.',
         previous: '가까운 단서로 다음 토큰을 예측하는 신경망',
-        challenge: '모델이 미래의 정답을 미리 읽고 있다면?',
+        challenge: episodes.attention.question,
         keywords: '어텐션 순환 신경망 은닉 상태 장거리 의존성 tanh',
       },
       {
@@ -171,7 +172,7 @@ export const parts = [
         detail:
           '정답을 미리 본 예시와 인과 마스크를 비교한다. 위치 정보와 RoPE, 여러 헤드, 잔차 연결, 정규화, MLP를 붙인다. 입력 ID에서 다음 토큰 로짓까지 모양을 추적하고 디코더 전용 모델의 생성 한 단계를 완성한다. 무작위 초기 모델의 실패를 보존한다.',
         previous: '멀리 있는 단어의 정보를 결합하는 어텐션',
-        challenge: '모델을 조립했는데 글이 어색한 이유는?',
+        challenge: episodes.decoder.question,
         keywords: 'GPT 디코더 어휘 투영 종료 토큰',
       },
       {
@@ -189,8 +190,8 @@ export const parts = [
         ],
         detail:
           '자료의 출처와 사용 범위를 확인하고 정제·중복 제거·분할을 한다. 학습 분할로 BPE 어휘를 만든 뒤 입력·출력 크기를 어휘에 맞춰 새 모델을 초기화한다. 시퀀스·배치·에포크, 정밀도·메모리·연산 예산, 규모별 품질을 비교한다. 학습률 일정, 과적합 징후와 체크포인트 복구를 따라간다. 이전 공백 토큰 버전과는 동일 문자열의 생성 품질과 비용을 비교하고 토큰화가 다른 PPL끼리 순위를 매기지 않는다.',
-        previous: '아직 학습하지 않은 작은 GPT',
-        challenge: '학습한 모델을 다른 사람에게 제공하려면?',
+        previous: '예시 어휘와 출력 행렬로 인계 문구를 쓰는 디코더',
+        challenge: episodes.sequence.question,
         keywords: '사전학습 출처 중복 제거 평가 누수',
       },
     ],
@@ -216,8 +217,8 @@ export const parts = [
         ],
         detail:
           'Base 체크포인트를 불러오고 추론과 학습을 분리한다. Temperature·Top-K·Top-P를 바꿔 초안의 중복과 형식 오류를 확인한다. 단일 서버의 /generate와 SSE 스트리밍을 연결하고 첫 토큰 시간과 전체 시간을 잰다. 질문을 더 길게 이어 쓰는 실패가 다음 과제다.',
-        previous: '사전학습을 마친 Base 모델과 토크나이저',
-        challenge: '질문에 답하지 않고 글을 이어 쓴다면?',
+        previous: '정제한 자료와 BPE 어휘, 학습 묶음으로 준비한 Base 모델 예시',
+        challenge: episodes.generate.question,
         keywords: '서버',
       },
       {
@@ -236,7 +237,7 @@ export const parts = [
         detail:
           '같은 출근길 질문과 버그 보고로 Base와 Chat의 동작을 비교한다. 역할별 메시지를 채팅 템플릿에 넣고 응답 토큰에 손실을 주는 지도 미세조정(SFT) 예시를 본다. 선호 쌍으로 RLHF와 DPO를 비교한다. 멀티턴에서 어떤 기록을 다시 보내는지 확인하고, 모델 변경과 프롬프트 변경을 따로 시험한다.',
         previous: '글을 이어 쓰는 API와 스트리밍 화면',
-        challenge: '어떤 지시가 업무의 실패를 줄일까?',
+        challenge: episodes.chat.question,
         keywords: '대화형',
       },
       {
@@ -255,7 +256,7 @@ export const parts = [
         detail:
           '버그 보고 10건을 준비한다. 모호한 지시 → 목표와 금지 조건 → 근거 범위와 모르면 보류 → 출력 스키마 → 필요한 예시 순으로 한 번에 하나씩 바꾼다. 형식 검사와 사실 검사를 나누고 숨겨 둔 사례에서 누락·재시도·사용량을 비교한다. 일반 코드, 프롬프트 수정, 검색, 추가 학습 중 가장 단순한 충분조건을 선택한다.',
         previous: '사용자 지시를 따르는 채팅 서비스',
-        challenge: '팀 전체가 같은 지시를 반복해서 보낸다면?',
+        challenge: episodes.spec.question,
         keywords: '프롬프트 엔지니어링',
       },
     ],
@@ -282,7 +283,7 @@ export const parts = [
         detail:
           '같은 안내문으로 요청이 반복된다. 요청 추적에서 지연을 대기·입력 처리·토큰 생성으로 나눈다. 생성 중 KV 캐시, 요청 간 공통 접두사 재사용, 완성 응답 재사용을 각각 켜 보고 첫 호출·반복·변경·권한 변경을 비교한다. 적중률만 보지 않고 읽기·쓰기 비용과 오래된 답변을 검사한다.',
         previous: '팀이 함께 쓰는 프롬프트와 평가 사례',
-        challenge: '캐시가 적중해도 대화가 잘리는 이유는?',
+        challenge: episodes.cache.question,
         keywords: '캐싱 caching cache',
       },
       {
@@ -301,7 +302,7 @@ export const parts = [
         detail:
           '컨텍스트 한도에서 응답 자리를 먼저 확보한다. 최근 대화만 남기기, 요약, 결정 사항 구조화, 원문 검색을 비교한다. 문서 분할·임베딩·검색·재정렬·인용을 연결한 RAG와 장기 기억의 저장·삭제를 다룬다. 요약에서 빠진 금지 조건, 문서 변경과 접근 권한 회수 사례도 통과해야 한다.',
         previous: '반복되는 지시문을 재사용하는 캐시 정책',
-        challenge: '모델 교체 뒤 일부 고객에게만 오류가 난다면?',
+        challenge: episodes.rag.question,
         keywords: '검색 요약 문맥',
       },
       {
@@ -320,7 +321,7 @@ export const parts = [
         detail:
           '동시 접속 시 대기열과 p95를 확인한다. 단일 서버 유지, 추론 서버 분리, 고정·연속 배치와 자동 확장을 비교한다. 모델·토크나이저·프롬프트·도구·검색 인덱스 버전을 묶어 기록하고, 이전 요청 재평가 → 일부 트래픽 적용 → 확대 또는 복구를 선택한다. 심화에서는 PagedAttention, 양자화, FlashAttention, 추측 디코딩, 데이터·텐서·파이프라인 병렬화를 각각 다른 병목과 연결한다.',
         previous: '긴 상담 기록과 사내 문서를 다루는 검색 기능',
-        challenge: '모델에 주문 원문을 모두 보내야 할까?',
+        challenge: episodes.serve.question,
         keywords: '버저닝 배포',
       },
     ],
@@ -347,7 +348,7 @@ export const parts = [
         detail:
           '출근길 질문에 필요한 날씨 도구와 계산기를 등록한다. 스키마와 MCP로 도구를 찾고 요청 → 인자 검사 → 권한 확인 → 실행 → 결과 재입력을 추적한다. 주문 1만 건을 그대로 보내는 방법, 정해진 집계 API, 제한된 실행 환경에서 코드로 집계하는 방법을 비교한다. 부작용 있는 작업은 승인하고 외부 문서 안의 지시를 분리한다.',
         previous: '요청량과 버전 변화에 대응하는 운영 환경',
-        challenge: '실패한 작업을 언제 중단해야 할까?',
+        challenge: episodes.tools.question,
         keywords: 'code mode',
       },
       {
@@ -366,7 +367,7 @@ export const parts = [
         detail:
           '버그 수정 과제를 단일 프롬프트로 시작한다. 하네스는 모델에 줄 자료, 사용할 도구, 상태, 테스트, 재시도와 중단을 관리하는 실행 환경이다. 실패한 테스트만 다시 보내고 무한 재시도와 중복 작업을 막는다. 샌드박스, 예산, 체크포인트 복구, 사람 인계, 단일 작업자와 다중 에이전트를 비교한다.',
         previous: '데이터를 선별하고 검산하는 도구와 코드 실행 환경',
-        challenge: '어떤 업무를 어디까지 자동화해도 될까?',
+        challenge: episodes.harness.question,
         keywords: 'harness loop',
       },
       {
@@ -385,7 +386,7 @@ export const parts = [
         detail:
           '품질·지연·비용 기록에서 실패 원인을 찾고 모델 라우팅, 검증기, 추가 추론 예산, 프롬프트 변경 중 하나를 시험한다. 심화 선택지는 RMSNorm·SwiGLU·GQA, MoE, LoRA·QLoRA, 검증 가능한 보상과 강화학습, 이미지 입력이다. 출근길 요청과 주문 분석을 재현하고 처음 보는 장애 접수 업무를 설계한다. 자동화 보류도 근거가 있으면 통과한다.',
         previous: '테스트와 중단 규칙을 갖춘 업무 자동화',
-        challenge: '처음의 출근길 질문에 무엇을 더 확인할 수 있을까?',
+        challenge: episodes.deploy.question,
         keywords: '졸업',
       },
     ],

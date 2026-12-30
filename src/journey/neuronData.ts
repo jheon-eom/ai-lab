@@ -83,3 +83,37 @@ export function neuronFile(settings: Settings): LessonFile {
     lines: lines.map(([text, meaning, example]) => ({ text, meaning, example })),
   }
 }
+
+const tickets = [
+  { name: 'A · 전체 접속 불가, 두 번째 신고', outage: 1, repeat: 0, reported: 1, urgent: true },
+  { name: 'B · 전체 접속 불가, 첫 신고', outage: 1, repeat: 0, reported: 0, urgent: false },
+  { name: 'C · 전체 저장 불가, 반복 신고', outage: 1, repeat: 1, reported: 1, urgent: true },
+  { name: 'D · 개인 설정 문의, 반복 신고', outage: 0, repeat: 1, reported: 1, urgent: false },
+]
+export function evaluateTriage({ strategy }: {strategy: number}) {
+  const threshold = strategy === 1 ? 2 : 3
+  const rows = tickets.map((t) => {
+    const repeat = strategy === 2 ? t.reported : t.repeat
+    const score = 2 * t.outage + repeat
+    const result = strategy === 3 ? '인계' : score >= threshold ? '긴급' : '일반'
+    return {
+      ...t,
+      score,
+      repeat,
+      result,
+      verdict:
+        result === '인계'
+          ? '대기'
+          : result === (t.urgent ? '긴급' : '일반')
+            ? '일치'
+            : t.urgent
+              ? '누락'
+              : '오탐',
+    }
+  })
+  const count = (label: string) => rows.filter((r) => r.verdict === label).length
+  const errors = count('누락') + count('오탐')
+  const summary =
+    strategy === 3 ? '4건 인계 · 채점 보류' : `긴급 누락 ${count('누락')}건 · 일반 오탐 ${count('오탐')}건`
+  return { rows, summary, errors, outcome: strategy === 3 ? 2 : errors ? 1 : 0 }
+}

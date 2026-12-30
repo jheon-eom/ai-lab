@@ -1,17 +1,11 @@
+import { releasePlans as plans } from './story/choices'
+import { release as actions } from './story/decisions'
 import { count, generate, request } from './releaseData'
 import { Form, Options } from './PracticeForm'
 import { Sampling } from './Sampling'
 import type { StepState } from './Steps'
 import { routes, url } from './routes'
 
-const plans = [
-  '한 번만 요청',
-  '두 번 요청',
-  '세 번 요청',
-  '네 번 요청',
-  '최대 네 번 · 첫 중복에서 중단',
-  'AI를 쓰지 않고 작성자에게 인계',
-]
 const forecasts = ['유효 초안 없음', '유효 초안 1개', '유효 초안 2개 이상', '사람이 작성할 때까지 대기']
 const hypotheses = [
   '한 번만 뽑아서 대안이 없다',
@@ -25,7 +19,6 @@ const reasons = [
   '첫 전략이 이미 충분하다',
   '사람이 확인할 때까지 보류한다',
 ]
-const actions = ['첫 방식 채택', '재도전 방식 채택', '초안 수정 후 다시 검토', '자동 생성을 끄고 담당자에게 인계']
 const limits = ['출력 예산이 줄어들면', '검증할 변경 목록이 없으면', '사실과 다른 문장이 한 번이라도 나오면']
 const testNames = ['rejectsEmptyMemo', 'rejectsEmptyMemo', 'acceptsEmptyMemo', 'blocksBlankMemo']
 const testChoices = [

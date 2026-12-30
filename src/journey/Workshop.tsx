@@ -1,9 +1,10 @@
+import { workflow as decisions } from './story/decisions'
 import { rules } from './study/features'
 import { experiments, configuration } from './traces'
 import { briefs } from './traces/briefs'
 import { TraceLab, Replay } from './traces/TraceLab'
 import { compareRuns, evidence, variations } from './workshopReview'
-import type { RecordState } from './workshopState'
+import { chosenRun, type RecordState } from './workshopState'
 import { useState } from 'react'
 import { Choices } from './Choices'
 import { SourceFile } from './SourceFile'
@@ -15,22 +16,6 @@ import { CommuteRecap, type Mission } from './Mission'
 import { workshops, type Workshop as Lab } from './workshops'
 import './backprop.css'
 import './workshop.css'
-
-const decisions = [
-  '첫 방식 유지',
-  '재도전과 변경 시스템 채택',
-  '제한 도입',
-  'AI 사용 보류 · 사람에게 인계',
-  '사용법만 변경',
-  '시스템만 변경',
-]
-function chosenRun({ first, retry, decision }: RecordState) {
-  if (first === undefined || retry === undefined || decision === undefined) return undefined
-  if (decision === 0) return first
-  if (decision === 4) return retry
-  if (decision === 5) return first + 2
-  return retry + 2
-}
 
 function PreviousWork({ mission, orders }: { mission: Mission; orders?: RecordState }) {
   const tools = workshops.find((l) => l.id === 'tools')

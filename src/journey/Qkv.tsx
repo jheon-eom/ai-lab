@@ -1,3 +1,4 @@
+import { query as decisions } from './story/decisions'
 import { useState } from 'react'
 import { LogRecord, type LogState } from './LogPractice'
 import { initialRows, logs, inspectLog } from './rnnData'
@@ -18,7 +19,6 @@ export type QState = {
   transfer?: number
 }
 const guesses = ['질문이 증상을 가리킨다', '원인 행이 빠졌다', '원인 행과 질문이 맞는다']
-const decisions = ['첫 질문 유지', '새 질문 채택', '자동 보고 보류 · 원문 인계']
 export default function Qkv({
   stage,
   state,

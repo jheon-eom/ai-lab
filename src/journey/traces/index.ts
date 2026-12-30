@@ -24,3 +24,10 @@ export function configuration(id: Id, s: RecordState): Options {
     fixed: !!s.edits?.[experiments[id].feature],
   }
 }
+
+export function replay(id: Id, state: RecordState, method: number) {
+  const exp = experiments[id]
+  const config = configuration(id, state)
+  const fixed = Boolean(state.usage?.[exp.feature] ?? config.fixed)
+  return exp.run({ ...config, method, fixed })
+}

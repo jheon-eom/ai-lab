@@ -1,3 +1,4 @@
+import { attention as choices } from './story/decisions'
 import { useState } from 'react'
 import type { QState } from './Qkv'
 import { questions } from './qkvData'
@@ -22,7 +23,6 @@ export type AttentionState = {
   transfer?: number
 }
 const causes = ['근거 행 자체가 빠졌다', '다른 행에 가중치가 나뉘었다', '필요한 두 행을 모두 인용했다']
-const choices = ['첫 발췌 유지', '새 발췌 채택', '자동 보고 중단 · 조사자 인계']
 function Result({ ids, title }: { ids: number[]; title: string }) {
   const r = report(ids)
   return (

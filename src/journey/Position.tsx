@@ -1,3 +1,4 @@
+import { position as actions } from './story/decisions'
 import { useState } from 'react'
 import { Choices } from './Choices'
 import { SourceFile } from './SourceFile'
@@ -35,7 +36,6 @@ const guesses = [
   '시각을 빼서 순서를 검증할 수 없다',
   '비교할 이전 값이 없다',
 ]
-const actions = ['첫 메모 유지', '새 메모 채택', '자동 판단 보류 · 원문 인계']
 function Answer({ choice, title, score }: { choice: number; title: string; score?: boolean }) {
   const a = assess(choice)
   return (

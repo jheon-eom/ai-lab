@@ -141,6 +141,8 @@ try {
       await guide.waitFor({ state: 'hidden' })
       assert(await theory.evaluate((el) => el === document.activeElement))
     }
+    const transitions = new Set()
+    const revisited = new Set()
     const next = async () => {
       const before = page.url()
       await openTheory()
@@ -148,8 +150,23 @@ try {
       assert.equal(page.url(), before)
       await checkNote()
       await checkGuide()
-      await page.locator('.mission .j-action, nav .j-action').click()
+      const nextButton = page.locator('.mission .j-action, nav .j-action')
+      const nextHash = await nextButton.getAttribute('href')
+      const handoff = page.locator('.story-ahead')
+      if (await handoff.count()) {
+        assert.equal('#lab/' + await handoff.getAttribute('data-next'), nextHash)
+        transitions.add(nextHash)
+      }
+      await nextButton.click()
       await audit()
+      if (transitions.has(nextHash)) {
+        const record = page.locator('.story-prior .story-record')
+        await record.waitFor({state:'attached'})
+        assert.equal(await record.locator('dt').count(), 3)
+        assert.doesNotMatch(await record.textContent(), /undefined|아직 선택하지 않음/)
+        const callback = page.locator('.story-return .story-record')
+        if (await callback.count()) revisited.add(nextHash)
+      }
     }
     const select = async (name, index) => page.locator('input[name="'+name+'"]').nth(index).check()
     const panels = async () => {
@@ -1543,6 +1560,15 @@ try {
       await pickWorkshop('도입 판단',2)
       await next()
       await pickWorkshop('응용',1)
+      if(id===32){
+        await page.locator('.story-close').waitFor()
+        assert.equal(transitions.size,32)
+        assert.equal(revisited.size,12)
+        assert.equal(await page.locator('.story-review details').count(),6)
+        assert.equal(await page.locator('.story-review .story-record').count(),33)
+        assert.match(await page.locator('.story-close').innerText(), /자동 안내 보류/)
+        assert.match(await page.locator('.story-close').innerText(), /긴급 분류는 사람이 확인/)
+      }
       await next()
     }
     assert.equal(theoryTitles.size, 142)

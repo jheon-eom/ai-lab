@@ -1,3 +1,4 @@
+import { block as actions } from './story/decisions'
 import { useState } from 'react'
 import { Choices } from './Choices'
 import { SourceFile } from './SourceFile'
@@ -26,7 +27,6 @@ const forecasts = [
   '입력 정규화가 빠져 대기열 신호가 약해졌다',
   '두 수치를 넘겨줄 둘째 잔차가 끊겼다',
 ]
-const actions = ['첫 버전 유지', '재도전 버전 채택', '자동 요약 보류 · 원문 인계']
 const phases = ['입력 정규화', '어텐션과 잔차', 'MLP 변환', '출력과 잔차']
 function Summary({ mode, reveal }: { mode: number; reveal: boolean }) {
   const { included, hits } = blockRun(mode)

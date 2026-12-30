@@ -1,0 +1,119 @@
+.journey .story {
+  margin: 0 0 20px;
+  padding: 16px 20px;
+  background: linear-gradient(110deg, #14232b, #131b26);
+  border: 1px solid #2d464e;
+  border-radius: 12px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.journey .story small {
+  color: #8ce7cf;
+  font-size: 13px;
+}
+.journey .story p {
+  color: #d1dde9;
+  margin: 7px 0 0;
+  line-height: 1.7;
+}
+.journey .story details {
+  border-top: 1px solid #33414d;
+  margin-top: 12px;
+}
+.journey .story summary {
+  font-size: 14px;
+  color: #b9dbfa;
+}
+.journey .story details[open] {
+  padding-bottom: 8px;
+}
+.journey .story > details:not([open]):last-child {
+  margin-bottom: -9px;
+}
+.journey .story details p {
+  font-size: 14px;
+  color: #b9c9db;
+}
+.journey .story-record {
+  padding: 14px 16px 6px;
+  margin: 10px 0;
+  background: #0f1720;
+  border-radius: 10px;
+  font-size: 14px;
+}
+.journey .story-record b {
+  color: #8ce7cf;
+}
+.story-record dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 5px 14px;
+  margin: 9px 0;
+}
+.story-record dt {
+  color: #a8b6ca;
+}
+.story-record dd {
+  margin: 0;
+  line-height: 1.65;
+}
+.journey .story-end {
+  margin: 20px 0 0;
+}
+.story-ahead {
+  border-top: 1px solid #33414d;
+  padding-top: 14px;
+}
+.journey .story-ahead p {
+  color: #f1f6ff;
+  font-size: 17px;
+  font-weight: 600;
+}
+.story-review {
+  margin-top: 24px;
+}
+.story-review summary {
+  font-weight: 650;
+}
+@media (max-width: 600px) {
+  .journey .story {
+    padding: 13px 14px;
+    margin-bottom: 14px;
+  }
+  .journey .story p {
+    font-size: 14px;
+  }
+  .journey .story small {
+    font-size: 12px;
+  }
+  .journey .story-record {
+    padding: 12px 10px 4px;
+  }
+  .story-record dl {
+    gap: 6px 10px;
+  }
+}
+.journey .story .story-context {
+  font-size: 14px;
+  color: #acc6d5;
+}
+.story-close {
+  padding-top: 12px;
+  border-top: 1px solid #33414d;
+}
+.story-close blockquote {
+  margin: 14px 0;
+  padding: 14px;
+  border-left: 3px solid var(--mint);
+  background: #0d1620;
+}
+.story-outcome {
+  padding: 15px 18px;
+  background: #142d32;
+  border: 1px solid #34605d;
+  border-radius: 10px;
+  margin: 14px 0;
+}
+.story-outcome b {
+  color: var(--mint);
+}

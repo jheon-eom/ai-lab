@@ -1,3 +1,4 @@
+import { confidence as decisions } from './story/decisions'
 import { Form, Options } from './PracticeForm'
 import { VersionRecord, type VersionState } from './VersionPractice'
 import { DispatchRecord, type DispatchState } from './DispatchPractice'
@@ -15,7 +16,6 @@ const reasons = [
   '새 유형은 검증할 때까지 자동화를 보류한다',
   '처음 선택의 결과를 유지한다',
 ]
-const decisions = ['첫 방식으로 제한 운영', '재도전 방식으로 제한 운영', '추가 검증까지 자동 전송 중단']
 const limits = [
   '환불 외 유형에서도 오전송이 나오면',
   '검토가 두 건을 넘으면',

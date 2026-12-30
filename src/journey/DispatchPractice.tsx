@@ -1,3 +1,4 @@
+import { dispatch as decisions } from './story/decisions'
 import { NightRecord } from './BatchPractice'
 import { Form, Options } from './PracticeForm'
 import { policies, routeTickets, variants, vector, pairs } from './mlpData'
@@ -14,7 +15,6 @@ const reasons = [
   '검토량보다 오배정 방지가 우선이다',
   '기존 방식을 그대로 확인한다',
 ]
-const decisions = ['재도전 방식 유지', '재도전 방식에 ReLU 모델 적용', '명시적 규칙 사용', '자동 배정 보류']
 const limits = ['새 문의 유형이 추가되면', '표시 추출이 틀리면', '하루 검토 한도를 넘기면']
 const transfer = [
   '추출한 값으로 자동 배정',

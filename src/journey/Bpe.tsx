@@ -1,3 +1,4 @@
+import { bpe as decisions } from './story/decisions'
 import { useState } from 'react'
 import { Choices } from './Choices'
 import { SourceFile } from './SourceFile'
@@ -40,7 +41,6 @@ const causes = [
   '필수 경로를 빼서 정보가 사라졌다',
   '모든 경로가 한도 안에 들어갔다',
 ]
-const decisions = ['첫 묶음 유지', '새 묶음 채택', '자동 전송 보류 · 원문 인계']
 function Result({ plan, title, compare = false }: { plan: number; title: string; compare?: boolean }) {
   const r = assessBatch(plan),
     base = assessBatch(plan, 0)
