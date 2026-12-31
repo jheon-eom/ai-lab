@@ -6,6 +6,11 @@
 
 [공동 리뷰 진행표](../../ai-lab/chapter-reviews/README.md)의 ‘다음 세션에서 이어갈 지점’과 해당 장 기록을 먼저 확인한다. 진행표가 현재 진도의 기준이다. 2026-12-31에 35장 기록과 회차 양식을 준비했으며, 최초 대상은 [01장](../../ai-lab/chapter-reviews/01-request.md)이다. 이 작업에서 공동 리뷰나 앱 변경은 진행하지 않았다.
 
+## D43 이후 · 공개 배포 4a8bcf05
+
+- 사용자 요청으로 공동 리뷰 문서까지 포함한 커밋 6cf7d52를 [GitHub 태그](https://github.com/jheon-eom/ai-lab/tree/vibecoding-lab-6cf7d52)로 먼저 푸시했다. D34에 따라 원격 main은 f0cc4f4로 유지했다.
+- vibecoding-lab 프로젝트에 같은 커밋으로 직접 배포했다. 정적 파일 11개는 이전과 동일했다. 대표 주소의 응답과 목차·본문·참고서·실험실을 확인했다. 공동 리뷰는 시작하지 않았다.
+
 ## D42 · Vibe Coding Lab 공개
 
 - [공식 사이트](https://vibecoding-lab.pages.dev/)는 기존 대상과 별개인 Cloudflare Pages 프로젝트 vibecoding-lab이다. 공개 코드 45e4bfc, 첫 배포 10932ae9. Git 자동 배포와 연결하지 않았다.
