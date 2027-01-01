@@ -127,3 +127,7 @@ D43부터 이 문서에는 자체 검증과 회귀 검사 결과를 남긴다. [
 ## 2027-01-01 · 01장 줄바꿈 정정
 
 320px와 1280px의 본문·참고서·실험실에서 후속 줄의 왼쪽 좌표와 줄 높이가 본문과 일치함을 확인했다. tsc -b, test:chapters, test:course-system, test:sequence 통과.
+
+## 2027-01-01 · 01장 후반부
+
+로컬 320px·1280px에서 비교표, 실험 전환과 초기화, 정산 사례와 ‘저장 건수’ 검색 결과를 확인했다. tests/chapters.mjs에 기본값의 960토큰 차이, 질문만 선택했을 때의 근거 부족, 정산 구간 해설 검사를 추가했다. npx tsc -b, test:chapters, test:course-system, test:sequence 통과. 토큰과 시간은 교육용 가정이며 사용자 재확인 전이다.

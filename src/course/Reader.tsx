@@ -1,3 +1,5 @@
+import { BatchCase, RequestCost, RequestEvidence } from './RequestReview'
+import { requestGuide as guide } from './lessons/part1'
 import { Passage } from './Passage'
 import { RequestTrace } from './RequestTrace'
 import { brand } from './brand'
@@ -157,7 +159,7 @@ function Lab({
     <Panel kind="lab">
       <div className="dg-caption">
         <strong>가상 실행 비교 · 교육용 가정</strong>
-        <button onClick={() => change(1, 1)}>초기화</button>
+        <button onClick={() => change(lesson.comparison ? 2 : 1, 1)}>초기화</button>
       </div>
       <p>
         {trials.length > 2
@@ -183,6 +185,13 @@ function Lab({
           </div>
         ))}
       </div>
+      {lesson.comparison && (
+        <p aria-live="polite">
+          {choice === 2
+            ? '두 답변 모두 auth.ts 18행을 근거로 제시합니다. 이미 이 줄이 있다면 검색을 생략해도 됩니다.'
+            : '질문만 하면 토큰은 적게 들지만 세션 만료를 뒷받침할 근거가 없습니다. 설정을 바꾸기 전에 코드를 확인하세요.'}
+        </p>
+      )}
       <div className="rd-count">
         <strong>같은 실험 반복</strong>
         <Choices
@@ -269,7 +278,7 @@ function readState(id: string, lesson: Lesson) {
   } catch {
     /* session storage may be disabled */
   }
-  return { step: 0, choice: 1, count: 1 }
+  return { step: 0, choice: lesson.comparison ? 2 : 1, count: 1 }
 }
 export default function Reader({ id, hash }: { id: string; hash: string }) {
   const chapter = chapters.find((c) => c.id === id)!
@@ -416,6 +425,7 @@ export default function Reader({ id, hash }: { id: string; hash: string }) {
                 <Passage text={lesson.mechanism} />
                 {lesson.details && <RequestTrace details={lesson.details} />}
                 <Passage text={lesson.limit} />
+                {id === 'request' && <Passage text={guide.ledger} />}
                 {calculator}
                 <a href={path.reference} onClick={savePosition}>
                   원리 참고서 · 단계별 값 살펴보기 <Icon name="arrow" />
@@ -424,9 +434,10 @@ export default function Reader({ id, hash }: { id: string; hash: string }) {
               </section>
               <section>
                 <h2 tabIndex={-1} id="dg-3">
-                  코드에서 값이 바뀌는 지점
+                  {id === 'request' ? guide.codeTitle : '코드에서 값이 바뀌는 지점'}
                 </h2>
-                <p>각 줄은 위 그림의 한 단계입니다. 핵심 동작만 보여 주도록 단순화했어요.</p>
+                {id === 'request' ? <Passage text={guide.codeLead} /> :
+                  <p>각 줄은 위 그림의 한 단계입니다. 핵심 동작만 보여 주도록 단순화했어요.</p>}
                 <Walkthrough {...figure} code />
                 <button
                   className="dg-link"
@@ -440,17 +451,21 @@ export default function Reader({ id, hash }: { id: string; hash: string }) {
                 >
                   그림에서 확인하기 <Icon name="arrow" />
                 </button>
+                {id === 'request' ? <RequestCost /> : <>
                 <p>
                   <strong>마지막 값</strong> · {lesson.steps.at(-1)!.value}
                 </p>
                 <p>{lesson.steps.at(-1)!.note}</p>
+                </>}
               </section>
               <section>
                 <h2 tabIndex={-1} id="dg-4">
-                  같은 업무를 다시 시도하면?
+                  {id === 'request' ? guide.labTitle : '같은 업무를 다시 시도하면?'}
                 </h2>
+                {id === 'request' && <Passage text={guide.labLead} />}
                 {lab}
                 <Passage text={lesson.decision} />
+                {id === 'request' && <RequestEvidence />}
                 <Passage
                   text={lesson.reversal}
                   prefix={<><strong>선택이 바뀌는 조건</strong> · </>}
@@ -464,6 +479,7 @@ export default function Reader({ id, hash }: { id: string; hash: string }) {
                   {lesson.nextCase}
                 </h2>
                 <Passage text={lesson.application} />
+                {id === 'request' && <BatchCase />}
                 {id === 'workflow' && <Workflow />}
               </section>
               <ChapterLinks chapter={chapter} />
@@ -504,6 +520,7 @@ export default function Reader({ id, hash }: { id: string; hash: string }) {
                     </p>
                   </div>
                 ))}
+                {id === 'request' && <RequestCost />}
                 <h2>적용할 때의 한계</h2>
                 <Passage text={lesson.limit} />
                 <Citation lesson={lesson} />
@@ -512,7 +529,13 @@ export default function Reader({ id, hash }: { id: string; hash: string }) {
               <>
                 <h1>{chapter.question}</h1>
                 <Situation lesson={lesson} />
+                {lesson.comparison && <div className="rd-message" data-speaker="Claude">
+                  <div className="rd-speaker">Claude</div>
+                  <p>{lesson.comparison.result}</p>
+                </div>}
+                {id === 'request' && <Passage text={guide.ledger} />}
                 {calculator}
+                {id === 'request' && <Passage text={guide.labLead} />}
                 {lab}
                 <h2>전체 실행 기록 · 한 번 기준</h2>
                 {lesson.trials.map((t) => (
@@ -525,6 +548,7 @@ export default function Reader({ id, hash }: { id: string; hash: string }) {
                   </div>
                 ))}
                 <Passage text={lesson.decision} />
+                {id === 'request' && <RequestEvidence />}
                 <Passage text={lesson.reversal} />
               </>
             )}
@@ -539,6 +563,7 @@ export default function Reader({ id, hash }: { id: string; hash: string }) {
 function CallLedger({ length }: { length: number }) {
   return (
     <div className="rd-ledger">
+      <div>파란색은 입력, 보라색은 출력입니다. 막대 길이는 두 호출의 처리량을 비교합니다.</div>
       {[
         [600, 40],
         [640 + length, 80],

@@ -1,3 +1,4 @@
+import { requestGuide as guide } from './lessons/part1'
 import { lessons } from './lessons'
 import { chapters } from './catalog'
 
@@ -71,6 +72,15 @@ const extra = chapters.flatMap((c) => {
     lesson.decision,
     lesson.application,
   ]
+  if (c.id === 'request') {
+    titles[3] = guide.codeTitle
+    titles[4] = guide.labTitle
+    keywords[2] += ' ' + guide.ledger
+    keywords[3] += ' ' + [guide.codeLead, guide.codeNote, '960토큰 차이', '원래 요청'].join(' ')
+    keywords[4] += ' ' + [guide.labLead, guide.prompt, guide.response, lesson.reversal,
+      ...lesson.trials.map(t => t.name)].join(' ')
+    keywords[5] += ' ' + [guide.batchPrompt, guide.batchReply, guide.close, '정산 실행 기록'].join(' ')
+  }
   return [
     ...sections.map((s, i) => ({
       title: titles[i],

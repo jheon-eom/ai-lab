@@ -54,6 +54,12 @@ try {
           Object.values(row).every((x) => (typeof x === 'number' ? Number.isFinite(x) && x >= 0 : x.trim())),
         )
       if (c.id === 'request') {
+        const lab = p.locator('.dg-reading .dg-lab')
+        await lab.getByRole('button', { name: '초기화' }).click()
+        assert.match(await lab.innerText(), /960토큰 감소/)
+        await lab.getByRole('button', { name: '질문만', exact: true }).press('Enter')
+        assert.match(await lab.innerText(), /세션 만료를 뒷받침할 근거가 없습니다/)
+        assert.match(await p.locator('.dg-reading section').nth(5).innerText(), /결과 저장이 1분에서 6분/)
         const trace = p.locator('.dg-reading .rq')
         assert.match(await trace.locator('.rq-pieces').innerText(), /ID 1521/)
         for (const [i, query] of ['return', 'return␣', 'return␣401'].entries()) {
