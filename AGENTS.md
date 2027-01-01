@@ -1,6 +1,11 @@
-# Vibe Coding Lab 작업 안내 · D43
+# Vibe Coding Lab 작업 안내 · D44
 
 새 세션은 [기획 허브](docs/ai-company/README.md) → [결정 기록](docs/ai-company/02-decisions/README.md) → [인수인계](docs/ai-company/06-handoff/README.md) 순서로 읽는다. 그다음 [새 과정 문서](docs/ai-lab/README.md)에서 작업에 필요한 명세를 연다.
+
+## D44 · “내 리뷰 스타일대로 개선해줘.”
+
+- 장별 리뷰에서는 [사용자 리뷰 스타일](docs/ai-lab/chapter-reviews/style.md)을 읽는다. 위 문구나 같은 뜻의 요청이면 진행표와 장별 피드백을 확인하고 지정 범위 또는 현재 한 장을 직접 보강한다. 로컬에서 검증하고 확인 링크를 제공한다.
+- 이후 공통으로 적용할 사용자 피드백은 근거와 함께 스타일 문서에 갱신한다. 개별 장의 완료와 배포는 별도로 판단한다.
 
 ## D43 · “다음 챕터 리뷰하자”
 

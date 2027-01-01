@@ -2,10 +2,11 @@
 
 개발자가 실제 업무에 맞는 AI 작업 방식을 고르고 그 이유를 설명할 수 있도록 한다. **추천한 방법을 언제 버려야 하는지**까지 설명할 수 있으면 해당 장의 목표를 달성한 것이다.
 
-[1장부터 읽기](https://vibecoding-lab.pages.dev/#course/chapter/request/start) · [확정 결정 D33~D43](../ai-company/02-decisions/README.md) · [현재 상태와 다음 작업](../ai-company/06-handoff/README.md)
+[1장부터 읽기](https://vibecoding-lab.pages.dev/#course/chapter/request/start) · [확정 결정 D33~D44](../ai-company/02-decisions/README.md) · [현재 상태와 다음 작업](../ai-company/06-handoff/README.md)
 
 | 문서 | 용도 |
 |---|---|
+| [사용자 리뷰 스타일](chapter-reviews/style.md) | 누적된 피드백과 장별 적용 방법 |
 | [학습 설계](learning.md) | 한 장의 여섯 단계, 비교 기준, 근거 표시 |
 | [8부 35장](curriculum.md) | 장별 질문, 원리, 비교할 업무와 산출물 |
 | [25·26·31장 집필안](agent-environment.md) | 스킬, MCP와 에이전트 작업 환경의 원리·실험·반례 |
