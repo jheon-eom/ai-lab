@@ -340,6 +340,7 @@ export default function Reader({ id, hash }: { id: string; hash: string }) {
                   {lesson.concept}
                 </h2>
                 <p>{lesson.mechanism}</p>
+                {lesson.details?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
                 <p>{lesson.limit}</p>
                 {calculator}
                 <a href={path.reference} onClick={savePosition}>
@@ -415,6 +416,7 @@ export default function Reader({ id, hash }: { id: string; hash: string }) {
               <>
                 <h1>{lesson.concept}</h1>
                 <p>{lesson.mechanism}</p>
+                {lesson.details?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
                 <Walkthrough {...figure} />
                 {lesson.steps.map((s, i) => (
                   <div key={s.title} className="rd-reference">

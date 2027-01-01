@@ -9,6 +9,7 @@ export type Lesson = {
   situation: string
   prediction: string
   mechanism: string
+  details?: string[]
   limit: string
   steps: Step[]
   trials: Trial[]
