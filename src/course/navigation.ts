@@ -60,8 +60,12 @@ const extra = chapters.flatMap((c) => {
     lesson.nextCase,
   ]
   const keywords = [
-    [lesson.situation, ...(lesson.scene ?? []).map(({ text }) => text)].join(' '),
-    lesson.prediction,
+    [lesson.situation, ...(lesson.scene ?? []).map(({ text }) => text),
+      lesson.comparison?.result, lesson.comparison?.question].join(' '),
+    lesson.comparison
+      ? [lesson.comparison.scenario, lesson.comparison.prompt, lesson.comparison.code,
+          lesson.comparison.takeaway, ...lesson.trials.map(t => t.name)].join(' ')
+      : lesson.prediction,
     [lesson.mechanism, ...(lesson.details ?? []), lesson.limit].join(' '),
     lesson.steps.map((s) => s.code).join(' '),
     lesson.decision,

@@ -34,6 +34,45 @@ function Situation({ lesson }: { lesson: Lesson }) {
   )
 }
 
+function RequestComparison({ lesson }: { lesson: Lesson }) {
+  const example = lesson.comparison
+  if (!example) return null
+  const methods = lesson.trials.filter(t => t.calls !== undefined)
+  const rows = [
+    ['모델 호출', ...methods.map(t => t.calls + '회')],
+    ['전체 토큰', ...methods.map(t => format(t.tokens))],
+    ['소요 시간', ...methods.map(t => t.seconds + '초')],
+    ['확인한 조건', ...methods.map(t => t.output.split(' · ')[0])],
+  ]
+  return (
+    <>
+      <p>{example.scenario}</p>
+      <div className="rd-message" data-speaker="개발자">
+        <div className="rd-speaker">개발자</div>
+        <p>{example.prompt}<code className="rd-attachment">{example.code}</code></p>
+      </div>
+      <table className="rd-methods">
+        <caption>같은 조건을 찾은 두 요청 · 교육용 가정</caption>
+        <thead>
+          <tr>
+            <th scope="col">비교 항목</th>
+            {methods.map(t => <th key={t.name} scope="col">{t.name}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([label, ...values]) => (
+            <tr key={label}>
+              <th scope="row">{label}</th>
+              {values.map((value, i) => <td key={methods[i].name}>{value}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p>{example.takeaway}</p>
+    </>
+  )
+}
+
 function Walkthrough({
   lesson,
   step,
@@ -344,15 +383,30 @@ export default function Reader({ id, hash }: { id: string; hash: string }) {
                 <small>가상 업무 사례 · 입력과 실행 결과는 교육용 예시입니다.</small>
                 <Situation lesson={lesson} />
                 <Walkthrough {...figure} />
+                {lesson.comparison && (
+                  <>
+                    <div className="rd-message" data-speaker="Claude">
+                      <div className="rd-speaker">Claude</div>
+                      <p>{lesson.comparison.result}</p>
+                    </div>
+                    <p>{lesson.comparison.question}</p>
+                  </>
+                )}
               </section>
               <section>
                 <h2 tabIndex={-1} id="dg-1">
-                  무엇을 바꾸면 달라질까요?
+                  {lesson.comparison ? lesson.prediction : '무엇을 바꾸면 달라질까요?'}
                 </h2>
-                <p>{lesson.prediction}</p>
-                <p>
-                  <strong>이번 비교</strong> · {chapter.task}
-                </p>
+                {lesson.comparison ? (
+                  <RequestComparison lesson={lesson} />
+                ) : (
+                  <>
+                    <p>{lesson.prediction}</p>
+                    <p>
+                      <strong>이번 비교</strong> · {chapter.task}
+                    </p>
+                  </>
+                )}
               </section>
               <section>
                 <h2 tabIndex={-1} id="dg-2">

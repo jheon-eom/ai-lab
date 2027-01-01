@@ -271,3 +271,33 @@
   .rd-message { max-width: 90%; }
   .dg-copy .rd-message p { padding: 11px 14px; }
 }
+
+.rd-message .rd-attachment {
+  display: block;
+  white-space: pre-wrap;
+  background: var(--canvas);
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: var(--control);
+}
+.rd-methods {
+  width: 100%;
+  margin: 24px 0;
+  border-collapse: collapse;
+  font-size: clamp(14px, 2vw, 17px);
+  font-variant-numeric: tabular-nums;
+}
+.rd-methods caption {
+  text-align: left;
+  font-size: var(--caption);
+  color: var(--dim);
+  margin-bottom: 8px;
+}
+.rd-methods :is(th, td) {
+  padding: 12px clamp(4px, 1vw, 14px);
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+}
+.rd-methods thead { background: var(--paper); color: var(--mint); }
+.rd-methods th:first-child { text-align: left; }
+.rd-methods tbody th { font-weight: 500; color: var(--dim); }
