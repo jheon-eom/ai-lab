@@ -123,3 +123,7 @@ D43부터 이 문서에는 자체 검증과 회귀 검사 결과를 남긴다. [
 ## 2027-01-01 · 01장 후속 문단 들여쓰기
 
 320px와 1280px에서 본문 16곳, 참고서 8곳, 실험실 4곳에 각각 16px와 18px 들여쓰기가 적용되며 가로 넘침이 없음을 확인했다. tsc -b, test:chapters, test:course-system, test:sequence 통과. 사용자 재확인 전이다.
+
+## 2027-01-01 · 01장 줄바꿈 정정
+
+320px와 1280px의 본문·참고서·실험실에서 후속 줄의 왼쪽 좌표와 줄 높이가 본문과 일치함을 확인했다. tsc -b, test:chapters, test:course-system, test:sequence 통과.

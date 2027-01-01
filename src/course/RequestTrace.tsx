@@ -78,8 +78,7 @@ export function RequestTrace({details}: {details: NonNullable<Lesson['details']>
       <Passage text={vectors} />
       <h3>02 · 다음 토큰의 확률은 어떻게 바뀔까?</h3>
       <Passage text={prediction} />
-      <p>모델이 검색 도구를 선택하고 검색어를 쓰는 순간을 확대해 봅시다.</p>
-      <p className="rd-followup">위치를 바꾸면 앞서 만든 토큰에 따라 후보가 달라집니다.</p>
+      <p>모델이 검색 도구를 선택하고 검색어를 쓰는 순간을 확대해 봅시다.<br />위치를 바꾸면 앞서 만든 토큰에 따라 후보가 달라집니다.</p>
       <Prediction />
       <h3>03 · 앱이 받은 검색 요청과 돌려준 결과</h3>
       <Passage text={tools} />
