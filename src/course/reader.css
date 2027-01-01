@@ -301,3 +301,7 @@
 .rd-methods thead { background: var(--paper); color: var(--mint); }
 .rd-methods th:first-child { text-align: left; }
 .rd-methods tbody th { font-weight: 500; color: var(--dim); }
+
+.dg-copy p.rd-followup {
+  margin-inline-start: 1em;
+}

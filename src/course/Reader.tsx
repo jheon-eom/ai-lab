@@ -1,3 +1,4 @@
+import { Passage } from './Passage'
 import { RequestTrace } from './RequestTrace'
 import { brand } from './brand'
 import { useEffect, useState } from 'react'
@@ -27,7 +28,7 @@ function Situation({ lesson }: { lesson: Lesson }) {
             <p>{text}</p>
           </div>
         ) : (
-          <p key={text}>{text}</p>
+          <Passage key={text} text={text} />
         ),
       )}
     </>
@@ -46,7 +47,7 @@ function RequestComparison({ lesson }: { lesson: Lesson }) {
   ]
   return (
     <>
-      <p>{example.scenario}</p>
+      <Passage text={example.scenario} />
       <div className="rd-message" data-speaker="개발자">
         <div className="rd-speaker">개발자</div>
         <p>{example.prompt}<code className="rd-attachment">{example.code}</code></p>
@@ -68,7 +69,7 @@ function RequestComparison({ lesson }: { lesson: Lesson }) {
           ))}
         </tbody>
       </table>
-      <p>{example.takeaway}</p>
+      <Passage text={example.takeaway} />
     </>
   )
 }
@@ -389,7 +390,7 @@ export default function Reader({ id, hash }: { id: string; hash: string }) {
                       <div className="rd-speaker">Claude</div>
                       <p>{lesson.comparison.result}</p>
                     </div>
-                    <p>{lesson.comparison.question}</p>
+                    <Passage text={lesson.comparison.question} />
                   </>
                 )}
               </section>
@@ -412,9 +413,9 @@ export default function Reader({ id, hash }: { id: string; hash: string }) {
                 <h2 tabIndex={-1} id="dg-2">
                   {lesson.concept}
                 </h2>
-                <p>{lesson.mechanism}</p>
+                <Passage text={lesson.mechanism} />
                 {lesson.details && <RequestTrace details={lesson.details} />}
-                <p>{lesson.limit}</p>
+                <Passage text={lesson.limit} />
                 {calculator}
                 <a href={path.reference} onClick={savePosition}>
                   원리 참고서 · 단계별 값 살펴보기 <Icon name="arrow" />
@@ -449,10 +450,11 @@ export default function Reader({ id, hash }: { id: string; hash: string }) {
                   같은 업무를 다시 시도하면?
                 </h2>
                 {lab}
-                <p>{lesson.decision}</p>
-                <p>
-                  <strong>선택이 바뀌는 조건</strong> · {lesson.reversal}
-                </p>
+                <Passage text={lesson.decision} />
+                <Passage
+                  text={lesson.reversal}
+                  prefix={<><strong>선택이 바뀌는 조건</strong> · </>}
+                />
                 <a href={path.experiment} onClick={savePosition}>
                   실험실에서 전체 결과 보기 <Icon name="arrow" />
                 </a>
@@ -461,7 +463,7 @@ export default function Reader({ id, hash }: { id: string; hash: string }) {
                 <h2 tabIndex={-1} id="dg-5">
                   {lesson.nextCase}
                 </h2>
-                <p>{lesson.application}</p>
+                <Passage text={lesson.application} />
                 {id === 'workflow' && <Workflow />}
               </section>
               <ChapterLinks chapter={chapter} />
@@ -488,7 +490,7 @@ export default function Reader({ id, hash }: { id: string; hash: string }) {
             {reference ? (
               <>
                 <h1>{lesson.concept}</h1>
-                <p>{lesson.mechanism}</p>
+                <Passage text={lesson.mechanism} />
                 {lesson.details && <RequestTrace details={lesson.details} />}
                 <Walkthrough {...figure} />
                 {lesson.steps.map((s, i) => (
@@ -503,7 +505,7 @@ export default function Reader({ id, hash }: { id: string; hash: string }) {
                   </div>
                 ))}
                 <h2>적용할 때의 한계</h2>
-                <p>{lesson.limit}</p>
+                <Passage text={lesson.limit} />
                 <Citation lesson={lesson} />
               </>
             ) : (
@@ -522,8 +524,8 @@ export default function Reader({ id, hash }: { id: string; hash: string }) {
                     <small>{t.check}</small>
                   </div>
                 ))}
-                <p>{lesson.decision}</p>
-                <p>{lesson.reversal}</p>
+                <Passage text={lesson.decision} />
+                <Passage text={lesson.reversal} />
               </>
             )}
             <footer>{back}</footer>

@@ -1,3 +1,4 @@
+import { Passage } from './Passage'
 import { useState } from 'react'
 import { Choices } from './Controls'
 import type { Lesson } from './lessons/types'
@@ -58,7 +59,7 @@ export function RequestTrace({details}: {details: NonNullable<Lesson['details']>
   return (
     <div className="rq">
       <h3>01 · 글자에서 토큰 ID와 벡터로</h3>
-      <p>{tokens}</p>
+      <Passage text={tokens} />
       <div className="rq-frame">
         <div>“이 저장소에서 <b>401을 반환</b>하는 줄을 찾아 줘.”</div>
         <div className="rq-pieces">
@@ -74,13 +75,14 @@ export function RequestTrace({details}: {details: NonNullable<Lesson['details']>
         </div>
         <small>␣는 공백입니다. 토큰 경계와 ID, 벡터 값은 설명을 위해 만든 예시입니다.</small>
       </div>
-      <p>{vectors}</p>
+      <Passage text={vectors} />
       <h3>02 · 다음 토큰의 확률은 어떻게 바뀔까?</h3>
-      <p>{prediction}</p>
-      <p>모델이 검색 도구를 선택하고 검색어를 쓰는 순간을 확대해 봅시다. 위치를 바꾸면 앞서 만든 토큰에 따라 후보가 달라집니다.</p>
+      <Passage text={prediction} />
+      <p>모델이 검색 도구를 선택하고 검색어를 쓰는 순간을 확대해 봅시다.</p>
+      <p className="rd-followup">위치를 바꾸면 앞서 만든 토큰에 따라 후보가 달라집니다.</p>
       <Prediction />
       <h3>03 · 앱이 받은 검색 요청과 돌려준 결과</h3>
-      <p>{tools}</p>
+      <Passage text={tools} />
       <div className="rq-frame">
         <div><b>모델 → 앱</b>　검색 요청</div>
         <Block data={call} />
