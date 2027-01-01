@@ -1,3 +1,4 @@
+import { RequestTrace } from './RequestTrace'
 import { brand } from './brand'
 import { useEffect, useState } from 'react'
 import { chapters } from './catalog'
@@ -340,7 +341,7 @@ export default function Reader({ id, hash }: { id: string; hash: string }) {
                   {lesson.concept}
                 </h2>
                 <p>{lesson.mechanism}</p>
-                {lesson.details?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+                {lesson.details && <RequestTrace details={lesson.details} />}
                 <p>{lesson.limit}</p>
                 {calculator}
                 <a href={path.reference} onClick={savePosition}>
@@ -416,7 +417,7 @@ export default function Reader({ id, hash }: { id: string; hash: string }) {
               <>
                 <h1>{lesson.concept}</h1>
                 <p>{lesson.mechanism}</p>
-                {lesson.details?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+                {lesson.details && <RequestTrace details={lesson.details} />}
                 <Walkthrough {...figure} />
                 {lesson.steps.map((s, i) => (
                   <div key={s.title} className="rd-reference">

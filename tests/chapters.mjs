@@ -53,6 +53,20 @@ try {
         assert(
           Object.values(row).every((x) => (typeof x === 'number' ? Number.isFinite(x) && x >= 0 : x.trim())),
         )
+      if (c.id === 'request') {
+        const trace = p.locator('.dg-reading .rq')
+        assert.match(await trace.locator('.rq-pieces').innerText(), /ID 1521/)
+        for (const [i, query] of ['return', 'return␣', 'return␣401'].entries()) {
+          await trace.getByRole('button').nth(i).press('Enter')
+          assert.equal(await trace.locator('.rq-output b').textContent(), query)
+          const percentages = await trace.locator('.rq-bar span:nth-child(3)').allTextContents()
+          assert.equal(percentages.reduce((sum, v) => sum + parseInt(v), 0), 100)
+        }
+        const [call, result] = (await trace.locator('pre').allTextContents()).map(s => JSON.parse(s))
+        assert.equal(call.input.query, 'return 401')
+        assert.equal(result.tool_use_id, call.id)
+        assert.match(result.content, /auth.ts:18/)
+      }
       const last = l.steps.length - 1
       await p.locator('.dg-trace button').nth(last).press('Enter')
       assert.equal(await p.locator('.rd-path button').nth(last).getAttribute('aria-pressed'), 'true')

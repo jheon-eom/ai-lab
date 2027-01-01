@@ -103,3 +103,7 @@ D43부터 이 문서에는 자체 검증과 회귀 검사 결과를 남긴다. [
 ## 2027-01-01 · 01장 내부 원리 보강
 
 로컬에서 npx tsc -b, npm run test:chapters, npm run test:course-system, npm run test:sequence 통과. 375px에서 보이는 본문과 참고서의 토크나이저·tool_use·tool_result 문단 및 토크나이저 검색 결과(01장 내부 원리)를 확인했다. 공개 배포와 사용자 재확인은 미진행.
+
+## 2027-01-01 · 01장 세 단계 시각화
+
+320px와 1280px 캡처에서 토큰 배열과 그래프, JSON을 점검했다. 공통 강조색에 가려졌던 선택 토큰의 대비를 수정했다. tests/chapters.mjs에 키보드로 위치 변경, 확률 합계, JSON 파싱과 호출 ID 대응 검사를 추가했다. tsc -b, test:chapters, test:course-system, test:sequence 통과. 수치는 교육용 가정이다.
