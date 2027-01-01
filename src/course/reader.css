@@ -234,3 +234,40 @@
 .rd .dg-copy textarea {
   resize: vertical;
 }
+
+.rd-message {
+  width: fit-content;
+  max-width: 86%;
+  margin: 20px 0 24px;
+}
+.rd-speaker {
+  margin: 0 4px 6px;
+  font-size: var(--caption);
+  font-weight: 650;
+  color: var(--orange);
+}
+.dg-copy .rd-message p {
+  margin: 0;
+  padding: 13px 18px;
+  background: var(--option);
+  border-radius: 4px 18px 18px;
+  line-height: 1.7;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+.rd-message[data-speaker='개발자'] {
+  margin-left: auto;
+}
+.rd-message[data-speaker='개발자'] .rd-speaker {
+  color: var(--mint);
+  text-align: right;
+}
+.rd-message[data-speaker='개발자'] p {
+  background: var(--selected);
+  border-radius: 18px 4px 18px 18px;
+  color: var(--heading);
+}
+@media (max-width: 520px) {
+  .rd-message { max-width: 90%; }
+  .dg-copy .rd-message p { padding: 11px 14px; }
+}

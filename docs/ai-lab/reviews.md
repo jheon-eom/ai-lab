@@ -111,3 +111,7 @@ D43부터 이 문서에는 자체 검증과 회귀 검사 결과를 남긴다. [
 ## 2027-01-01 · 01장 개발자와 Claude의 대화
 
 로컬 320px·1320px에서 본문과 실험실의 도입 다섯 문단 순서와 가로 넘침 없음을 확인했다. tsc -b, test:chapters, test:course-system, test:sequence 통과. 사용자 재확인 전이다.
+
+## 2027-01-01 · 01장 채팅 말풍선
+
+320px·1280px 로컬 본문과 실험실에서 세 발화의 순서, 질문 들여쓰기, 가로 넘침 없음을 검사했다. 첫 질문 문구로 01장 문제 발견이 검색된다. tsc -b, test:chapters, test:course-system, test:sequence 통과. 사용자 재확인 전이다.

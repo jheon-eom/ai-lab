@@ -7,6 +7,7 @@ export type Lesson = {
   caseTitle: string
   concept: string
   situation: string
+  scene?: { speaker?: '개발자' | 'Claude'; text: string }[]
   prediction: string
   mechanism: string
   details?: [string, string, string, string]
