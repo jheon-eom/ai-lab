@@ -324,7 +324,9 @@ export default function Reader({ id, hash }: { id: string; hash: string }) {
                   {lesson.caseTitle}
                 </h2>
                 <small>가상 업무 사례 · 입력과 실행 결과는 교육용 예시입니다.</small>
-                <p>{lesson.situation}</p>
+                {lesson.situation.split('\n').map((paragraph) => (
+                  <p key={paragraph}>{paragraph}</p>
+                ))}
                 <Walkthrough {...figure} />
               </section>
               <section>
@@ -437,7 +439,9 @@ export default function Reader({ id, hash }: { id: string; hash: string }) {
             ) : (
               <>
                 <h1>{chapter.question}</h1>
-                <p>{lesson.situation}</p>
+                {lesson.situation.split('\n').map((paragraph) => (
+                  <p key={paragraph}>{paragraph}</p>
+                ))}
                 {calculator}
                 {lab}
                 <h2>전체 실행 기록 · 한 번 기준</h2>
