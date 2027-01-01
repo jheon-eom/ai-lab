@@ -2,6 +2,10 @@
 
 **8부 35장 전체 본문과 장별 참고서·실험실 구현 완료. 자체 검증과 사용자 리뷰는 구분한다.** [결정 기록](../02-decisions/README.md)과 [새 과정 명세](../../ai-lab/README.md)를 먼저 읽는다.
 
+## 2027-01-01 · D44로 02~35장 사전 보강
+
+[로컬 목차](http://127.0.0.1:5186/#course/catalog)에서 확인한다. 공통 33장에는 개발자와 Claude의 두 차례 대화, 원리로 넘어가는 질문, 단계별 중간값과 가상 비교표, 새 업무 사례를 반영했다. 23장은 전용 구현에서 대화를 보강했다. 09장 입력 예산 산술도 수정했다. [진행표](../../ai-lab/chapter-reviews/README.md)와 장별 기록에 반영했으며 공동 리뷰는 여전히 01장 재확인 대기다. 02~35장 변경은 로컬 전용이고 아래 공개 배포에는 포함되지 않는다.
+
 ## 2027-01-01 · 공개 배포 980f72e9
 
 [GitHub 태그 4775333](https://github.com/jheon-eom/ai-lab/tree/vibecoding-lab-4775333)를 푸시하고 새 과정 dist/pages를 vibecoding-lab에 직접 배포했다. 원격 main은 f0cc4f4로 유지했다. 대표 주소의 홈, 파비콘, 목차, [01장 4절](https://vibecoding-lab.pages.dev/#course/chapter/request/4), 참고서, 실험실, 35장을 확인했다. 01장 사용자 재확인 대기.

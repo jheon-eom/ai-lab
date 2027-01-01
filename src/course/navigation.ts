@@ -11,7 +11,7 @@ export const routes = {
 }
 export const sections = ['문제 발견', '가설 설정', '내부 원리', '구현 이해', '비교 실험', '실무 적용']
 export const readingTargets = [
-  ['로그인 장애와 요청 ID', 'r17 인증 실패 로그'],
+  ['로그인 장애와 요청 ID 게이트웨이 제한 인증 응답은 3초', 'r17 인증 실패 로그'],
   ['직접 조사와 위임의 차이', '시간 분배 가설'],
   ['요청 ID를 빼면 잃는 정보', '요약 누락 컨텍스트 r18'],
   ['보고서를 합치는 코드', 'Python gather 재현 입력'],
@@ -72,6 +72,17 @@ const extra = chapters.flatMap((c) => {
     lesson.decision,
     lesson.application,
   ]
+  if (lesson.followup) {
+    const { question, prompt, reply, example } = lesson.followup
+    titles[1] = question
+    titles[4] = lesson.followup.lab
+    titles[3] = lesson.steps[0].title + '부터 ' + lesson.steps.at(-1)!.title + '까지'
+    keywords[1] = [lesson.prediction, prompt, reply, lesson.followup.bridge].join(' ')
+    keywords[2] += ' ' + lesson.steps.map(s => s.value).join(' ')
+    keywords[3] += ' ' + lesson.steps.map(s => s.note).join(' ')
+    keywords[4] += ' ' + [lesson.reversal, ...lesson.trials.map(t => t.name), ...lesson.trials.map(t => t.output + ' ' + t.check)].join(' ')
+    keywords[5] += ' ' + example
+  }
   if (c.id === 'request') {
     titles[3] = guide.codeTitle
     titles[4] = guide.labTitle

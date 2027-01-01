@@ -235,43 +235,6 @@
   resize: vertical;
 }
 
-.rd-message {
-  width: fit-content;
-  max-width: 86%;
-  margin: 20px 0 24px;
-}
-.rd-speaker {
-  margin: 0 4px 6px;
-  font-size: var(--caption);
-  font-weight: 650;
-  color: var(--orange);
-}
-.dg-copy .rd-message p {
-  margin: 0;
-  padding: 13px 18px;
-  background: var(--option);
-  border-radius: 4px 18px 18px;
-  line-height: 1.7;
-  color: var(--ink);
-  text-wrap: pretty;
-}
-.rd-message[data-speaker='개발자'] {
-  margin-left: auto;
-}
-.rd-message[data-speaker='개발자'] .rd-speaker {
-  color: var(--mint);
-  text-align: right;
-}
-.rd-message[data-speaker='개발자'] p {
-  background: var(--selected);
-  border-radius: 18px 4px 18px 18px;
-  color: var(--heading);
-}
-@media (max-width: 520px) {
-  .rd-message { max-width: 90%; }
-  .dg-copy .rd-message p { padding: 11px 14px; }
-}
-
 .rd-message .rd-attachment {
   display: block;
   white-space: pre-wrap;
@@ -305,3 +268,17 @@
 .rd-passage {
   white-space: pre-line;
 }
+
+.rd-trials { table-layout: fixed; }
+.rd-trials th:first-child { width: 32%; }
+.rd-trials :is(td, th) { vertical-align: top; }
+.rd-trials td:nth-child(2) { text-align: left; }
+.rd-trials td:last-child { width: 27%; }
+.rd-trials thead th:last-child { width: 27%; }
+.rd-trials td span { display: block; color: var(--dim); font-size: var(--caption); margin-top: 4px; }
+.rd-trials td:last-child { font-variant-numeric: tabular-nums; }
+.rd-copy-value { display: block; color: var(--body); font: 15px/1.6 var(--sans); }
+.rd-split { display: flex; height: 12px; border-radius: 3px; overflow: hidden; margin: 14px 0 6px; background: var(--violet); }
+.rd-split div { background: var(--mint); }
+.rd-ratio { display: flex; justify-content: space-between; font-size: var(--caption); color: var(--mint); }
+.rd-ratio span + span { color: var(--violet); }

@@ -1,3 +1,4 @@
+import { Exchange } from './CaseDialogue'
 import { BatchCase, RequestCost, RequestEvidence } from './RequestReview'
 import { requestGuide as guide } from './lessons/part1'
 import { Passage } from './Passage'
@@ -33,6 +34,38 @@ function Situation({ lesson }: { lesson: Lesson }) {
           <Passage key={text} text={text} />
         ),
       )}
+    </>
+  )
+}
+
+function TrialSummary({ lesson }: { lesson: Lesson }) {
+  return (
+    <table className="rd-methods rd-trials">
+      <caption>한 번씩 실행한 가상 기록 · 처리량과 시간은 교육용 가정입니다.</caption>
+      <thead>
+        <tr><th scope="col">방법</th><th scope="col">결과와 근거</th><th scope="col">처리량과 시간</th></tr>
+      </thead>
+      <tbody>
+        {lesson.trials.map(t => (
+          <tr key={t.name}>
+            <th scope="row">{t.name}</th>
+            <td>{t.output}<span>{t.check}</span></td>
+            <td>{format(t.tokens)}토큰<br />{format(t.seconds)}초</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
+function SplitBar({ share, first, second }: { share: number; first: string; second: string }) {
+  return (
+    <>
+      <div className="rd-split" aria-hidden="true"><div style={{ width: share * 100 + '%' }} /></div>
+      <div className="rd-ratio">
+        <span>{first} {format(share * 100)}%</span>
+        <span>{second} {format((1 - share) * 100)}%</span>
+      </div>
     </>
   )
 }
@@ -97,7 +130,7 @@ function Walkthrough({
         {steps.map((s, i) => (
           <button key={i} onClick={() => select(i)} aria-pressed={step === i}>
             <span>{i + 1}</span>
-            <code>{s.code}</code>
+            <code>{s.code}{lesson.followup && <b className="rd-copy-value">{s.title} · {s.value}</b>}</code>
           </button>
         ))}
         <div aria-live="polite">
@@ -317,6 +350,8 @@ export default function Reader({ id, hash }: { id: string; hash: string }) {
           onChange={(e) => adjust(Number(e.target.value))}
         />
       </label>
+      {id === 'sampling' && <SplitBar share={1 / (1 + (2 / 3) ** (1 / amount))} first="인증" second="화면" />}
+      {id === 'attention' && <SplitBar share={1 / (1 + Math.exp(-amount))} first="Draft" second="Order" />}
       {id === 'request' && <CallLedger length={amount} />}
       <p aria-live="polite">{calc.explain(amount)}</p>
       <small>이 계산은 아래의 고정된 비교 사례와 독립적입니다.</small>
@@ -392,7 +427,7 @@ export default function Reader({ id, hash }: { id: string; hash: string }) {
                 </h2>
                 <small>가상 업무 사례 · 입력과 실행 결과는 교육용 예시입니다.</small>
                 <Situation lesson={lesson} />
-                <Walkthrough {...figure} />
+                {!lesson.followup && <Walkthrough {...figure} />}
                 {lesson.comparison && (
                   <>
                     <div className="rd-message" data-speaker="Claude">
@@ -405,16 +440,19 @@ export default function Reader({ id, hash }: { id: string; hash: string }) {
               </section>
               <section>
                 <h2 tabIndex={-1} id="dg-1">
-                  {lesson.comparison ? lesson.prediction : '무엇을 바꾸면 달라질까요?'}
+                  {lesson.followup?.question ?? lesson.prediction}
                 </h2>
                 {lesson.comparison ? (
                   <RequestComparison lesson={lesson} />
                 ) : (
                   <>
-                    <p>{lesson.prediction}</p>
-                    <p>
-                      <strong>이번 비교</strong> · {chapter.task}
-                    </p>
+                    <Passage text={lesson.prediction} />
+                    {lesson.followup && (
+                      <>
+                        <Exchange {...lesson.followup} />
+                        <Passage text={lesson.followup.bridge} />
+                      </>
+                    )}
                   </>
                 )}
               </section>
@@ -425,6 +463,7 @@ export default function Reader({ id, hash }: { id: string; hash: string }) {
                 <Passage text={lesson.mechanism} />
                 {lesson.details && <RequestTrace details={lesson.details} />}
                 <Passage text={lesson.limit} />
+                {lesson.followup && <Walkthrough {...figure} />}
                 {id === 'request' && <Passage text={guide.ledger} />}
                 {calculator}
                 <a href={path.reference} onClick={savePosition}>
@@ -434,10 +473,10 @@ export default function Reader({ id, hash }: { id: string; hash: string }) {
               </section>
               <section>
                 <h2 tabIndex={-1} id="dg-3">
-                  {id === 'request' ? guide.codeTitle : '코드에서 값이 바뀌는 지점'}
+                  {id === 'request' ? guide.codeTitle : lesson.steps[0].title + '부터 ' + lesson.steps.at(-1)!.title + '까지'}
                 </h2>
                 {id === 'request' ? <Passage text={guide.codeLead} /> :
-                  <p>각 줄은 위 그림의 한 단계입니다. 핵심 동작만 보여 주도록 단순화했어요.</p>}
+                  <p>각 줄 아래에 실행 결과를 붙였습니다. 줄을 선택하면 그 값이 나온 이유를 확인할 수 있습니다.</p>}
                 <Walkthrough {...figure} code />
                 <button
                   className="dg-link"
@@ -460,11 +499,18 @@ export default function Reader({ id, hash }: { id: string; hash: string }) {
               </section>
               <section>
                 <h2 tabIndex={-1} id="dg-4">
-                  {id === 'request' ? guide.labTitle : '같은 업무를 다시 시도하면?'}
+                  {id === 'request' ? guide.labTitle : lesson.followup?.lab}
                 </h2>
                 {id === 'request' && <Passage text={guide.labLead} />}
+                {lesson.followup && (
+                  <>
+                    <TrialSummary lesson={lesson} />
+                    <Passage text={lesson.decision} />
+                    <h3>반복 횟수에 따른 처리량과 시간</h3>
+                  </>
+                )}
                 {lab}
-                <Passage text={lesson.decision} />
+                {!lesson.followup && <Passage text={lesson.decision} />}
                 {id === 'request' && <RequestEvidence />}
                 <Passage
                   text={lesson.reversal}
@@ -478,6 +524,7 @@ export default function Reader({ id, hash }: { id: string; hash: string }) {
                 <h2 tabIndex={-1} id="dg-5">
                   {lesson.nextCase}
                 </h2>
+                {lesson.followup && <Passage text={lesson.followup.example} />}
                 <Passage text={lesson.application} />
                 {id === 'request' && <BatchCase />}
                 {id === 'workflow' && <Workflow />}
@@ -506,8 +553,18 @@ export default function Reader({ id, hash }: { id: string; hash: string }) {
             {reference ? (
               <>
                 <h1>{lesson.concept}</h1>
+                {lesson.followup && (
+                  <>
+                    <small>가상 대화 · 실행 결과와 수치는 교육용 예시입니다.</small>
+                    <Situation lesson={lesson} />
+                    <h2>{lesson.followup.question}</h2>
+                    <Exchange {...lesson.followup} />
+                    <Passage text={lesson.followup.bridge} />
+                  </>
+                )}
                 <Passage text={lesson.mechanism} />
                 {lesson.details && <RequestTrace details={lesson.details} />}
+                {lesson.followup && <Passage text={lesson.limit} />}
                 <Walkthrough {...figure} />
                 {lesson.steps.map((s, i) => (
                   <div key={s.title} className="rd-reference">
@@ -521,14 +578,21 @@ export default function Reader({ id, hash }: { id: string; hash: string }) {
                   </div>
                 ))}
                 {id === 'request' && <RequestCost />}
-                <h2>적용할 때의 한계</h2>
-                <Passage text={lesson.limit} />
+                <h2>{lesson.followup ? '선택이 바뀌는 조건' : '적용할 때의 한계'}</h2>
+                <Passage text={lesson.followup ? lesson.reversal : lesson.limit} />
                 <Citation lesson={lesson} />
               </>
             ) : (
               <>
                 <h1>{chapter.question}</h1>
+                {lesson.followup && <small>가상 업무 사례 · 실제 도구를 호출하지 않습니다.</small>}
                 <Situation lesson={lesson} />
+                {lesson.followup && (
+                  <>
+                    <h2>{lesson.followup.question}</h2>
+                    <Exchange {...lesson.followup} />
+                  </>
+                )}
                 {lesson.comparison && <div className="rd-message" data-speaker="Claude">
                   <div className="rd-speaker">Claude</div>
                   <p>{lesson.comparison.result}</p>
@@ -536,6 +600,7 @@ export default function Reader({ id, hash }: { id: string; hash: string }) {
                 {id === 'request' && <Passage text={guide.ledger} />}
                 {calculator}
                 {id === 'request' && <Passage text={guide.labLead} />}
+                {lesson.followup && <h2>{lesson.followup.lab}</h2>}
                 {lab}
                 <h2>전체 실행 기록 · 한 번 기준</h2>
                 {lesson.trials.map((t) => (

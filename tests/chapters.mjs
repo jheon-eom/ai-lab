@@ -45,7 +45,22 @@ try {
             c.id,
           )
       }
-      if (c.id === 'delegation') continue
+      if (c.id !== 'request') {
+        const body = p.locator('.dg-reading')
+        assert.deepEqual(await body.locator('.rd-speaker').allTextContents(), ['개발자', 'Claude', '개발자', 'Claude'])
+        if (c.id === 'delegation') continue
+        const lesson = lessons[c.id]
+        assert.equal(await body.locator('.rd-trials tbody tr').count(), lesson.trials.length)
+        assert.equal(await body.locator('.rd-copy-value').count(), lesson.steps.length)
+        assert.equal(await body.locator('#dg-1').innerText(), lesson.followup.question)
+        assert.equal(await body.locator('#dg-4').innerText(), lesson.followup.lab)
+        if (c.id === 'window') {
+          assert.match(await body.locator('.rd-calculator p').innerText(), /-1,500토큰/)
+          await body.getByRole('slider').press('Home')
+          assert.match(await body.locator('.rd-calculator p').innerText(), /5,000토큰/)
+          await body.getByRole('button', { name: '기본값 복원' }).click()
+        }
+      }
       const l = lessons[c.id]
       assert.equal(await p.locator('.dg-reading section').count(), 6)
       assert(l.steps.length >= 3 && l.trials.length >= 2)

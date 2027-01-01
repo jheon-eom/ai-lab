@@ -8,6 +8,7 @@ export type Lesson = {
   concept: string
   situation: string
   scene?: { speaker?: '개발자' | 'Claude'; text: string }[]
+  followup?: { question: string; prompt: string; reply: string; bridge: string; lab: string; example: string }
   prediction: string
   comparison?: {
     result: string
